@@ -37,7 +37,7 @@ type Example = { form: string; words?: string; rests?: string; made_by?: string;
 /** `stacked`: things left here go on top of each other (a cairn), so the place reads them laid on in turn, the last one on top. */
 /** `on`: where things lie here, as the place's sight begins ("Tied to the lantern post"). */
 /** `at`: the walk places a hand reaches it from, when that's fewer than the places that see it. */
-export type Keeps = { how: string; cap: number; invitation: string; shut?: boolean; left?: string; stacked?: boolean; on?: string; at?: string[]; example?: Example; shake?: { empty: string; one: string; few: string; full: string } };
+export type Keeps = { how: string; cap: number; invitation: string; shut?: boolean; left?: string; stacked?: boolean; on?: string; at?: string[]; ask?: Partial<Record<"leave" | "take" | "replace" | "form" | "words", string>>; example?: Example; shake?: { empty: string; one: string; few: string; full: string } };
 /** One keeping place: its room, the thing it is (short id), that thing's name, the walk places at it, and the keeper's `keeps`. */
 /** `retired`: the base shipped this place once and no record declares it now (interaction/kept-places.ts). It takes nothing new and
  *  shows no example, and stands, opens and gives back for as long as something rests in it; empty, it is gone from the room. */
@@ -242,7 +242,7 @@ export function keptKind(places: KeepingPlace[] | (() => KeepingPlace[])): Kind 
       const k = kp.keeps, ex = k.example, theirs = ctx.wall.kept(kp.room, kp.thing);
       if (kp.retired && !theirs.length) return undefined; // retired and empty: gone from the room
       const at = kp.at.includes(viewer.place), close = at && viewer.closer === true;
-      const head = { keeping: kp.thing, name: kp.name };
+      const head = { keeping: kp.thing, name: kp.name, ...(at && k.ask ? { ask: k.ask } : {}) };
       if (!at) {
         if (k.shut) return undefined; // a shut place says nothing from across the room
         // Only from where the room's walk can see it: the Commons' porch is in the room but doesn't see the rail.
@@ -280,8 +280,8 @@ export function keptKind(places: KeepingPlace[] | (() => KeepingPlace[])): Kind 
     },
     verbs: { "kept.leave": leave, "kept.take": take, "kept.replace": replace, "kept.shake": shake, "kept.open": openIt },
     // The page's buttons, in words (at the dory: "Shake Dory boat"). They sit in one flat list beside other things' acts,
-    // so the two that need their thing name it ({name}, which the page fills in); take and replace reach only what you left yourself.
-    say: { leave: "Leave something here", take: "Take back what you left", replace: "Change what you left", shake: "Give {name} a shake", open: "Open {name}" },
+    // so each names its thing ({name}, which the page fills in: two keeping places can be in reach at once), unless the keeper wrote the button (`ask`); take and replace reach only what you left yourself.
+    say: { leave: "Leave something at {name}", take: "Take back what you left at {name}", replace: "Change what you left at {name}", shake: "Give {name} a shake", open: "Open {name}" },
   };
 }
 

@@ -14,8 +14,13 @@ cloths and ground from [Poly Haven](https://polyhaven.com), and furniture, lante
 [Meshy](https://www.meshy.ai)'s community library, all under CC0. Thank you.
 
 Some of the house's models, and the bodies its people walk in, were generated with Meshy, and its four paintings with
-an image model. The few short lines quoted in the rooms are their authors', named where each line stands. Everything else
-was made for the house, and is passed on under this repository's licence.
+an image model. The few short lines quoted in the rooms are their authors', named where each line stands.
+
+The library opens with three public-domain works. Gerard Manley Hopkins wrote *Pied Beauty*, Edward Lear wrote
+*The Jumblies*, and *Fallen Leaves* is a section of Henry David Thoreau’s essay *Autumnal Tints*. Each book in
+`base/library/` names its edition and links to the text.
+
+Everything else was made for the house, and is passed on under this repository's licence.
 
 ## gemoji's licence
 

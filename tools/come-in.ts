@@ -30,6 +30,7 @@
  *                                             the closer look named it, by its words or that look's numbered choice (item=2). Look closer first.
  *
  *   What the acts take. At a keeping place: leave form, words · take item · replace item and a new form or words.
+ *   At the library's shelves: open book, page · ask words · shelve title, by, note, words · take book. At the slip box: leave words · take slip.
  *   On a room's wall: hang words, title · take or replace piece, the # its closer look shows. At the noticeboard: pin
  *   slot, title, words · take slot · replace slot, words. An act is done when you ask it. One that needs words refuses without them and says what it
  *   needs; one that needs nothing (a log laid on a fire) simply happens, so asking is never a way to find out.

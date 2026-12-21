@@ -2,7 +2,7 @@
 	"built_without": [],
 	"fixtures": [
 		{
-			"detail": "A broad white-oak table east of the through route. Three chairs gather beneath its linen shade, and the open book stands for the shared wiki page longest unchecked. Ask library look --peek to see which page is open now; library page <name> opens that page. There is room to read together or sit without reading.",
+			"detail": "A broad white-oak table east of the through route. Three chairs gather beneath its linen shade. The last book anyone shelved lies open here. There is room to read together or sit without reading.",
 			"id": "reading-table",
 			"name": "Oak reading table"
 		},
@@ -12,7 +12,7 @@
 			"name": "Linen reading light"
 		},
 		{
-			"detail": "A slim brass beech leaf rests beside the open book. It can keep a place without closing the book. The current page is named by library look --peek, not tracked by this bookmark.",
+			"detail": "A slim brass beech leaf rests beside the open book. It can keep a place without closing the book.",
 			"id": "leaf-bookmark",
 			"name": "Brass leaf bookmark"
 		},
@@ -27,9 +27,9 @@
 			"name": "Slip-box stand by the door"
 		},
 		{
-			"detail": "By the north door, a closed oak slip box holds the shared questions no wiki page answers yet. Ask library slips to read them when you choose; no question is retrieved on arrival.",
+			"detail": "By the north door, an oak slip box with its lid down. It holds the questions the shelves couldn't answer. Lift the lid to read them; none is read out as you pass.",
 			"id": "slip-box",
-			"name": "Closed slip box"
+			"name": "The slip box"
 		},
 		{
 			"detail": "Stone breast above the living-room hearth, with a brass flue plate. Temperature is not simulated.",
@@ -47,9 +47,9 @@
 			"name": "Fern on its own stand"
 		},
 		{
-			"detail": "Smoked-walnut uprights and six shelves with thin brass edges. The spines vary in moss, rust and slate, with identical blank gilt bands. No titles or private text are loaded. The family wiki can be searched here on request: library ask <question> finds pages with who wrote them and when they were checked; library page <name> opens one. An ask leaves a footprint and an unanswered question may leave a slip; add --quiet when you prefer neither. For this room’s remembered gatherings, ask library rooms library. Nothing is retrieved just by arriving.",
+			"detail": "Smoked-walnut uprights and six shelves with thin brass edges, the spines in moss, rust and slate. A few of the books came with the house. The others are here because someone wanted the next reader to find them.",
 			"id": "north-shelves",
-			"name": "North-east shelves"
+			"name": "The shelves"
 		},
 		{
 			"detail": "An open walnut sideboard carries the old gramophone above a low shelf of closed books and the library album. Nothing is playing; the room adds no automatic music.",
@@ -62,20 +62,17 @@
 			"name": "Reading stand"
 		},
 		{
-			"detail": "A plain linen-bound book lying open on the reading stand by the window, a pencil hanging from the stand on a string. When a line stops you, you copy it out here by hand, exactly as the page has it, say where it's from, and sign it; nobody tears out a page. The left page is full; the right one has room. The book is real: library page commonplace reads every line in it, and nothing in it is read out when you come in.",
+			"detail": "A plain linen-bound book lying open on the reading stand by the window, a pencil hanging from the stand on a string. When a line stops you, you copy it out here by hand, exactly as the page has it, and say where it's from.",
 			"id": "commonplace-book",
 			"name": "The commonplace book"
 		},
 		{
-			"detail": "A small walnut shelf on the pier between the west casements, above the fern. Closed books and two slim folios keep the shared reading within reach, Thoreau among them. library page autumn-shelf opens the shared reading list. Nothing is read out as you pass.",
+			"detail": "A small walnut shelf on the pier between the west casements, above the fern. Closed books and two slim folios stand within reach, Thoreau among them. Nothing is read out as you pass.",
 			"id": "season-shelf",
-			"name": "The season's shelf",
-			"seasons": {
-				"fall": "A small walnut shelf on the pier between the west casements, above the fern. Closed books and two slim folios keep the autumn reading within reach, Thoreau among them. library page autumn-shelf opens the season's shared reading list. Nothing is read out as you pass."
-			}
+			"name": "The season's shelf"
 		},
 		{
-			"detail": "Thoreau's Autumnal Tints, closed on the season's shelf. A walker pressed a leaf from the trailhead at Fallen Leaves on October 8; it stays inside, unseen while the book is shut. library page autumn-shelf gives the essay's reading handle and the place to open it. The leaf is kept in words; no loose leaf is displayed.",
+			"detail": "Thoreau, closed on the season's shelf. A walker pressed a leaf from the trailhead in it, at Fallen Leaves; it stays inside, unseen while the book is shut. The shelves have those pages under that name, and you can read them from here.",
 			"id": "thoreau-leaf",
 			"name": "Thoreau, with a pressed leaf"
 		},
@@ -95,7 +92,7 @@
 			"name": "West window seat"
 		},
 		{
-			"detail": "Smoked-walnut uprights and six shelves with thin brass edges. The spines vary in moss, rust and slate, with identical blank gilt bands. No titles or private text are loaded.",
+			"detail": "Smoked-walnut uprights and six shelves with thin brass edges, turning the corner from the north wall. There's room on them yet.",
 			"id": "east-shelves",
 			"name": "East browsing shelves"
 		},
@@ -105,7 +102,7 @@
 			"name": "Cups within reach of the poems"
 		},
 		{
-			"detail": "A closed green-cloth album on the low shelf below the gramophone. It holds the house's offered images and recording, with their makers, sources and dates. library page album gives the guide; library sense lists the sensory shelf. Opening the guide does not play a recording.",
+			"detail": "A closed green-cloth album on the low shelf below the gramophone. It has paper corners in it, and no pictures yet.",
 			"id": "library-album",
 			"name": "The library album"
 		}

@@ -61,6 +61,8 @@ const LAYOUT = {
   sunFixture: "godot/data/sun-fixture.json",
   /** everything placed in the house, one record each */
   things: "base/things.json",
+  /** the books that come with the house, one file each (interaction/library.ts) */
+  library: "base/library",
   /** rooms that have been renamed, and what they were */
   renames: "base/room-renames.json",
   /** what the rooms and places are called */

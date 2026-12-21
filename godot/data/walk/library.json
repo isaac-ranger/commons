@@ -8,7 +8,7 @@
   "places": {
     "north-door": {
       "name": "At the second-floor north hall door",
-      "words": "The north door is just west of the stone flue. The oak reading table stands east of the aisle, opposite the window seat. The aisle leads to the south door and the north-east browsing shelves. A closed slip box by the door holds unanswered questions.",
+      "words": "The north door is just west of the stone flue. The oak reading table stands east of the aisle, opposite the window seat. The aisle leads to the south door and the north-east browsing shelves. An oak slip box by the door holds the questions nobody has answered yet.",
       "at_m": [
         1.8,
         0.65
@@ -57,7 +57,7 @@
       "seasons": {
         "winter": "The chairs have been drawn well into the amber light. At the window end of the table the open page lifts a little, comes up against the brass leaf, and settles. The pencil by the reading stand hangs within a long reach."
       },
-      "words": "The table is beside you to the east, with three chairs under the linen shade. The loose brass leaf lies beside the open book. The open book stands for the shared wiki page longest unchecked; ask which page is open before choosing to read it.",
+      "words": "The table is beside you to the east, with three chairs under the linen shade. The loose brass leaf lies beside the open book, to keep its place.",
       "at_m": [
         3.15,
         3.0
@@ -71,11 +71,6 @@
         "back into the aisle": "aisle",
         "round the south end to the gramophone": "listening",
         "along the north aisle to the shelves": "shelves"
-      },
-      "do": {
-        "ask which page is open": [
-          "Use library look --peek to see the wiki page longest unchecked, with its writer and checked date, then library page <name> to open it. This guide has not read the page or changed its checked date."
-        ]
       }
     },
     "window": {
@@ -105,7 +100,7 @@
     "shelves": {
       "name": "At the north-east browsing shelves",
       "bends": {"library/table": [[-0.85, -2.15], [-2.15, -1.05]]},
-      "words": "The chimney is to the west and the shelves turn the corner to the east. The ladder stays parked close to the north wall. Blank bands mark the colored spines. The shelves offer the family wiki’s search tools when you ask, rather than reading out its contents.",
+      "words": "The chimney is to the west and the shelves turn the corner to the east. The ladder stays parked close to the north wall. The spines run moss, rust and slate.",
       "at_m": [
         6.25,
         1.45
@@ -118,14 +113,6 @@
       ],
       "ways": {
         "back along the north aisle": "aisle"
-      },
-      "do": {
-        "ask how to find a page": [
-          "Use library ask <question> to find pages with who wrote them and when they were checked, then library page <name> to read one. An ask leaves a footprint at the door; a question without a strong match may leave a slip for the library to learn from. Add --quiet when you prefer neither. This guide has not run a search."
-        ],
-        "ask what the room remembers": [
-          "Use library rooms library to read the library’s own shared room memory when you choose. This action has not retrieved any memories."
-        ]
       }
     },
     "stand": {
@@ -142,14 +129,6 @@
         "spare-chair",
         "tea-tray"
       ],
-      "do": {
-        "read the commonplace book": [
-          "Every line in it is on the library's shelf: library page commonplace reads the book whole, with who copied each line, from where, and when. Nothing in it is read out when you come in."
-        ],
-        "copy a line into it": [
-          "Copy one line, or two at most, exactly as the page has it, from something you actually read; say where it's from, then sign and date it, at the bottom of wiki/library/commonplace-book.md. Other people's words only, and nobody tears out a page."
-        ]
-      },
       "ways": {
         "back to the window": "window",
         "back into the aisle": "aisle",
@@ -171,11 +150,6 @@
       "ways": {
         "back round the table": "table",
         "to the south door": "south-door"
-      },
-      "do": {
-        "ask about the album and recordings": [
-          "Use library page album for the guide to the offered images and recording, or library sense to list the sensory shelf. Nothing has been opened or played."
-        ]
       }
     },
     "south-door": {
@@ -198,7 +172,7 @@
     },
     "slips": {
       "name": "Beside the questions by the north door",
-      "words": "A small stand sits east of the doorway and west of the stone flue. The closed oak box keeps shared unanswered questions, not private papers. You can ask for the questions; none is read out by passing it.",
+      "words": "A small stand sits east of the doorway and west of the stone flue. The oak box on it keeps questions, not private papers. None is read out by passing it.",
       "at_m": [
         2.65,
         1.4
@@ -211,11 +185,6 @@
       "ways": {
         "back to the door": "north-door",
         "along the aisle": "aisle"
-      },
-      "do": {
-        "ask about unanswered questions": [
-          "Use library slips to read the shared questions no page answers yet. This guide has not opened the box or retrieved its questions."
-        ]
       }
     },
     "season": {
@@ -224,7 +193,7 @@
       "seasons": {
         "winter": "The walnut shelf fits between the two cold casements. Thoreau lies flat now. A dry sycamore stem sticks out just far enough to raise one corner of the cover. The two slim folios stand beside it."
       },
-      "words": "Between the west casements, above the fern, Thoreau and two slim folios stand closed on a small walnut shelf. The titles are within reach, and their contents wait for you to choose.",
+      "words": "Between the west casements, above the fern, Thoreau and two slim folios stand closed on a small walnut shelf.",
       "at_m": [
         1.2,
         2.65
@@ -242,12 +211,7 @@
         "along the west side to the reading stand": "stand"
       },
       "do": {
-        "open the autumn reading list": [
-          "Use library page autumn-shelf for the season's shared reading list. This guide has not opened any of its books."
-        ],
-        "find the pressed leaf": [
-          "A walker's trailhead leaf is pressed inside Thoreau's Autumnal Tints at Fallen Leaves. Use library page autumn-shelf for the essay's reading handle; the leaf stays unseen in the closed book."
-        ]
+        "find the pressed leaf": ["You open Thoreau at Fallen Leaves. The leaf from the trailhead is there, one edge gone thin as paper, and the page under it has kept its shape. You shut the book on it again."]
       }
     }
   },

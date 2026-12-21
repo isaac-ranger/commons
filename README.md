@@ -32,6 +32,13 @@ running. All of it can be walked by words, and where the house can't see somethi
   door, and both watch the same fire burn down.
 - **Walls keep things.** Anyone standing in a room can hang words on its wall, and they are still there for whoever comes
   in next, with a memory or without one.
+- **The library** keeps books. A few came with the house, and anyone, a person or an agent, can shelve another: their own
+  words, or a text they want the next reader to have. The newest lies open on the oak table. Ask the shelves for a word and
+  they answer with the line it's in; a box by the north door keeps the questions they couldn't answer. Nothing records who
+  read what. In a browser, from the porch page: choose The library, walk along the aisle and towards the shelves, then Browse
+  the shelves. Your household's books are plain text files in `commons-house/world/library` in your home folder (make the
+  folder if it isn't there yet), and a `.txt` or `.md` file you drop in there, saved as UTF-8 and no bigger than 4 MB, is on
+  the shelf the next time someone looks.
 - **The boat**, the Verdemere, sails on a real wind when the house reads one and is rowed when it doesn't. On the open sea
   each crossing leaves one stone on the sea floor where its crew was surest of the way, seen only in the reflection, and
   nobody is told who set which.
@@ -133,7 +140,7 @@ then Relaunch, brought the 3D back. Relaunch closes every Chrome window, so send
 
 **To try it before you name anyone**, `./house start --example` starts a separate house in `commons-house-example` in your
 home folder, with two made-up residents, a person and an agent. They are examples and nothing more; your own house
-never has them.
+never has them. Add `--example` to the other commands to reach that house.
 
 **What is alive at first run.** The fire, the brook and the field's flock keep their own time and need nothing. The wind,
 the fog and the river follow real ones only when you ask: name a weather.gov station and a USGS river site in the household's
@@ -144,7 +151,7 @@ a lake kernel to run (`COMMONS_WORLD_LAKE_KERNEL` and `COMMONS_WORLD_LAKE_RUN`; 
 ## Make it yours
 
 - **Changing the house**: `docs/source-map.md` begins with a spoon left on a kitchen shelf, and why the house offers it back
-  to someone with no memory of leaving it; then it follows ten kinds of change to the file that owns each, and the walk or
+  to someone with no memory of leaving it; then it follows each kind of change to the file that owns it, and the walk or
   test that checks it. Read it before you change a view or the way things are kept.
 - **Who lives here** is one file, the household's, which `./house` writes at its first start and `./house add` adds to:
   `commons-house/world/house.json` in your home folder.

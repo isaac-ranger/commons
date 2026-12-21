@@ -175,43 +175,11 @@
   },
   {
    "file": "library.fixtures.json",
-   "at": "fixtures.season-shelf.detail",
-   "word": "autumn",
-   "sentence": "library page autumn-shelf opens the shared reading list.",
-   "why": "the permanent handle for the shared reading list",
-   "by": "the room's keeper"
-  },
-  {
-   "file": "library.fixtures.json",
-   "at": "fixtures.thoreau-leaf.detail",
-   "word": "Autumnal",
-   "sentence": "Thoreau's Autumnal Tints, closed on the season's shelf.",
-   "why": "a date, a title, a place's name or a page handle, true all year",
-   "by": "proposed (the room's keeper keeps or moves)"
-  },
-  {
-   "file": "library.fixtures.json",
    "at": "fixtures.thoreau-leaf.detail",
    "word": "Fallen Leaves",
-   "sentence": "A walker pressed a leaf from the trailhead at Fallen Leaves on October 8; it stays inside, unseen while the book is shut.",
+   "sentence": "A walker pressed a leaf from the trailhead in it, at Fallen Leaves; it stays inside, unseen while the book is shut.",
    "why": "a date, a title, a place's name or a page handle, true all year",
    "by": "proposed (the room's keeper keeps or moves)"
-  },
-  {
-   "file": "library.fixtures.json",
-   "at": "fixtures.thoreau-leaf.detail",
-   "word": "October",
-   "sentence": "A walker pressed a leaf from the trailhead at Fallen Leaves on October 8; it stays inside, unseen while the book is shut.",
-   "why": "a date, a title, a place's name or a page handle, true all year",
-   "by": "proposed (the room's keeper keeps or moves)"
-  },
-  {
-   "file": "library.fixtures.json",
-   "at": "fixtures.thoreau-leaf.detail",
-   "word": "autumn",
-   "sentence": "library page autumn-shelf gives the essay's reading handle and the place to open it.",
-   "why": "the permanent handle for the shared reading list",
-   "by": "the room's keeper"
   },
   {
    "file": "stairs.fixtures.json",

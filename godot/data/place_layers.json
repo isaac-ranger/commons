@@ -864,7 +864,7 @@
         },
         {
           "id": "reading-table",
-          "text": "Three walnut chairs gather round the white-oak table beneath its linen shade. The open book represents the shared wiki page longest unchecked: library look --peek names it, library page <name> opens it. The loose brass bookmark records no reader."
+          "text": "Three walnut chairs gather round the white-oak table beneath its linen shade. The last book anyone shelved lies open on it, with a loose brass bookmark beside."
         },
         {
           "id": "shelves",
@@ -876,11 +876,11 @@
         },
         {
           "id": "listening-sideboard",
-          "text": "The old gramophone stands on a low walnut sideboard in the south-east corner, above the closed library album. library page album gives its guide; library sense lists the sensory shelf. Nothing plays on arrival."
+          "text": "The old gramophone stands on a low walnut sideboard in the south-east corner, above the closed library album. The album has no pictures in it yet. Nothing plays on arrival."
         },
         {
           "id": "season-shelf",
-          "text": "The shelf between the west casements holds Thoreau, a pressed leaf inside at Fallen Leaves, and two closed folios. library page autumn-shelf gives the reading list. A commonplace book and pencil are on the nearby window stand: library page commonplace. The small tray holds two empty cups."
+          "text": "The shelf between the west casements holds Thoreau, a pressed leaf inside at Fallen Leaves, and two closed folios. A commonplace book and pencil are on the nearby window stand. The small tray holds two empty cups."
         }
       ],
       "physical": {
@@ -900,9 +900,9 @@
             "anchor_range_m": 1.2,
             "bearing_deg": 90.0,
             "compass": "E",
-            "detail": "A broad white-oak table east of the through route. Three chairs gather beneath its linen shade, and the open book stands for the shared wiki page longest unchecked. Ask library look --peek to see which page is open now; library page <name> opens that page. There is room to read together or sit without reading.",
+            "detail": "A broad white-oak table east of the through route. Three chairs gather beneath its linen shade. The last book anyone shelved lies open here. There is room to read together or sit without reading.",
             "id": "reading-table",
-            "line": "reading-table [Oak reading table · fixture] | 1.2m E@stand brg090 (1.2m E@library) | textured, tinted #d5c0a0 | A broad white-oak table east of the through route. Three chairs gather beneath its linen shade, and the open book stands for the shared wiki page longest unchecked. Ask library look --peek to see which page is open now; library page <name> opens that page. There is room to read together or sit without reading.",
+            "line": "reading-table [Oak reading table · fixture] | 1.2m E@stand brg090 (1.2m E@library) | textured, tinted #d5c0a0 | A broad white-oak table east of the through route. Three chairs gather beneath its linen shade. The last book anyone shelved lies open here. There is room to read together or sit without reading.",
             "name": "Oak reading table",
             "position": [
               -0.55,
@@ -944,9 +944,9 @@
             "anchor_range_m": 1.8,
             "bearing_deg": 94.0,
             "compass": "E",
-            "detail": "A slim brass beech leaf rests beside the open book. It can keep a place without closing the book. The current page is named by library look --peek, not tracked by this bookmark.",
+            "detail": "A slim brass beech leaf rests beside the open book. It can keep a place without closing the book.",
             "id": "leaf-bookmark",
-            "line": "leaf-bookmark [Brass leaf bookmark · fixture] | 1.8m E@stand brg094 (1.8m E@library) | material tint #a78d5a | A slim brass beech leaf rests beside the open book. It can keep a place without closing the book. The current page is named by library look --peek, not tracked by this bookmark.",
+            "line": "leaf-bookmark [Brass leaf bookmark · fixture] | 1.8m E@stand brg094 (1.8m E@library) | material tint #a78d5a | A slim brass beech leaf rests beside the open book. It can keep a place without closing the book.",
             "name": "Brass leaf bookmark",
             "position": [
               -0.05,
@@ -1010,9 +1010,9 @@
             "anchor_range_m": 2.2,
             "bearing_deg": 348.0,
             "compass": "NNW",
-            "detail": "By the north door, a closed oak slip box holds the shared questions no wiki page answers yet. Ask library slips to read them when you choose; no question is retrieved on arrival.",
+            "detail": "By the north door, an oak slip box with its lid down. It holds the questions the shelves couldn't answer. Lift the lid to read them; none is read out as you pass.",
             "id": "slip-box",
-            "line": "slip-box [Closed slip box · fixture] | 2.2m NNW@stand brg348 (2.2m NNW@library) | textured, tinted #d5c0a0 | By the north door, a closed oak slip box holds the shared questions no wiki page answers yet. Ask library slips to read them when you choose; no question is retrieved on arrival.",
+            "line": "slip-box [Closed slip box · fixture] | 2.2m NNW@stand brg348 (2.2m NNW@library) | textured, tinted #d5c0a0 | By the north door, an oak slip box with its lid down. It holds the questions the shelves couldn't answer. Lift the lid to read them; none is read out as you pass.",
             "name": "Closed slip box",
             "position": [
               -2.25,
@@ -1098,9 +1098,9 @@
             "anchor_range_m": 3.1,
             "bearing_deg": 27.0,
             "compass": "NNE",
-            "detail": "Smoked-walnut uprights and six shelves with thin brass edges. The spines vary in moss, rust and slate, with identical blank gilt bands. No titles or private text are loaded. The family wiki can be searched here on request: library ask <question> finds pages with who wrote them and when they were checked; library page <name> opens one. An ask leaves a footprint and an unanswered question may leave a slip; add --quiet when you prefer neither. For this room’s remembered gatherings, ask library rooms library. Nothing is retrieved just by arriving.",
+            "detail": "Smoked-walnut uprights and six shelves with thin brass edges, the spines in moss, rust and slate. A few of the books came with the house. The others are here because someone wanted the next reader to find them.",
             "id": "north-shelves",
-            "line": "north-shelves [North-east shelves · fixture] | 3.1m NNE@stand brg027 (3.1m NNE@library) | ? material varies across model | Smoked-walnut uprights and six shelves with thin brass edges. The spines vary in moss, rust and slate, with identical blank gilt bands. No titles or private text are loaded. The family wiki can be searched here on request: library ask <question> finds pages with who wrote them and when they were checked; library page <name> opens one. An ask leaves a footprint and an unanswered question may leave a slip; add --quiet when you prefer neither. For this room’s remembered gatherings, ask library rooms library. Nothing is retrieved just by arriving.",
+            "line": "north-shelves [North-east shelves · fixture] | 3.1m NNE@stand brg027 (3.1m NNE@library) | ? material varies across model | Smoked-walnut uprights and six shelves with thin brass edges, the spines in moss, rust and slate. A few of the books came with the house. The others are here because someone wanted the next reader to find them.",
             "name": "North-east shelves",
             "position": [
               -0.4,
@@ -1164,9 +1164,9 @@
             "anchor_range_m": 3.3,
             "bearing_deg": 240.0,
             "compass": "WSW",
-            "detail": "A plain linen-bound book lying open on the reading stand by the window, a pencil hanging from the stand on a string. When a line stops you, you copy it out here by hand, exactly as the page has it, say where it's from, and sign it; nobody tears out a page. The left page is full; the right one has room. The book is real: library page commonplace reads every line in it, and nothing in it is read out when you come in.",
+            "detail": "A plain linen-bound book lying open on the reading stand by the window, a pencil hanging from the stand on a string. When a line stops you, you copy it out here by hand, exactly as the page has it, and say where it's from.",
             "id": "commonplace-book",
-            "line": "commonplace-book [The commonplace book · fixture] | 3.3m WSW@stand brg240 (3.3m WSW@library) | ? material varies across model | A plain linen-bound book lying open on the reading stand by the window, a pencil hanging from the stand on a string. When a line stops you, you copy it out here by hand, exactly as the page has it, say where it's from, and sign it; nobody tears out a page. The left page is full; the right one has room. The book is real: library page commonplace reads every line in it, and nothing in it is read out when you come in.",
+            "line": "commonplace-book [The commonplace book · fixture] | 3.3m WSW@stand brg240 (3.3m WSW@library) | ? material varies across model | A plain linen-bound book lying open on the reading stand by the window, a pencil hanging from the stand on a string. When a line stops you, you copy it out here by hand, exactly as the page has it, and say where it's from.",
             "name": "The commonplace book",
             "position": [
               -4.65,
@@ -1186,9 +1186,9 @@
             "anchor_range_m": 3.4,
             "bearing_deg": 271.0,
             "compass": "W",
-            "detail": "A small walnut shelf on the pier between the west casements, above the fern. Closed books and two slim folios keep the shared reading within reach, Thoreau among them. library page autumn-shelf opens the shared reading list. Nothing is read out as you pass.",
+            "detail": "A small walnut shelf on the pier between the west casements, above the fern. Closed books and two slim folios stand within reach, Thoreau among them. Nothing is read out as you pass.",
             "id": "season-shelf",
-            "line": "season-shelf [The season's shelf · fixture] | 3.4m W@stand brg271 (3.4m W@library) | textured, tinted #a38a6b | A small walnut shelf on the pier between the west casements, above the fern. Closed books and two slim folios keep the shared reading within reach, Thoreau among them. library page autumn-shelf opens the shared reading list. Nothing is read out as you pass.",
+            "line": "season-shelf [The season's shelf · fixture] | 3.4m W@stand brg271 (3.4m W@library) | textured, tinted #a38a6b | A small walnut shelf on the pier between the west casements, above the fern. Closed books and two slim folios stand within reach, Thoreau among them. Nothing is read out as you pass.",
             "name": "The season's shelf",
             "position": [
               -5.16,
@@ -1198,7 +1198,7 @@
             "range_m": 3.4,
             "role": "fixture",
             "seasons": {
-              "fall": "A small walnut shelf on the pier between the west casements, above the fern. Closed books and two slim folios keep the autumn reading within reach, Thoreau among them. library page autumn-shelf opens the season's shared reading list. Nothing is read out as you pass."
+              "fall": "A small walnut shelf on the pier between the west casements, above the fern. Closed books and two slim folios stand within reach, Thoreau among them. Nothing is read out as you pass."
             },
             "source": "scene-node",
             "spark": ".",
@@ -1211,9 +1211,9 @@
             "anchor_range_m": 3.4,
             "bearing_deg": 276.0,
             "compass": "W",
-            "detail": "Thoreau's Autumnal Tints, closed on the season's shelf. A walker pressed a leaf from the trailhead at Fallen Leaves on October 8; it stays inside, unseen while the book is shut. library page autumn-shelf gives the essay's reading handle and the place to open it. The leaf is kept in words; no loose leaf is displayed.",
+            "detail": "Thoreau, closed on the season's shelf. A walker pressed a leaf from the trailhead in it, at Fallen Leaves; it stays inside, unseen while the book is shut. The shelves have those pages under that name, and you can read them from here.",
             "id": "thoreau-leaf",
-            "line": "thoreau-leaf [Thoreau, with a pressed leaf · fixture] | 3.4m W@stand brg276 (3.4m W@library) | material tint #596451 | Thoreau's Autumnal Tints, closed on the season's shelf. A walker pressed a leaf from the trailhead at Fallen Leaves on October 8; it stays inside, unseen while the book is shut. library page autumn-shelf gives the essay's reading handle and the place to open it. The leaf is kept in words; no loose leaf is displayed.",
+            "line": "thoreau-leaf [Thoreau, with a pressed leaf · fixture] | 3.4m W@stand brg276 (3.4m W@library) | material tint #596451 | Thoreau, closed on the season's shelf. A walker pressed a leaf from the trailhead in it, at Fallen Leaves; it stays inside, unseen while the book is shut. The shelves have those pages under that name, and you can read them from here.",
             "name": "Thoreau, with a pressed leaf",
             "position": [
               -5.15,
@@ -1299,9 +1299,9 @@
             "anchor_range_m": 3.4,
             "bearing_deg": 82.0,
             "compass": "E",
-            "detail": "Smoked-walnut uprights and six shelves with thin brass edges. The spines vary in moss, rust and slate, with identical blank gilt bands. No titles or private text are loaded.",
+            "detail": "Smoked-walnut uprights and six shelves with thin brass edges, turning the corner from the north wall. There's room on them yet.",
             "id": "east-shelves",
-            "line": "east-shelves [East browsing shelves · fixture] | 3.4m E@stand brg082 (3.4m E@library) | ? material varies across model | Smoked-walnut uprights and six shelves with thin brass edges. The spines vary in moss, rust and slate, with identical blank gilt bands. No titles or private text are loaded.",
+            "line": "east-shelves [East browsing shelves · fixture] | 3.4m E@stand brg082 (3.4m E@library) | ? material varies across model | Smoked-walnut uprights and six shelves with thin brass edges, turning the corner from the north wall. There's room on them yet.",
             "name": "East browsing shelves",
             "position": [
               1.54,
@@ -1343,9 +1343,9 @@
             "anchor_range_m": 3.6,
             "bearing_deg": 126.0,
             "compass": "SE",
-            "detail": "A closed green-cloth album on the low shelf below the gramophone. It holds the house's offered images and recording, with their makers, sources and dates. library page album gives the guide; library sense lists the sensory shelf. Opening the guide does not play a recording.",
+            "detail": "A closed green-cloth album on the low shelf below the gramophone. It has paper corners in it, and no pictures yet.",
             "id": "library-album",
-            "line": "library-album [The library album · fixture] | 3.6m SE@stand brg126 (3.6m SE@library) | material tint #384e4b | A closed green-cloth album on the low shelf below the gramophone. It holds the house's offered images and recording, with their makers, sources and dates. library page album gives the guide; library sense lists the sensory shelf. Opening the guide does not play a recording.",
+            "line": "library-album [The library album · fixture] | 3.6m SE@stand brg126 (3.6m SE@library) | material tint #384e4b | A closed green-cloth album on the low shelf below the gramophone. It has paper corners in it, and no pictures yet.",
             "name": "The library album",
             "position": [
               1.13,

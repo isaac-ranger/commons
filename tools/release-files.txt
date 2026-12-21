@@ -43,6 +43,9 @@ base/hand/trailhead.json
 base/hand/upriver.json
 base/hand/workshop.json
 base/kept-places.json
+base/library/fallen-leaves.md
+base/library/pied-beauty.md
+base/library/the-jumblies.md
 base/parts/noticeboard.glb
 base/parts/parts.json
 base/place-names.json
@@ -111,6 +114,7 @@ engine/src/world/kinds/rosemary.ts
 engine/src/world/kinds/sea-stones.ts
 engine/src/world/kinds/sea-way.ts
 engine/src/world/kinds/seat.ts
+engine/src/world/kinds/shelves.ts
 engine/src/world/kinds/sky.ts
 engine/src/world/kinds/smoke.ts
 engine/src/world/kinds/theatre.ts
@@ -184,6 +188,7 @@ engine/test/world-lake-cove.test.ts
 engine/test/world-lake-craft.test.ts
 engine/test/world-lake-watch.test.ts
 engine/test/world-lake.test.ts
+engine/test/world-library.test.ts
 engine/test/world-material-edge.test.ts
 engine/test/world-register.test.ts
 engine/test/world-river.test.ts
@@ -393,6 +398,7 @@ home/web/visit/fixtures/rail.fixture.json
 home/web/visit/fixtures/sky.fixture.json
 home/web/visit/fixtures/things.fixture.json
 home/web/visit/index.html
+home/web/visit/library.js
 home/web/visit/stills/A1-approach-east-dusk.jpg
 home/web/visit/stills/A6-bridge-porch-morning.jpg
 home/web/visit/verdemere-map.js
@@ -437,6 +443,7 @@ interaction/keeps.ts
 interaction/kept-door.ts
 interaction/kept-places.ts
 interaction/lake-fluids-source.ts
+interaction/library.ts
 interaction/life-calendar.ts
 interaction/life-call.ts
 interaction/life-habitats.ts
@@ -489,6 +496,7 @@ interaction/test/fridge-call.test.ts
 interaction/test/held-folder.test.ts
 interaction/test/household-fixtures.test.ts
 interaction/test/lake-craft.test.js
+interaction/test/library.test.ts
 interaction/test/needs-you.test.ts
 interaction/test/place-figures.test.ts
 interaction/test/python.test.ts

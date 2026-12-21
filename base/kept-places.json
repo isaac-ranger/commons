@@ -402,6 +402,35 @@
    },
    "since": "2026-12-20"
   },
+  "library/commonplace-book": {
+   "room": "library",
+   "thing": "commonplace-book",
+   "name": "The commonplace book",
+   "at": [
+    "stand"
+   ],
+   "atNames": [
+    "At the reading stand"
+   ],
+   "keeps": {
+    "how": "write where the line is from, then the line itself, word for word",
+    "ask": {
+     "leave": "Copy a line into the commonplace book",
+     "take": "Take out a line you copied",
+     "replace": "Correct a line you copied",
+     "form": "Where's the line from?",
+     "words": "The line, word for word"
+    },
+    "on": "Copied out on its pages",
+    "left": "You write it out slowly, exactly as the page has it. The pencil swings back on its string.",
+    "cap": 60,
+    "at": [
+     "stand"
+    ],
+    "invitation": "Has a line stopped you? Copy it out here, and say where it's from."
+   },
+   "since": "2026-12-21"
+  },
   "library/tea-tray": {
    "room": "library",
    "thing": "tea-tray",
@@ -414,6 +443,11 @@
    ],
    "keeps": {
     "how": "set it on the dry oak between the two cups",
+    "ask": {
+     "leave": "Leave something on the tray",
+     "take": "Take back what you left on the tray",
+     "replace": "Change what you left on the tray"
+    },
     "left": "As you set it down, the pencil on its string taps the side of the reading stand. The two cups stand either side of what you left.",
     "cap": 8,
     "invitation": "What would you like the next reader to come upon between the cups?",

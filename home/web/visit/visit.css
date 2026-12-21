@@ -160,6 +160,44 @@ body[data-mode="talk"] #talk .modes-here { display: flex; }
 body:not([data-mode="plan"]) #plan-floors { display: none; }
 body[data-mode="plan"] #near { bottom: 64px; }
 
+#notice, #doing { overflow-wrap: anywhere; }   /* either may carry a book's title, and a title may be one long unbroken name */
+/* ---------- the library: titles on the shelf, and a book open on its own paper ---------- */
+#library { position: absolute; right: 22px; top: 20px; bottom: 20px; margin: auto 0; height: fit-content; width: min(600px, calc(100% - 44px)); max-height: calc(100% - 40px); display: flex; flex-direction: column;
+  z-index: 6; color-scheme: light; overflow-wrap: anywhere; background: var(--card); color: var(--card-ink); border-radius: 4px; padding: 22px 26px 14px; font: 15.5px/1.6 var(--book);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.6), inset 14px 0 18px -16px rgba(43, 35, 27, 0.55); }
+#library[hidden] { display: none; }
+#library.waiting { cursor: progress; }
+#library h3 { font: 500 21px/1.25 var(--book); margin: 0 28px 4px 0; }
+#library .shut { position: absolute; top: 8px; right: 12px; background: none; border: 0; color: #7a6a55; font-size: 20px; }
+#library .lead, #library .note { margin: 0 0 12px; font-style: italic; color: #6b5a44; }
+#library .why { margin: 6px 0 0; color: #8a3b1f; } #library .why:empty { display: none; }
+#library nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 1px solid #ddd0b2; font: 13.5px var(--plain); }
+#library nav:empty { display: none; }
+#library nav button, #library form.ask button, #library .take { background: #efe3c8; border: 1px solid #c9b689; border-radius: 999px; padding: 5px 13px; color: var(--card-ink); font: 13.5px var(--plain); }
+#library nav button:disabled { opacity: 0.4; cursor: default; }
+#library nav .put-back { margin-left: auto; }
+#library button:focus-visible, #library input:focus-visible, #library textarea:focus-visible { outline: 2px solid var(--cedar); outline-offset: -1px; }
+#library form.ask { display: flex; gap: 8px; margin: 8px 0 12px; }
+#library form.ask input { flex: 1; min-width: 0; }
+#library .books { list-style: none; margin: 4px 0 0; padding: 0; overflow-y: auto; min-height: 0; }
+#library .books li { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #e6dabd; }
+#library .book { flex: 1; min-width: 0; position: relative; display: block; text-align: left; background: none; border: 0; padding: 9px 8px 9px 24px; font: inherit; color: inherit; }
+#library .book:hover { background: #efe3c8; }
+#library .book b { font-weight: 600; } #library .book i { color: #6b5a44; margin-left: 9px; }
+#library .book q { display: block; quotes: none; color: #5b4c3a; font-size: 14.5px; line-height: 1.45; margin-top: 2px; overflow-wrap: anywhere; }
+#library .spine { position: absolute; left: 6px; top: 7px; bottom: 7px; width: 9px; border-radius: 1px; background: linear-gradient(transparent 22%, #c9a55a 22% 27%, transparent 27% 73%, #c9a55a 73% 78%, transparent 78%), var(--cloth); }
+#library .moss { --cloth: #5d6f4a; } #library .rust { --cloth: #8c4a2f; } #library .slate { --cloth: #4b5b69; } #library .walnut { --cloth: #5b412c; } #library .wine { --cloth: #6b2f3a; }
+#library .page { overflow-y: auto; min-height: 0; margin-top: 14px; padding: 0 8px 4px 2px; }
+#library .page, #library .books, #library form.write { scrollbar-width: thin; scrollbar-color: #c9b689 transparent; } #library .page:focus { outline: none; }
+#library .page header { margin: 0 0 16px; } #library .page .by { margin: 0 0 6px; color: #6b5a44; } #library .page .note { margin: 0; }
+#library .text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 17px; line-height: 1.62; }
+#library .page footer { margin-top: 18px; color: #6b5a44; font-size: 13.5px; } #library .page .from { display: block; overflow-wrap: anywhere; } #library .page a { color: #7a4a1c; }
+#library form.write { display: flex; flex-direction: column; gap: 9px; min-height: 0; overflow-y: auto; }
+#library form.write label { display: grid; gap: 3px; font: 13px var(--plain); color: #6b5a44; } #library form.write small { font-size: 12px; }
+#library input:not([type=file]), #library textarea { width: 100%; font: 16px/1.5 var(--book); color: var(--card-ink); background: #fbf6ea; border: 1px solid #ddd0b2; border-radius: 3px; padding: 6px 9px; }
+#library textarea { min-height: 180px; resize: vertical; }
+@media (max-width: 900px) { #library { right: 8px; left: 8px; width: auto; top: 8px; bottom: 8px; max-height: calc(100% - 16px); padding: 18px 16px 12px; } }
+
 /* ---------- the noticeboard ---------- */
 #board { position: absolute; right: 22px; bottom: 20px; width: min(560px, calc(100% - 44px)); background: #3a2617;
   border: 10px solid #6b4426; border-radius: 6px; box-shadow: 0 18px 60px rgba(0, 0, 0, 0.6), inset 0 0 0 1px #8a5a35;
@@ -349,7 +387,10 @@ body[data-mode="heard"] #view, body[data-mode="heard"] #tags, body[data-mode="he
 /* looking closer at one thing: its name, the keepers' words for it, and where it is from you */
 #near .thing[data-thing] { cursor: pointer; border-bottom: 1px dotted rgba(240, 179, 87, 0.35); }
 #near .thing[data-thing]:hover, #near .thing[data-thing]:focus-visible { color: var(--paper); outline: none; border-bottom-color: var(--lamp); }
-#closer { position: absolute; left: 22px; bottom: 232px; width: min(440px, calc(100% - 44px)); background: rgba(22, 18, 14, 0.94); border: 1px solid var(--rule); border-left: 3px solid var(--lamp); border-radius: 10px; padding: 14px 16px 12px; z-index: 3; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5); }
+/* A long card or a form stays within the stage. Give it the same clearance over Places and the floor buttons as a book. */
+#closer { position: absolute; inset: 8px; margin: auto; width: min(440px, calc(100% - 16px)); height: fit-content; max-height: calc(100% - 16px);
+  overflow: auto; overscroll-behavior: contain; overflow-wrap: anywhere; z-index: 6;
+  background: rgba(22, 18, 14, 0.98); border: 1px solid var(--rule); border-left: 3px solid var(--lamp); border-radius: 10px; padding: 14px 16px 12px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5); }
 #closer h3 { font: 500 18px/1.25 var(--book); margin: 0 24px 6px 0; }
 #closer .detail { margin: 0 0 8px; font: 15px/1.55 var(--book); color: #e2d6c1; }
 #closer .where { margin: 0; color: var(--muted); font-size: 12px; }
@@ -358,12 +399,19 @@ body[data-mode="heard"] #view, body[data-mode="heard"] #tags, body[data-mode="he
 #closer .acts { margin: 0 0 10px; display: flex; gap: 8px; flex-wrap: wrap; }
 /* An act that takes something (the cue desk's choices, the pane's traced shape): its own small form in the closer panel. */
 #closer .act-card { white-space: pre-line; }
-#closer form.act-input fieldset { border: 1px solid rgba(240, 179, 87, 0.4); border-radius: 8px; margin: 0 0 10px; padding: 6px 10px 8px; }
+#closer form.act-input .why { color: #ffc49a; margin: 0 0 10px; }
+#closer form.act-input .why:empty { display: none; }
+#closer form.act-input fieldset { min-width: 0; border: 1px solid rgba(240, 179, 87, 0.4); border-radius: 8px; margin: 0 0 10px; padding: 6px 10px 8px; }
 #closer form.act-input legend { padding: 0 4px; color: var(--paper); }
 #closer form.act-input fieldset label { display: inline-flex; align-items: center; gap: 5px; margin: 4px 14px 2px 0; cursor: pointer; }
 #closer form.act-input .act-text { display: flex; flex-direction: column; gap: 6px; margin: 0 0 10px; }
-#closer form.act-input input[type=text] { font: inherit; padding: 6px 9px; border-radius: 6px; border: 1px solid rgba(240, 179, 87, 0.7); background: rgba(0, 0, 0, 0.25); color: var(--paper); }
+#closer form.act-input textarea { min-height: 96px; resize: vertical; }
+#closer form.act-input input[type=text], #closer form.act-input textarea { min-width: 0; max-width: 100%; font: inherit; padding: 6px 9px; border-radius: 6px; border: 1px solid rgba(240, 179, 87, 0.7); background: rgba(0, 0, 0, 0.25); color: var(--paper); }
 #closer .acts button { background: rgba(240, 179, 87, 0.2); border: 1px solid rgba(240, 179, 87, 0.7); border-radius: 999px; padding: 5px 12px; color: var(--paper); font-size: 13px; }
+@media (max-height: 360px) {
+  #closer form.act-input textarea { min-height: 64px; }
+  #closer form.act-input .acts { margin-bottom: 0; }
+}
 #closer .unknown { margin: 8px 0 0; color: var(--muted); font: italic 12.5px/1.45 var(--book); }
 #closer .shut { position: absolute; top: 8px; right: 10px; background: none; border: 0; color: var(--muted); font-size: 18px; }
 /* the house's air, said ambiently under the clock: the sun's hour, and the wind and fog as the world reads them, or "not known" */

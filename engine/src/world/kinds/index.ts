@@ -35,8 +35,9 @@ import lakeKept from "./lake-kept.ts";     // what the world keeps for the lake,
 import eastField from "./field.ts";
 import wall from "./wall.ts";
 import kept from "./kept.ts";
+import { shelves, slipBox } from "./shelves.ts";
 import windowGlass from "./window-glass.ts";
 import theatre from "./theatre.ts";
 import cabGlass from "./cab-glass.ts";
 
-export default [vehicle, cat, wind, river, lantern, riverCurrent, rosemarySensor, rosemary, yard, openSky, farEye, dome, fog, sky, smoke, lamp, tarp, watch, pencil, register, island, islandBearing, verdemere, upriver, seaStones, paper, seaWay, trailheadSky, lighthouseLog, garden, fire, waterside, seat, lifeHabitats, brookBank, waters, lakeCraft, lake, lakeKept, eastField, noticeboard, wall, kept, theatre, windowGlass, cabGlass];
+export default [vehicle, cat, wind, river, lantern, riverCurrent, rosemarySensor, rosemary, yard, openSky, farEye, dome, fog, sky, smoke, lamp, tarp, watch, pencil, register, island, islandBearing, verdemere, upriver, seaStones, paper, seaWay, trailheadSky, lighthouseLog, garden, fire, waterside, seat, lifeHabitats, brookBank, waters, lakeCraft, lake, lakeKept, eastField, noticeboard, wall, kept, theatre, windowGlass, cabGlass, shelves, slipBox];

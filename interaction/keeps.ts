@@ -3,9 +3,11 @@
  * what is written here; it never puts anything in a keeping place itself. A misspelt piece is refused by name, never dropped, since
  * a silent misspelling is the trap docs/things.md warns of.
  */
-const PIECES = new Set(["how", "shut", "cap", "invitation", "at", "on", "left", "stacked", "example", "shake"]);
+const PIECES = new Set(["how", "shut", "cap", "invitation", "at", "on", "left", "stacked", "example", "shake", "ask"]);
 const EXAMPLE = new Set(["form", "tell", "words", "rests", "made_by", "carried_from", "leads"]);
 const SHAKE = ["empty", "one", "few", "full"];
+/** What a person's page says here in the keeper's own words: its three buttons, and what it asks for when something is left. */
+const ASK = new Set(["leave", "take", "replace", "form", "words"]);
 /** What a maker may say a thing is about, so the hand leads with it; rarest of all, and never asked for. */
 const LEADS = ["words", "made_by", "carried_from"];
 
@@ -28,6 +30,10 @@ export function keepsFaults(id: string, keeps: unknown): string[] {
   if (k.on !== undefined && !said(k.on)) out.push(`${id}: keeps.on is words, or left out`);
   else if (typeof k.on === "string" && /:\s*$/.test(k.on)) out.push(`${id}: keeps.on ends with a colon; leave it off, the house adds one`);   // the keeper's line at the place: "Tied to the lantern post:"
   if (k.left !== undefined && !said(k.left)) out.push(`${id}: keeps.left is words, or left out`);   // the moment a thing is left
+  if (k.ask !== undefined) {
+    if (typeof k.ask !== "object" || k.ask === null || Array.isArray(k.ask)) out.push(`${id}: keeps.ask must be an object`);
+    else for (const [key, v] of Object.entries(k.ask)) if (!ASK.has(key)) out.push(`${id}: keeps.ask.${key} is none of ${[...ASK].join(", ")}`); else if (!said(v)) out.push(`${id}: keeps.ask.${key} is words, or left out`);
+  }
   if (k.example !== undefined) {
     const e = k.example;
     if (typeof e !== "object" || e === null || Array.isArray(e)) out.push(`${id}: keeps.example must be an object`);

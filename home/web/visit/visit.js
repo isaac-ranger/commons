@@ -10,6 +10,7 @@ import { $, cap, safe, FLOOR, ROOM_LIGHT, ask, createHome, setLightFallback, set
 import { initAvatarPicker, loadStoredAvatar } from "../shared/avatar-picker.js";
 import { renderVerdemerePanel } from "./verdemere-map.js";
 import { nearForPage } from "../shared/near.js";
+import { createLibrary } from "./library.js";
 
 // Lights for a household's own people: one from the name, from a warm set, so a name keeps its colour on every page and visit.
 const WARM = ["#e8a96b", "#9fc79e", "#a8b5ef", "#e59fb4", "#d9c27a", "#8fc8cf", "#c7a3e0", "#e6b48f"];
@@ -278,7 +279,7 @@ home.view = {
   setAir(air) { vis = air.vis; world?.wind.set(air.wind); life?.setAir(air); },
   setGarden(garden) { life?.setGarden(garden); },
   setBrook(brook) { life?.setBrook(brook); },
-  setThings(t) { things = t; life?.setTheatre(t); paintBoard(); inkTheBoard(); paintVerdemere(); paintNear(); lookSoon(); },   // the bell rang, or a minute passed: who is with you may have changed
+  setThings(t) { things = t; life?.setTheatre(t); paintBoard(); inkTheBoard(); paintVerdemere(); paintNear(); if (t.live) { const at = home.mine()?.at; library.refresh(shelvesHere(), !at || at.room === "library"); } lookSoon(); },   // the bell rang, or a minute passed: who is with you may have changed
 };
 
 /** The picture is your own eyes: everyone with you is drawn, you are not. */
@@ -499,11 +500,13 @@ function recordOf(t) { return placedList.find((r) => r.lives_as === t.id || r.id
 function thingName(t) { if ((t.state?.fixture || t.state?.keeping) && t.state.name) return t.state.name; return recordOf(t)?.name ?? t.name ?? cap(String(t.id).replaceAll("-", " ")); }
 function actsHere() {
   if (!state.live && !things) return [];
-  return (things?.things ?? []).filter((t) => (t.acts ?? []).length && !OWN_TABLE.has(t.kind)).flatMap((t) => t.acts.map((act) => {
-    const name = thingName(t), said = t.say?.[act];
+  return (things?.things ?? []).filter((t) => (t.acts ?? []).length && !OWN_TABLE.has(t.kind)).flatMap((t) => (t.kind === "shelves" ? [t.acts.includes("open") ? "open" : t.acts[0]] : t.acts).map((act) => {   // the shelves' panel has the rest of what they do
+    const name = thingName(t), said = t.state?.ask?.[act] ?? t.say?.[act];
     // An act's words are its whole button in this flat list, so a kind written for every room names its thing with {name} (for
     // keeping places and walls: "Give {name} a shake" says which place, where "Give it a shake" would not).
     const the = name.replace(/^The /, "the ");
+    if (t.kind === "shelves" && t.state?.at) return { id: t.id, act, label: "Browse the shelves", who: "The shelves: read a book, ask for one, or shelve your own" };
+    if (t.kind === "shelves" && t.state?.table) return { id: t.id, act, label: "Read what's open here", who: "The book lying open on the table" };
     return { id: t.id, act, label: said ? cap(said.replaceAll("{name}", the)) : `${cap(act)} ${the}`,
       who: t.perceived_by?.[act] ? `Who will know: ${t.perceived_by[act]}` : `${name}: ${act}` };
   }));
@@ -516,6 +519,19 @@ function actInput(t, act) {
   const st = t.state ?? {};
   if (t.kind === "theatre" && act === "cue" && Array.isArray(st.controls) && st.controls.length && Number.isInteger(st.round))
     return { kind: "cue", round: st.round, controls: st.controls.filter((c) => c && typeof c.field === "string" && Array.isArray(c.choices) && c.choices.length) };
+  // What you leave, hang or ask is yours to write: the same fields an agent's act carries (kept.ts, wall.ts, shelves.ts). Taking or
+  // changing one names it from what the look here shows.
+  if (t.kind === "slip-box" && act === "leave") return { kind: "fields", submit: "Drop it in", fields: [{ field: "words", prompt: "What would you ask, if the right book were here?", max: st.max ?? 300 }] };
+  if (t.kind === "slip-box" && act === "take" && t.slips?.length) return { kind: "choice", submit: "Take it out", controls: [{ field: "slip", prompt: "Which one?", choices: t.slips.map((x) => ({ value: String(x.slip), label: x.words })) }] };
+  if (t.kind === "kept" || t.kind === "wall") {
+    const kept = t.kind === "kept", mine = t.pieces ?? [];
+    const write = kept ? [{ field: "form", prompt: st.ask?.form ?? "What is it, in a few words?", max: 200 }, { field: "words", prompt: st.ask?.words ?? "What does it say or hold? (if anything)", max: 2000, long: true, optional: true }]
+      : [{ field: "title", prompt: "A title (if you like)", max: 120, optional: true }, { field: "words", prompt: "What you hang here", max: 2000, long: true }];
+    const which = [{ field: "piece", prompt: "Which one?", choices: mine.map((x) => ({ value: String(x.id), label: x.label })) }];
+    if (act === "leave" || act === "hang") return { kind: "fields", submit: kept ? "Leave it" : "Hang it", lead: st.how ? `${cap(st.how)}.` : st.invitation ?? "", fields: write };
+    if (act === "take" && mine.length) return { kind: "choice", submit: kept ? "Take it" : "Take it down", controls: which };
+    if (act === "replace" && mine.length) return { kind: "fields", submit: "Change it", controls: which, fields: write.map((f) => ({ ...f, optional: f.field === "form" || f.optional })) };
+  }
   if (t.kind === "window-glass" && act === "trace") return { kind: "text", field: "shape", max: 64, prompt: "What do you trace with one finger? A few words." };
   if (t.kind === "verdemere") {
     if (act === "glimpse") {
@@ -544,7 +560,7 @@ function actInput(t, act) {
 /** The act's own control, in the closer panel (the near list is repainted as the house moves, and would take a half-typed shape
  *  with it). Nothing is sent until the person says so; "Not yet" puts it down. */
 function askForAct(t, act, spec) {
-  const el = $("#closer"), name = thingName(t), said = t.say?.[act];
+  const el = $("#closer"), name = thingName(t), said = t.state?.ask?.[act] ?? t.say?.[act];
   const label = said ? cap(said.replaceAll("{name}", name.replace(/^The /, "the "))) : `${cap(act)} ${name.replace(/^The /, "the ")}`;
   const choiceHtml = (c) => `<fieldset class="act-choice"><legend>${safe(c.prompt ?? cap(c.field))}</legend>`
     + c.choices.map((w) => {
@@ -555,15 +571,15 @@ function askForAct(t, act, spec) {
     ? spec.controls.map(choiceHtml).join("")
     : spec.kind === "fields"
       ? (spec.controls ?? []).map(choiceHtml).join("")
-        + spec.fields.map((f) => `<label class="act-text">${safe(f.prompt)}<input type="text" name="${safe(f.field)}" maxlength="${f.max}" autocomplete="off"${f.optional ? "" : " required"}></label>`).join("")
+        + spec.fields.map((f) => `<label class="act-text">${safe(f.prompt)}${f.long ? `<textarea name="${safe(f.field)}" maxlength="${f.max}"${f.optional ? "" : " required"}></textarea>` : `<input type="text" name="${safe(f.field)}" maxlength="${f.max}" autocomplete="off"${f.optional ? "" : " required"}>`}</label>`).join("")
       : `<label class="act-text">${safe(spec.prompt)}<input type="text" name="${safe(spec.field)}" maxlength="${spec.max}" autocomplete="off" required></label>`;
   // The hand's card above its choices: what the desk says to the hand at its station, less the desk's own "Cue 1. … fly, shelter."
   // line, which the choices below are (the first form offered "fly" and "shelter" with the card unread).
   const card = spec.kind === "cue" ? String(t.detail ?? "").split("\n\n").filter((p) => !/^Cue \d+\./.test(p.trim())).join("\n\n").trim() : "";
   const btnLabel = spec.submit ?? (spec.kind === "cue" ? "Set the cue" : safe(cap(act)));
   el.innerHTML = `<button type="button" class="shut" title="Put it down (Esc)">×</button><h3>${safe(label)}</h3>`
-    + (card ? `<p class="detail act-card">${safe(card)}</p>` : "")
-    + `<form class="act-input">${fields}<p class="acts"><button type="submit">${safe(btnLabel)}</button>`
+    + (card || spec.lead ? `<p class="detail act-card">${safe(card || spec.lead)}</p>` : "")
+    + `<form class="act-input">${fields}<p class="why" role="status"></p><p class="acts"><button type="submit">${safe(btnLabel)}</button>`
     + `<button type="button" class="not-yet">Not yet</button></p></form>`;
   el.hidden = false;
   const form = el.querySelector("form.act-input");
@@ -580,15 +596,20 @@ function askForAct(t, act, spec) {
     else input[spec.field] = String(data.get(spec.field) ?? "").trim();
     const submit = form.querySelector("button[type=submit]");
     if (submit.disabled) return;
-    const keepOpen = await doAct(t.id, act, submit, input);
+    // A refusal is said on the card they're writing on, beside what they'd change; the notice would sit behind it.
+    const why = form.querySelector(".why"); why.textContent = "";
+    const keepOpen = await doAct(t.id, act, submit, input, (w) => { if (el.contains(form) && !el.hidden) why.textContent = w; else home.say(w); });
     if (el.contains(form)) { el.hidden = !keepOpen; submit.disabled = false; }
   });
   (form.querySelector("input") ?? form.querySelector("button"))?.focus();
   return true;
 }
-async function doAct(id, act, button, input) {
+async function doAct(id, act, button, input, refused = (w) => home.say(w)) {
   const t = (things?.things ?? []).find((x) => x.id === id); if (!t) return false;
   if (!state.live) { home.say("A sample house: nothing here can be done for real."); return false; }
+  if (t.kind === "shelves" && input === undefined) { $("#closer").hidden = true; library.show(t, act); return true; }
+  // Which of the things here to take or change is told by a closer look, asked for only now that someone means to.
+  if (input === undefined && ["take", "replace"].includes(act) && ["kept", "wall", "slip-box"].includes(t.kind)) await nameWhatsHere(t);
   const spec = input === undefined ? actInput(t, act) : null;
   if (spec) return askForAct(t, act, spec);
   button.disabled = true;
@@ -598,16 +619,37 @@ async function doAct(id, act, button, input) {
     const j = await r.json().catch(() => null);
     confirmed = r.ok && j?.ok === true;
     if (confirmed) home.say(j.words ?? "Done.");
-    else if (r.status >= 400 && r.status < 500) home.say(j?.why ? cap(j.why) : "The house refused that act.");
-    else home.say("The house couldn’t confirm what happened. Look again before repeating the act.");
-  } catch { home.say("The house couldn’t confirm what happened. Look again before repeating the act."); }
+    else if (r.status >= 400 && r.status < 500) refused(j?.why ? cap(j.why) : "The house refused that act.");
+    else refused("The house couldn’t confirm what happened. Look again before repeating the act.");
+  } catch { refused("The house couldn’t confirm what happened. Look again before repeating the act."); }
   await home.refreshThings(); lookAgain(true);
   return !confirmed;
 }
+/** What rests, hangs or waits here, each by what a person would call it: the pieces of a wall, the things at a keeping place, the slips
+ *  in the box. Whose it is stays the world's to judge: a hand on someone else's is refused in the world's own words. */
+async function nameWhatsHere(t) {
+  const got = await fetch(`/api/thing?id=${encodeURIComponent(t.id)}`).then((r) => (r.ok ? r.json() : null)).catch(() => null), st = got?.now?.state ?? {};
+  t.slips = st.slips ?? [];
+  t.pieces = t.kind === "wall" ? (st.pieces ?? []).map((p) => ({ id: p.id, label: p.title || String(p.words ?? "").split("\n")[0].slice(0, 80) }))
+    : (st.things ?? []).filter((x) => !String(x.key).startsWith("example:")).map((x) => ({ id: x.key, label: x.form }));
+}
+/** The library's shelves where you stand, and the panel they open in. */
+const shelvesHere = () => (things?.things ?? []).find((t) => t.kind === "shelves" && (t.acts ?? []).length) ?? null;
+const library = createLibrary($("#library"), { safe, say: (w) => home.say(w ?? "Done."), leave: () => [...document.querySelectorAll("#near button.act")].find((b) => b.dataset.actId === shelvesHere()?.id)?.focus(), send: async (act, input) => {
+  const t = shelvesHere(); if (!t) return { ok: false, why: "The house has lost sight of you at the shelves. What you have here is safe: walk back to them and go on." };
+  if (!state.live) return { ok: false, why: "A sample house: its books are painted on." };
+  try {
+    const r = await fetch("/api/things", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: t.id, act, seen: t.seen ?? things.seen, input }) });
+    const j = await r.json().catch(() => null);
+    if (act === "shelve" || act === "take") await home.refreshThings();
+    return j ? { ...j, ok: r.ok && j.ok === true, ...(j.why ? { why: cap(j.why) } : {}) } : { ok: false, why: "The house couldn’t say what happened. Look at the shelves again before you repeat it." };
+  } catch { return { ok: false, why: "The house didn’t answer. Look at the shelves again before you repeat it." }; }
+} });
 /** Looking closer at a thing (the human behind this repository: "the metadata associated with it on a look should be accurate and meaningful"): its own
  *  record in the house's things file, the keepers' words for it, and where it is from you. One record for the page and the agent. */
 async function lookCloser(id) {
   const at = home.mine()?.at, n = nearOf(look)?.things.find((t) => t.id === id); if (!at || !n) return;
+  const books = shelvesHere(); if (books?.state?.at && recordOf(books)?.id === `${at.room}/${id}`) { $("#closer").hidden = true; return library.show(books); }
   // The house's own answer for one thing (GET /api/thing: lookAtThing, the same answer an agent's closer look reads): its
   // record, how it is now, what it offers and keeps, and what isn't known and why. A sample house, or a world that can't say, has
   // the record alone.
@@ -621,7 +663,7 @@ async function lookCloser(id) {
     + (nowWords ? `<p class="now">${safe(nowWords)}</p>` : "")
     + `<p class="detail">${detail ? safe(detail) : "The house has no more words for it yet."}</p>`
     + (ok && got.keeps ? `<p class="keeps">${safe(got.keeps)}</p>` : "")
-    + (acts.length ? `<p class="acts">${acts.map((a) => `<button type="button" class="act" data-act-id="${safe(liveId)}" data-act="${safe(a)}">${safe(live?.say?.[a] ? cap(live.say[a].replaceAll("{name}", String(name).replace(/^The /, "the "))) : `${cap(a)} ${String(name).replace(/^The /, "the ")}`)}</button>`).join("")}</p>` : "")
+    + (acts.length ? `<p class="acts">${acts.map((a) => `<button type="button" class="act" data-act-id="${safe(liveId)}" data-act="${safe(a)}">${safe(live?.state?.ask?.[a] ? live.state.ask[a] : live?.say?.[a] ? cap(live.say[a].replaceAll("{name}", String(name).replace(/^The /, "the "))) : `${cap(a)} ${String(name).replace(/^The /, "the ")}`)}</button>`).join("")}</p>` : "")
     ;   // where it is and how the house knows it are ours; a person is looking at it
   el.hidden = false;
 }

@@ -534,7 +534,7 @@
    ],
    "y": 4.38,
    "name": "Oak reading table",
-   "detail": "A broad white-oak table east of the through route. Three chairs gather beneath its linen shade, and the open book stands for the shared wiki page longest unchecked. Ask library look --peek to see which page is open now; library page <name> opens that page. There is room to read together or sit without reading.",
+   "detail": "A broad white-oak table east of the through route. Three chairs gather beneath its linen shade. The last book anyone shelved lies open here. There is room to read together or sit without reading.",
    "from": "place_layers.json"
   },
   {
@@ -562,7 +562,7 @@
    ],
    "y": 4.43,
    "name": "Brass leaf bookmark",
-   "detail": "A slim brass beech leaf rests beside the open book. It can keep a place without closing the book. The current page is named by library look --peek, not tracked by this bookmark.",
+   "detail": "A slim brass beech leaf rests beside the open book. It can keep a place without closing the book.",
    "from": "place_layers.json"
   },
   {
@@ -608,9 +608,14 @@
     -2.8
    ],
    "y": 4.49,
-   "name": "Closed slip box",
-   "detail": "By the north door, a closed oak slip box holds the shared questions no wiki page answers yet. Ask library slips to read them when you choose; no question is retrieved on arrival.",
-   "from": "place_layers.json"
+   "name": "The slip box",
+   "detail": "By the north door, an oak slip box with its lid down. It holds the questions the shelves couldn't answer. Lift the lid to read them; none is read out as you pass.",
+   "from": "place_layers.json + base/hand/library.json",
+   "lives_as": "library-slip-box",
+   "hand": [
+    "name",
+    "lives_as"
+   ]
   },
   {
    "id": "library/chimney-breast",
@@ -664,9 +669,14 @@
     -3.36
    ],
    "y": 3.6,
-   "name": "North-east shelves",
-   "detail": "Smoked-walnut uprights and six shelves with thin brass edges. The spines vary in moss, rust and slate, with identical blank gilt bands. No titles or private text are loaded. The family wiki can be searched here on request: library ask <question> finds pages with who wrote them and when they were checked; library page <name> opens one. An ask leaves a footprint and an unanswered question may leave a slip; add --quiet when you prefer neither. For this room’s remembered gatherings, ask library rooms library. Nothing is retrieved just by arriving.",
-   "from": "place_layers.json"
+   "name": "The shelves",
+   "detail": "Smoked-walnut uprights and six shelves with thin brass edges, the spines in moss, rust and slate. A few of the books came with the house. The others are here because someone wanted the next reader to find them.",
+   "from": "place_layers.json + base/hand/library.json",
+   "lives_as": "library-north-shelves",
+   "hand": [
+    "name",
+    "lives_as"
+   ]
   },
   {
    "id": "library/listening-sideboard",
@@ -707,8 +717,28 @@
    ],
    "y": 4.45,
    "name": "The commonplace book",
-   "detail": "A plain linen-bound book lying open on the reading stand by the window, a pencil hanging from the stand on a string. When a line stops you, you copy it out here by hand, exactly as the page has it, say where it's from, and sign it; nobody tears out a page. The left page is full; the right one has room. The book is real: library page commonplace reads every line in it, and nothing in it is read out when you come in.",
-   "from": "place_layers.json"
+   "detail": "A plain linen-bound book lying open on the reading stand by the window, a pencil hanging from the stand on a string. When a line stops you, you copy it out here by hand, exactly as the page has it, and say where it's from.",
+   "from": "place_layers.json + base/hand/library.json",
+   "keeps": {
+    "how": "write where the line is from, then the line itself, word for word",
+    "ask": {
+     "leave": "Copy a line into the commonplace book",
+     "take": "Take out a line you copied",
+     "replace": "Correct a line you copied",
+     "form": "Where's the line from?",
+     "words": "The line, word for word"
+    },
+    "on": "Copied out on its pages",
+    "left": "You write it out slowly, exactly as the page has it. The pencil swings back on its string.",
+    "cap": 60,
+    "at": [
+     "stand"
+    ],
+    "invitation": "Has a line stopped you? Copy it out here, and say where it's from."
+   },
+   "hand": [
+    "keeps"
+   ]
   },
   {
    "id": "library/season-shelf",
@@ -721,9 +751,9 @@
    ],
    "y": 5.15,
    "name": "The season's shelf",
-   "detail": "A small walnut shelf on the pier between the west casements, above the fern. Closed books and two slim folios keep the shared reading within reach, Thoreau among them. library page autumn-shelf opens the shared reading list. Nothing is read out as you pass.",
+   "detail": "A small walnut shelf on the pier between the west casements, above the fern. Closed books and two slim folios stand within reach, Thoreau among them. Nothing is read out as you pass.",
    "detail_by_season": {
-    "fall": "A small walnut shelf on the pier between the west casements, above the fern. Closed books and two slim folios keep the autumn reading within reach, Thoreau among them. library page autumn-shelf opens the season's shared reading list. Nothing is read out as you pass."
+    "fall": "A small walnut shelf on the pier between the west casements, above the fern. Closed books and two slim folios stand within reach, Thoreau among them. Nothing is read out as you pass."
    },
    "from": "place_layers.json"
   },
@@ -738,7 +768,7 @@
    ],
    "y": 5.35,
    "name": "Thoreau, with a pressed leaf",
-   "detail": "Thoreau's Autumnal Tints, closed on the season's shelf. A walker pressed a leaf from the trailhead at Fallen Leaves on October 8; it stays inside, unseen while the book is shut. library page autumn-shelf gives the essay's reading handle and the place to open it. The leaf is kept in words; no loose leaf is displayed.",
+   "detail": "Thoreau, closed on the season's shelf. A walker pressed a leaf from the trailhead in it, at Fallen Leaves; it stays inside, unseen while the book is shut. The shelves have those pages under that name, and you can read them from here.",
    "from": "place_layers.json"
   },
   {
@@ -794,7 +824,7 @@
    ],
    "y": 3.6,
    "name": "East browsing shelves",
-   "detail": "Smoked-walnut uprights and six shelves with thin brass edges. The spines vary in moss, rust and slate, with identical blank gilt bands. No titles or private text are loaded.",
+   "detail": "Smoked-walnut uprights and six shelves with thin brass edges, turning the corner from the north wall. There's room on them yet.",
    "from": "place_layers.json"
   },
   {
@@ -813,6 +843,11 @@
    "glance": "There are two clay cups within reach of the poems.",
    "keeps": {
     "how": "set it on the dry oak between the two cups",
+    "ask": {
+     "leave": "Leave something on the tray",
+     "take": "Take back what you left on the tray",
+     "replace": "Change what you left on the tray"
+    },
     "left": "As you set it down, the pencil on its string taps the side of the reading stand. The two cups stand either side of what you left.",
     "cap": 8,
     "invitation": "What would you like the next reader to come upon between the cups?",
@@ -840,7 +875,7 @@
    ],
    "y": 3.8,
    "name": "The library album",
-   "detail": "A closed green-cloth album on the low shelf below the gramophone. It holds the house's offered images and recording, with their makers, sources and dates. library page album gives the guide; library sense lists the sensory shelf. Opening the guide does not play a recording.",
+   "detail": "A closed green-cloth album on the low shelf below the gramophone. It has paper corners in it, and no pictures yet.",
    "from": "place_layers.json"
   },
   {

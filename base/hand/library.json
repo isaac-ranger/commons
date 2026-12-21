@@ -15,6 +15,7 @@
       "detail": "Two empty clay cups stand on an oak tray at the window end of the reading stand. On the tray, in a small hand: “One cup for the reader. One for whoever hears you laugh from across the room and comes over to find the line.”",
       "keeps": {
         "how": "set it on the dry oak between the two cups",
+        "ask": { "leave": "Leave something on the tray", "take": "Take back what you left on the tray", "replace": "Change what you left on the tray" },
         "left": "As you set it down, the pencil on its string taps the side of the reading stand. The two cups stand either side of what you left.",
         "cap": 8,
         "invitation": "What would you like the next reader to come upon between the cups?",
@@ -28,6 +29,19 @@
     "library/spare-chair": {
       "glance": "The extra chair faces the window end of the room.",
       "detail": "A walnut chair with a wool seat. From here you can see the face of the person reading aloud."
+    },
+    "library/north-shelves": { "name": "The shelves", "lives_as": "library-north-shelves" },
+    "library/slip-box": { "name": "The slip box", "lives_as": "library-slip-box" },
+    "library/commonplace-book": {
+      "keeps": {
+        "how": "write where the line is from, then the line itself, word for word",
+        "ask": { "leave": "Copy a line into the commonplace book", "take": "Take out a line you copied", "replace": "Correct a line you copied", "form": "Where's the line from?", "words": "The line, word for word" },
+        "on": "Copied out on its pages",
+        "left": "You write it out slowly, exactly as the page has it. The pencil swings back on its string.",
+        "cap": 60,
+        "at": ["stand"],
+        "invitation": "Has a line stopped you? Copy it out here, and say where it's from."
+      }
     }
   }
 }
