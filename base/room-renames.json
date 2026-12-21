@@ -1,0 +1,4 @@
+{
+  "about": "Rooms and places the base has renamed, old id to new, read by interaction/room-renames.ts (houseRenames) and nothing else. A key without '/' is a room (all its places move with it); a key with '/' is one place, written in its room's id as it was when the line was added. Append-only: a line is never edited or taken out, and a name once given is never given to something else; a line whose old id is a live room or place in the base's walks is left out and said. A household's own renames (rooms it named before the base had its names) live in its own room-renames.json beside its house file, laid over this one; a world opened on it moves its own records to the newest ids once, at open (engine/src/world/renames-at-open.ts), and a household's own files are read through the map and never rewritten. The base has renamed nothing yet.",
+  "renames": {}
+}

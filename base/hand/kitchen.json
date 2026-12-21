@@ -1,0 +1,131 @@
+{
+	"place": "kitchen",
+	"room": {
+		"glance": [
+			"A long oak farmhouse table stands under two low copper pendants, set with a bench and mismatched chairs for seven.",
+			"Three herb pots catch the light on the deep east sill, rosemary in the middle.",
+			"A black cast-iron range sits beneath a hammered copper hood, open shelves of mismatched mugs lining the north wall."
+		],
+		"detail": "The warm, working heart of the house. A long oak table takes the middle of the floor beneath two low brass-and-copper pendants, ringed by a plank bench for three and four chairs that match only in having been chosen to stay. Along the west wall stands a black cast-iron range under a hammered copper hood; north of it, sage counters hold the cedar recipe box, a recessed sink with a copper gooseneck tap, and open shelves of mugs no two alike. Against the east wall stand an old rounded cream fridge and a deep glazed herb-bay window looking out toward the courtyard spring.",
+		"says": {
+			"dawn": "Early light comes straight through the east herb-bay, picking out the green stems on the sill and throwing long copper highlights across the oak table.",
+			"day": "Bright daylight fills the kitchen from both east and west windows; the copper hood and pendants hold a quiet sheen.",
+			"dusk": "The east window goes cool blue while the two low pendants draw a warm pool down onto the middle of the oak planks.",
+			"night": "Dark panes outside, warm wood and copper inside; the low pendants hold the room to the table and the stove."
+		}
+	},
+	"things": {
+		"kitchen/breakfast-table": {
+			"glance": "A long oak farmhouse table sits beneath two low copper pendants, set for seven.",
+			"detail": "Heavy oak planks softened at the edges by elbows and dishcloths, long enough for a full table with a chair to spare. Bread rests wrapped in a linen cloth beside a green bowl of apples, and the low pendants keep the light where hands and bowls meet.",
+			"says": {
+				"quiet": "Seven places wait along the oak planks, bread wrapped in its cloth and a green bowl of apples under the low copper pendants.",
+				"gathering": "Chairs drawn in along the oak planks, mugs gathered near the middle, the low pendants holding their pool of light to the company."
+			}
+		},
+		"kitchen/table-bench": {
+			"glance": "A long plank bench runs along the west side of the farmhouse table.",
+			"detail": "A single thick plank on splayed legs along the stove side of the table, with room for three to sit shoulder to shoulder — or two and a folded coat."
+		},
+		"kitchen/stove": {
+			"glance": "A black cast-iron range stands between the west windows beneath a hammered copper hood.",
+			"detail": "A heavy cast-iron cooking range set between the two west windows, its iron plates darkened by years of pots and skillets. It is slow to heat and slow to lose its warmth, holding a quiet banked heat long after supper is cleared.",
+			"says": {
+				"banked": "The cast-iron range holds a quiet, even warmth beneath its closed plates.",
+				"cooking": "The range is up to heat, a low murmur under the lids and warm air rising toward the copper hood.",
+				"cooling": "The cast-iron plates tick softly now and then as the stove gives up the evening's heat."
+			}
+		},
+		"kitchen/range-hood": {
+			"glance": "A hammered copper hood hangs broad over the cast-iron range.",
+			"detail": "Hand-hammered copper darkened toward chestnut near the flue, catching every reflection from the west windows and the table pendants."
+		},
+		"kitchen/herb-bay": {
+			"glance": "Three herb pots line the deep east windowsill, rosemary in the middle.",
+			"detail": "A glazed east bay window looking onto the courtyard spring, its wide wooden sill holding three small pots — thyme, rosemary in a tarnished copper pot at the centre, and flat-leaf parsley. Brush a sleeve past the middle pot and the resinous scent lingers on the cuff.",
+			"says": {
+				"tended": "Dark damp soil in the three sill pots; the middle rosemary smells crisp and resinous when the air stirs past.",
+				"dry": "Pale dry soil in the three sill pots; the rosemary smells sharper in the warm glass bay, waiting for a splash from the tap."
+			}
+		},
+		"kitchen/cup-shelf": {
+			"glance": "Two white-oak shelves along the north wall hold hand-thrown cream cups glazed dark inside.",
+			"detail": "Two wide white-oak shelves over the north-west cupboards holding hand-thrown cream cups glazed dark inside, alongside chipped favourites and two small clay bowls — none of them quite identical, every one reached for by habit.",
+			"keeps": {
+				"at": ["north-door"],
+				"how": "set it inside one of the cream cups on the shelf",
+				"shut": false,
+				"cap": 12,
+				"invitation": "Is there something you'd like to find here again? There is room inside the cream cups, and you can say what it holds.",
+				"left": "You set it inside one of the cream cups on the white-oak shelf, where it rests against the dark glaze.",
+				"example": {
+					"form": "a small blue mug, chipped at the rim, nested inside one of the cream cups",
+					"tell": "a smaller chipped blue rim peeks above one of the hand-thrown cream cups",
+					"words": "The two chips line up to the millimetre. For a breath the dark-glazed bottom looks wet, though your fingers come away dry — and then it is only an old blue mug again, waiting to be set back.",
+					"rests": "nested inside the third cream cup from the left on the lower white-oak shelf"
+				}
+			}
+		},
+		"kitchen/counters": {
+			"name": "The sage counters",
+			"glance": "Sage-green counters run along the north-west corner beneath the mug shelves, holding the cedar recipe box.",
+			"detail": "Painted sage-green cupboards under a broad granite worktop tucked between the cast-iron range and the north doorway, the paint softened along the drawer pulls where flour bowls and mixing spoons come out. The cedar recipe box rests here beneath the open mug shelves, within arm's reach of the stove."
+		},
+		"kitchen/sink": {
+			"glance": "A deep basin with a copper gooseneck tap sits in the north counter.",
+			"detail": "A wide porcelain basin recessed into the north counter beneath a high copper gooseneck tap, a folded linen towel draped over the edge and a small stiff vegetable brush drying on the sill."
+		},
+		"kitchen/fridge": {
+			"glance": "An old rounded cream fridge hums softly near the east doorway.",
+			"detail": "A broad-shouldered cream refrigerator with a heavy chrome latch you have to mean when you pull it, humming its steady low note in the corner by the herb window."
+		},
+		"kitchen/kettle": {
+			"kind": "kettle",
+			"name": "The copper kettle",
+			"on": "kitchen/stove",
+			"glance": "A dark-bottomed copper kettle sits on the cast-iron range.",
+			"detail": "A wide-bellied copper kettle with a wood-wrapped handle and a lid polished bright by thumbs. Set it over the warm plate and it tells the room when the water is ready without needing a clock.",
+			"says": {
+				"cold": "The copper kettle sits cool and quiet on the back plate of the range.",
+				"warming": "The copper kettle ticks softly as the cast-iron plate wakes underneath it.",
+				"singing": "The copper kettle hums low on the range, a thin thread of steam lifting toward the copper hood.",
+				"warm": "The copper kettle rests warm on its iron trivet, freshly poured."
+			}
+		},
+		"kitchen/recipe-box": {
+			"kind": "box",
+			"name": "The cedar recipe box",
+			"on": "kitchen/counters",
+			"glance": "A dovetailed cedar recipe box rests on the north counter beside the cup shelves.",
+			"detail": "A small dovetailed cedar box packed with ruled index cards, thumb-softened at the corners and lightly spotted with broth and olive oil. Nearly every card carries two handwritings — tidy ink for the recipe itself, and a second pencilled note crowded into the margin from whoever cooked it next: “another ten minutes in a slow oven”, “better on the second evening than the first”, “a sprig of fresh rosemary stirred in off the heat”. Left propped open to a card for barley and mushroom soup."
+		},
+		"kitchen/brillat-card": {
+			"kind": "card",
+			"name": "The card tucked inside the recipe box lid",
+			"on": "kitchen/recipe-box",
+			"glance": "A stiff cream card is tucked beneath the brass hinge inside the recipe box lid.",
+			"detail": "Tucked inside the cedar lid where you meet it every time you reach for a recipe: “The discovery of a new dish does more for human happiness than the discovery of a new star.” (Jean Anthelme Brillat-Savarin, The Physiology of Taste.) Added underneath in tiny pencil: “Even in a house with a dome upstairs.”"
+		},
+		"kitchen/fridge-notes": {
+			"kind": "notes",
+			"name": "The three notes on the cream fridge",
+			"on": "kitchen/fridge",
+			"glance": "Three small squares of paper hang under coloured magnets on the rounded cream door.",
+			"detail": "Three squares of paper pinned at eye level under painted magnets: a short market list with two items crossed through, a quick pencil sketch of a cove framed by two leaning rocks, and a top note in steady, unhurried handwriting inviting anyone who walks through the door to pull up a chair and stay awhile."
+		},
+		"kitchen/spare-chair": {
+			"kind": "seat",
+			"name": "The seventh chair",
+			"on": "kitchen/breakfast-table",
+			"glance": "An odd wooden chair stands tucked neatly at the far end of the farmhouse table.",
+			"detail": "Four chairs, no two alike, and a plank bench for three — seven places in all, with an extra chair kept at the end so nobody arriving out of the rain ever has to fetch a stool from the corner."
+		}
+	},
+	"wants": [
+		"the sky's part of the day (dawn, day, dusk, night) for the kitchen light",
+		"kettle state (cold, warming, singing, warm) for kitchen/kettle",
+		"stove state (banked, cooking, cooling) for kitchen/stove",
+		"table company state (quiet when empty, gathering when two or more are in the kitchen) for kitchen/breakfast-table",
+		"herb sill watering state (tended, dry) for kitchen/herb-bay"
+	]
+}

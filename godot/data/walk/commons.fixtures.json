@@ -1,0 +1,103 @@
+{
+	"built_without": [],
+	"fixtures": [
+		{
+			"detail": "Three floors up, cedar beams cross the ceiling into nine coffers, each a walnut panel in a brass moulding. The middle one opens as an octagon onto a light-well under the roof lantern, and its light falls straight down the middle of the room.",
+			"id": "oculus",
+			"name": "The coffered ceiling and the oculus"
+		},
+		{
+			"detail": "A great wrought-iron and brass ring of candles, hung on chains in the middle of the air above the floor, its candles lit. Its light reaches every gallery, and a second, lower warmth at head height lights faces in the gathering.",
+			"id": "candle-ring",
+			"name": "The candle ring"
+		},
+		{
+			"detail": "The open centre of the Commons, under the candle ring and the oculus, left clear for gathering. Nothing marks it but the rug. A voice spoken here rises through the atrium and reaches every room in the house a moment later, softly, through its doorway. Anywhere else in the house, a voice stays in its room.",
+			"id": "speaking-place",
+			"name": "The middle of the floor"
+		},
+		{
+			"detail": "A cedar gallery round all four walls on the second floor, where that floor's halls open into the atrium. A rail to lean on, balusters close-set, lanterns along it. From the rail you look down on the middle of the floor, the rug and whoever's gathered there.",
+			"id": "gallery-1",
+			"name": "The second-floor gallery"
+		},
+		{
+			"detail": "A cedar gallery round all four walls on the top floor, where that floor's halls open into the atrium. A rail to lean on, balusters close-set, lanterns along it. From the rail you look down on the middle of the floor, the rug and whoever's gathered there.",
+			"id": "gallery-2",
+			"name": "The top-floor gallery"
+		},
+		{
+			"detail": "An oak roundel inlaid in brass: a point, three rings spreading from it, and a small door for every room at its edge. It says how the Commons behaves: a voice spoken here reaches every room in the house; every other room keeps its own sound.",
+			"id": "voice-roundel",
+			"name": "The carved roundel over the south arch"
+		},
+		{
+			"detail": "Cork in a cedar frame on the east wall, between the two windows. Nine cards fit inside the frame, each held by its own pin.",
+			"id": "noticeboard",
+			"name": "The household noticeboard"
+		},
+		{
+			"detail": "A small walnut-and-brass branching lantern rests on a pegged west-wall ledge just inside the Commons entrance. Its amber light is steady; two brass leaf pairs echo its form in the backing board.",
+			"id": "branchlight",
+			"name": "Branchlight"
+		},
+		{
+			"detail": "Two dark green panelled doors, both standing open and swung back against the entry bay's walls. Nothing here is locked.",
+			"id": "front-doors",
+			"name": "The front doors",
+			"seasons": {
+				"fall": "Two dark green panelled doors, both standing open and swung back against the entry bay's walls. The right-hand one, as you come in, carries an autumn wreath. Nothing here is locked."
+			}
+		},
+		{
+			"detail": "A half-round of glass over the front door, glowing amber between five radiating glazing bars, inside a round stone arch with a keystone. Lit from within, so the door shows from the path.",
+			"id": "fanlight",
+			"name": "The fanlight"
+		},
+		{
+			"detail": "Two brass carriage lamps on brackets either side of the door, lit, throwing warm light across the porch.",
+			"id": "carriage-lamps",
+			"name": "The carriage lamps"
+		},
+		{
+			"detail": "A cobbled porch a step up from the path, under its own slate gable and a cedar ceiling, oak posts on stone bases at its corners. The path runs back from the step to the front footbridge. Ahead, the front doors stand open.",
+			"id": "porch",
+			"name": "The porch"
+		},
+		{
+			"detail": "A big glass jar of tea on a wooden tray by the right-hand front post, lid on, the tea gone the colour of the cedar overhead. Two slices of lemon have sunk to the bottom. Beside it two glasses stand upside down. The low sun only reaches under this gable in the long evenings, and the jar is set where it lands.",
+			"id": "porch-sun-tea",
+			"name": "The sun tea",
+			"only_in": [
+				"summer"
+			]
+		},
+		{
+			"detail": "Daffodils in two clay pots, one either side of the way in. The right-hand pot, as you face the door, is nearly all open, yellow trumpets turned every way. The left-hand pot has two flowers out and the rest still in bud, green and shut. A wooden label is pushed into its soil, the pencil on it faded past reading.",
+			"id": "porch-daffodils",
+			"name": "The daffodils",
+			"only_in": [
+				"spring"
+			]
+		},
+		{
+			"detail": "A low stack of split wood between the right-hand porch posts. Loose kindling lies by the chopping block, where the cut end shows pale against the cobbles.",
+			"id": "porch-firewood",
+			"name": "The firewood stack",
+			"only_in": [
+				"late-fall",
+				"winter"
+			]
+		},
+		{
+			"detail": "Two carved pumpkins on the porch, one either side of the way in, the bigger one on the right as you face the door. Lit from inside, grinning at the path.",
+			"id": "jack-o-lanterns",
+			"name": "The jack-o'-lanterns",
+			"only_in": [
+				"fall"
+			]
+		}
+	],
+	"room": "commons",
+	"source": "RoomCraft.describe via physical_room()"
+}

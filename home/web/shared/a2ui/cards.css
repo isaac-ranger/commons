@@ -1,0 +1,24 @@
+@import url("./compare.css");
+/* Cards in the Commons page copy, after the board's look */
+.a2-host { margin: 6px 0 2px; max-width: 620px; }
+.a2-host[data-state="none"] { color: var(--muted, #888); font-size: 12px; }
+.a2-card { background: var(--card-bg, #fffaf2); border: 1px solid #d8c9b0; border-radius: 10px; padding: 12px 14px; box-shadow: 0 1px 2px #0001; color: #2b241c; }
+.a2-column { display: flex; flex-direction: column; gap: 6px; }
+.a2-row { display: flex; flex-direction: row; gap: 8px; flex-wrap: wrap; align-items: baseline; }
+.a2-text.a2-caption { font-size: 12.5px; color: #7a6a55; }
+.a2-divider { border-top: 1px solid #e3d6c0; margin: 4px 0; }
+.a2-button { font: inherit; font-size: 13px; border: 1px solid #b9a688; background: #fff; border-radius: 8px; padding: 5px 10px; cursor: pointer; text-align: left; color: #2b241c; }
+.a2-button.a2-primary { background: #8c3b2e; color: #fff; border-color: #8c3b2e; }
+.a2-button.a2-borderless { border-color: transparent; background: transparent; text-decoration: underline; padding: 2px 4px; }
+.a2-image img { max-width: 100%; max-height: 420px; border-radius: 6px; display: block; }
+.a2-unknown, .a2-missing { color: #a33; font-size: 12px; }
+.a2-text.a2-h1, .a2-text.a2-h2, .a2-text.a2-h3 { font-weight: 650; font-size: 15.5px; }
+.a2-text.a2-h4, .a2-text.a2-h5, .a2-text.a2-h6 { font-weight: 650; }
+.a2-surface.a2-free { border: 2px dashed #b9a688; border-radius: 12px; padding: 6px; }
+.a2-note { font-size: 12px; color: #7a6a55; margin-top: 4px; }
+.a2-good { color: #2e6b3a; } .a2-bad { color: #8c3b2e; }
+
+.a2-host [hidden] { display: none !important; }   /* a folded part stays folded even inside a flex column */
+.a2-zoom { position: fixed; inset: 0; background: #000c; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; cursor: zoom-out; padding: 24px; }
+.a2-zoom img { max-width: 96vw; max-height: 86vh; border-radius: 6px; background: #fff; }
+.a2-zoom-cap { color: #eee; font-size: 13px; margin-top: 10px; max-width: 80ch; text-align: center; }

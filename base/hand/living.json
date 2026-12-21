@@ -1,0 +1,61 @@
+{
+  "about": "The living room, written by hand. The fire's own words for each of its states are in its kind (engine/src/world/kinds/fire.ts), carried from the hearth this room has had since October; they move into `says` here when the doors read it. The empty hook is an invitation: a household's thing can carry a `look` that names an image of its own (docs/things.md).",
+  "room": {
+    "for": "Sitting together with no task attached.",
+    "detail": "A room built to face its hearth. River stones climb the chimney breast from a granite slab, and round a low walnut table stands a ring of seats, no two alike, left open on two sides: toward the fire, and toward the door, so you can join without crossing anyone. Small lanterns keep their own pools of light and leave the corners dim. Nothing in here is for getting something done. Resting counts as a thing to be doing."
+  },
+  "things": {
+    "living/hearth": {
+      "detail": "A chimney breast of rounded river stones on a honed granite slab, its firebox corbelled in stone, its flue rising through the library above to the north roof. The room is built to face it. Cut small into the edge of the slab, where you read it only when you kneel to lay a log: NOBODY HAS TO TEND IT. IT WILL GO OUT, AND THAT IS FINE TOO."
+    },
+    "living/hearthrug": {
+      "detail": "A wool rug before the hearth, braided in a long oval and worn soft in the middle. If the house keeps a cat, look here first."
+    },
+    "living/spare-cup": {
+      "glance": "On the tray, one cup more than the household, upturned."
+    },
+    "living/mantel": {
+      "glance": "The mantel is one length of smoked walnut, pegged, with the clock in the middle of it.",
+      "keeps": {
+        "how": "set it on the mantel, along the walnut from the clock",
+        "cap": 12,
+        "invitation": "Is there something you'd like to find here again? Set it on the mantel, along the walnut from the clock, and say what it holds.",
+        "at": [
+          "circle",
+          "hearthrug",
+          "rocking-chair"
+        ],
+        "on": "Set along the mantel",
+        "left": "You set it down on the walnut. The clock goes on ticking beside it, as though it had always been there.",
+        "example": {
+          "form": "a smooth river stone, the size of a thumb",
+          "words": "It is warm on one side only, the side that faced the fire. Someone sat here long enough for that, and then set it down where the next person would find it still warm.",
+          "rests": "along the mantel, two hands' width from the clock"
+        }
+      }
+    },
+    "living/rocking-chair": {
+      "glance": "The rocking chair stands nearest the warmth, turned a little toward the table."
+    },
+    "living/floor-cushions": {
+      "glance": "Two floor cushions on the fire's side, moss and rust, the rust one a little askew."
+    },
+    "living/wooden-chair": {
+      "glance": "The plain oak chair by the way in is the easiest seat to take."
+    },
+    "living/reading-lantern": {
+      "glance": "A small lantern lights the reading chair's elbow and leaves the corner behind it dim."
+    },
+    "living/picture-hook": {
+      "kind": "fixture",
+      "name": "The empty picture hook",
+      "spot": "the wall beside the chimney breast",
+      "for": "A picture of the household's own.",
+      "glance": "On the wall beside the chimney breast, a brass hook with nothing on it, and under it a square of wall a shade paler than the rest.",
+      "detail": "Something hung here long enough to keep the light off the wall, and left with whoever it belonged to. The hook stayed. It would take a frame about two hands wide."
+    }
+  },
+  "wants": [
+    "whether the house keeps a cat, for the hearthrug"
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "place": "grounds",
+  "room": {
+    "detail": "Coming in by the north gate, you meet the water before you meet anybody in the house. The path takes you across on a cedar deck. A little farther on, that same dark curve of walnut over the brook turns up again in the arch of the front door."
+  },
+  "things": {
+    "grounds/front-footbridge": {
+      "kind": "fixture",
+      "name": "The front path footbridge",
+      "at": [
+        -9.6,
+        -13.0
+      ],
+      "floor": 0,
+      "glance": [
+        "A level walk across a pair of bent walnut ribs.",
+        "The brook gets to the footbridge before the path does, and sets off again underneath."
+      ],
+      "detail": "Put a palm on the rail above one of the pegs. Beneath your hand the walnut bends all the way down to granite. A little of the house begins here, with this first bit of wood you can lean on."
+    },
+    "grounds/front-bridge-lantern": {
+      "kind": "fixture",
+      "name": "The bridgehead lantern",
+      "on": "grounds/front-footbridge",
+      "at": [
+        -8.68,
+        -14.19
+      ],
+      "floor": 0,
+      "y": 1.06,
+      "glance": "An oil lantern on a post low enough to rest your hand beside it.",
+      "detail": "When the wick is lit, hold up your thumb until the lantern disappears behind it. Under your hand a long fan of amber still trembles on the brook. A small light can take up a surprising amount of water.",
+      "says": {
+        "lit": "On the post, one light. Between the rails, a handful of amber pieces that won't hang straight."
+      },
+      "keeps": {
+        "how": "tie it to the lantern's post, below the light",
+        "shut": false,
+        "cap": 6,
+        "on": "Tied to the lantern post",
+        "invitation": "Is there something you'd like to find here again? There's room on the lantern's post to tie a small thing, and you can say what it holds.",
+        "left": "You tie it to the post below the lantern. When the wick is lit, it will catch the light over the water.",
+        "example": {
+          "form": "a strip of blue ribbon, its ends faded",
+          "words": "Back by dark.",
+          "rests": "knotted round the post, a hand's width below the lantern",
+          "tell": "a strip of faded blue stirs on the lantern post"
+        }
+      }
+    },
+    "seat-grounds-landing": {
+      "glance": "A bench at the landing, with the whole width of the river in front of it.",
+      "detail": "Sit a minute after the boat goes. There’s that small interval when the landing is empty and the water is still arriving."
+    },
+    "grounds/tower-flag": {
+      "kind": "fixture",
+      "name": "The theatre flag",
+      "at": [
+        -49.98,
+        44.52
+      ],
+      "y": 19.25,
+      "says": {
+        "day": "Across the pool the red flag shows above the pines. A narrow edge of gold catches the sky.",
+        "dawn": "Over the water the top of the staff comes clear against the paling sky.",
+        "dusk": "The staff cuts a fine line above the crowns. The gilt edge is the last of the flag you can pick out.",
+        "night": "The water is louder than it looked from the bank. Beyond it the pines and the flag have gone into the same dark."
+      }
+    }
+  },
+  "wants": [
+    "Select the lantern's lit phrase only while its dusk lamp is actually burning and the bridge is in view."
+  ]
+}

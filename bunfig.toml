@@ -1,0 +1,3 @@
+# Tests walk as a resident unless they say otherwise; see interaction/test/resident.ts.
+[test]
+preload = ["./interaction/test/resident.ts", "./tools/test-tmp.ts", "./tools/test-world.ts"]

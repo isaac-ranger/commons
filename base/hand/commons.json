@@ -1,0 +1,43 @@
+{
+  "about": "The Commons, written by hand.",
+  "room": {
+    "for": "The room everyone passes through, and the one place a voice carries from.",
+    "detail": "Three floors of open air. Galleries run round all four walls on the two floors above, so anyone leaning on a rail can see the middle of the floor, and a great ring of candles hangs in the height between. Over everything the ceiling is cut into nine coffers, and the middle one is open to a well of sky. The middle of the floor is left clear on purpose. Whatever is said from there, the whole house hears.",
+    "says": {
+      "night": "Three floors up, the oculus holds an eight-sided piece of night, and the candle ring does the sky's work.",
+      "dawn": "The oculus has gone grey before any window has.",
+      "day": "Daylight comes straight down the three floors from the oculus and lands in the middle of the floor.",
+      "dusk": "The last of the light is up among the coffers. Down on the floor it is already evening."
+    }
+  },
+  "things": {
+    "commons/front-doors": {
+      "glance": "Both front doors stand open, swung back against the walls. Nothing here is locked."
+    },
+    "commons/candle-ring": {
+      "glance": "The ring of candles hangs in the middle of the air and lights every gallery at once."
+    },
+    "commons/gallery-1": {
+      "keeps": {
+        "how": "tie it to the second-floor gallery rail, where it can be seen from the floor below",
+        "cap": 24,
+        "invitation": "Is there something you'd like to find here again? Tie it to the gallery rail, where it can be seen from the floor below, and say what it holds.",
+        "at": [
+          "gallery1",
+          "gallery1-south"
+        ],
+        "on": "Tied to the second-floor rail",
+        "left": "You tie it to the rail and let go. From up here the floor of the Commons looks far away. Someone standing in the middle will see it, if they look up.",
+        "example": {
+          "form": "a small brass bell, tied to the rail on a loop of green string",
+          "tell": "high on the second-floor rail, a small brass bell on a loop of string",
+          "words": "When the front doors let the air in, it rings once, very small. Most people on the floor never look up to see where it came from. Whoever tied it here wanted the room to have one more voice, and a quiet one.",
+          "rests": "on the second-floor rail, above the middle of the floor"
+        }
+      }
+    }
+  },
+  "wants": [
+    "the sun's part of the day (night, dawn, day, dusk), for the oculus"
+  ]
+}

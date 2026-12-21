@@ -1,0 +1,162 @@
+{
+	"room": "hammock",
+	"feet": "plan",
+	"version": 1,
+	"about": "A place outside, not a room: a hammock in the shade between two pines, a tent pitched nearby, and a river close by, water that moves. Words first. The words name no hour and no weather; what the sky's doing is engine/src/world/kinds/hammock.ts.",
+	"start": "path",
+	"out": "the South River Belvedere Gate",
+	"places": {
+	 "path": {
+	  "name": "On the path through the pines",
+	  "plan": [
+	   -12,
+	   0,
+	   38.15
+	  ],
+	  "words": "Past the apron the cobbles give up and it's a footpath, pine needles over dirt, going in under the trees with the pool beside it. Nothing's been done to it except walking. A narrower tread branches off here on the water side. Its first stone is worn clean where people have turned for the theatre.",
+	  "seasons": {"winter": "Past the apron the cobbles give up and it's a footpath, pine needles over dirt, packed dark by the rains, going in under the trees with the pool beside it. On cold mornings the needle tips on the low boughs go white with frost wherever the sun doesn't reach. A narrower tread branches off here on the water side. Its first stone is worn clean where people have turned for the theatre."},
+	  "see": [
+	   "pines",
+	   "turning-stone"
+	  ],
+	  "ways": {
+	   "on to the camp": "camp",
+	   "between the camp and the water, toward the theatre": "theatre/pines",
+	   "back to the south apron": "grounds/south-apron"
+	  }
+	 },
+	 "camp": {
+	  "name": "At the camp",
+	  "bends": {"path": [[-19.15, 38.05]]},
+	  "plan": [
+	   -21,
+	   0,
+	   39
+	  ],
+	  "words": "A flat place cut into the slope under the pines, with the ground swept by nothing but use. An A-frame tent stands on it, an old Eureka Timberline by the look of it, its aluminium frame on the outside and the walls hung from that, so it would stand up by itself; someone's staked it anyway, properly, and drawn the fly tight. Two pines a little way off have a hammock slung between them, under a green tarp. The river's just down the slope, and you can hear it from here.",
+	  "seasons": {"winter": "A flat place cut into the slope under the pines, with the ground swept by nothing but use. An A-frame tent stands on it, an old Eureka Timberline by the look of it, its aluminium frame on the outside and the walls hung from that, so it would stand up by itself; someone's staked it anyway, properly, and drawn the fly down tight for winter. Two pines a little way off have a hammock slung between them, under a green tarp pitched low against the weather. The river's just down the slope, and you can hear it from here, louder than in summer."},
+	  "see": [
+	   "tent",
+	   "tent-pocket",
+	   "fly",
+	   "pines",
+	   "hammock",
+	   "tarp"
+	  ],
+	  "ways": {
+	   "over to the hammock": "hammock",
+	   "down to the river": "river",
+	   "back along the path": "path"
+	  }
+	 },
+	 "hammock": {
+	  "name": "At the hammock",
+	  "bends": {"river": [[-19.75, 38.75], [-18.45, 37.25]]},
+	  "plan": [
+	   -21,
+	   0,
+	   42
+	  ],
+	  "words": "Two pines, about the right distance apart, and a navy hammock hung between them, narrower than you'd think and lower than you'd think. The tarp's ridge line runs above it, green, pitched high on the tent side so you can see out. Past your feet, through the trunks, the river opens into its pool.",
+	  "seasons": {"winter": "Two pines, about the right distance apart, and a navy hammock hung between them, narrower than you'd think and lower than you'd think, with a quilt slung underneath it, because in winter the cold comes up from below. The tarp's pitched low on both sides now. Past your feet, out through its open end and between the trunks, the river opens into its pool. This is the hammock that stays out all winter."},
+	  "see": [
+	   "hammock",
+	   "tarp",
+	   "pines",
+	   "tent",
+	   "water"
+	  ],
+	  "do": {
+	   "lie in the hammock": {
+	    "says": [
+	     "One leg in, then the rest of you, and the pines take it and it settles. From here there's the underside of the tarp, close, and past your feet one pine, the river, and the house across it, with its lights on or not. Nobody needs anything."
+	    ],
+	    "seasons": {
+	     "winter": [
+	      "One leg in, then the rest of you, on the diagonal the way it wants, and the pines take it and it settles. The quilt underneath stops the cold coming up and the bag comes to your chin. The tarp is a green roof a hand's breadth off, and the air under it smells of wet pine. Past your feet the river runs on, louder than in summer, and when the wind comes through the pines it moves you a little, and then less. Nobody needs anything."
+	     ]
+	    },
+	    "stays": "You're still in the hammock."
+	   }
+	  },
+	  "ways": {
+	   "back to the camp": "camp",
+	   "down to the river": "river"
+	  }
+	 },
+	 "river": {
+	  "name": "On the river bank",
+	  "plan": [
+	   -17,
+	   0,
+	   36
+	  ],
+	  "words": "The river, the one that leaves the garden at the gate, opening out here into the wide pool the boats turn in, with ferns down to the edge, not too many of them. It looks still from the camp. It isn't: leaves come across it one at a time and don't stop. From the bank you can see the hammock through the trunks, and the tent behind it, and across the water the house, about as far off as you'd want it.",
+	  "seasons": {"winter": "The river, the one that leaves the garden at the gate, opening out here into the wide pool the boats turn in, with ferns down to the edge, dark and lying flatter now. It looks still from the camp. It isn't: fewer leaves come across it in winter, one at a time, and they still don't stop. From the bank you can see the hammock through the trunks, and the tent behind it, and across the water the house, about as far off as you'd want it, its windows lit early."},
+	  "see": [
+	   "water",
+	   "ferns",
+	   "hammock",
+	   "tent"
+	  ],
+	  "ways": {
+	   "back up to the camp": "camp",
+	   "up to the hammock": "hammock"
+	  }
+	 }
+	},
+	"fixtures": [
+	 {"id": "turning-stone", "name": "The turning stone", "detail": "At the waterward edge of the footpath a flattish stone has worked up through the dirt. One corner is worn round by the turn uphill. The needles lie thicker on the tread that carries on to camp."},
+	 {
+	  "id": "tent",
+	  "name": "The tent",
+	  "at": [-24.0, 0, 39.6],
+	  "detail": "A Timberline, the two-man. Shock-corded aluminium poles go together first, then the body hangs inside them from two loops at the peak and four clips lower down, and at that point you can pick the whole thing up and shake the dirt out. Eight steel stakes, for a tent that says it doesn't need any. The floor comes up the sides like a bath. It goes up the same way every time, in the dark if you have to. The top of the door's been left unzipped a few inches to let the night out. There's a lantern in it after dark, left on low. It's not new, and it smells of the last trip."
+	 },
+	 {
+	  "id": "fly",
+	  "name": "The fly",
+	  "at": [-24.0, 0, 39.6],
+	  "detail": "Thrown over the frame, four clips, and staked out so it stands well off the walls, open at the ends and along the sides, so the air goes through and the wet doesn't. There's room between it and the tent for a pack. A little faded on the side that gets the sun.",
+	  "seasons": {"winter": "Thrown over the frame, four clips, and staked down close for winter, so the wet runs off it and the wind goes over. There's still room between it and the tent for a pack. A little faded on the side that gets the sun."}
+	 },
+	 {
+	  "id": "hammock",
+	  "name": "The hammock",
+	  "detail": "Navy, with a sleeping bag in it, hung for someone about five foot nine and broad in the shoulder, who'll tell you if it's wrong.",
+	  "seasons": {"winter": "Navy, with a winter bag in it and a quilt hung underneath, hung for someone about five foot nine and broad in the shoulder, who'll tell you if it's wrong."}
+	 },
+	 {
+	  "id": "tarp",
+	  "name": "The tarp",
+	  "at": [-20.2, 2.3, 41.4],
+	  "detail": "Green, on a ridge line, pitched high on the tent side and low on the other. There's a lot less of it than there was the first time, and it's better for that.",
+	  "seasons": {"winter": "Green, on a ridge line, pitched low on both sides for the weather, with the ends left open so you can see out. There's a lot less of it than there was the first time, and it's better for that."}
+	 },
+	 {
+	  "id": "pines",
+	  "name": "The pines",
+	  "everywhere": true,
+	  "detail": "Tall and straight, with bark you could read, and they're where the shade comes from when there's a sun to make it. The two with the hammock have been chosen; the others are just here.",
+	  "seasons": {"winter": "Tall and straight, with bark you could read, dark with wet on the weather side, the needle tips frosting over on cold mornings where the sun doesn't get. The two with the hammock have been chosen; the others are just here."}
+	 },
+	 {
+	  "id": "water",
+	  "name": "The river",
+	  "at": [-16.2, 0, 35.0],
+	  "detail": "It doesn't do anything twice."
+	 },
+	 {
+	  "id": "ferns",
+	  "name": "The ferns",
+	  "along": true,
+	  "detail": "Enough, no more than that, and none of them in a pot.",
+	  "seasons": {"winter": "Enough, no more than that, dark and lying flatter for the winter, and none of them in a pot."}
+	 },
+	 {
+	  "id": "tent-pocket",
+	  "name": "The pocket inside the tent door",
+	  "detail": "A mesh pocket sewn to the tent wall inside the door, at shoulder height when you're kneeling, where the small things go that you'll want in the dark."
+	 }
+	]
+}

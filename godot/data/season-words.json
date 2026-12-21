@@ -1,0 +1,266 @@
+{
+ "about": "The season check's list and ledger (interaction/season-check.ts). words: whole-word patterns, any case; grow it when a plain line implies a season the list missed. acquitted: a candidate true all year, keyed to its exact sentence, with why and who reviewed it. waiting: plain words still to move into a seasons version (or onto an only_in fixture), each its room owner's; take your line off in the commit that moves the words.",
+ "words": [
+  "autumn\\w*",
+  "fall",
+  "fallen leaves",
+  "winter\\w*",
+  "spring",
+  "summer\\w*",
+  "halloween",
+  "jack-o'?-lanterns?",
+  "pumpkins?",
+  "october",
+  "november",
+  "december",
+  "snow\\w*",
+  "frost\\w*",
+  "christmas",
+  "wreaths?",
+  "harvest",
+  "witch(es)?",
+  "tombstones?",
+  "bats?",
+  "bat wings",
+  "costumes?",
+  "ghosts?",
+  "cobwebs?",
+  "daffodils?",
+  "sun tea"
+ ],
+ "acquitted": [
+  {
+   "file": "garage.fixtures.json",
+   "at": "fixtures.shelves-west.detail",
+   "word": "HALLOWEEN",
+   "sentence": "Open pine shelves on steel uprights west of the door, cardboard boxes labelled in marker: HALLOWEEN, SPARE BULBS, STRING LIGHTS.",
+   "why": "a box labelled HALLOWEEN is on the shelf all year",
+   "by": "proposed (the room's keeper keeps or moves)"
+  },
+  {
+   "file": "grounds.json",
+   "at": "places.spring-stone.name",
+   "word": "spring",
+   "sentence": "By the stone by the spring",
+   "why": "a spring of water: the basin, its stone and bed, the blocks of a bridge",
+   "by": "proposed (the room's keeper keeps or moves)"
+  },
+  {
+   "file": "grounds.json",
+   "at": "places.spring-stone.words",
+   "word": "spring",
+   "sentence": "Just below it to the west the spring basin where the brook begins; the path goes on east to the confluence.",
+   "why": "a spring of water: the basin, its stone and bed, the blocks of a bridge",
+   "by": "proposed (the room's keeper keeps or moves)"
+  },
+  {
+   "file": "grounds.json",
+   "at": "places.spring-stone.words",
+   "word": "spring",
+   "sentence": "Beside the basin, west along the wet ground, lies the low spring bed.",
+   "why": "a spring of water: the basin, its stone and bed, the blocks of a bridge",
+   "by": "proposed (the room's keeper keeps or moves)"
+  },
+  {
+   "file": "grounds.json",
+   "at": "places.spring.name",
+   "word": "spring",
+   "sentence": "At the spring basin",
+   "why": "a spring of water: the basin, its stone and bed, the blocks of a bridge",
+   "by": "proposed (the room's keeper keeps or moves)"
+  },
+  {
+   "file": "grounds.json",
+   "at": "places.spring.words",
+   "word": "spring",
+   "sentence": "West of the basin, on the ground the runoff keeps dark, a low bed lies between the fern and the front path: the spring bed.",
+   "why": "a spring of water: the basin, its stone and bed, the blocks of a bridge",
+   "by": "proposed (the room's keeper keeps or moves)"
+  },
+  {
+   "file": "grounds.json",
+   "at": "fixtures.circuit-path.detail",
+   "word": "spring",
+   "sentence": "Flagstone and cobble, tracing the garden inside the wall: west from the north path by the northwest stone to the treeline bridge and down to the Bow Walk; east by the spring stone to the confluence and the Glade's bridge.",
+   "why": "a spring of water: the basin, its stone and bed, the blocks of a bridge",
+   "by": "proposed (the room's keeper keeps or moves)"
+  },
+  {
+   "file": "grounds.json",
+   "at": "fixtures.front-footbridge.detail",
+   "word": "spring",
+   "sentence": "Paired bent smoked-walnut ribs on granite abutments, pegged spring blocks and flush brass sill bars, the same joinery as the house's thresholds; a level cedar deck with a gentle camber onto the cobbles.",
+   "why": "a spring of water: the basin, its stone and bed, the blocks of a bridge",
+   "by": "proposed (the room's keeper keeps or moves)"
+  },
+  {
+   "file": "grounds.json",
+   "at": "fixtures.spring-stone.name",
+   "word": "spring",
+   "sentence": "The stone by the spring",
+   "why": "a spring of water: the basin, its stone and bed, the blocks of a bridge",
+   "by": "proposed (the room's keeper keeps or moves)"
+  },
+  {
+   "file": "grounds.json",
+   "at": "fixtures.spring-stone.detail",
+   "word": "spring",
+   "sentence": "The second of the four stones, the same hand: basalt, walnut fins, brass rings, amber core; beside the circuit path above the spring basin.",
+   "why": "a spring of water: the basin, its stone and bed, the blocks of a bridge",
+   "by": "proposed (the room's keeper keeps or moves)"
+  },
+  {
+   "file": "grounds.json",
+   "at": "fixtures.spring.name",
+   "word": "spring",
+   "sentence": "The spring basin",
+   "why": "a spring of water: the basin, its stone and bed, the blocks of a bridge",
+   "by": "proposed (the room's keeper keeps or moves)"
+  },
+  {
+   "file": "grounds.json",
+   "at": "fixtures.weir.detail",
+   "word": "fall",
+   "sentence": "Three stepped basalt slabs drop the water from the basin into the north brook in small audible stages, so the fall is seen as well as heard.",
+   "why": "the weir's fall of water",
+   "by": "proposed (the room's keeper keeps or moves)"
+  },
+  {
+   "file": "grounds.json",
+   "at": "fixtures.brook.detail",
+   "word": "spring",
+   "sentence": "The stream's first run, from the spring west along the north wall, under the front footbridge, round the west bend and south past the treeline toward the river.",
+   "why": "a spring of water: the basin, its stone and bed, the blocks of a bridge",
+   "by": "proposed (the room's keeper keeps or moves)"
+  },
+  {
+   "file": "grounds.json",
+   "at": "fixtures.spring-bed.name",
+   "word": "spring",
+   "sentence": "The spring bed",
+   "why": "a spring of water: the basin, its stone and bed, the blocks of a bridge",
+   "by": "proposed (the room's keeper keeps or moves)"
+  },
+  {
+   "file": "grounds.json",
+   "at": "fixtures.spring-bed.detail",
+   "word": "spring",
+   "sentence": "A low garden bed on runoff ground west of the spring basin, between the front path and the weir: dark soil edged with small river stones.",
+   "why": "a spring of water: the basin, its stone and bed, the blocks of a bridge",
+   "by": "proposed (the room's keeper keeps or moves)"
+  },
+  {
+   "file": "halls.fixtures.json",
+   "at": "fixtures.vault.detail",
+   "word": "spring",
+   "sentence": "Overhead the hall is a barrel vault of pale limewash, carried on curved smoked-walnut ribs every 1.6 m that spring from the walls at 2.8 m, above the doors and windows.",
+   "why": "ribs that spring from the walls (a verb)",
+   "by": "proposed (the room's keeper keeps or moves)"
+  },
+  {
+   "file": "kitchen.fixtures.json",
+   "at": "fixtures.herb-bay.detail",
+   "word": "spring",
+   "sentence": "Glazed east bay with three herb pots on the sill, facing the courtyard spring.",
+   "why": "the courtyard's spring of water",
+   "by": "proposed (the room's keeper keeps or moves)"
+  },
+  {
+   "file": "kitchen.json",
+   "at": "places.herb-window.words",
+   "word": "spring",
+   "sentence": "Through the glass, the courtyard and its spring.",
+   "why": "the courtyard's spring of water",
+   "by": "proposed (the room's keeper keeps or moves)"
+  },
+  {
+   "file": "library.fixtures.json",
+   "at": "fixtures.season-shelf.detail",
+   "word": "autumn",
+   "sentence": "library page autumn-shelf opens the shared reading list.",
+   "why": "the permanent handle for the shared reading list",
+   "by": "the room's keeper"
+  },
+  {
+   "file": "library.fixtures.json",
+   "at": "fixtures.thoreau-leaf.detail",
+   "word": "Autumnal",
+   "sentence": "Thoreau's Autumnal Tints, closed on the season's shelf.",
+   "why": "a date, a title, a place's name or a page handle, true all year",
+   "by": "proposed (the room's keeper keeps or moves)"
+  },
+  {
+   "file": "library.fixtures.json",
+   "at": "fixtures.thoreau-leaf.detail",
+   "word": "Fallen Leaves",
+   "sentence": "A walker pressed a leaf from the trailhead at Fallen Leaves on October 8; it stays inside, unseen while the book is shut.",
+   "why": "a date, a title, a place's name or a page handle, true all year",
+   "by": "proposed (the room's keeper keeps or moves)"
+  },
+  {
+   "file": "library.fixtures.json",
+   "at": "fixtures.thoreau-leaf.detail",
+   "word": "October",
+   "sentence": "A walker pressed a leaf from the trailhead at Fallen Leaves on October 8; it stays inside, unseen while the book is shut.",
+   "why": "a date, a title, a place's name or a page handle, true all year",
+   "by": "proposed (the room's keeper keeps or moves)"
+  },
+  {
+   "file": "library.fixtures.json",
+   "at": "fixtures.thoreau-leaf.detail",
+   "word": "autumn",
+   "sentence": "library page autumn-shelf gives the essay's reading handle and the place to open it.",
+   "why": "the permanent handle for the shared reading list",
+   "by": "the room's keeper"
+  },
+  {
+   "file": "stairs.fixtures.json",
+   "at": "fixtures.painting-first-flight.detail",
+   "word": "autumn",
+   "sentence": "On the west wall beside the first flight up: autumn woods in mist, oaks gone orange among dark firs, a small fire on the fallen leaves, and a lantern set on the ground beside it, lit.",
+   "why": "a painting of autumn woods is the same painting in every season",
+   "by": "proposed (the room's keeper keeps or moves)"
+  },
+  {
+   "file": "stairs.fixtures.json",
+   "at": "fixtures.painting-first-flight.detail",
+   "word": "fallen leaves",
+   "sentence": "On the west wall beside the first flight up: autumn woods in mist, oaks gone orange among dark firs, a small fire on the fallen leaves, and a lantern set on the ground beside it, lit.",
+   "why": "a painting of autumn woods is the same painting in every season",
+   "by": "proposed (the room's keeper keeps or moves)"
+  },
+  {
+   "file": "stairs.fixtures.json",
+   "at": "fixtures.painting-upper-flight.detail",
+   "word": "autumn",
+   "sentence": "The last of the three; the walk through autumn ends here, and the top flight's walls are plain.",
+   "why": "a painting of autumn woods is the same painting in every season",
+   "by": "proposed (the room's keeper keeps or moves)"
+  },
+  {
+   "file": "stairs.json",
+   "at": "places.ground.words",
+   "word": "autumn",
+   "sentence": "On the west wall by the flight, a painting: a fire in autumn woods, a lantern on the ground beside it.",
+   "why": "a painting of autumn woods is the same painting in every season",
+   "by": "proposed (the room's keeper keeps or moves)"
+  },
+  {
+   "file": "upriver.json",
+   "at": "fixtures.the-river-here.detail",
+   "word": "summer",
+   "sentence": "It was a seasonal river before anyone dammed it, and in a dry summer it nearly stops.",
+   "why": "a dated or general fact about the river, true in any season",
+   "by": "proposed (the room's keeper keeps or moves)"
+  },
+  {
+   "file": "upriver.json",
+   "at": "fixtures.the-trees.detail",
+   "word": "winter",
+   "sentence": "In winter the willows are bare grey stems.",
+   "why": "a dated or general fact about the river, true in any season",
+   "by": "proposed (the room's keeper keeps or moves)"
+  }
+ ],
+ "waiting": []
+}

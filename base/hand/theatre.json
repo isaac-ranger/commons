@@ -1,0 +1,35 @@
+{
+  "place": "theatre",
+  "things": {
+    "theatre/roots": {
+      "kind": "fixture",
+      "name": "The pine roots",
+      "at": [
+        -22.8,
+        34.3
+      ],
+      "y": 0.1,
+      "says": {
+        "day": "Through the fork, one glimpse of red cloth. A step higher, the trunk fills the gap again.",
+        "dawn": "A notch of grey sky opens in the fork and closes a step farther on.",
+        "dusk": "A scrap of the tower flag stands against the sky between the limbs.",
+        "night": "The bark is colder under your hand than the air. The booth lamp is still behind the rise."
+      }
+    },
+    "theatre/tower-flag": {
+      "kind": "fixture",
+      "name": "The tower flag",
+      "at": [
+        -49.98,
+        44.52
+      ],
+      "y": 19.25,
+      "says": {
+        "day": "The flag comes clear above the last pine. From here it stays in sight all the way up. BOWL is the first arm of the sign you can read.",
+        "dawn": "The staff stands clear of the last bough. Higher up the two boards of the sign are beginning to show.",
+        "dusk": "Above the last pine the tower has a clear edge against the sky. The booth lamp lays a bar of light across the path.",
+        "night": "A warm lamp shows at the end of the climb. Its light picks out the lip of the top step. The sign has words when you get to it."
+      }
+    }
+  }
+}

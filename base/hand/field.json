@@ -1,0 +1,51 @@
+{
+  "place": "field",
+  "room": {
+    "glance": "At the end of the woods-path the sky opens wide enough for a whole flock.",
+    "detail": "The trees bring you to the wall in single file. Beyond it the field opens all at once. Sit facing the far wood and you can give it the whole evening. Over your shoulder, between two trunks, is the kitchen.",
+    "says": {
+      "wheeling": "One dark fold runs through the flock. It opens to let the sky through.",
+      "roosting": "The last turn of the flock ends in the trees. It’s the branches that move now.",
+      "foraging": "The birds are down in the grass. A head comes up above the seed stalks, then another.",
+      "sheltered": "The open sky above the field belongs to the weather. The flock is under cover."
+    },
+    "wall": {
+      "asks": "At the grassy end of the sitting wall, a thin slate leans against the granite. A drawing or a few words will keep dry behind it until the next walker lifts the slate.",
+      "hung": "You tuck the page behind the thin slate. One corner shows above the grass."
+    }
+  },
+  "things": {
+    "field/sitting-wall": {
+      "kind": "fixture",
+      "name": "The old dry-stone wall",
+      "at": [
+        48,
+        -2.55
+      ],
+      "floor": 0,
+      "spot": "field/wall",
+      "glance": "The old wall ends in two broad seats."
+    },
+    "field/capstones": {
+      "kind": "fixture",
+      "name": "The two flat capstones",
+      "on": "field/sitting-wall",
+      "glance": "Pale lichen at the edge of the darker seat. Another broad stone beside it.",
+      "detail": "Two broad stones on the sitting wall, shoulder to shoulder, facing the far wood. From this wall I walked home one night by a little amber square between the trunks. On the other side of the glass stood three pots of herbs. I had found my way by the light between their stems.",
+      "keeps": {
+        "how": "tuck it into the dry seam under the lichen-edged capstone",
+        "left": "It settles under the lip of the granite. The two seats on top are still clear, shoulder to shoulder.",
+        "cap": 6,
+        "invitation": "Is there a small thing from your walk that you would like to find here again?",
+        "example": {
+          "form": "a dark feather with a cream spot at its tip",
+          "tell": "a pale feather tip catches the light under the darker capstone",
+          "words": "In the hollow of your hand the feather is black. Roll the quill toward the sky and a band of green runs up it, then violet. The little cream spot keeps its colour all the way round."
+        }
+      }
+    }
+  },
+  "wants": [
+    "The field’s own current flock reading selects the bird phrases. When it is quiet, gone or unseen, leave the birds unsaid."
+  ]
+}

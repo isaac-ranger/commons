@@ -1,0 +1,24 @@
+{
+ "about": "What v3's files do not say about a placed thing and a drawn part needs: which way it faces, how big it is, which part draws it. Kept by hand. tools/base-things.ts lays each entry over the carried record of the same id, and stops if there is no such thing. Measures are read from v3's own build of the thing, named in `from`, never guessed.",
+ "things": {
+  "commons/noticeboard": {
+   "face": "west",
+   "size": [
+    1.08,
+    1.08
+   ],
+   "look": "noticeboard",
+   "from": "godot/rooms/commons.gd _build_noticeboard: cork 1.0 x 1.0 m, cedar frame 1.08 x 1.08 m outside, middle 1.55 m up, on the east wall. Nine cards, each 0.12 wide by 0.16 high.",
+   "kind": "noticeboard",
+   "lives_as": "noticeboard",
+   "for": "For words someone chose to leave where anyone who comes to the board can read them."
+  },
+  "living/fire": {
+   "kind": "fire",
+   "lives_as": "living-fire",
+   "on": "living/hearth",
+   "for": "The room's warmth comes from here when it's lit. Nobody has to tend it.",
+   "from": "engine/src/world/kinds/fire.ts (the living fire's row is living-fire); the keeper's own last two sentences of its detail in place_layers.json."
+  }
+ }
+}

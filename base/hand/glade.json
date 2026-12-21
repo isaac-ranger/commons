@@ -1,0 +1,75 @@
+{
+	"about": "The crescent mark keeps its own counsel: nothing here explains it.",
+	"place": "glade",
+	"room": {
+		"glance": "A clearing in the trees with a fire already lit, and strings of small lights sagging overhead.",
+		"detail": "A clearing ringed with maples and dark conifers, kept for celebrations, for games that want the open air, and for doing nothing much by the fire. The weather here is the real weather. Nobody has to tend anything; the fire is lit when you come and still lit when you go."
+	},
+	"things": {
+		"glade/fire": {
+			"glance": "A low fire in its ring of stones, already lit, sparks going up toward the treetops."
+		},
+		"glade/ground-pattern": {
+			"glance": "Something has been scratched into the earth just south of the fire."
+		},
+		"glade/kettle": {
+			"kind": "kettle",
+			"name": "The kettle over the fire",
+			"on": "glade/fire",
+			"spot": "on a short chain from three poles lashed over the fire ring",
+			"seasons": ["winter"],
+			"glance": "An old iron kettle hangs over the fire from three lashed poles.",
+			"detail": "Three peeled poles lashed together over the fire ring, and an old iron kettle hanging from the lashing on a short chain, a hand above the flames. It ticks as it warms."
+		},
+		"glade/picnic-table": {
+			"glance": "A weathered picnic table waits out of the fire's heat.",
+			"keeps": {
+				"how": "set it down at the far end of the table, away from the chalk",
+				"at": ["table"],
+				"shut": false,
+				"cap": 12,
+				"invitation": "Did something good happen out here? Leave a little of it on the table.",
+				"left": "You set it down at the far end, where the tabletop is worn pale, and it stays.",
+				"example": {
+					"form": "a paper crown, folded flat, one point scorched brown",
+					"tell": "a folded paper crown lies flat at its far end",
+					"words": "Somebody wore it all evening and only took it off to sit closer to the fire. One point caught a spark and went brown, and they kept wearing it anyway.",
+					"rests": "flat at the far end of the table, weighted with a pine cone"
+				}
+			}
+		},
+		"glade/lanterns": {
+			"says": {
+				"day": "The bulbs along the lantern lines are pale in the daylight, hardly there at all.",
+				"dusk": "The lantern lines have come on, a warm sag of small bulbs from post to post.",
+				"night": "Overhead the lantern lines make a loose ring of small warm lights, and past the ring the dark begins at the first trunks."
+			}
+		},
+		"glade/treeline": {
+			"says": {
+				"autumn": "The maples round the clearing have gone red and gold, and every gust brings a little more of it down.",
+				"winter": "The maples stand bare among the dark conifers, every twig tip red against the sky.",
+				"spring": "The maples are in new leaf, a green so pale it's nearly yellow.",
+				"summer": "The maples have closed overhead into one deep shade, and the clearing is the only bright place in the wood."
+			}
+		},
+		"glade/chalk-tin": {
+			"kind": "tin",
+			"name": "The chalk tin",
+			"on": "glade/picnic-table",
+			"glance": "A battered tin sits on the picnic table.",
+			"detail": "A battered tin of fat sidewalk chalk on the picnic table, for marking out whatever game you came to play: a court, a start line, a circle to stand in. Two columns of tally marks are scratched into the lid, with no names over them, and neither column has ever stayed ahead for long."
+		},
+		"glade/greenwood-board": {
+			"kind": "board",
+			"name": "The board on the lantern post",
+			"on": "glade/lanterns",
+			"glance": "A small painted board is nailed to one of the lantern posts.",
+			"detail": "A small board nailed to the lantern post nearest the path, painted by someone with a steady hand and a short brush:\n“Under the greenwood tree\nWho loves to lie with me,\nAnd turn his merry note\nUnto the sweet bird’s throat,\nCome hither, come hither, come hither:\nHere shall he see\nNo enemy\nBut winter and rough weather.”\n(William Shakespeare, As You Like It.)"
+		}
+	},
+	"wants": [
+		"the season (autumn, winter, spring, summer) for the trees round the clearing",
+		"the sky's part of the day (day, dusk, night) for the lantern lines"
+	]
+}

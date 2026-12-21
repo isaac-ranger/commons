@@ -1,0 +1,90 @@
+{
+	"built_without": [],
+	"fixtures": [
+		{
+			"detail": "An iron grate on its firedogs, a brass fender along the slab, and split oak waiting in the basket beside it. The room's warmth comes from here when it's lit. Nobody has to tend it.",
+			"id": "fire",
+			"name": "The fire"
+		},
+		{
+			"detail": "Two wool floor cushions on the fire's side of the circle, one moss green and one rust, the rust one a little askew. Low enough to sit with your back to a chair and your feet toward the hearth.",
+			"id": "floor-cushions",
+			"name": "The floor cushions"
+		},
+		{
+			"detail": "Wool rug before the hearth. The cat's current position is reported separately when observed.",
+			"id": "hearthrug",
+			"name": "Braided hearthrug"
+		},
+		{
+			"detail": "A round table with a steaming teapot, six household cups and one upturned spare. These are fixed scene props.",
+			"id": "tea-table",
+			"name": "Walnut tea table"
+		},
+		{
+			"detail": "One more cup than the household, glazed dark, upturned on the tray's rim beside the pot. It isn't anyone's yet. Turn it over, and it's yours.",
+			"id": "spare-cup",
+			"name": "The spare cup"
+		},
+		{
+			"detail": "A stand of iron fire tools at the hearth's other end, across from the log basket.",
+			"id": "fire-irons",
+			"name": "The fire irons"
+		},
+		{
+			"detail": "A chimney breast of rounded river stones on a honed granite slab, its firebox corbelled in stone, its flue rising through the library above to the north roof. The room is built to face it.",
+			"id": "hearth",
+			"name": "River-stone hearth"
+		},
+		{
+			"detail": "A pegged smoked-walnut mantel over the hearth. The clock keeps the middle. A shallow dark-green bowl holds sweetgum leaves, wine-red to amber, one long stem over the rim, with a small lopsided russet pear beside it.",
+			"id": "mantel",
+			"name": "Walnut mantel",
+			"seasons": {
+				"fall": "A pegged smoked-walnut mantel over the hearth. The clock keeps the middle. Six seasonal hats stand in a row: a pinecone, a lantern, a witch hat, a tombstone, bat wings, a crescent moon. A shallow dark-green bowl holds sweetgum leaves, wine-red to amber, one long stem over the rim, with a small lopsided russet pear beside it."
+			}
+		},
+		{
+			"detail": "A deep, high-backed reading chair, a side table and a small lantern at its elbow.",
+			"id": "reading-chair",
+			"name": "The deep reading chair"
+		},
+		{
+			"detail": "A wooden rocking chair, the chair nearest the warmth, angled between the fire and the tea table.",
+			"id": "rocking-chair",
+			"name": "The rocking chair"
+		},
+		{
+			"detail": "A plain oak chair with a plum seat, the simplest seat in the circle, nearest the way in.",
+			"id": "wooden-chair",
+			"name": "The plain wooden chair"
+		},
+		{
+			"detail": "A small oil lantern on a low oak side table at the reading chair's elbow: a pool of warm light to read by, and the corner behind it left dim.",
+			"id": "reading-lantern",
+			"name": "The lantern by the reading chair"
+		},
+		{
+			"detail": "Split oak in a wicker basket at one end of the hearth, for whoever wants the fire up again.",
+			"id": "log-basket",
+			"name": "The log basket"
+		},
+		{
+			"detail": "A long plum sofa on the circle's far side from the cushions, room for two or three, its end by a side table and a lantern.",
+			"id": "sofa",
+			"name": "The plum sofa"
+		},
+		{
+			"detail": "A rust-red armchair at the back of the circle, turned toward the fire.",
+			"id": "armchair",
+			"name": "The rust armchair"
+		},
+		{
+			"detail": "A small oil lantern on a low oak side table at the sofa's end, the rust armchair just past it: a pool of warm light inside the circle, and the corner behind it left dim.",
+			"id": "sofa-lantern",
+			"name": "The lantern at the sofa's end"
+		}
+	],
+	"room": "living",
+	"source": "RoomCraft.describe via physical_room()"
+}

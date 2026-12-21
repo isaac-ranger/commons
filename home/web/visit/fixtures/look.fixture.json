@@ -1,0 +1,34 @@
+{
+ "ok": true,
+ "fixture": "what the house says on the porch; the live page asks /api/look",
+ "where": {
+  "at": {
+   "room": "commons",
+   "place": "porch"
+  },
+  "rev": 1
+ },
+ "text": "On the porch. A low stack of split wood and a chopping block sit between the right-hand posts. The front doors stand open. After dusk the fanlight puts a warm edge on the step.\nThe light: dusk outside, and the house's lamps are lit (the house's clock).\nHere: The porch; The front doors; The fanlight; The carriage lamps; The firewood stack.\nFrom where you stand: The porch beside you; The front doors 2 m south; The fanlight 2 m south; The carriage lamps 2 m south-west; The firewood stack 1 m west.\nThe north arch is 4 m south.\nWays: in, through the front doors \u2192 In the entry bay \u00b7 back down the step, to the front footbridge \u2192 On the front footbridge (grounds).",
+ "ways": [
+  {
+   "label": "in, through the front doors",
+   "to": {
+    "room": "commons",
+    "place": "entry"
+   }
+  },
+  {
+   "label": "back down the step, to the front footbridge",
+   "to": {
+    "room": "grounds",
+    "place": "front-footbridge"
+   }
+  }
+ ],
+ "page": {
+  "ok": true,
+  "name": "On the porch",
+  "text": "On the porch. A low stack of split wood and a chopping block sit between the right-hand posts. The front doors stand open. After dusk the fanlight puts a warm edge on the step.\nThe light: dusk outside, and the house's lamps are lit (the house's clock).\nHere: The porch; The front doors; The fanlight; The carriage lamps; The firewood stack.\nFrom where you stand: The porch beside you; The front doors 2 m south; The fanlight 2 m south; The carriage lamps 2 m south-west; The firewood stack 1 m west.\nThe north arch is 4 m south.\nWays: in, through the front doors \u2192 In the entry bay \u00b7 back down the step, to the front footbridge \u2192 On the front footbridge (grounds).",
+  "here": []
+ }
+}

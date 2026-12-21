@@ -1,0 +1,6 @@
+{"ok":true,"fixture":"the sample house's things; the live page asks /api/things","seen":{"rev":1,"acts":1},"things":[
+{"id":"noticeboard","kind":"noticeboard","at":{"room":"commons","place":"board"},"seen":{"rev":1,"acts":1},
+ "state":{"slots":9,"pinned":2,"blank":7,"cards":[
+  {"id":"noticeboard-2","slot":2,"title":"Bread on Sundays","words":"The starter lives in the blue crock on the kitchen sill. Feed it if you pass: a spoon of flour, a splash of water.","author":"ellis","at":"2026-11-22T17:10:00Z","room":"commons","place":"board","audience":"at-board"},
+  {"id":"noticeboard-6","slot":6,"title":"Mind the third stair","words":"It creaks. It has always creaked. Step on the left side if someone is sleeping.","author":"ellis","at":"2026-11-23T09:40:00Z","room":"commons","place":"board","audience":"at-board"}]},
+ "acts":["pin"],"words":"2 of the nine cards carry handwriting."}]}

@@ -1,0 +1,6 @@
+{
+ "about": "Where the baked house (v3's Godot export) already drew a thing that the page now draws as a part from base/things.json. The bake is left out inside each box, at the place the bake put it; the part stands wherever things.json says, so moving it in that file moves it in the picture. Goes when the bake goes (slice 5). Metres, x east, y up, z south.",
+ "out": {
+  "commons/noticeboard": { "piece": "commons", "min": [-6.95, 0.9, -1.25], "max": [-6.5, 2.2, -0.05] }
+ }
+}

@@ -1,0 +1,1417 @@
+{
+ "source": "The house's only drawn floor plan. Three floors by tools/floors.py.",
+ "units": "metres at 0.6 m per map unit; x east, z south (src/layout.js convention). map_u = original (x0,y0,x1,y1) map units, y north, wing shift already applied.",
+ "scale_m_per_unit": 0.6,
+ "rooms": [
+  {
+   "id": "observatory",
+   "label": "Observatory",
+   "map_u": [
+    -31,
+    9.5,
+    -21,
+    19.5
+   ],
+   "x": -18.6,
+   "z": -3.6,
+   "w": 6.0,
+   "d": 6.0,
+   "floor": 2
+  },
+  {
+   "id": "library",
+   "label": "Library",
+   "map_u": [
+    -19,
+    9.5,
+    -7,
+    19.5
+   ],
+   "x": -5.4,
+   "z": -3.6,
+   "w": 7.2,
+   "d": 6.0,
+   "floor": 1
+  },
+  {
+   "id": "lookout",
+   "label": "The Lookout",
+   "map_u": [
+    -5,
+    9.5,
+    5,
+    19.5
+   ],
+   "x": 5.4,
+   "z": -3.6,
+   "w": 6.0,
+   "d": 6.0,
+   "floor": 2
+  },
+  {
+   "id": "after-rain",
+   "label": "After Rain",
+   "map_u": [
+    7,
+    9.5,
+    17,
+    19.5
+   ],
+   "x": 4.2,
+   "z": -11.7,
+   "w": 6.0,
+   "d": 6.0,
+   "floor": 0
+  },
+  {
+   "id": "trailhead",
+   "label": "The Trailhead",
+   "map_u": [
+    -31,
+    -4.0,
+    -23,
+    6.0
+   ],
+   "x": -18.6,
+   "z": -3.6,
+   "w": 4.8,
+   "d": 6.0,
+   "floor": 0
+  },
+  {
+   "id": "commons",
+   "label": "Commons",
+   "map_u": [
+    -21,
+    -4.0,
+    -11,
+    6.0
+   ],
+   "x": -12.6,
+   "z": -3.6,
+   "w": 6.0,
+   "d": 6.0,
+   "floor": 0,
+   "floors": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "id": "living",
+   "label": "Living Room",
+   "map_u": [
+    -9,
+    -5.0,
+    7,
+    6.0
+   ],
+   "x": -5.4,
+   "z": -3.6,
+   "w": 9.6,
+   "d": 6.6,
+   "floor": 0
+  },
+  {
+   "id": "kitchen",
+   "label": "Kitchen",
+   "map_u": [
+    9,
+    -4.0,
+    18,
+    6.0
+   ],
+   "x": 5.4,
+   "z": -3.6,
+   "w": 5.4,
+   "d": 6.0,
+   "floor": 0
+  },
+  {
+   "id": "arcade",
+   "label": "Arcade",
+   "map_u": [
+    20,
+    -4.0,
+    29,
+    6.0
+   ],
+   "x": -18.6,
+   "z": -3.6,
+   "w": 5.4,
+   "d": 6.0,
+   "floor": 1
+  },
+  {
+   "id": "river",
+   "label": "The River",
+   "map_u": [
+    -31,
+    -18.5,
+    -20,
+    -8.5
+   ],
+   "x": -18.6,
+   "z": 5.1,
+   "w": 6.6,
+   "d": 6.0,
+   "floor": 0
+  },
+  {
+   "id": "workshop",
+   "label": "Workshop",
+   "map_u": [
+    -18,
+    -18.5,
+    -9,
+    -8.5
+   ],
+   "x": 5.4,
+   "z": -3.6,
+   "w": 5.4,
+   "d": 6.0,
+   "floor": 1
+  },
+  {
+   "id": "garage",
+   "label": "Garage",
+   "map_u": [
+    -4,
+    -18.5,
+    5,
+    -8.5
+   ],
+   "x": -2.4,
+   "z": 5.1,
+   "w": 5.4,
+   "d": 6.0,
+   "floor": 0
+  },
+  {
+   "id": "scaffold",
+   "label": "The Scaffold",
+   "map_u": [
+    7,
+    -18.5,
+    16,
+    -8.5
+   ],
+   "x": -2.4,
+   "z": 5.1,
+   "w": 5.4,
+   "d": 6.0,
+   "floor": 1
+  },
+  {
+   "id": "guest-room",
+   "label": "The Guest Room",
+   "map_u": [
+    18,
+    -18.5,
+    25,
+    -8.5
+   ],
+   "x": 10.8,
+   "z": 5.1,
+   "w": 4.2,
+   "d": 6.0,
+   "floor": 0
+  },
+  {
+   "id": "glade",
+   "label": "The Glade",
+   "map_u": [
+    32,
+    -5.0,
+    44,
+    9.0
+   ],
+   "x": 19.2,
+   "z": -5.4,
+   "w": 7.2,
+   "d": 8.4,
+   "floor": 0
+  },
+  {
+   "id": "nook",
+   "label": "The Nook",
+   "map_u": [
+    -7.5,
+    -13.5,
+    -5,
+    -8.5
+   ],
+   "x": -4.5,
+   "z": 5.1,
+   "w": 1.5,
+   "d": 3.0,
+   "note": "Closed, non-interactive door under the stairs only; nothing modelled behind it (the person doesn't go here, by their word). See BRIEF.md.",
+   "out_of_humans_way": true,
+   "floor": 0
+  },
+  {
+   "id": "foyer",
+   "part_of": "commons",
+   "label": "The Commons (entry)",
+   "x": -12.6,
+   "z": -5.7,
+   "w": 6.0,
+   "d": 2.1,
+   "floor": 0,
+   "note": "The Commons' low entry bay under the gallery; the front door is in its north wall."
+  },
+  {
+   "id": "stairs",
+   "label": "The Stair",
+   "x": -10.8,
+   "z": 5.1,
+   "w": 5.4,
+   "d": 6.0,
+   "floor": 0,
+   "floors": [
+    0,
+    1,
+    2
+   ],
+   "note": "Switchback ramps up all three floors, beside the nook (rooms/stairs.gd)."
+  }
+ ],
+ "halls": [
+  {
+   "map_u": [
+    -31,
+    6.5,
+    29,
+    9
+   ],
+   "x": -18.6,
+   "z": -5.4,
+   "w": 6.0,
+   "d": 1.5,
+   "floor": 0,
+   "widen": true,
+   "note": "ground north hall, west of the entry"
+  },
+  {
+   "map_u": [
+    -31,
+    6.5,
+    29,
+    9
+   ],
+   "x": -6.6,
+   "z": -5.4,
+   "w": 24.0,
+   "d": 1.5,
+   "floor": 0,
+   "widen": true,
+   "note": "ground north hall, east of the entry"
+  },
+  {
+   "map_u": [
+    -31,
+    -8,
+    25,
+    -5.5
+   ],
+   "x": -18.6,
+   "z": 3.3,
+   "w": 33.6,
+   "d": 1.5,
+   "floor": 0,
+   "widen": true
+  },
+  {
+   "map_u": [
+    29,
+    6.5,
+    32.5,
+    9
+   ],
+   "x": 17.4,
+   "z": -5.4,
+   "w": 2.1,
+   "d": 1.5,
+   "floor": 0,
+   "widen": false
+  },
+  {
+   "map_u": [
+    25,
+    -8,
+    39.25,
+    -5.5
+   ],
+   "x": 15.0,
+   "z": 3.3,
+   "w": 8.55,
+   "d": 1.5,
+   "floor": 0,
+   "widen": false
+  },
+  {
+   "floor": 1,
+   "x": -18.6,
+   "z": -5.4,
+   "w": 29.4,
+   "d": 1.5,
+   "widen": true,
+   "note": "second-floor north hall"
+  },
+  {
+   "floor": 1,
+   "x": -12.6,
+   "z": 3.3,
+   "w": 15.6,
+   "d": 1.5,
+   "widen": true,
+   "note": "second-floor south hall"
+  },
+  {
+   "floor": 2,
+   "x": -18.6,
+   "z": -5.4,
+   "w": 30.0,
+   "d": 1.5,
+   "widen": true,
+   "note": "top-floor north hall"
+  },
+  {
+   "floor": 2,
+   "x": -12.6,
+   "z": 3.3,
+   "w": 7.2,
+   "d": 1.5,
+   "widen": true,
+   "note": "top-floor stair landing hall"
+  }
+ ],
+ "doors": [
+  {
+   "room": "after-rain",
+   "side": "south",
+   "width_m": 1.5,
+   "centre_map_u": null,
+   "floor": 0
+  },
+  {
+   "room": "trailhead",
+   "side": "north",
+   "width_m": 1.5,
+   "centre_map_u": null,
+   "floor": 0
+  },
+  {
+   "room": "trailhead",
+   "side": "west",
+   "width_m": 0.9,
+   "centre_map_u": null,
+   "floor": 0
+  },
+  {
+   "room": "commons",
+   "side": "north",
+   "width_m": 1.8,
+   "centre_map_u": null,
+   "floor": 0
+  },
+  {
+   "room": "commons",
+   "side": "south",
+   "width_m": 1.8,
+   "centre_map_u": null,
+   "floor": 0
+  },
+  {
+   "room": "living",
+   "side": "north",
+   "width_m": 2.4,
+   "centre_map_u": null,
+   "floor": 0
+  },
+  {
+   "room": "living",
+   "side": "south",
+   "width_m": 1.8,
+   "centre_map_u": null,
+   "floor": 0
+  },
+  {
+   "room": "kitchen",
+   "side": "north",
+   "width_m": 1.5,
+   "centre_map_u": null,
+   "floor": 0
+  },
+  {
+   "room": "kitchen",
+   "side": "south",
+   "width_m": 1.5,
+   "centre_map_u": null,
+   "floor": 0
+  },
+  {
+   "room": "river",
+   "side": "north",
+   "width_m": 1.5,
+   "centre_map_u": null,
+   "floor": 0
+  },
+  {
+   "room": "garage",
+   "side": "north",
+   "width_m": 1.8,
+   "centre_map_u": null,
+   "floor": 0
+  },
+  {
+   "room": "guest-room",
+   "side": "north",
+   "width_m": 1.5,
+   "centre_map_u": null,
+   "floor": 0
+  },
+  {
+   "room": "nook",
+   "side": "north",
+   "width_m": 1.5,
+   "centre_map_u": null,
+   "floor": 0
+  },
+  {
+   "room": "glade",
+   "side": "south",
+   "width_m": 1.5,
+   "centre_map_u": 38,
+   "floor": 0
+  },
+  {
+   "room": "stairs",
+   "side": "north",
+   "width_m": 1.8,
+   "centre_map_u": null,
+   "floor": 0
+  },
+  {
+   "room": "foyer",
+   "side": "north",
+   "width_m": 1.8,
+   "centre_map_u": null,
+   "floor": 0
+  },
+  {
+   "room": "foyer",
+   "side": "west",
+   "width_m": 1.8,
+   "centre_map_u": null,
+   "floor": 0
+  },
+  {
+   "room": "foyer",
+   "side": "east",
+   "width_m": 1.8,
+   "centre_map_u": null,
+   "floor": 0
+  },
+  {
+   "room": "commons",
+   "side": "north",
+   "width_m": 1.8,
+   "centre_map_u": null,
+   "floor": 1
+  },
+  {
+   "room": "commons",
+   "side": "south",
+   "width_m": 1.8,
+   "centre_map_u": null,
+   "floor": 1
+  },
+  {
+   "room": "stairs",
+   "side": "north",
+   "width_m": 1.8,
+   "centre_map_u": null,
+   "floor": 1
+  },
+  {
+   "room": "arcade",
+   "side": "north",
+   "width_m": 1.5,
+   "centre_map_u": null,
+   "floor": 1
+  },
+  {
+   "room": "library",
+   "side": "north",
+   "width_m": 1.8,
+   "centre_map_u": -6.0,
+   "floor": 1
+  },
+  {
+   "room": "library",
+   "side": "south",
+   "width_m": 1.5,
+   "centre_map_u": null,
+   "floor": 1
+  },
+  {
+   "room": "workshop",
+   "side": "north",
+   "width_m": 1.5,
+   "centre_map_u": null,
+   "floor": 1
+  },
+  {
+   "room": "scaffold",
+   "side": "north",
+   "width_m": 1.5,
+   "centre_map_u": null,
+   "floor": 1
+  },
+  {
+   "room": "commons",
+   "side": "north",
+   "width_m": 1.8,
+   "centre_map_u": null,
+   "floor": 2
+  },
+  {
+   "room": "commons",
+   "side": "south",
+   "width_m": 1.8,
+   "centre_map_u": null,
+   "floor": 2
+  },
+  {
+   "room": "stairs",
+   "side": "north",
+   "width_m": 1.8,
+   "centre_map_u": null,
+   "floor": 2
+  },
+  {
+   "room": "observatory",
+   "side": "north",
+   "width_m": 1.5,
+   "centre_map_u": null,
+   "floor": 2
+  },
+  {
+   "room": "lookout",
+   "side": "north",
+   "width_m": 1.5,
+   "centre_map_u": null,
+   "floor": 2
+  },
+  {
+   "room": "glade",
+   "side": "west",
+   "width_m": 1.5,
+   "centre_map_u": 7.75,
+   "floor": 0
+  }
+ ],
+ "swing_doors": [
+  {
+   "room": "scaffold",
+   "side": "N",
+   "width_m": 1.5,
+   "name": "scaffold-saloon"
+  }
+ ],
+ "furniture": [
+  {
+   "room": "guest-room",
+   "label": "bench",
+   "map_u": [
+    18.5,
+    -14.9,
+    19.46,
+    -12.57
+   ],
+   "x": 11.1,
+   "z": 7.54,
+   "w": 0.58,
+   "d": 1.4,
+   "floor": 0
+  },
+  {
+   "room": "guest-room",
+   "label": "plinth (boxes)",
+   "map_u": [
+    23.69,
+    -16.1,
+    24.57,
+    -15.04
+   ],
+   "x": 14.21,
+   "z": 9.02,
+   "w": 0.53,
+   "d": 0.64,
+   "floor": 0
+  },
+  {
+   "room": "guest-room",
+   "label": "closed south oculus (wall fixture)",
+   "map_u": [
+    20.55,
+    -18.5,
+    22.75,
+    -16.95
+   ],
+   "x": 12.33,
+   "z": 10.17,
+   "w": 1.32,
+   "d": 0.93,
+   "floor": 0
+  },
+  {
+   "room": "river",
+   "label": "water (west of footbridge)",
+   "map_u": [
+    -31,
+    -15.6,
+    -26.9,
+    -9.9
+   ],
+   "x": -18.6,
+   "z": 5.94,
+   "w": 2.46,
+   "d": 3.42,
+   "floor": 0
+  },
+  {
+   "room": "river",
+   "label": "water (east of footbridge)",
+   "map_u": [
+    -24.6,
+    -15.6,
+    -20,
+    -9.6
+   ],
+   "x": -14.76,
+   "z": 5.76,
+   "w": 2.76,
+   "d": 3.6,
+   "floor": 0
+  },
+  {
+   "room": "river",
+   "label": "boathouse",
+   "map_u": [
+    -23.2,
+    -11,
+    -20,
+    -8.5
+   ],
+   "x": -13.92,
+   "z": 5.1,
+   "w": 1.92,
+   "d": 1.5,
+   "floor": 0
+  },
+  {
+   "room": "lookout",
+   "label": "map table",
+   "map_u": [
+    -2.2,
+    14.0,
+    1.6,
+    16.6
+   ],
+   "x": 7.08,
+   "z": -1.86,
+   "w": 2.28,
+   "d": 1.56,
+   "floor": 2
+  },
+  {
+   "room": "lookout",
+   "label": "window bench",
+   "map_u": [
+    -3.6,
+    17.3,
+    2.4,
+    19.5
+   ],
+   "x": 6.24,
+   "z": -3.6,
+   "w": 3.6,
+   "d": 1.32,
+   "floor": 2
+  },
+  {
+   "room": "lookout",
+   "label": "telescope",
+   "map_u": [
+    3.3,
+    17.3,
+    5,
+    19.5
+   ],
+   "x": 10.38,
+   "z": -3.6,
+   "w": 1.02,
+   "d": 1.32,
+   "floor": 2
+  },
+  {
+   "room": "lookout",
+   "label": "radio desk",
+   "map_u": [
+    3.9,
+    13.05,
+    5,
+    15.25
+   ],
+   "x": 10.74,
+   "z": -1.05,
+   "w": 0.66,
+   "d": 1.32,
+   "floor": 2
+  },
+  {
+   "room": "library",
+   "label": "armchair and lamp",
+   "map_u": [
+    -19,
+    13.3,
+    -16.2,
+    16.6
+   ],
+   "x": -5.4,
+   "z": -1.86,
+   "w": 1.68,
+   "d": 1.98,
+   "floor": 1
+  },
+  {
+   "room": "living",
+   "label": "fireplace and mantel",
+   "map_u": [
+    -5.1,
+    1.2,
+    0.9,
+    3.8
+   ],
+   "x": -3.06,
+   "z": -2.28,
+   "w": 3.6,
+   "d": 1.56,
+   "floor": 0
+  },
+  {
+   "room": "commons",
+   "label": "bench/planter",
+   "map_u": [
+    -20.4,
+    -3.4,
+    -17.7,
+    -2.0
+   ],
+   "x": -12.24,
+   "z": 1.2,
+   "w": 1.62,
+   "d": 0.84,
+   "floor": 0
+  },
+  {
+   "room": "commons",
+   "label": "bench/planter",
+   "map_u": [
+    -14.7,
+    -3.4,
+    -12,
+    -2.0
+   ],
+   "x": -8.82,
+   "z": 1.2,
+   "w": 1.62,
+   "d": 0.84,
+   "floor": 0
+  },
+  {
+   "room": "commons",
+   "label": "pumpkin corner",
+   "map_u": [
+    -21,
+    4.3,
+    -19.8,
+    5.3
+   ],
+   "x": -12.6,
+   "z": -3.18,
+   "w": 0.72,
+   "d": 0.6,
+   "floor": 0
+  },
+  {
+   "room": "commons",
+   "label": "coat rack + plant",
+   "map_u": [
+    -21,
+    -1.9,
+    -19.65,
+    -0.55
+   ],
+   "x": -12.6,
+   "z": 0.33,
+   "w": 0.81,
+   "d": 0.81,
+   "floor": 0
+  },
+  {
+   "room": "commons",
+   "label": "small plant (east wall)",
+   "map_u": [
+    -12.0,
+    1.8,
+    -11,
+    2.6
+   ],
+   "x": -7.2,
+   "z": -1.56,
+   "w": 0.6,
+   "d": 0.48,
+   "floor": 0
+  },
+  {
+   "room": "commons",
+   "label": "big potted plant (east wall)",
+   "map_u": [
+    -12.4,
+    -0.6,
+    -11,
+    0.7
+   ],
+   "x": -7.44,
+   "z": -0.42,
+   "w": 0.84,
+   "d": 0.78,
+   "floor": 0
+  },
+  {
+   "room": "kitchen",
+   "label": "counters",
+   "map_u": [
+    9,
+    3.9,
+    11.9,
+    6
+   ],
+   "x": 5.4,
+   "z": -3.6,
+   "w": 1.74,
+   "d": 1.26,
+   "floor": 0
+  },
+  {
+   "room": "kitchen",
+   "label": "counters/sink",
+   "map_u": [
+    14.8,
+    3.7,
+    18,
+    6
+   ],
+   "x": 8.88,
+   "z": -3.6,
+   "w": 1.92,
+   "d": 1.38,
+   "floor": 0
+  },
+  {
+   "room": "kitchen",
+   "label": "stove/counter",
+   "map_u": [
+    9,
+    -1.5,
+    9.6,
+    3
+   ],
+   "x": 5.4,
+   "z": -1.8,
+   "w": 0.36,
+   "d": 2.7,
+   "floor": 0
+  },
+  {
+   "room": "kitchen",
+   "label": "fridge",
+   "map_u": [
+    17.4,
+    -2,
+    18,
+    2.4
+   ],
+   "x": 10.44,
+   "z": -1.44,
+   "w": 0.36,
+   "d": 2.64,
+   "floor": 0
+  },
+  {
+   "room": "arcade",
+   "label": "cabinets",
+   "map_u": [
+    27.3,
+    -1,
+    29,
+    4.6
+   ],
+   "x": -14.22,
+   "z": -2.76,
+   "w": 1.02,
+   "d": 3.36,
+   "floor": 1
+  },
+  {
+   "room": "arcade",
+   "label": "the desk",
+   "map_u": [
+    22,
+    4,
+    26.2,
+    6
+   ],
+   "x": -17.4,
+   "z": -3.6,
+   "w": 2.52,
+   "d": 1.2,
+   "floor": 1
+  },
+  {
+   "room": "arcade",
+   "label": "corner cabinet",
+   "map_u": [
+    20,
+    3.5,
+    21.8,
+    6
+   ],
+   "x": -18.6,
+   "z": -3.6,
+   "w": 1.08,
+   "d": 1.5,
+   "floor": 1
+  },
+  {
+   "room": "arcade",
+   "label": "bench",
+   "map_u": [
+    20,
+    -0.5,
+    21,
+    2.4
+   ],
+   "x": -18.6,
+   "z": -1.44,
+   "w": 0.6,
+   "d": 1.74,
+   "floor": 1
+  },
+  {
+   "room": "workshop",
+   "label": "bench",
+   "map_u": [
+    -18,
+    -10.5,
+    -14.9,
+    -8.5
+   ],
+   "x": 5.4,
+   "z": -3.6,
+   "w": 1.86,
+   "d": 1.2,
+   "floor": 1
+  },
+  {
+   "room": "workshop",
+   "label": "bench",
+   "map_u": [
+    -12.0,
+    -10.5,
+    -9,
+    -8.5
+   ],
+   "x": 9.0,
+   "z": -3.6,
+   "w": 1.8,
+   "d": 1.2,
+   "floor": 1
+  },
+  {
+   "room": "workshop",
+   "label": "bench",
+   "map_u": [
+    -18,
+    -17,
+    -16.8,
+    -11.5
+   ],
+   "x": 5.4,
+   "z": -1.8,
+   "w": 0.72,
+   "d": 3.3,
+   "floor": 1
+  },
+  {
+   "room": "workshop",
+   "label": "bench",
+   "map_u": [
+    -10.2,
+    -14.5,
+    -9,
+    -11.7
+   ],
+   "x": 10.08,
+   "z": -1.68,
+   "w": 0.72,
+   "d": 1.68,
+   "floor": 1
+  },
+  {
+   "room": "workshop",
+   "label": "kit",
+   "map_u": [
+    -15.8,
+    -18.5,
+    -15.0,
+    -17.3
+   ],
+   "x": 6.72,
+   "z": 1.68,
+   "w": 0.48,
+   "d": 0.72,
+   "floor": 1
+  },
+  {
+   "room": "garage",
+   "label": "furnace",
+   "map_u": [
+    -1.7,
+    -18.5,
+    2.3,
+    -15.6
+   ],
+   "x": -1.02,
+   "z": 9.36,
+   "w": 2.4,
+   "d": 1.74,
+   "floor": 0
+  },
+  {
+   "room": "garage",
+   "label": "shelves",
+   "map_u": [
+    -4,
+    -10.4,
+    -1.5,
+    -8.5
+   ],
+   "x": -2.4,
+   "z": 5.1,
+   "w": 1.5,
+   "d": 1.14,
+   "floor": 0
+  },
+  {
+   "room": "garage",
+   "label": "shelves",
+   "map_u": [
+    1.8,
+    -10.4,
+    5,
+    -8.5
+   ],
+   "x": 1.08,
+   "z": 5.1,
+   "w": 1.92,
+   "d": 1.14,
+   "floor": 0
+  },
+  {
+   "room": "garage",
+   "label": "wall cabinet",
+   "map_u": [
+    -4,
+    -14.5,
+    -3.4,
+    -10
+   ],
+   "x": -2.4,
+   "z": 6.0,
+   "w": 0.36,
+   "d": 2.7,
+   "floor": 0
+  },
+  {
+   "room": "garage",
+   "label": "wall cabinet",
+   "map_u": [
+    3.8,
+    -14.5,
+    5,
+    -10
+   ],
+   "x": 2.28,
+   "z": 6.0,
+   "w": 0.72,
+   "d": 2.7,
+   "floor": 0
+  },
+  {
+   "room": "scaffold",
+   "label": "drafting table",
+   "map_u": [
+    8.2,
+    -10.6,
+    10.0,
+    -9.0
+   ],
+   "x": -1.68,
+   "z": 5.4,
+   "w": 1.08,
+   "d": 0.96,
+   "floor": 1
+  },
+  {
+   "room": "scaffold",
+   "label": "right-hand shelving",
+   "map_u": [
+    14.4,
+    -16,
+    16,
+    -12.25
+   ],
+   "x": 2.04,
+   "z": 7.35,
+   "w": 0.96,
+   "d": 2.25,
+   "floor": 1
+  },
+  {
+   "room": "scaffold",
+   "label": "corner kit",
+   "map_u": [
+    10.4,
+    -18.5,
+    12.4,
+    -16
+   ],
+   "x": -0.36,
+   "z": 9.6,
+   "w": 1.2,
+   "d": 1.5,
+   "floor": 1
+  },
+  {
+   "room": "observatory",
+   "label": "telescope",
+   "map_u": [
+    -27.4,
+    17.3,
+    -25,
+    19.5
+   ],
+   "x": -16.44,
+   "z": -3.6,
+   "w": 1.44,
+   "d": 1.32,
+   "floor": 2
+  },
+  {
+   "room": "observatory",
+   "label": "window bench",
+   "map_u": [
+    -31,
+    17.2,
+    -28.2,
+    18.6
+   ],
+   "x": -18.6,
+   "z": -3.06,
+   "w": 1.68,
+   "d": 0.84,
+   "floor": 2
+  },
+  {
+   "room": "observatory",
+   "label": "window bench",
+   "map_u": [
+    -24.5,
+    17.2,
+    -22,
+    18.6
+   ],
+   "x": -14.7,
+   "z": -3.06,
+   "w": 1.5,
+   "d": 0.84,
+   "floor": 2
+  },
+  {
+   "room": "after-rain",
+   "label": "bed",
+   "map_u": [
+    13.9,
+    14.0,
+    17,
+    18.5
+   ],
+   "x": 8.34,
+   "z": -11.1,
+   "w": 1.86,
+   "d": 2.7,
+   "floor": 0
+  },
+  {
+   "room": "after-rain",
+   "label": "tea table",
+   "map_u": [
+    7,
+    14.8,
+    8.6,
+    17.8
+   ],
+   "x": 4.2,
+   "z": -10.68,
+   "w": 0.96,
+   "d": 1.8,
+   "floor": 0
+  },
+  {
+   "room": "after-rain",
+   "label": "window bench",
+   "map_u": [
+    8.8,
+    17.6,
+    14.5,
+    19.5
+   ],
+   "x": 5.28,
+   "z": -11.7,
+   "w": 3.42,
+   "d": 1.14,
+   "floor": 0
+  },
+  {
+   "room": "glade",
+   "label": "the fire",
+   "map_u": [
+    37.8,
+    5.3,
+    39.4,
+    6.6
+   ],
+   "x": 22.68,
+   "z": -3.96,
+   "w": 0.96,
+   "d": 0.78,
+   "floor": 0
+  },
+  {
+   "room": "glade",
+   "label": "log",
+   "map_u": [
+    35.2,
+    6.4,
+    37.4,
+    7.4
+   ],
+   "x": 21.12,
+   "z": -4.44,
+   "w": 1.32,
+   "d": 0.6,
+   "floor": 0
+  },
+  {
+   "room": "glade",
+   "label": "log",
+   "map_u": [
+    42,
+    3.2,
+    43,
+    5.5
+   ],
+   "x": 25.2,
+   "z": -3.3,
+   "w": 0.6,
+   "d": 1.38,
+   "floor": 0
+  },
+  {
+   "room": "glade",
+   "label": "log",
+   "map_u": [
+    33,
+    -1,
+    35.2,
+    0.5
+   ],
+   "x": 19.8,
+   "z": -0.3,
+   "w": 1.32,
+   "d": 0.9,
+   "floor": 0
+  },
+  {
+   "room": "glade",
+   "label": "forest edge",
+   "map_u": [
+    32,
+    -5,
+    36.75,
+    -2.7
+   ],
+   "x": 19.2,
+   "z": 1.62,
+   "w": 2.85,
+   "d": 1.38,
+   "floor": 0
+  },
+  {
+   "room": "glade",
+   "label": "forest edge",
+   "map_u": [
+    39.25,
+    -5,
+    44,
+    -2.7
+   ],
+   "x": 23.55,
+   "z": 1.62,
+   "w": 2.85,
+   "d": 1.38,
+   "floor": 0
+  },
+  {
+   "room": "glade",
+   "label": "forest edge",
+   "map_u": [
+    41.8,
+    -2.7,
+    44,
+    3.0
+   ],
+   "x": 25.08,
+   "z": -1.8,
+   "w": 1.32,
+   "d": 3.42,
+   "floor": 0
+  }
+ ],
+ "spawn": {
+  "x": -9.6,
+  "z": -0.6,
+  "note": "the Commons entry (front door)"
+ },
+ "hearth": {
+  "x": -0.6,
+  "z": -0.3,
+  "note": "living-room hearth"
+ },
+ "floor_height": 3.6
+}

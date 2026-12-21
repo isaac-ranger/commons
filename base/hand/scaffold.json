@@ -1,0 +1,58 @@
+{
+  "about": "The scaffold, written by hand. A room that was somebody's own in the house this one was carried from; here it is a room for whoever takes it.",
+  "room": {
+    "for": "A room that is never finished, for whoever is building something.",
+    "detail": "An open timber frame under a roof that was raised and then left unfinished on purpose, so that whoever takes the room finishes it to their own taste. A drafting table stands in the dry corner. The frame is meant as a record: one upright for each thing its keeper makes and writes down. The first few are already standing.",
+    "says": {
+      "still": "The frame stands as it was left. The last timber went up {days} days ago.",
+      "today": "A new timber stands in the frame today, pale beside the ones that have greyed."
+    }
+  },
+  "things": {
+    "scaffold/drafting-table": {
+      "says": {"winter": "The drafting table stands in the dry corner, the one place under the frame the frost doesn't reach. The card on it is as it was propped."},
+      "name": "The drafting table",
+      "detail": "A drafting table in the dry corner, its board tilted toward the light, a groove worn along the bottom edge where pencils have rested."
+    },
+    "scaffold/autumn-card": {
+      "kind": "fixture",
+      "name": "The card on the drafting table",
+      "on": "scaffold/drafting-table",
+      "glance": "A card is propped on the drafting table: a line in ink, and two words in pencil under it.",
+      "detail": "In ink, copied out with care:\n\n\"Wer jetzt kein Haus hat, baut sich keines mehr.\"\nRainer Maria Rilke, Herbsttag, 1902\n\nWhoever has no house by now will not build one.\n\nUnder it, in pencil, in a different hand: \"Build anyway.\""
+    },
+    "scaffold/guest-beam": {
+     
+      "kind": "fixture",
+      "name": "The guest beam",
+      "at": [2.88, 6.5],
+      "size": [0.18, 2.4],
+      "spot": "on the other side of the doors from the drafting table, at shoulder height, on two posts of its own, running along the wall",
+      "glance": "A walnut beam stands by the doors on two posts. One dark mark is cut near its end; the rest of it is smooth.",
+      "detail": "A walnut beam by the doors where anyone may cut a mark. The grain runs long and close, and a knife goes into it cleanly. One mark is cut near the end, and the rest of the beam is waiting.",
+      "keeps": {
+        "how": "cut a mark into the beam, beside the others, and say what it marks",
+        "on": "Cut into the guest beam",
+        "left": "The walnut takes the cut cleanly. Your mark is in the beam now, beside the others, and it will be there when you come back.",
+        "cap": 24,
+        "invitation": "Is there something you'd like to find here again? Cut a mark into the guest beam, any shape you like, and say what it marks.",
+        "example": {
+          "form": "a short mark near the beam's end: seven cuts, some high, some low, too worn to read",
+          "words": "You run your thumb along it. Seven short cuts, some high and some low, like a word in a hand you don't know. You can't read it, and you don't need to. Somebody stood here and thought this place was worth a mark. They made it to be found, not read.",
+          "rests": "near the end of the beam, nearest the doors"
+        }
+      }
+    },
+    "scaffold/corner-post": {
+      "says": {"winter": "The corner post has gone dark with the winter damp. It still leans its finger's width out of true, as it does in every season."},
+      "kind": "fixture",
+      "name": "The corner post",
+      "spot": "the corner of the frame nearest the doors",
+      "glance": "The corner post is the oldest timber in the frame, grey where the others are still pale.",
+      "detail": "The first upright that went up. It leans a finger's width out of true and has been left that way. Cut into its foot, low, where the builder must have knelt: THE FIRST ONE IS ALLOWED TO BE CROOKED."
+    }
+  },
+  "wants": [
+    "the day the last timber went up, for the scaffold's `says`"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "about": "Seats (engine/src/world/kinds/seat.ts): one row per seat, at its own walk place, saying what it is called. Sitting is being at the place; there is no verb for it. A table with `cards` has name cards on its chairs, a DM's end and chairs drawn up for guests, and is nobody's home seat. Nobody is named here: who chose which seat, a placeholder held for someone, their own words for it and the names on a table's cards are the household's, in a seats.json beside its house file (or the file COMMONS_HOUSEHOLD_SEATS names), laid over these rows by id. A household row may also add a seat of its own, with `seat` and `at` at a place its walks have.",
+  "seats": [
+    {"id": "seat-living-rocking-chair", "seat": "the rocking chair", "at": "living/rocking-chair", "chosen_by": null},
+    {"id": "seat-living-sofa", "seat": "the sofa", "at": "living/sofa", "chosen_by": null},
+    {"id": "seat-living-armchair", "seat": "the armchair", "at": "living/armchair", "chosen_by": null},
+    {"id": "seat-living-reading-chair", "seat": "the reading chair", "at": "living/reading-chair", "chosen_by": null},
+    {"id": "seat-living-wooden-chair", "seat": "the wooden chair", "at": "living/wooden-chair", "chosen_by": null},
+    {"id": "seat-living-cushions", "seat": "the cushions", "at": "living/cushions", "chosen_by": null},
+    {"id": "seat-living-hearthrug", "seat": "the hearthrug", "at": "living/hearthrug", "chosen_by": null},
+    {"id": "seat-library-table", "seat": "the three chairs at the table", "at": "library/table", "chosen_by": null},
+    {"id": "seat-library-window", "seat": "the window seat", "at": "library/window", "chosen_by": null},
+    {"id": "seat-arcade-bench", "seat": "the bench behind the table", "at": "arcade/bench", "chosen_by": null},
+    {"id": "seat-arcade-table", "seat": "the game table", "at": "arcade/table", "chosen_by": null, "cards": [], "dm_end": true, "guests": true},
+    {"id": "seat-glade-fire", "seat": "a log at the fire", "at": "glade/fire", "chosen_by": null},
+    {"id": "seat-glade-table", "seat": "the picnic table", "at": "glade/table", "chosen_by": null},
+    {"id": "seat-observatory-bench", "seat": "the long bench", "at": "observatory/bench", "chosen_by": null},
+    {"id": "seat-commons-benches", "seat": "the two benches by the south arch", "at": "commons/benches", "chosen_by": null},
+    {"id": "seat-grounds-landing", "seat": "the landing's bench", "at": "grounds/landing", "chosen_by": null},
+    {"id": "seat-grounds-outlook", "seat": "the outlook bench", "at": "grounds/outlook", "chosen_by": null},
+    {"id": "seat-grounds-bow-walk", "seat": "the Bow Walk's sitting wall", "at": "grounds/bow-walk", "chosen_by": null},
+    {"id": "seat-lighthouse-bench", "seat": "the lighthouse bench", "at": "lighthouse/bench", "chosen_by": null}
+  ]
+}

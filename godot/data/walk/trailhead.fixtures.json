@@ -1,0 +1,55 @@
+{
+	"built_without": [],
+	"fixtures": [
+		{
+			"detail": "A waist-high dry-stone wall with a gap a person's width where the trail comes through. A rosemary bush grows in the gap. The way back to the hall is back through it.",
+			"id": "gap",
+			"name": "The gap in the wall"
+		},
+		{
+			"detail": "A rosemary bush growing in the gap of the wall, grey-green and resinous, with a small sensor staked in its soil. The trailhead's sky is meant to follow that sensor's light.",
+			"id": "rosemary",
+			"name": "The rosemary bush"
+		},
+		{
+			"detail": "Stones stacked beside the trail, flat ones laid across round ones: a cairn, left to show the way for whoever comes next.",
+			"id": "cairn",
+			"name": "The cairn"
+		},
+		{
+			"detail": "A trail register box on a post, the kind walkers sign at a trailhead. Its lid is shut, and the register inside stays unread here.",
+			"id": "register-box",
+			"name": "Register box"
+		},
+		{
+			"detail": "A brass hurricane lantern someone left lit on the register box's lid. It burns the same whatever the sky does, so a dark sky with the lantern lit is night, and a dusk that never changes is the room not hearing its sensor.",
+			"id": "lantern",
+			"name": "Lantern",
+			"seasons": {
+				"winter": "A brass hurricane lantern someone left lit on the register box's lid. It burns the same whatever the sky does, and in winter it is the trailhead's light by a quarter to five, when the dark comes early. A dark sky with the lantern lit is night; a dusk that never changes is the room not hearing its sensor."
+			}
+		},
+		{
+			"detail": "A cedar post where the trail leaves the clearing for the trees, with a white blaze painted on its face, a stripe two inches by six. It is the trail's first mark, kept fresh by whoever keeps the trail. Past it nothing is marked.",
+			"id": "blaze",
+			"name": "Trail blaze"
+		},
+		{
+			"detail": "Pines and broad firs ring the trailhead at the edge of the forest, darker trees standing deep behind them, with mossy stones, mushrooms and a fallen log at their feet. The trail runs on south between them. It can be wandered, not walked off.",
+			"id": "treeline",
+			"name": "Treeline"
+		},
+		{
+			"detail": "The sky over the trailhead is a fixed dusk: the room isn't hearing the light sensor by the rosemary, so this isn't the real sky.",
+			"id": "sky",
+			"name": "Sky"
+		},
+		{
+			"detail": "No rain is drawn over the trailhead, but that isn't a reading of dry: the room isn't hearing the rain station's report.",
+			"id": "rain",
+			"name": "Rain"
+		}
+	],
+	"room": "trailhead",
+	"source": "RoomCraft.describe via physical_room()"
+}

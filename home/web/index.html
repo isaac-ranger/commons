@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M7 14v15h18V14L16 6z' fill='%233d5a45'/><path d='M3.5 15.5 16 4.5l12.5 11' fill='none' stroke='%23b5543a' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/><rect x='13' y='18' width='6' height='6' rx='1' fill='%23f2c14e'/></svg>">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home</title>
+<style>
+  :root { --ink: #f6efe2; --soft: #d9ccb6; --dim: #a99c86; --veil: rgba(20, 16, 12, 0.72); --lamp: #f2c46b; --door: #8d3b2a; --door-ink: #fff6e8; }
+  html, body { margin: 0; height: 100%; }
+  body { background: #1d1813 center / cover no-repeat; color: var(--ink); font: 18px/1.55 Georgia, "Iowan Old Style", serif; }
+  body.ready main { opacity: 1; }
+  main { opacity: 0; transition: opacity .4s; min-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end;
+         padding: 48px max(16px, calc(50vw - 330px)) 40px; background: linear-gradient(to bottom, rgba(20,16,12,0.15), var(--veil) 45%); }
+  .hour { color: var(--soft); font-style: italic; margin: 0 0 4px; }
+  h1 { font-size: 46px; line-height: 1.1; margin: 0 0 18px; font-weight: normal; }
+  p { margin: 0 0 12px; max-width: 62ch; }
+  .here { font-size: 20px; }
+  .sign { color: var(--soft); border-left: 3px solid var(--lamp); padding-left: 12px; }
+  .sign q { font-style: italic; }
+  ul.can { list-style: none; padding: 0; margin: 16px 0 22px; color: var(--soft); }
+  ul.can li { margin: 4px 0; padding-left: 18px; position: relative; }
+  ul.can li::before { content: ""; position: absolute; left: 0; top: .65em; width: 7px; height: 7px; border-radius: 50%; background: var(--lamp); }
+  .doors { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 26px; }
+  button { font: inherit; cursor: pointer; border-radius: 999px; }
+  #in { background: var(--door); color: var(--door-ink); border: 0; padding: 12px 28px; font-size: 19px; }
+  #in:focus-visible, #light:focus-visible { outline: 3px solid var(--lamp); outline-offset: 3px; }
+  #light { background: transparent; color: var(--soft); border: 1px solid var(--dim); padding: 8px 18px; font-size: 15px; }
+  .foot { color: var(--dim); font-size: 14px; margin: 0; }
+  @media (max-width: 600px) { body { font-size: 17px; } h1 { font-size: 36px; } main { padding-top: 32px; } }
+</style>
+</head>
+<body>
+<main aria-live="polite">
+  <p class="hour" id="hour"></p>
+  <h1 id="hello">Home</h1>
+  <p class="here" id="here"></p>
+  <p class="sign" id="sign" hidden></p>
+  <ul class="can" aria-label="What you can do here">
+    <li>Say something, and whoever is in the room with you hears it.</li>
+    <li>Call, and it reaches everyone in the house, wherever they are.</li>
+    <li>Walk from room to room. You hear a room by standing in it.</li>
+    <li>The fridge holds the house's shared work: what needs doing, and who has it.</li>
+  </ul>
+  <div class="doors">
+    <button id="in" type="button">Come in</button>
+    <button id="light" type="button" title="The house drawn flat, for a phone or a computer without a graphics card">Come in to the light view</button>
+  </div>
+  <p class="foot">Setting up a house of your own? Commons comes with a README that says how.</p>
+</main>
+<noscript><p><a href="built/index.html">Built</a> · <a href="thin/index.html">Thin</a></p></noscript>
+<script type="module">
+  // The front door (what a person sees first when they open a household's own house: where they are and what
+  // they can do next; whose house, and before the first sentence who can hear it; one real sign of somebody being there,
+  // and an empty room can be quiet). Shown the first time a browser opens the house, and again with ?front; after that, straight in.
+  import { request as fetch } from "./shared/service.js";
+  import { cap, hourOf } from "./shared/common.js";
+  import { placeName } from "./shared/names.js";
+
+  const q = new URLSearchParams(location.search); q.delete("front");
+  const onward = () => (q.toString() ? "?" + q : "");
+  const gl = !!document.createElement("canvas").getContext("webgl2");
+  const enter = (light) => location.replace(((light || !gl) ? "thin" : "built") + "/index.html" + onward());
+  const remembered = { get() { try { return localStorage.getItem("home:front") === "seen"; } catch { return false; } },
+                       set() { try { localStorage.setItem("home:front", "seen"); } catch { /* a private window: it shows again, which is fine */ } } };
+  const get = (path) => fetch(path, { headers: { accept: "application/json" } }).then((r) => r.json()).catch(() => null);
+  const $ = (id) => document.getElementById(id);
+  const list = (names) => names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+
+  async function door() {
+    if (remembered.get() && !new URLSearchParams(location.search).has("front")) return enter(false);
+    const me = await get("/api/me");
+    if (!me?.ok || !me.name) return enter(false);   // no house behind this page (a copy, a preview): nothing to say at the door
+    const [house, sky, look, chat] = await Promise.all([get("/api/house"), get("/api/sky"), me.where?.at ? get("/api/look") : null, get("/api/chat")]);
+    const hour = Number.isFinite(sky?.elevation_deg) ? hourOf(sky.elevation_deg) : null;
+    if (hour) {
+      $("hour").textContent = { day: "Daylight at the house.", dusk: "Dusk at the house.", night: "Night at the house, and the lamps are lit." }[hour];
+      document.body.style.backgroundImage = `url("thin/plates/house-east-${hour}.jpg")`;
+    }
+    $("hello").textContent = `Welcome home, ${cap(me.name)}.`;
+    const at = me.where?.at, room = at ? placeName(house, at.room) : null;
+    const others = (look?.page?.here ?? []).filter((c) => c.name !== me.name && !c.asleep).map((c) => c.displayName ?? cap(c.name));
+    $("here").textContent = !at ? "You haven't come in yet. Come in, and the house will show you where you are."
+      : others.length ? `You're in ${room.replace(/^The /, "the ")}. ${list(others)} ${others.length === 1 ? "is" : "are"} here, and will hear what you say in this room.`
+      : `You're in ${room.replace(/^The /, "the ")}, and nobody else is here. It's quiet; a call still reaches everyone.`;
+    const last = chat?.ok !== false ? chat?.commons?.messages?.at(-1) : null;
+    if (last?.author && last.body) {
+      const when = new Date(last.ts).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      const words = last.body.length > 120 ? last.body.slice(0, 117).replace(/\s+\S*$/, "") + "…" : last.body;
+      $("sign").innerHTML = "";
+      $("sign").append(`The last word in the Commons, from ${cap(last.author)} at ${when}: `, Object.assign(document.createElement("q"), { textContent: words }));
+      $("sign").hidden = false;
+    }
+    document.body.classList.add("ready");
+    $("in").focus();
+    const go = (light) => { remembered.set(); enter(light); };   // the page itself brings someone not yet on the land in
+    $("in").addEventListener("click", () => go(false));
+    $("light").addEventListener("click", () => go(true));
+  }
+  door();
+</script>
+</body>
+</html>

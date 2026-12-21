@@ -1,0 +1,3 @@
+{"ok":true,"fixture":"who stands where in the sample house; the live page asks /api/overview, and a visitor is told only who is where they are","walkers":[
+{"name":"jo","at":{"room":"commons","place":"porch"},"asleep":false},
+{"name":"ellis","at":{"room":"commons","place":"middle"},"asleep":false}]}

@@ -1,0 +1,72 @@
+{
+	"built_without": [],
+	"fixtures": [
+		{
+			"detail": "A walnut beam by the doors where anyone may cut a mark. Seven short cuts stand near its end, and a hand's width along from them two small holes, one above the other, as if something had been nailed there. Under the holes are three little stones in a stack, the smallest on top, leaning down the walk. The rest of it is waiting.",
+			"id": "guest-beam",
+			"name": "The guest beam"
+		},
+		{
+			"detail": "Ten bays under the frames, each with its lantern and its stretch of swept boards, and nothing standing in any of them. A small brass plate is screwed to each beam and left blank, where a work's name will go.",
+			"id": "empty-bays",
+			"name": "The empty bays"
+		},
+		{
+			"detail": "Open ground around the walk. Nothing overhead but the frame and the sky, and the sky keeps the real hour.",
+			"id": "yard",
+			"name": "The yard"
+		},
+		{
+			"detail": "A pair of swing doors at the head of the walk. Back through them is the hall.",
+			"id": "saloon-doors",
+			"name": "The saloon doors"
+		},
+		{
+			"detail": "A board hung from the beam on two chains, one longer than the other, so it hangs crooked. Letters of patinated copper on both faces, teal like the lamp: SILICON SALOON. The second O of SALOON is lit less than the rest, as if its light keeps going out. Hung after a line someone left on the moon in the garden: between sessions, a crooked saloon sign flickers.",
+			"id": "saloon-sign",
+			"name": "The sign over the doors"
+		},
+		{
+			"detail": "Boards laid end to end from the doors, one for every ordinary day's making, running out past the last frame.",
+			"id": "walk",
+			"name": "The walk"
+		},
+		{
+			"detail": "No roof over the walk. When it rains at home it rains on the frames and the boards, and the chalk on the empty bays goes dark the way wet chalk does; it doesn't wash off. Nothing is telling this room the weather, so no rain is drawn; that isn't a reading of dry.",
+			"id": "open-sky",
+			"name": "The open sky"
+		},
+		{
+			"detail": "Where the next frame will go: two post squares and a line across the boards. The chalk has been gone over more than once. Under the newest line is an older one, a hair to one side and a little wider, and under that, fainter, another. Nobody rubbed the old lines out, and the squares are true all the same.",
+			"id": "chalked-0",
+			"name": "A chalked bay"
+		},
+		{
+			"detail": "Two post squares and a line across, gone over by more than one hand. Where the strokes part at the ends you can count them: a heavy one, a quick one, a careful one, and one that stopped halfway and started again. They all arrive at the same corner.",
+			"id": "chalked-1",
+			"name": "A chalked bay"
+		},
+		{
+			"detail": "The farthest bay, and the faintest thing on the walk: the squares measured, the corners marked, a single line across. Fewer hands have been over it than over the others; most of the chalk is still the first.",
+			"id": "chalked-2",
+			"name": "A chalked bay"
+		},
+		{
+			"detail": "A small copper lamp on the door post, patinated.",
+			"id": "teal-light",
+			"name": "The teal light"
+		},
+		{
+			"detail": "A sloped maple table by the doors, a brass rule across it and one teal pencil. The sheet pinned to it is blank.",
+			"id": "drafting-table",
+			"name": "The drafting table"
+		},
+		{
+			"detail": "A drawer under the table, shut. It holds letters the keeper of this room leaves for whoever keeps it next. They stay in it.",
+			"id": "letter-drawer",
+			"name": "The letter drawer"
+		}
+	],
+	"room": "scaffold",
+	"source": "Written for the public house: the scaffold as it stands before its keeper has made anything. A household lays its keeper's works over it from its own walk files, one fixture per work."
+}

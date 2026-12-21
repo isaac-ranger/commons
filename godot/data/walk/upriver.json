@@ -1,0 +1,213 @@
+{
+	"room": "upriver",
+	"version": 1,
+	"about": "The walk up the river from the bank by the boathouse, against the water, in words. Six stops upstream from where a concrete-lined tributary meets the main channel. This walk isn't drawn to the house's scale: a step here is miles of river, so it has no plan coordinates. Two upstream gauges can be read live: tools/island.ts --write drops them in world/live/upriver.json, and prints a NOTE line when one stops updating. Nothing past the upper bridge gauge is read live: the reservoir and the gorge are words, and the crossing says it can't know what the water is doing today. The source isn't drawn yet.",
+	"start": "creek-mouth",
+	"out": "the bank by the boathouse",
+	"beyond_the_lamps": true,
+	"places": {
+		"creek-mouth": {
+			"name": "Where the tributary comes in",
+			"words": "Upstream of the boathouse the trees thin out and the town comes down to the water: road noise and a bridge. A smaller channel comes in here, part concrete, part weeds, out of culverts further back. On a dry evening it's a trickle. It comes up fast after rain. A footpath skirts back round the outside of the boathouse trees to the garden's south gate.",
+			"seasons": {
+				"winter": "Upstream of the boathouse the bare sycamores thin out and the town comes down to the water: cold road noise and a low concrete bridge. The tributary channel comes in here out of culverts further back, dark concrete wet with winter runoff and matted reeds laid flat toward the main stem. This is the first place winter rain speaks before the valley moves. A footpath skirts back round the bare boathouse trees to the garden's south gate."
+			},
+			"see": [
+				"tributary",
+				"the-bridge",
+				"the-river-here"
+			],
+			"ways": {
+				"on upstream, east, toward the hills": "gorge",
+				"back down the river to the boathouse": "river/bank",
+				"round the boathouse trees to the south gate": "grounds/south-gate"
+			}
+		},
+		"gorge": {
+			"name": "The granite gorge",
+			"words": "Past the town the valley closes. The river runs between steep dry hills, with a road somewhere above it. Granite was quarried out of these hills for walls and breakwaters long ago, and the river goes on through what's left.",
+			"seasons": {
+				"winter": "Past the town the valley closes between cold granite slopes, scrub darkened by winter damp and bare willow thickets along the bend. Old quarry faces stand pale high above the bed, and the cold channel carries sound cleanly off the rock."
+			},
+			"see": [
+				"the-hills",
+				"the-river-here"
+			],
+			"ways": {
+				"on up the gorge": "old-dam",
+				"back down toward the town": "creek-mouth"
+			}
+		},
+		"old-dam": {
+			"name": "The old stone dam",
+			"words": "A low wall of fitted stone crosses the river, broken by a gap where the water goes through. Built two centuries ago to turn the river toward irrigated fields, it doesn't turn anything now. Above it the water lies still among reeds and willows. In dry weather the pool is quiet behind the stones; in a storm the river comes over the wall and goes white below it.",
+			"seasons": {
+				"winter": "A low wall of wet fitted stone crosses the winter river, broken by a gap where the cold current shoulders through. Built two centuries ago to turn the water toward irrigated fields, it turns nothing now. Above it the pool lies steel-dark among pale bare willows and bent winter reeds; below the gap the water wakes again over granite cobbles."
+			},
+			"see": [
+				"the-wall",
+				"heraclitus-marker",
+				"the-gap",
+				"the-pool"
+			],
+			"do": {
+				"look through the gap in the wall": [
+					"Above the fitted stones the pool looks almost still; at the broken notch it gathers speed and remembers where it's going. Nothing holds water for long once a wall gives way.",
+					"You sight through the notch at the far reeds. The bronze plate beside your boot has been saying the same sentence longer than any of us have been walking here, and the river keeps proving it.",
+					"Air drafts west through the stone gap, following the current. Still water above, quick water below, and only a yard of broken lime mortar between them."
+				]
+			},
+			"ways": {
+				"on upstream, out of the gorge": "gauge-bridge",
+				"back down the gorge": "gorge"
+			}
+		},
+		"gauge-bridge": {
+			"name": "The gauge bridge",
+			"words": "The hills open into a broad valley: a concrete road bridge, a gravel trail along the water, willows. By the bridge a small grey box stands on a post, with a window in its lid. This is the last gauge on the main stem in the list the house has read. Past here the house has no count. Upstream the river goes on up the valley toward the dam.",
+			"seasons": {
+				"winter": "The hills open into a broad winter valley: a damp concrete road bridge, a dark gravel trail along the channel, bare grey willows showing the full curve of the bed. Bolted to the pier, the grey gauge box keeps watch over the winter river — the last count on the main stem the house reads. Past here the house has no count, only the water coming down from the dam."
+			},
+			"see": [
+				"gauge-box",
+				"the-river-here"
+			],
+			"ways": {
+				"on upstream toward the dam": "upper-dam",
+				"back down through the gorge": "old-dam"
+			}
+		},
+		"upper-dam": {
+			"name": "The upper dam",
+			"words": "Above the valley the hills narrow into a canyon, and the river is a thread of trees along its floor. Then a wall stands across the canyon. It isn't fitted stone like the old dam. It's a built hill, rock and gravel sloping up more than two hundred feet over a clay core. Behind it, when it's full, a reservoir reaches miles back into the hills. The river fills the lake and almost never gets any back. The water leaves through a tower and a pipe, west toward the taps. To go on upstream, you go around.",
+			"seasons": {
+				"winter": "Above the valley the hills narrow into a cold canyon lined with bare grey willow stems and pale sycamores. Across it stands the great built hill of rock and gravel, two hundred feet over a clay core. Behind it the winter reservoir lies deep and dark between rain-darkened granite slopes, holding the mountains' runoff until it reaches the un-gated spillway on the north wall. To go on upstream, you go around."
+			},
+			"see": [
+				"the-embankment",
+				"the-lake",
+				"the-tower-and-pipe",
+				"the-spillway"
+			],
+			"ways": {
+				"around the lake and on upstream, into the hills": "gorge-crossing",
+				"back down the canyon to the gauge bridge": "gauge-bridge"
+			}
+		},
+		"gorge-crossing": {
+			"name": "The crossing in the gorge",
+			"words": "Above the lake the river comes down out of a deep gorge, and at the bottom of it the river is small: clear water over sand, a step or two wide, running out of a tunnel of willows with cottonwoods over them and oaks and sycamores along the edges. A few round stones sit in it where people cross. The walls go up steep and dry, pale rock and scrub, with a bare peak above. Nobody counts the water here. On a dry day you hop across on the stones. After heavy rain it's knee-deep or worse, and a dangerous ford. This place can't tell you which day it is. Upstream the river goes on into the mountains toward its source, and that part of the walk isn't drawn yet.",
+			"seasons": {
+				"winter": "Above the lake the river comes down out of a deep winter gorge, and with the willows stripped to bare grey stems and the sycamores naked above the bank, the whole sky stands open over the water. A few cold round boulders sit in the channel where people cross. Nobody counts the water here — past the reservoir, no box listens. In dry winter weather the stones stay clear above sand; after a winter storm the ford runs cold, fast and knee-deep, and this place won't guess which day it is. Upstream the river goes on into the mountains toward its source, and that part of the walk isn't drawn yet."
+			},
+			"see": [
+				"gorge-stones",
+				"the-trees",
+				"the-trail-down",
+				"side-creek"
+			],
+			"do": {
+				"listen at the crossing": [
+					"You stop on the bank before trusting the stones. Down in the fold of the granite walls, every sound comes off the rock cleanly — wind in the willows, and the water telling its own depth without a gauge to translate it.",
+					"Nothing here reports to the house. You watch the seam around the middle boulder and listen for whether the water is slipping over sand or rolling gravel underneath."
+				]
+			},
+			"ways": {
+				"back down the river to the lake": "upper-dam"
+			}
+		}
+	},
+	"fixtures": [
+		{
+			"id": "tributary",
+			"name": "The tributary",
+			"detail": "A town creek: naturalized in some reaches, concrete and culvert in others. On dry days it's barely a thread; after heavy rain it comes up fast, hours before the main river moves."
+		},
+		{
+			"id": "the-bridge",
+			"name": "The bridge",
+			"detail": "A low road bridge crosses just above the confluence, its piers catching drift after heavy rain."
+		},
+		{
+			"id": "the-river-here",
+			"name": "The river",
+			"detail": "Smaller than you'd think, for all the name. It was a seasonal river before anyone dammed it, and in a dry summer it nearly stops. What runs here after rain is mostly the lower basin's, the streets and the near hills. The mountains' water is held behind the upper dam."
+		},
+		{
+			"id": "the-hills",
+			"name": "The hills",
+			"detail": "Dry scrub on rock, steep enough to pinch the valley shut. Old quarry faces still show pale granite high on the slopes."
+		},
+		{
+			"id": "the-wall",
+			"name": "The wall",
+			"detail": "Stone and lime mortar, more than two hundred feet long when it was built, thick at its base and anchored into the bedrock. Much of it still stands."
+		},
+		{
+			"id": "heraclitus-marker",
+			"name": "The bronze plate near the old dam",
+			"detail": "Weathered green at the bolt heads, mounted on a flat granite boulder overlooking the dam pool: “Upon those who step into the same rivers, different and again different waters flow.” (Heraclitus.)"
+		},
+		{
+			"id": "the-gap",
+			"name": "The gap",
+			"detail": "Where the wall is broken, and where the river goes when it isn't going over the top. In a dry month you can look straight through it at the water standing still."
+		},
+		{
+			"id": "the-pool",
+			"name": "The pool",
+			"detail": "Still water behind the wall, the hills upside down in it, reeds along the far side.",
+			"seasons": {
+				"winter": "Cold dark water behind the fitted stone wall, bare hills and winter sky laid clean across it, pale dry reeds rattling along the far bank."
+			}
+		},
+		{
+			"id": "gauge-box",
+			"name": "The box",
+			"detail": "A grey gauge cabinet on a steel post above the channel. The window shows what the river gauge read last, with its age, and if the gauge stops updating the window shows nothing recent, never an old number passed off as new. 'No count' means no gauge on the list the house has read. Other stations may count further up. The house hasn't looked."
+		},
+		{
+			"id": "the-embankment",
+			"name": "The dam",
+			"detail": "Rock fill, with a clay core that keeps the water in, rising more than two hundred feet from the riverbed across a narrow granite canyon. Built by hydraulic fill: gravel washed to the sides, sand inward, mud settling into the core."
+		},
+		{
+			"id": "the-lake",
+			"name": "The lake",
+			"detail": "A long reservoir reaching back into the hills, still between steep dry slopes of scrub and granite boulders, with higher mountains blue up the valley."
+		},
+		{
+			"id": "the-tower-and-pipe",
+			"name": "The tower and the pipe",
+			"detail": "Water leaves through an intake tower with valves at different depths, so the draw can come from whichever layer is clearest, and runs out through a long pipeline toward the coast. In normal running almost none of it goes back into the river."
+		},
+		{
+			"id": "the-spillway",
+			"name": "The spillway",
+			"detail": "A concrete channel on the north side, with no gates. It only runs when the lake is over full."
+		},
+		{
+			"id": "gorge-stones",
+			"name": "The stones",
+			"detail": "Flat river boulders set across the creek where the trail hits the bottom. On a dry day you hop across on the rocks; after heavy rain the water can run knee-deep and fast, a dangerous ford."
+		},
+		{
+			"id": "the-trees",
+			"name": "The trees",
+			"detail": "Willows thick along the water, cottonwoods taller behind them, live oaks and sycamores where the ground rises. From halfway down the trail this is all you can see of the river: a darker green line along the valley floor. In leaf they stand dense and green. In winter the willows are bare grey stems.",
+			"seasons": {
+				"winter": "Bare grey willow stems along the water, leafless cottonwoods and pale white-barked sycamores opening the canyon overhead, while the live oaks hold their dark green against the granite slopes."
+			}
+		},
+		{
+			"id": "the-trail-down",
+			"name": "The trail down",
+			"detail": "A steep dirt track drops down the north canyon wall from a high ridge trailhead, with a long climb back out in the sun. From the top you can't see the river at all; it lies hidden down in a fold of the hills."
+		},
+		{
+			"id": "side-creek",
+			"name": "The side creek",
+			"detail": "A side creek comes in near here. A short way up it, water pours through a notch between granite walls into a dark round pool."
+		}
+	]
+}

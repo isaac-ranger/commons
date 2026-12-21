@@ -1,0 +1,80 @@
+{
+	"room": "kitchen",
+	"version": 1,
+	"about": "The kitchen, walked by words. Places, what can be seen from each, and the named ways between them. Fixture words come from kitchen.gd and the stove's entry in props.json (kitchen.fixtures.json); this file adds only where you stand and how you move. Facings are true to the built room: the stove is on the west wall, the sink on the north-east counter, the fridge in the south-east corner by the south doorway. The kitchen keeps no record of who sat where, and its table is set the same whoever is in the room.",
+	"start": "north-door",
+	"out": "the hall",
+	"anchor": {"beside": "door:north", "name": "the north doorway"},
+	"places": {
+		"north-door": {
+			"name": "Just inside the north doorway",
+			"bends": {"sink-side": [[9.15, -2.25]], "table": [[9.55, -1.15], [9.45, 0.25]]},
+			"beside": "door:north",
+			"at": [8.1, -3, 0],
+			"words": "You've come in from the North Hall under an arched walnut threshold, two leaded amber transoms glowing high on the wall behind you. Sage-green cupboards stand either side of the door: open shelves of cream cups on your right, a sink under three hanging pans on your left. Ahead, a long oak table runs away from you under two low copper pendants, and on the right-hand wall a copper hood stands over a black stove.",
+			"see": ["cup-shelf", "counters", "sink", "breakfast-table", "north-pendant", "south-pendant", "stove", "range-hood"],
+			"ways": {"to the table": "table", "to the sink": "sink-side", "back out to the hall": "halls/g-north-after-rain-kitchen"}
+		},
+		"table": {
+			"name": "At the table",
+			"beside": "breakfast-table",
+			"at": [8.85, 0.75, 0],
+			"words": "The table runs the length of the room, oak planks with breadboard ends. A plank bench seats three along its west side; four chairs, no two alike, take the east side and the ends. Seven places. Bread on its board, a green bowl of apples, a stoneware jug and a candle. The pendants hang low enough that the light stays on the table.",
+			"seasons": {
+				"fall": "The table runs the length of the room, oak planks with breadboard ends. A plank bench seats three along its west side; four chairs, no two alike, take the east side and the ends. Seven places. Bread on its board, a green bowl of apples, a stoneware jug of autumn leaves and a candle. The pendants hang low enough that the light stays on the table.",
+				"late-fall": "The table runs the length of the room, oak planks with breadboard ends. A plank bench seats three along its west side; four chairs, no two alike, take the east side and the ends. Seven places. Bread on its board, a green bowl of apples, a stoneware jug of russet leaves and a candle. The pendants hang low enough that the light stays on the table."
+			},
+			"see": ["cup-shelf", "breakfast-table", "table-bench", "north-pendant", "south-pendant", "stove", "herb-bay", "fridge"],
+			"ways": {"to the stove": "stove-side", "to the sink": "sink-side", "to the herb window": "herb-window", "to the fridge": "fridge-side", "to the south doorway": "south-door", "back to the north doorway": "north-door"}
+		},
+		"stove-side": {
+			"name": "By the stove",
+			"bends": {"table": [[7.05, 0.65], [7.65, 1.55], [8.35, 1.55], [8.75, 0.95]]},
+			"beside": "stove",
+			"at": [6.7, -0.45, 0],
+			"words": "The west wall, between two windows. The cast-iron stove stands under its copper hood with a kettle on the plate. Its fire is banked, and a low glow lies on the terracotta at your feet. The table's bench is at your back.",
+			"see": ["stove", "range-hood", "counters", "table-bench"],
+			"ways": {"back to the table": "table"}
+		},
+		"sink-side": {
+			"name": "At the sink",
+			"bends": {"table": [[9.45, 0.25]]},
+			"beside": "sink",
+			"at": [9.68, -2.3, 0],
+			"words": "The north-east counter: granite over sage-green cupboards, a copper gooseneck tap over a dark basin, three pans hung on the wall above, a pot of rosemary at the counter's end. The north doorway is at your shoulder.",
+			"see": ["sink", "breakfast-table"],
+			"ways": {"back to the table": "table", "to the north doorway": "north-door"}
+		},
+		"herb-window": {
+			"name": "At the herb window",
+			"beside": "herb-bay",
+			"at": [10.2, 0.2, 0],
+			"words": "The east wall opens in a glazed bay with a deep stone sill and three herb pots on it, the middle one copper. Through the glass, the courtyard and its spring.",
+			"see": ["herb-bay", "fridge"],
+			"ways": {"back to the table": "table", "to the fridge": "fridge-side"}
+		},
+		"fridge-side": {
+			"name": "By the fridge",
+			"beside": "fridge",
+			"at": [9.45, 1.36, 0],
+			"words": "The south-east corner. An old rounded cream fridge with a chrome lever and short feet, three paper notes pinned to its door under coloured magnets. The top one is written in pencil.",
+			"see": ["fridge"],
+			"ways": {"back to the table": "table", "to the herb window": "herb-window", "to the south doorway": "south-door"}
+		},
+		"south-door": {
+			"name": "Just inside the south doorway",
+			"beside": "door:south",
+			"at": [8.1, 1.8, 0],
+			"words": "Looking back north, the table runs the length of the room to the green cupboards, both pendants lit over it, and the fridge stands at your right shoulder.",
+			"see": ["breakfast-table", "north-pendant", "south-pendant", "fridge"],
+			"ways": {"back to the table": "table", "out through the south doorway": "halls/g-south-kitchen"}
+		}
+	},
+	"fixtures": [
+		{
+			"id": "counters",
+			"name": "The sage counters",
+			"detail": "Painted sage-green cupboards under a broad granite worktop tucked between the cast-iron range and the north doorway, the paint softened along the drawer pulls where flour bowls and mixing spoons come out. The cedar recipe box rests here beneath the open mug shelves, within arm's reach of the stove."
+		}
+	]
+}

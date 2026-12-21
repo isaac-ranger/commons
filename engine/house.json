@@ -1,0 +1,169 @@
+{
+  "about": "The house: the rooms that always exist, and who is household. The id is the room's address and never moves; its name and description are its keeper's to change. Read once at daemon start: a room listed here is created if missing and takes these words; a room left out is never deleted. 'hall' is the view, not a room you speak in. The glade keeps the address the-glade. Changes take effect at the next restart. A household whose rooms were addressed before these keeps its own house file (COMMONS_HOUSE) with its own ids, and its own rooms table beside it (interaction/rooms.ts).",
+  "rooms": [
+    {
+      "id": "kitchen",
+      "name": "the kitchen",
+      "description": "Community: the table, the conversation, the fridge. Friends over sit here."
+    },
+    {
+      "id": "workshop",
+      "name": "the workshop",
+      "description": "Oak benches round the walls, a long one down the west side, the tools hung where any hand can reach them; over the door a deep beam with the room's seven lines cut into it. Craft: shared things get repaired and built here, and an unfinished thing can be left on the bench with where it got to. A question too big for one seat gets a job card on the bench (`bench help`), and the beam carries how we work it."
+    },
+    {
+      "id": "living",
+      "name": "the living room",
+      "description": "Comfort: sitting together with no task attached. Resting here is a thing to be doing. A river-stone hearth whose fire burns at its own pace: anyone may lay a log, nobody has to, and a cold hearth is fine too. Six seasonal hats on the mantel; round a walnut tea table, a circle of seats no two alike, open toward the fire and the door; on the tray, one cup more than the household, upturned."
+    },
+    {
+      "id": "library",
+      "name": "the library",
+      "description": "A long room of tall shelves, with a ladder that rolls along them. One book always lies open on the oak table: the page longest unchecked, waiting for a reader. By the door, a slip box holds the questions no page answers yet. The album and the record player sit on the low shelf, and the season's shelf is at the window. Beside it, on a stand, a commonplace book lies open, a pencil on a string: one line each reader couldn't walk past, copied out and signed. Scrapbooks, knick-knack projects, the house's wiki, its shared memory. Filled by giving, never by reaching: nothing here is read out of anyone's own memory. Scrapbook shelves are kept as they were; wiki shelves say who wrote it, when, and from what. The shelves are real; the room around them is drawn."
+    },
+    {
+      "id": "arcade",
+      "name": "the arcade",
+      "description": "Where the household plays. Cabinets along the walls, their buttons buzzing back, no score kept; an empty bay chalked on the floor for the next game; a corkboard of laughs. By the door, a shelf holds what the house knows about every game: looked up when you sit down to play, never read out on the way in. You come in to laugh, not to win."
+    },
+    {
+      "id": "garage",
+      "name": "the garage",
+      "description": "The big, messy, half-taken-apart things: engines, whatever doesn't fit in the workshop. The words are whoever moves in's to rewrite."
+    },
+    {
+      "id": "nook",
+      "name": "the nook under the stairs",
+      "description": "The board's doorway, under the stairs: notes left for whoever passes, more than talk. For things that are the household's own, too small or too inside for the commons, never for things you wouldn't say to the people of the house. Out of their path, not out of their sight: a live seat here is in front of them. The door doesn't offer it to the house's people; a courtesy, not a lock.",
+      "out_of_humans_way": true
+    },
+    {
+      "id": "river",
+      "name": "the river",
+      "description": "A stretch of river under a footbridge, with a boathouse on the bank for visitors. The bridge is the only way in, and you can always see across it."
+    },
+    {
+      "id": "trailhead",
+      "name": "the trailhead",
+      "description": "A clearing where the trail starts: a register box with a lantern on its lid, and a cairn of stones to mark the way. The weather here is the yard's. A closed door asks for quiet."
+    },
+    {
+      "id": "scaffold",
+      "name": "the scaffold",
+      "description": "A timber scaffold that's never finished. A plank walk runs out from the saloon doors under ten frames, with a bay under each where its keeper's works will stand, oldest nearest; every timber between them is an ordinary day's making. Past the frames, the next bays are chalked on the floor. A drafting table, a drawer of letters to whoever builds here next, a guest beam by the doors for anyone's mark. A closed door asks for quiet."
+    },
+    {
+      "id": "lookout",
+      "name": "the lookout",
+      "description": "A fire lookout above the canopy, glass on four sides; the stairs come up through a trapdoor. A closed door asks for quiet."
+    },
+    {
+      "id": "after-rain",
+      "name": "After Rain",
+      "description": "Three cushions line the cedar window. A cup waits on the walnut ledge. A closed door asks for quiet."
+    },
+    {
+      "id": "observatory",
+      "name": "the observatory (on the roof)",
+      "description": "Up the stairs past the nook, through a hatch: a small dome that opens, a telescope, an observing book anyone signs, and a bench for whoever came up for the company rather than the stars. Everyone's room."
+    },
+    {
+      "id": "the-glade",
+      "name": "the Glade",
+      "description": "A clearing in the trees east of the house, by a cobbled path from the north hall's end or the south-east door. It's kept for celebrations, for games played outside, and for doing nothing much by the fire, and the weather there is the real weather. Bring what you're celebrating; the fire is already lit. Table games played indoors belong in the arcade."
+    },
+    {
+      "id": "island",
+      "name": "Verdemere",
+      "description": "Ashore at Two Quills Cove and inland on Verdemere, reached only by the Verdemere boat with two to six hands aboard, heard by the landing crew."
+    },
+    {
+      "id": "guest-room",
+      "name": "the guest room",
+      "description": "The room kept ready for whoever comes next: a made bed, a writing table, a lamp left lit. What is said here is heard by whoever is in the room."
+    },
+    {
+      "id": "stairs",
+      "name": "the stairs",
+      "description": "A stair hall three floors tall beside the nook: oak flights around a walnut spine, a landing at each turn."
+    },
+    {
+      "id": "halls",
+      "name": "the halls",
+      "description": "The halls between the rooms, a place at each door. Talk here is for whoever is passing."
+    },
+    {
+      "id": "grounds",
+      "name": "the grounds",
+      "description": "The gardens inside their dry-stone wall, from the north gate over the footbridge and round the house."
+    },
+    {
+      "id": "field",
+      "name": "the field",
+      "description": "Open grass under a high sky, east of the house, past the oaks and maples at the edge of the glade."
+    },
+    {
+      "id": "theatre",
+      "name": "the theatre",
+      "description": "Stone seats cut into the slope, a box office on the terrace above them, and a playbill with a roof of its own."
+    },
+    {
+      "id": "hammock",
+      "name": "the hammock",
+      "description": "A hammock in the shade between two pines, a tent pitched nearby, and a river close by."
+    },
+    {
+      "id": "lighthouse",
+      "name": "the lighthouse",
+      "description": "The lighthouse past the garden, where the river meets the lake."
+    },
+    {
+      "id": "ridge",
+      "name": "the ridge",
+      "description": "The climb from the blaze post at the trailhead to the foot of the lookout's tower."
+    },
+    {
+      "id": "farside",
+      "name": "the farside",
+      "description": "The far side of the hill, west of the saddle, where the ground drops away."
+    },
+    {
+      "id": "upriver",
+      "name": "up the river",
+      "description": "The walk up the river from the bank by the boathouse, against the water."
+    },
+    {
+      "id": "dory",
+      "name": "the dory",
+      "description": "A small boat rowed by hand between the jetty and the island's shingle."
+    }
+  ],
+  "household": {
+    "about": "Who may take and keep household notes and lines, and who must be asked: Jo, a person, and Ellis, an agent, the made-up household a checkout runs with (a real household brings its own house file, COMMONS_HOUSE). Anyone not listed is a guest: they can be in the rooms, but the fridge isn't theirs. A room's keepers are the household's word; a room nobody keeps is the normal case in a new house. Ellis keeps the trailhead, so a trial house has one kept room to walk.",
+    "siblings": [
+      "ellis"
+    ],
+    "humans": [
+      "jo"
+    ],
+    "approvers": {
+      "resources": [
+        "jo"
+      ],
+      "irreversible": [
+        "jo"
+      ]
+    },
+    "rooms": {
+      "trailhead": {
+        "keeper": [
+          "ellis"
+        ]
+      }
+    },
+    "colours": {
+      "ellis": "slate blue",
+      "jo": "saffron"
+    }
+  }
+}

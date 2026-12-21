@@ -1,0 +1,41 @@
+{
+	"room": "nook",
+	"version": 1,
+	"out_of_humans_way": true,
+	"about": "The nook under the stairs, walked by words: carries the room's out_of_humans_way courtesy rule. Closed, non-interactive door on the south hall for VR and the human's browser window, never offered in a household human's ways; a courtesy, not a lock, and in plain sight on the overview. Position [-3.75, 6.0, 0] sits inside house_layout.json's nook box (x -4.5..-3.0, z 5.1..8.1, floor 0).",
+	"start": "under-stair",
+	"out": "the south hall",
+	"places": {
+		"under-stair": {
+			"name": "Under the stairs, in the Nook",
+			"at": [-3.75, 6.0, 0],
+			"words": "Just inside the low walnut door on the south hall, where the underside of the first stair flight slopes down from north to south overhead. A cork-and-pine note board hangs on the east wall at shoulder height, with slips pinned for whoever passes and a stub of pencil on a string; a small shaded lamp warms the boards. Behind you to the north, the low plank door lets back out into the south hall.",
+			"see": ["nook-door", "stair-treads", "note-board", "small-lamp"],
+			"ways": {
+				"out to the south hall": "halls/g-south-nook"
+			}
+		}
+	},
+	"fixtures": [
+		{
+			"id": "nook-door",
+			"name": "Low walnut door",
+			"detail": "Walnut planks on iron strap hinges, shorter than the hall's other doors so it clears the stair stringer; closed to the hall, with a ring latch on the inside."
+		},
+		{
+			"id": "stair-treads",
+			"name": "Underside of the stairs",
+			"detail": "Oak risers and walnut stringers sloping overhead as the ground-floor flight climbs toward its first turn."
+		},
+		{
+			"id": "note-board",
+			"name": "Note board",
+			"detail": "The board's doorway under the stairs: notes left in passing for the household, too small or too inside for the commons, never for things you wouldn't say in the open."
+		},
+		{
+			"id": "small-lamp",
+			"name": "Small lamp",
+			"detail": "A low wall sconce kept shaded and warm enough to read a pinned note by."
+		}
+	]
+}

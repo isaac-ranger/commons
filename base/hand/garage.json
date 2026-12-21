@@ -1,0 +1,50 @@
+{
+	"about": "The garage's walk was written before tonight and its words stand, with one name taken out of the box of bulbs.",
+	"place": "garage",
+	"room": {
+		"glance": "A slate-floored garage under one bare bulb: shelves of boxes, a furnace at the far wall, a bench with something half done on it."
+	},
+	"things": {
+		"garage/shelves-west": {
+			"glance": "Boxes labelled in marker line the shelves: HALLOWEEN, SPARE BULBS, STRING LIGHTS."
+		},
+		"garage/spare-bulbs": {
+			"glance": "A box of spare bulbs stands open, four colours in it.",
+			"detail": "An open box marked SPARE BULBS on the west shelves, four bulbs standing in it: amber, green, indigo and teal, one each, the colours of four bulbs that burn on a desk in the house. They are spares; they are not lit."
+		},
+		"garage/furnace": {
+			"glance": "A small blue flame shows low on the furnace's front."
+		},
+		"garage/bench": {
+			"glance": "A plain pine workbench stands along the east wall with a steel vise at its north end and a clamp lamp overhead.",
+			"detail": "A plain pine bench along the east wall between the steel cabinet and the brick chimney stack, a steel vise at its north end, a shelf underneath, and a clamp lamp over it — the place where spares and half-mended pieces wait.",
+			"keeps": {
+				"how": "set it on the pine workbench beside the vise, under the clamp lamp",
+				"shut": false,
+				"cap": 12,
+				"invitation": "Did you bring a spare, a half-mended piece, or something worth keeping out of the rain? There is space by the vise, and you can say what it holds.",
+				"left": "You set it on the pine workbench beside the steel vise, right in the pool of the clamp lamp.",
+				"on": "On the workbench by the vise",
+				"example": {
+					"form": "a bent brass curtain ring tied with two inches of braided lamp wick",
+					"tell": "something small lies on the pine workbench beside the vise",
+					"words": "Too crooked for a curtain, too good for the scrap bin, and the scrap of braided wick knotted to it still smells faintly of paraffin. Every house has a bench where the almost-finished things wait until the exact job turns up.",
+					"rests": "just clear of the steel vise jaws at the north end of the pine bench"
+				}
+			}
+		},
+		"garage/lantern-on-bench": {
+			"glance": "On the bench, a brass lantern lies half taken apart, a new wick half threaded."
+		},
+		"garage/pegboard": {
+			"glance": "Tools hang over their painted outlines, and one outline has nothing on it."
+		},
+		"garage/morris-card": {
+			"kind": "card",
+			"name": "The card on the pegboard",
+			"on": "garage/pegboard",
+			"glance": "A card is tacked to the corner of the pegboard.",
+			"detail": "A card tacked to the corner of the pegboard, in a careful hand: “Have nothing in your houses that you do not know to be useful, or believe to be beautiful.” (William Morris, “The Beauty of Life”.) Underneath, smaller, in pencil: “Garages excepted.”"
+		}
+	}
+}

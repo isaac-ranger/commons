@@ -1,0 +1,118 @@
+{
+	"room": "stairs",
+	"version": 1,
+	"about": "The Stair, walked by words. A stair hall three floors tall beside the Nook: switchback flights of oak around a walnut spine, a half-landing at the south wall between every two floors, a floor landing with a plaque and a lettered plate beside each doorway in the north wall. Fixture words come from stairs.gd (stairs.fixtures.json); this file adds only where you stand and how you move. Places follow the built room: the doorways are in the north wall at every floor, west flights climb south to the turns, east flights climb north to the landings, the paintings hang on the west wall by the first flight, the east wall above the second, and the west wall by the flight up from the second floor.",
+	"start": "ground",
+	"out": "the hall",
+	"places": {
+		"ground": {
+			"name": "At the foot of the Stair, ground floor",
+			"bends": {"turn-1": [[-9.52, 5.91, 0], [-9.52, 9.71, 1.8]]},
+			"beside": "door:north",
+			"at": [-8.1, 5.7, 0],
+			"words": "Just inside the arched doorway from the south hall. The first flight climbs away south along the west wall to your right, around the walnut spine; above the spine the flights zigzag up into lantern light. Beside the door, a plaque with one brass leaf pair and a lettered plate under it. On the west wall by the flight, a painting: a fire in autumn woods, a lantern on the ground beside it. East of the door, two brass pegs: a hand lantern hangs on one, burning low; the other is empty.",
+			"see": [
+				"landing-1",
+				"blaze-1",
+				"flight-1-west",
+				"spine",
+				"rail-1",
+				"painting-first-flight",
+				"lantern-turn-1",
+				"lantern-peg",
+				"plaque-light-1"
+			],
+			"ways": {
+				"up the first flight": "turn-1",
+				"out to the hall": "halls/g-south-stair"
+			}
+		},
+		"turn-1": {
+			"name": "On the first half-landing",
+			"bends": {"second": [[-6.68, 10.49, 1.8], [-6.68, 6.69, 3.6]]},
+			"floor": 0.5,
+			"beside": "turn-1",
+			"at": [-8.1, 10.5, 0.5],
+			"words": "The turn between the ground and second floors, at the south wall, a lantern over you and a tall slit of window beside you. The west flight is behind you; the east flight goes on up ahead, north, to the second-floor landing. High on the east wall above it, the second painting: the fire further off down an aisle of trees, the lantern hung from a branch.",
+			"see": [
+				"turn-1",
+				"lantern-turn-1",
+				"slit-1",
+				"flight-1-west",
+				"flight-1-east",
+				"painting-second-flight",
+				"rail-1",
+				"spine"
+			],
+			"ways": {
+				"up the second flight": "second",
+				"back down": "ground"
+			}
+		},
+		"second": {
+			"name": "On the second-floor landing",
+			"bends": {"turn-2": [[-9.52, 5.91, 3.6], [-9.52, 9.71, 5.4]]},
+			"floor": 1,
+			"beside": "door:north",
+			"at": [-8.1, 5.7, 1],
+			"words": "Beside the doorway onto the second-floor south hall. Two brass leaf pairs on the plaque and the lettered plate under it. The east flight falls away behind you; the west flight climbs on, south, past the third painting: the fire small in a misted clearing, the lantern high in a tree.",
+			"see": [
+				"landing-2",
+				"blaze-2",
+				"flight-1-east",
+				"flight-2-west",
+				"painting-upper-flight",
+				"spine",
+				"rail-2",
+				"plaque-light-2"
+			],
+			"ways": {
+				"up toward the top floor": "turn-2",
+				"down toward the ground": "turn-1",
+				"out to the hall": "halls/s-south-stair"
+			}
+		},
+		"turn-2": {
+			"name": "On the upper half-landing",
+			"bends": {"top": [[-6.68, 10.49, 5.4], [-6.68, 6.69, 7.2]]},
+			"floor": 1.5,
+			"beside": "turn-2",
+			"at": [-8.1, 10.5, 1.5],
+			"words": "The turn between the second and top floors, at the south wall: a lantern over you, the slit of window beside you, plain plaster on the walls. The paintings are all below you now. The last flight goes up the east side, north, to the top landing.",
+			"see": [
+				"turn-2",
+				"lantern-turn-2",
+				"slit-2",
+				"flight-2-west",
+				"flight-2-east",
+				"rail-2",
+				"spine"
+			],
+			"ways": {
+				"up the last flight": "top",
+				"back down": "second"
+			}
+		},
+		"top": {
+			"name": "At the top of the Stair",
+			"floor": 2,
+			"beside": "door:north",
+			"at": [-8.1, 5.7, 2],
+			"words": "The top-floor landing, at its doorway onto the landing hall. Three brass leaf pairs on the plaque, the lettered plate under it, a lantern over the landing. Nothing climbs higher; the observatory is along the halls: across the landing hall to the Commons' top gallery, round to the north hall, west to the copper dome.",
+			"see": [
+				"landing-3",
+				"blaze-3",
+				"lantern-top",
+				"flight-2-east",
+				"rail-2",
+				"slit-3",
+				"spine",
+				"plaque-light-3"
+			],
+			"ways": {
+				"down the last flight": "turn-2",
+				"out to the hall": "halls/t-landing"
+			}
+		}
+	}
+}

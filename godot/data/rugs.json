@@ -1,0 +1,53 @@
+{
+  "rugs": [
+    {
+      "at": [
+        -9.6,
+        -0.2
+      ],
+      "floor": 0,
+      "size": [
+        3.4,
+        2.4
+      ],
+      "yaw": 0,
+      "field": "#6b1f1a",
+      "border": "#1f2440",
+      "accent": "#c8933f",
+      "note": "the Commons, at its centre where a voice carries"
+    },
+    {
+      "at": [
+        -1.26,
+        1.08
+      ],
+      "floor": 0,
+      "size": [
+        3.6,
+        2.1
+      ],
+      "yaw": 0,
+      "field": "#4a2a3a",
+      "border": "#26332b",
+      "accent": "#e0a84a",
+      "note": "the living room, under the sitting circle (plum and moss)"
+    },
+    {
+      "at": [
+        -15.9,
+        0.6
+      ],
+      "floor": 1,
+      "size": [
+        1.3,
+        3.4
+      ],
+      "yaw": 0,
+      "field": "#1f3a3a",
+      "border": "#2a1e18",
+      "accent": "#00a896",
+      "ivory": "#d8ccb0",
+      "note": "the arcade: a runner up to the Timshel cabinet, teal"
+    }
+  ]
+}

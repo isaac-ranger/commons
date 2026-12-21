@@ -1,0 +1,33 @@
+{
+  "place": "library",
+  "room": {
+    "glance": "A brass leaf beside an open book. The pencil by the window hangs from a string.",
+    "detail": "The oak table has its own pool of lamplight. Across the room the wool seat takes its light from the window. There’s a clear way between the two, so you can carry a book across without getting between another reader and the page."
+  },
+  "things": {
+    "library/winter-pane": {
+      "kind": "fixture", "name": "The cold pane", "lives_as": "winter-pane",
+      "at": [-5.35, -1.9], "y": 4.65, "only_in": ["winter"]
+    },
+    "library/tea-tray": {
+      "name": "The oak tea tray",
+      "glance": "There are two clay cups within reach of the poems.",
+      "detail": "Two empty clay cups stand on an oak tray at the window end of the reading stand. On the tray, in a small hand: “One cup for the reader. One for whoever hears you laugh from across the room and comes over to find the line.”",
+      "keeps": {
+        "how": "set it on the dry oak between the two cups",
+        "left": "As you set it down, the pencil on its string taps the side of the reading stand. The two cups stand either side of what you left.",
+        "cap": 8,
+        "invitation": "What would you like the next reader to come upon between the cups?",
+        "example": {
+          "form": "a thumb-long hare carved from pearwood, one ear laid back",
+          "tell": "a pair of wooden ears shows between the two clay cups",
+          "words": "The hare has a flat belly for holding a page down. Someone set it on a letter while the ink was wet. Three words came away backwards in the grain: “Stay for supper.”"
+        }
+      }
+    },
+    "library/spare-chair": {
+      "glance": "The extra chair faces the window end of the room.",
+      "detail": "A walnut chair with a wool seat. From here you can see the face of the person reading aloud."
+    }
+  }
+}

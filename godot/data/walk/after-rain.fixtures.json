@@ -1,0 +1,6 @@
+{
+	"built_without": [],
+	"fixtures": [],
+	"room": "after-rain",
+	"source": "RoomCraft.describe via physical_room()"
+}

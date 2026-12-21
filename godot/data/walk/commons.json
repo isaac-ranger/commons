@@ -1,0 +1,160 @@
+{
+	"room": "commons",
+	"anchor": {"beside": "door:north", "name": "the north arch"},
+	"version": 2,
+	"about": "The Commons, walked by words: the way into the house, and the one room where a voice carries. Fixture words come from commons.gd (commons.fixtures.json); the rug, the benches by the south arch, the pumpkin in the corner, the coat rack and the chest by the west wall are placed from the house's data (rugs.json, props.json), so their words are kept here. Right and left are as you face in from the front door, looking south.",
+	"start": "porch",
+	"out": "the rest of the house",
+	"places": {
+		"porch": {
+			"name": "On the porch",
+			"outdoors": true,
+			"beside": "porch",
+			"at": [-9.6, -7.3, 0],
+			"words": "A cobbled porch under a slate gable, with a carriage lamp on either side of the door. The front doors stand open under a fanlight, and past them the house opens up, tall and warm.",
+			"seasons": {
+				"fall": "A cobbled porch under a slate gable, lit by two carriage lamps. The front doors stand open ahead of you under a glowing fanlight, and past them the house opens up, tall and warm. A carved pumpkin grins on either side of the way in.",
+				"spring": "A cobbled porch under a slate gable. Two clay pots of daffodils stand on it, one either side of the way in, and the pot on the right is a week ahead of the one on the left. The front doors stand open, and past them the house opens up, tall and warm.",
+				"summer": "A cobbled porch under a slate gable. By the right-hand front post a big glass jar of tea sits steeping on a tray, two glasses upside down beside it, where the evening sun gets in under the gable. The front doors stand open, and the house past them is tall and cool.",
+				"late-fall": "A low stack of split wood and a chopping block sit between the right-hand posts. The front doors stand open. After dusk the fanlight puts a warm edge on the step.",
+				"winter": "Between the right-hand posts there is a low stack of split wood. A little circle of pale end grain shows on the chopping block beside it. The middle of the porch is clear. Through the doors you can see how low the ceiling is just inside, before the Commons opens up."
+			},
+			"see": ["porch", "front-doors", "fanlight", "carriage-lamps", "jack-o-lanterns", "porch-firewood", "porch-daffodils", "porch-sun-tea", "branchlight"],
+			"ways": {
+				"in, through the front doors": "entry",
+				"back down the step, to the front footbridge": "grounds/front-footbridge"
+			}
+		},
+		"entry": {
+			"name": "In the entry bay",
+			"bends": {"halls/g-north-west": [[-12.85, -4.25]]},
+			"beside": "door:north",
+			"at": [-9.6, -3, 0],
+			"words": "Just inside the doors, under the low ceiling of the gallery above. Walnut arches open east and west into the north hall. On a ledge on the wall to your right, Branchlight glows. Ahead, the room rises three floors into light.",
+			"seasons": { "fall": "Just inside the doors, under the low ceiling of the gallery above. Walnut arches open east and west into the north hall. On a ledge on the wall to your right, Branchlight glows, and in the corner by the door beside it sits another carved pumpkin. Ahead, the room rises three floors into light.", "winter": "Just inside the doors, under the low ceiling of the gallery above. The doors behind you stand open to the cold, and the cold comes in about this far: past the walnut arches east and west, the house is warm. On a ledge on the wall to your right, Branchlight glows. Ahead, the room rises three floors into light." },
+			"do": {"stand between the doors a moment": {"only_in": ["winter"], "says": ["You stop in the open doorway. The yard's cold is at your back and the room's warmth is on your face, and for a moment you are the line where they meet. Then you step in, and the doors stay open behind you.", "You stand on the threshold a while. Nothing here is locked, even now: the doors stand open to the cold all winter, and the house pays for it in firewood from the porch and doesn't close them."]}},
+			"see": ["front-doors", "branchlight", "pumpkin-corner", "speaking-place", "candle-ring", "gallery-1"],
+			"ways": {
+				"on, into the middle of the floor": "middle",
+				"back out to the porch": "porch",
+				"left, through the east arch": "halls/g-north-east-arch",
+				"right, through the west arch": "halls/g-north-west"
+			}
+		},
+		"middle": {
+			"name": "In the middle of the floor",
+			"sound_from": "the middle of the Commons",
+			"beside": "speaking-place",
+			"at": [-9.6, -0.6, 0],
+			"words": "The open centre of the Commons, on a red knotted rug, under the candle ring and, far above, the oculus. Galleries ring the walls on the floors above you. Over the south arch ahead, a carved roundel. Along the west wall to your right, a coat rack hung with coats and a low chest with a blanket folded on its lid. Whatever you say here, the whole house hears a moment later; nothing else in the room asks anything of you.",
+			"see": ["speaking-place", "rug", "candle-ring", "oculus", "gallery-1", "gallery-2", "voice-roundel", "noticeboard", "arch-benches", "coat-rack", "west-chest"],
+			"ways": {
+				"back to the entry bay": "entry",
+				"left, to the noticeboard on the east wall": "board",
+				"ahead, to the benches by the south arch": "benches",
+				"through the south arch": "halls/g-south-stair"
+			}
+		},
+		"board": {
+			"name": "At the noticeboard",
+			"sound_from": "the noticeboard on the east wall",
+			"beside": "noticeboard",
+			"at": [-7.2, -0.65, 0],
+			"words": "The east wall, between its two windows: a cork board in a cedar frame with nine cards pinned to it. A fern stands along the wall. Behind you, the room's centre and the rug.",
+			"see": ["noticeboard", "speaking-place", "rug", "candle-ring"],
+			"ways": {
+				"back to the middle of the floor": "middle",
+				"along to the benches by the south arch": "benches"
+			}
+		},
+		"benches": {
+			"name": "At the benches by the south arch",
+			"beside": "door:south",
+			"at": [-9.6, 1.8, 0],
+			"words": "Two benches against the south wall, one either side of the south arch, facing back into the room toward the front door. Over the arch between them, the carved roundel. A place to sit at the edge of things and watch who comes in.",
+			"see": ["arch-benches", "voice-roundel", "rug", "speaking-place", "candle-ring", "front-doors"],
+			"ways": {
+				"back to the middle of the floor": "middle",
+				"along to the noticeboard": "board",
+				"through the south arch": "halls/g-south-stair"
+			}
+		},
+		"gallery1": {
+			"name": "At the second-floor gallery rail, on its north side",
+			"bends": {"gallery1-south": [[-7.65, -2.95], [-7.25, -2.25], [-7.35, 1.35], [-7.75, 1.75]]},
+			"beside": "gallery-1",
+			"at": [-9.6, -3, 1],
+			"words": "Out through the north arch onto the gallery, one floor above the rug. You lean on the rail: below, the middle of the floor and the rug; above you, the candle ring hanging in the air, another gallery, and the light falling from the oculus. Across the well, the gallery runs round to its south side, over the arch where the benches sit. The halls of this floor open behind you.",
+			"see": ["gallery-1", "candle-ring", "speaking-place", "rug", "oculus", "gallery-2", "voice-roundel"],
+			"ways": {
+				"back from the rail, through the north arch": "halls/s-north-gallery", "along the gallery to its south side": "gallery1-south"
+			}
+		},
+		"gallery1-south": {
+			"name": "At the second-floor gallery rail, on its south side",
+			"beside": "door:south",
+			"at": [-9.6, 1.8, 1],
+			"floor": 1,
+			"words": "The gallery's south run, one floor above the rug, over the arch where the benches sit below. You lean on the rail: under you, the middle of the floor and the rug; above, the candle ring hanging in the air, the top gallery, and the oculus's light falling down the middle. Across the well, the gallery's north run and its arch. Behind you, the south arch opens onto the Stair's door.",
+			"see": ["gallery-1", "candle-ring", "speaking-place", "rug", "oculus", "gallery-2"],
+			"ways": {
+				"back from the rail, through the south arch": "halls/s-south-stair", "along the gallery to its north side": "gallery1"
+			}
+		},
+		"gallery2": {
+			"name": "At the top-floor gallery rail, on its north side",
+			"bends": {"gallery2-south": [[-7.65, -2.95], [-7.25, -2.25], [-7.35, 1.35], [-7.75, 1.75]]},
+			"beside": "gallery-2",
+			"at": [-9.6, -3, 2],
+			"words": "The top gallery, two floors above the rug. The coffered ceiling is close overhead, and the oculus opens right above the middle of the room, its light falling past you down to the floor. The candle ring hangs level with you in the middle of the air, and past it, over the rail, the rug lies small and red at the bottom. The gallery runs round to its south side, over the top landing.",
+			"see": ["gallery-2", "oculus", "candle-ring", "speaking-place", "rug", "gallery-1"],
+			"ways": {
+				"back from the rail, through the north arch": "halls/t-north-gallery", "along the gallery to its south side": "gallery2-south"
+			}
+		},
+		"gallery2-south": {
+			"name": "At the top-floor gallery rail, on its south side",
+			"beside": "door:south",
+			"at": [-9.6, 1.8, 2],
+			"floor": 2,
+			"words": "The top gallery's south run, two floors above the rug, with the coffered ceiling close overhead. The oculus opens above the middle of the room; the candle ring hangs level with you in the air, and far below, over the rail, the rug lies small and red. Behind you, the arch to the top landing.",
+			"see": ["gallery-2", "oculus", "candle-ring", "speaking-place", "rug", "gallery-1"],
+			"ways": {
+				"back from the rail, through the south arch": "halls/t-landing", "along the gallery to its north side": "gallery2"
+			}
+		}
+	},
+	"fixtures": [
+		{
+			"id": "rug",
+			"thing": "rug-1",
+			"name": "The rug",
+			"detail": "A hand-knotted wool rug at the centre of the floor, deep red in the field with a navy border and gold in the knots, a cream fringe at each end. It marks the place where a voice carries."
+		},
+		{
+			"id": "arch-benches",
+			"things": ["prop-3-window_bench", "prop-4-window_bench"],
+			"name": "The benches by the south arch",
+			"detail": "Two benches against the south wall, one either side of the south arch, each long enough for two. The wall has no windows; they're placed for watching the room, not the weather. They face into the room, toward the front door."
+		},
+		{
+			"id": "pumpkin-corner",
+			"name": "The pumpkin in the corner",
+			"detail": "A third carved pumpkin, inside, in the corner by the front doors, as if it came in from the porch to see what the fuss was about.",
+			"only_in": ["fall"]
+		},
+		{
+			"id": "coat-rack",
+			"thing": "prop-10-coat_rack",
+			"name": "The coat rack",
+			"detail": "A turned walnut coat rack against the west wall, beside the south window: an orange coat and a dark red one on its hooks, a black hat hung over them, and a fern in a white pot at its foot. Somewhere to leave a coat on the way in."
+		},
+		{
+			"id": "west-chest",
+			"thing": "prop-9-hall_chest",
+			"name": "The chest by the west wall",
+			"detail": "A low wooden chest against the west wall, beside the north window, its iron hasp shut. A folded green blanket sits on its lid. What's inside isn't said.",
+			"seasons": { "fall": "A low wooden chest against the west wall, beside the north window, its iron hasp shut. A folded green blanket and a small pumpkin sit on its lid. What's inside isn't said." }
+		}
+	]
+}

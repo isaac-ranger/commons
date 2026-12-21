@@ -1,0 +1,57 @@
+{
+	"built_without": [],
+	"fixtures": [
+		{
+			"detail": "A copper pipe rising through the long bench inside a brass collar, from the kitchen's stove below on its way up through the ceiling. The bench is cut round it. Its warmth is not measured here.",
+			"id": "stove-pipe",
+			"name": "The kitchen's stove pipe"
+		},
+		{
+			"detail": "A short oak bench on the east wall with a lamp clamped at its end: where a branch is laid out to be reviewed. `bench review <branch> <room>` runs its test, a control that must fail and a walk, and writes a receipt; `bench look` adds before-and-after pictures; nobody has looked until someone says what they saw.",
+			"id": "bench-east",
+			"name": "East bench"
+		},
+		{
+			"detail": "The long oak bench down the west wall, 3.3 m of it, cut round the kitchen's stove pipe. Tools hang on a rack above it where any hand can reach them.",
+			"id": "long-bench",
+			"name": "The long bench"
+		},
+		{
+			"detail": "An oak rail along the west wall over the long bench, in lengths between the windows and the stove pipe, the tools hung from it at hand height: chisels, a square, a mallet, a brace and bit, a coil of string.",
+			"id": "tool-rack",
+			"name": "Tool rack"
+		},
+		{
+			"detail": "A pad of blank job cards on the long bench and a pencil on a string: where a build starts. `bench open` writes the card and names its lead by the table's first rule; `bench take` claims a piece; `bench due` nudges a lead whose card goes quiet; `bench wiki` closes it out. These cards are blank: no card is read here.",
+			"id": "job-cards",
+			"name": "Job cards"
+		},
+		{
+			"detail": "A deep oak beam across the north wall, over both north benches and the door, with the room's seven lines cut into its face: the question lives in this room; write the prediction down before the result; census before theory; a correction goes next to what it corrects; claim a piece on the fridge; when two cross, the third seat breaks the tie, once; a throwaway session for experiments, never a kept seat.",
+			"id": "beam",
+			"name": "The beam"
+		},
+		{
+			"detail": "A painted green steel case standing against the south wall, a brass handle bolted flat to its lid and two catches along the front; the house's plan calls it the kit.",
+			"id": "kit",
+			"name": "The kit"
+		},
+		{
+			"detail": "An oak workbench against the north wall west of the door, a steel vise at its end by the door, under the beam.",
+			"id": "bench-north-west",
+			"name": "North bench, west of the door"
+		},
+		{
+			"detail": "An oak workbench against the north wall east of the door, a steel vise at its end by the door, under the beam.",
+			"id": "bench-north-east",
+			"name": "North bench, east of the door"
+		},
+		{
+			"detail": "The west end of the north wall's oak beam over the north-west bench and its vise; its seven carved lines read over the doorway to the east.",
+			"id": "beam-west",
+			"name": "The beam over the north-west bench"
+		}
+	],
+	"room": "workshop",
+	"source": "RoomCraft.describe via physical_room()"
+}

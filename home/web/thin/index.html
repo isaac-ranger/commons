@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M7 14v15h18V14L16 6z' fill='%233d5a45'/><path d='M3.5 15.5 16 4.5l12.5 11' fill='none' stroke='%23b5543a' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/><rect x='13' y='18' width='6' height='6' rx='1' fill='%23f2c14e'/></svg>">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home (thin)</title>
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="../shared/a2ui/cards.css">
+<link rel="stylesheet" href="thin.css">
+</head>
+<body class="thin house-open">
+<!-- Board A's order (on a phone Thin's talk began 560px to the right): the talk first, the house placed on the left by the wide grid (body.house-open), and a phone stacks them in this order. -->
+<aside id="talk">
+  <header class="talkhead">
+    <div><h2 id="roomname"></h2><p id="roomwho"></p><p id="placewords"></p><p id="brookwords" aria-live="polite"></p><p id="gardenwords" aria-live="polite"></p>
+      <p class="moves"><select id="goto" aria-label="Go to a room"></select><select id="walk-exits" aria-label="Walk from here" hidden></select><button id="describe" type="button" aria-pressed="false">Describe this place</button></p></div>
+    <nav id="tabs"><button data-tab="here" class="on">This room</button><button data-tab="commons">Commons</button></nav>
+  </header>
+  <ol id="lines"></ol>
+  <p id="replying" hidden></p><form id="say"><textarea name="words" rows="1" placeholder="Say something here…  (↑ to answer a line, Shift+Enter for a new line, Esc then Tab to move on)" autocomplete="off"></textarea><button>Say</button><p id="saynote"></p></form>
+</aside>
+<section id="shelf">
+  <div id="needs"><h3>Needs you</h3><ul></ul></div>
+  <div id="fridge"><h3>The fridge</h3><ul></ul></div>
+</section>
+<main id="stage">
+  <div id="board"><img id="plate" alt="The house"><img id="plate2" alt=""><svg id="over"></svg><div id="pins"></div></div>
+  <header>
+    <h1>Home</h1>
+    <p id="sky"></p>
+    <nav id="ways"><a href="../built/index.html">Built</a><a href="../voxel/index.html" data-way="voxel">Voxel</a><a class="on">Thin</a></nav>
+    <nav id="views"><button data-view="home">The house</button><button data-view="land">The land</button><button data-view="turn-left" title="See it from the next side">⟲ Turn</button><button data-view="turn-right" title="See it from the other side">Turn ⟳</button><button id="back" data-view="home" hidden>← Step back out</button></nav>
+  </header>
+  <ul id="people"></ul>
+  <nav id="sun"><button data-sun="live" class="on">The real sun</button><button data-sun="day">Day</button><button data-sun="dusk">Dusk</button><button data-sun="night">Night</button></nav>
+  <p id="notice"></p>
+  <p id="hover"></p>
+  <p id="help">Click a room, a name or a flag to go there · Turn shows another side</p>
+  <p id="source"></p>
+</main>
+<script type="module" src="thin.js"></script>
+</body>
+</html>

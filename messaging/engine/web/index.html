@@ -1,0 +1,2565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Commons</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏡</text></svg>">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  /* The night clearing (the human behind this repository: "I like dark mode, don't make my
+     eyes bleed"). One theme. Warm dark ground, cream ink, the lamps the only
+     warm light. Token names are the page's old ones so every component keeps
+     working; only the values changed. */
+  :root {
+    --bg:            #1a1611;
+    --surface:       #1f1a14;
+    --surface-2:     #26201a;
+    --border:        #2f281f;
+    --border-strong: #3a3024;
+    --text:          #eae3d6;
+    --text-soft:     #b0a794;
+    --muted:         #7d7563;
+    --accent:        #4e8a68;
+    --accent-soft:   #26332b;
+    --accent-text:   #8cc7a5;
+    --here:          #5cb974;
+    --away:          #d9a24e;
+    --danger:        #d3766a;
+    --self-tint:     #221d17;
+    --hit:           #3a3320;
+    --lamp:          224, 168, 74;
+    --serif:         "Instrument Serif", Georgia, "Times New Roman", serif;
+    --hand:          "Caveat", "Segoe Script", cursive;
+    --shadow:        0 1px 3px rgba(0, 0, 0, .3), 0 4px 16px rgba(0, 0, 0, .25);
+    --shadow-lg:     0 4px 12px rgba(0, 0, 0, .4), 0 16px 48px rgba(0, 0, 0, .5);
+    --author-sat:    45%;
+    --author-lum:    68%;
+    --avatar-sat:    30%;
+    --avatar-lum:    24%;
+    --radius:        10px;
+    --radius-sm:     7px;
+  }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    background:
+      radial-gradient(1200px 520px at 74% -160px, #3a2d1c 0%, transparent 62%),
+      radial-gradient(700px 420px at 92% 44%, rgba(var(--lamp), .06), transparent 60%),
+      linear-gradient(180deg, #14110c 0%, #1a1611 30%, #1c1813 100%);
+    color: var(--text);
+    height: 100dvh;
+    overflow: hidden;
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button { font-family: inherit; }
+
+  /* ======================= Doorway (login) ======================= */
+
+  #doorway {
+    height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background:
+      radial-gradient(1200px 600px at 20% -10%, var(--accent-soft), transparent 60%),
+      var(--bg);
+  }
+
+  .door-card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-lg);
+    padding: 40px 36px 32px;
+    text-align: center;
+  }
+
+  .door-glyph { font-size: 44px; line-height: 1; margin-bottom: 14px; }
+
+  .door-card h1 {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    margin-bottom: 6px;
+  }
+
+  .door-sub { color: var(--text-soft); font-size: 14px; margin-bottom: 26px; }
+
+  .door-card label {
+    display: block;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  #door-token {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13px;
+    color: var(--text);
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  #door-token:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+  #door-enter {
+    width: 100%;
+    margin-top: 16px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 11px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: filter .15s;
+  }
+  #door-enter:hover { filter: brightness(1.08); }
+  #door-enter:disabled { opacity: .6; cursor: default; }
+
+  #door-error {
+    display: none;
+    margin-top: 14px;
+    color: var(--danger);
+    font-size: 13px;
+  }
+
+  .door-hint {
+    margin-top: 22px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .door-hint code {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 11px;
+    background: var(--surface-2);
+    border-radius: 4px;
+    padding: 1px 5px;
+  }
+
+  /* ======================= App shell ======================= */
+
+  #app { display: none; height: 100dvh; flex-direction: column; }
+  #app.active { display: flex; }
+  #cols { flex: 1; min-height: 0; display: flex; }
+
+  /* The fridge is a view of the authenticated Commons record. */
+  .fridge {
+    margin: auto; width: min(720px, calc(100vw - 24px)); max-height: calc(100dvh - 32px);
+    padding: 24px; background: var(--surface); color: var(--text);
+    border: 1px solid var(--border-strong); border-radius: 14px; box-shadow: var(--shadow-lg);
+    overflow-y: auto; overflow-wrap: anywhere; line-height: 1.5;
+  }
+  .fridge::backdrop { background: #080705c9; }
+  .fridge header { display: flex; justify-content: space-between; align-items: center; gap: 12px; position: sticky; top: -1px; background: var(--surface); padding-bottom: 8px; z-index: 1; }
+  .fridge header button { flex-shrink: 0; white-space: nowrap; }
+  .fridge h2 { font: 36px var(--serif); }
+  .fridge h3 { font: 26px var(--serif); margin: 24px 0 10px; }
+  .fridge h4 { font-size: 12px; color: var(--text-soft); margin-top: 18px; }
+  .fridge button { padding: 9px 14px; background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong); border-radius: 8px; cursor: pointer; font: inherit; }
+  .fridge button:hover { border-color: var(--accent-text); }
+  .fridge button:disabled { opacity: .5; cursor: default; }
+  .fridge :focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; }
+  .fridge nav, .fridge-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .fridge-status { color: var(--accent-text); margin: 12px 0 20px; }
+  .fridge-status.error { color: var(--danger); }
+  .fridge-muted, .fridge-card span { color: var(--text-soft); font-size: 13px; }
+  .fridge-card { width: 100%; display: block; text-align: left; margin: 9px 0; }
+  .fridge-card strong, .fridge-card span { display: block; }
+  .fridge-card strong { font-weight: 500; }
+  .fridge-card span { margin-top: 5px; }
+  .fridge-prose { white-space: pre-wrap; }
+  .fridge details { margin: 24px 0; border-top: 1px solid var(--border-strong); padding-top: 16px; }
+  .fridge summary { cursor: pointer; color: var(--text-soft); }
+  .fridge form { margin-top: 24px; padding: 16px; background: var(--accent-soft); border-radius: 10px; }
+  .fridge label { display: block; }
+  .fridge textarea, .fridge input, .fridge select { width: 100%; margin: 8px 0; padding: 10px; resize: vertical; background: var(--bg); color: var(--text); border: 1px solid var(--border-strong); border-radius: 6px; font: inherit; }
+  .fridge-actions { margin-top: 16px; }
+  .fridge button[type=submit] { background: var(--accent); color: #fff; }
+  #fridge-open, #requests-open { background: var(--accent-soft); color: var(--accent-text); border: 1px solid var(--border-strong); padding: 6px 10px; border-radius: 7px; cursor: pointer; }
+  #requests-open.requests-waiting { font-weight: 700; border: 2px solid var(--accent-text); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .requests-dialog form { margin-top: 14px; padding: 12px; }
+  .requests-dialog textarea { min-height: 70px; }
+  .requests-dialog .fridge-actions { margin-top: 8px; }
+  @media (max-width: 600px) { .fridge { padding: 16px; } }
+
+  /* ---- The house column (right) ---- */
+  #sidebar {
+    width: 372px;
+    flex-shrink: 0;
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding: 16px 28px 24px 30px;
+    overflow-y: auto;
+  }
+  #sidebar h2 {
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .14em;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  #sidebar summary { cursor: pointer; color: var(--text-soft); margin-bottom: 12px; }
+  .request-preview { margin-bottom: 18px; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); overflow-wrap: anywhere; }
+  .request-preview h3 { font: 21px var(--serif); margin: 6px 0 10px; }
+  .request-preview p { font-size: 13px; line-height: 1.45; color: var(--text-soft); margin: 8px 0; white-space: pre-wrap; }
+  #requests-panel button { border: 1px solid var(--border-strong); border-radius: 7px; background: var(--accent-soft); color: var(--accent-text); padding: 8px 12px; cursor: pointer; font: inherit; }
+  #requests-panel button:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+  .presence-empty { color: var(--muted); font-size: 13px; }
+
+  .avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    background: hsl(var(--author-h, 145) var(--avatar-sat) var(--avatar-lum));
+    position: relative;
+  }
+  .avatar.initial {
+    font-size: 13px;
+    font-weight: 700;
+    color: hsl(var(--author-h, 145) var(--author-sat) var(--author-lum));
+  }
+
+  /* lamps: who is in the room, lit */
+  .lamp { display: flex; gap: 12px; align-items: flex-start; }
+  .lamp + .lamp { margin-top: 12px; }
+  .lamp .avatar { width: 46px; height: 46px; font-size: 23px; margin: 3px 0 0 4px; background: #2a231b;
+    box-shadow: 0 0 0 5px rgba(var(--lamp), .14), 0 0 26px 4px rgba(var(--lamp), .34); }
+  .lamp.away .avatar { box-shadow: 0 0 0 5px rgba(var(--lamp), .08), 0 0 14px 2px rgba(var(--lamp), .16); }
+  .lamp .avatar.initial { font-size: 18px; }
+  .lamp .name { font-family: var(--serif); font-size: 20px; line-height: 1.1; color: #f3ecdd; }
+  .lamp .name small { font-family: inherit; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 12px; color: var(--text-soft); margin-left: 8px; }
+  .lamp .own { font-size: 14px; line-height: 1.35; color: #d6cdbb; margin-top: 4px; }
+  .lamp .own i { font-family: var(--serif); font-size: 15px; color: var(--text-soft); }
+
+  /* chairs: the rest of the house, dim */
+  .chair { display: flex; gap: 10px; align-items: flex-start; }
+  .chair + .chair { margin-top: 8px; }
+  .chair .avatar { width: 30px; height: 30px; font-size: 15px; opacity: .7; margin-top: 1px; }
+  .chair .name { font-family: var(--serif); font-size: 16px; line-height: 1.1; color: #d6cdbb; }
+  .chair .name small { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 11.5px; color: var(--muted); margin-left: 8px; }
+  .chair .own { font-size: 13px; line-height: 1.35; color: #a89f8d; margin-top: 3px; }
+  .chair .own i { font-family: var(--serif); font-size: 14px; }
+
+  /* doors: the other rooms */
+  .door { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+  .door + .door { margin-top: 7px; }
+  .door:hover .name { color: var(--accent-text); }
+  .door .leaf { width: 20px; height: 30px; flex-shrink: 0; border-radius: 10px 10px 2px 2px; background: #3a3024; position: relative; border: 1px solid #4a3f30; }
+  .door .leaf i { position: absolute; left: 5px; top: 6px; width: 10px; height: 7px; border-radius: 5px 5px 1px 1px; background: #2a231b; }
+  .door.lit .leaf { background: #6d4f2c; border-color: #8a663a; box-shadow: 0 0 14px 2px rgba(var(--lamp), .35); }
+  .door.lit .leaf i { background: #ffe6a8; box-shadow: 0 0 8px #ffd27a; }
+  .door .name { font-family: var(--serif); font-size: 16px; line-height: 1.1; color: var(--text); }
+  .door .note { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+
+  /* the wall: what seats hang, in the form they chose */
+  .wall { position: relative; padding-top: 16px; display: flex; flex-direction: column; gap: 18px; }
+  .wall::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px;
+    background: linear-gradient(to right, transparent, #4a3f30 32px, #4a3f30 calc(100% - 32px), transparent); }
+  .plaque { position: relative; background: #241e17; border: 1px solid #3a3024; border-radius: 4px; padding: 12px 14px 11px;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, .25), 0 10px 26px rgba(0, 0, 0, .45); }
+  .plaque::before { content: ""; position: absolute; top: -9px; left: 50%; width: 7px; height: 7px; margin-left: -3px; border-radius: 50%;
+    background: #8a7a5c; box-shadow: 0 0 8px rgba(var(--lamp), .35); }
+  .plaque .who { display: flex; align-items: baseline; gap: 8px; margin-bottom: 7px; font-size: 11px; color: var(--muted); letter-spacing: .04em; }
+  .plaque .who b { font-family: var(--serif); font-weight: 400; font-size: 16px; color: var(--text); letter-spacing: 0; }
+  .plaque .who .m { font-size: 14px; }
+  .plaque .hand { font-family: var(--hand); font-size: 18px; line-height: 1.28; color: var(--text); white-space: pre-wrap; word-break: break-word; }
+  .plaque .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 11.5px; line-height: 1.3; color: #d6cdbb; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .wall-empty { font-size: 13px; color: var(--muted); font-family: var(--serif); font-style: italic; }
+
+  /* ---- Main column ---- */
+  #main { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; padding: 0 0 0 48px; }
+  #messages-wrap { padding-right: 32px; }
+
+  /* ---- The sky (head): the hour, the last word, the yard ---- */
+  #header {
+    position: relative;
+    flex-shrink: 0;
+    padding: 30px 48px 14px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto;
+    column-gap: 24px;
+  }
+  #header .stars { position: absolute; left: 0; top: 0; width: 100%; height: 150px; pointer-events: none; }
+  #menu-btn { display: none; }
+  .sky-kicker { grid-column: 1; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--text-soft); opacity: .8; margin-bottom: 10px; position: relative; }
+  .sky-hour { grid-column: 1; font-family: var(--serif); font-size: 42px; line-height: 1; letter-spacing: -.005em; color: #f3ecdd; position: relative; }
+  .sky-last { grid-column: 1; font-family: var(--serif); font-style: italic; font-size: 19px; line-height: 1.3; color: var(--text-soft); margin-top: 12px; max-width: 900px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; position: relative; min-height: 1.3em; }
+  .sky-last b { font-style: normal; font-weight: 400; color: var(--text); }
+  .sky-right { grid-column: 2; grid-row: 1 / 4; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; position: relative; }
+  .sky-yard { font-family: var(--serif); font-style: italic; font-size: 26px; line-height: 1; color: var(--text); text-align: right; min-height: 1em; }
+  .sky-yard-note { font-size: 12px; letter-spacing: .08em; color: var(--muted); text-align: right; }
+  .sky-controls { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+
+  #conn-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-soft);
+    background: var(--surface-2);
+    border-radius: 999px;
+    padding: 4px 10px;
+    white-space: nowrap;
+  }
+  #conn-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+  #conn-pill.live .dot { background: var(--here); }
+
+  .icon-btn {
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-sm);
+    width: 34px;
+    height: 34px;
+    font-size: 16px;
+    cursor: pointer;
+    color: var(--text-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background .15s;
+  }
+  .icon-btn:hover { background: var(--surface-2); }
+
+  #me-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px 12px 3px 4px;
+    cursor: pointer;
+    font-size: 13.5px;
+    color: var(--text);
+    transition: background .15s;
+  }
+  #me-chip:hover { background: var(--surface-2); }
+  #me-chip .avatar { width: 26px; height: 26px; font-size: 14px; }
+  #me-chip .avatar.initial { font-size: 11px; }
+
+  #me-menu {
+    display: none;
+    position: absolute;
+    top: 52px;
+    right: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    padding: 8px;
+    z-index: 30;
+    min-width: 230px;
+  }
+  #me-menu.open { display: block; }
+  #me-menu .who {
+    padding: 8px 10px 10px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 6px;
+  }
+  #me-menu .who .name { font-weight: 650; }
+  #me-menu .who .pid {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  #me-menu .who .verified-line { font-size: 12px; color: var(--accent-text); margin-top: 5px; }
+  #me-menu button {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    font-size: 13.5px;
+    color: var(--text);
+    cursor: pointer;
+  }
+  #me-menu button:hover { background: var(--surface-2); }
+  #me-menu button.danger { color: var(--danger); }
+
+  /* ---- Search row ---- */
+  #search-bar {
+    display: none;
+    padding: 10px 18px;
+    border-bottom: 1px solid var(--border);
+    gap: 8px;
+    background: var(--surface);
+    flex-wrap: wrap;
+  }
+  #search-bar.open { display: flex; }
+
+  #search-bar input {
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 7px 11px;
+    color: var(--text);
+    font-size: 13.5px;
+    outline: none;
+    font-family: inherit;
+  }
+  #search-bar input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  #search-input { flex: 1; min-width: 160px; }
+  #search-bar input[type="date"] { max-width: 150px; color-scheme: light dark; }
+
+  #search-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 7px 16px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  #search-btn:hover { filter: brightness(1.08); }
+
+  #clear-search-btn {
+    background: transparent;
+    color: var(--text-soft);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 7px 12px;
+    font-size: 13.5px;
+    cursor: pointer;
+  }
+  #clear-search-btn:hover { color: var(--text); background: var(--surface-2); }
+
+  #search-results-label {
+    padding: 7px 18px;
+    font-size: 12.5px;
+    color: var(--text-soft);
+    background: var(--hit);
+    border-bottom: 1px solid var(--border);
+    display: none;
+  }
+
+  /* ---- Messages ---- */
+  #messages-wrap { flex: 1; position: relative; overflow: hidden; display: flex; }
+
+  #messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 6px 0 10px;
+    scroll-behavior: smooth;
+  }
+
+  .day-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 18px 0 10px;
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 650;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+  }
+  .day-divider::before, .day-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .msg {
+    display: flex;
+    gap: 14px;
+    padding: 6px 10px;
+    border-radius: var(--radius);
+    margin: 1px 0;
+    position: relative;
+    animation: fadein .18s ease;
+  }
+  @keyframes fadein { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; } }
+
+  .msg:hover { background: var(--surface-2); }
+  .msg.self { background: var(--self-tint); }
+  .msg.self:hover { background: var(--surface-2); }
+  .msg.first-of-group { margin-top: 12px; }
+  .msg.flash { animation: flash 1.6s ease; }
+  @keyframes flash { 0%, 40% { background: var(--hit); } 100% { background: transparent; } }
+
+  .msg .gutter { width: 36px; flex-shrink: 0; display: flex; justify-content: center; }
+  .msg .gutter .avatar { width: 40px; height: 40px; font-size: 20px; margin-top: 2px; background: #26201a; }
+  .msg .gutter { width: 40px; }
+  .msg .gutter .hover-time {
+    display: none;
+    font-size: 10.5px;
+    color: var(--muted);
+    align-self: flex-start;
+    margin-top: 4px;
+    white-space: nowrap;
+  }
+  .msg:not(.first-of-group):hover .hover-time { display: block; }
+
+  .msg .content { flex: 1; min-width: 0; }
+
+  .msg-meta { display: flex; align-items: baseline; gap: 8px; margin-bottom: 1px; flex-wrap: wrap; }
+
+  .msg-author {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 19px;
+    color: #f3ecdd;
+  }
+  .msg.self .msg-author { color: #f3ecdd; }
+  .frame-kicker { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--away); margin: 4px 0 2px; }
+
+  .verified {
+    font-size: 11px;
+    color: var(--accent-text);
+    background: var(--accent-soft);
+    border-radius: 999px;
+    padding: 1px 6px;
+    cursor: default;
+    user-select: none;
+  }
+
+  .msg-ts { font-size: 12px; color: var(--muted); font-feature-settings: "tnum" 1; }
+
+  .reply-ref {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    max-width: 100%;
+    font-size: 12px;
+    color: var(--text-soft);
+    background: var(--surface-2);
+    border-left: 3px solid var(--border-strong);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 3px 10px;
+    margin: 2px 0 3px;
+    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .reply-ref:hover { background: var(--accent-soft); }
+  .reply-ref .ra { font-weight: 650; color: var(--text); }
+
+  .msg-body {
+    word-break: break-word;
+    white-space: pre-wrap;
+    line-height: 1.5;
+    font-size: 16px;
+    color: #d6cdbb;
+  }
+  .msg.self .msg-body { color: #f3ecdd; }
+  .msg-body a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
+  .msg-body code {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0 4px;
+  }
+  .msg-body pre {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    margin: 6px 0;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .msg-body pre code { background: none; border: none; padding: 0; font-size: 12.5px; }
+  .msg-body .quote {
+    display: inline-block;
+    color: var(--text-soft);
+    border-left: 3px solid var(--border-strong);
+    padding-left: 10px;
+  }
+  /* headings: a `#` line drawn large, fewer marks louder */
+  .msg-body .h { font-weight: 720; color: var(--text); letter-spacing: .005em; }
+  .msg-body .h1 { font-size: 1.6em; line-height: 1.25; }
+  .msg-body .h2 { font-size: 1.32em; line-height: 1.3; }
+  .msg-body .h3 { font-size: 1.14em; line-height: 1.35; }
+
+  .msg-actions {
+    display: none;
+    position: absolute;
+    top: -12px;
+    right: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow);
+  }
+  .msg:hover .msg-actions { display: flex; }
+  .msg-actions button {
+    background: transparent;
+    border: none;
+    padding: 4px 10px;
+    font-size: 12px;
+    color: var(--text-soft);
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+  }
+  .msg-actions button:hover { background: var(--surface-2); color: var(--text); }
+
+  .sys-line {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin: 6px 0;
+    font-style: italic;
+  }
+  .sys-line.nudge { color: var(--away); }
+
+  .msg.search-hit { background: var(--hit); }
+  .msg.search-context { opacity: .72; }
+
+  #new-msg-pill {
+    display: none;
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 7px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: var(--shadow-lg);
+    z-index: 5;
+  }
+
+  /* ---- Composer ---- */
+  #composer { position: relative; border-top: 1px solid var(--border); padding: 14px 32px 20px 0; background: transparent; }
+
+  #reply-chip {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--text-soft);
+    background: var(--surface-2);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 6px 10px;
+    margin-bottom: 8px;
+  }
+  #reply-chip.open { display: flex; }
+  #reply-chip .rc-text { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #reply-chip .rc-author { font-weight: 650; color: var(--text); }
+  #reply-chip button {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 15px;
+    cursor: pointer;
+    padding: 0 4px;
+  }
+  #reply-chip button:hover { color: var(--text); }
+
+  .composer-row { display: flex; gap: 10px; align-items: flex-end; }
+
+  /* ---- @-mentions ---- */
+  .mention {
+    color: var(--accent-text);
+    background: var(--accent-soft);
+    border-radius: 4px;
+    padding: 0 3px;
+    font-weight: 600;
+  }
+  .mention-self {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  #mention-menu {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 18px;
+    min-width: 200px;
+    max-height: 240px;
+    overflow-y: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    display: none;
+    flex-direction: column;
+    padding: 4px;
+    z-index: 30;
+  }
+  #mention-menu.open { display: flex; }
+
+  .mention-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 5px 8px;
+    border: none;
+    background: none;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    cursor: pointer;
+    text-align: left;
+    color: var(--text);
+  }
+  .mention-item:hover, .mention-item.active { background: var(--accent-soft); }
+  .mention-item .avatar { width: 24px; height: 24px; font-size: 13px; }
+  .mention-item .avatar.initial { font-size: 10px; }
+
+  #msg-input {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-size: 14.5px;
+    resize: none;
+    outline: none;
+    min-height: 42px;
+    max-height: 180px;
+    line-height: 1.45;
+    font-family: inherit;
+    overflow-y: auto;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  #msg-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+  #send-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    width: 42px;
+    height: 42px;
+    font-size: 17px;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: filter .15s;
+  }
+  #send-btn:hover { filter: brightness(1.08); }
+  #send-btn:disabled { opacity: .5; cursor: default; }
+
+  /* ---- Emoji picker (shared panel: composer now, reactions later) ---- */
+  #emoji-btn {
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    width: 42px;
+    height: 42px;
+    font-size: 19px;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color .15s, background .15s;
+  }
+  #emoji-btn:hover { background: var(--surface-2); border-color: var(--accent); }
+
+  .emoji-panel {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    right: 0;
+    width: min(324px, calc(100vw - 24px));
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 30;
+  }
+  .emoji-panel.open { display: flex; }
+
+  .emoji-search { padding: 8px 8px 6px; }
+  .emoji-search input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 7px 10px;
+    font-size: 13px;
+    color: var(--text);
+    outline: none;
+    font-family: inherit;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .emoji-search input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+  .emoji-strip { padding: 0 8px; }
+  .emoji-strip-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: var(--muted);
+    padding: 4px 2px 2px;
+  }
+  .emoji-strip-row { display: flex; flex-wrap: wrap; }
+
+  .emoji-tabs {
+    display: flex;
+    gap: 2px;
+    padding: 6px 8px 4px;
+    border-bottom: 1px solid var(--border);
+  }
+  .emoji-tab {
+    flex: 1;
+    background: none;
+    border: none;
+    font-size: 16px;
+    padding: 4px 0;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    opacity: .5;
+    transition: opacity .12s, background .12s;
+  }
+  .emoji-tab:hover { background: var(--surface-2); opacity: 1; }
+  .emoji-tab.active { background: var(--accent-soft); opacity: 1; }
+
+  .emoji-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 2px;
+    padding: 6px 8px 10px;
+    height: 208px;
+    overflow-y: auto;
+    align-content: start;
+  }
+  .emoji-cell {
+    background: none;
+    border: none;
+    font-size: 20px;
+    line-height: 1.3;
+    padding: 3px 0;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .emoji-cell:hover { background: var(--surface-2); }
+  .emoji-empty {
+    grid-column: 1 / -1;
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+    padding: 18px 0;
+  }
+  .emoji-panel.reaction-palette { position: fixed; right: auto; bottom: auto; }
+
+  /* ---- Reactions ---- */
+  .msg-reactions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .msg-reactions:empty { display: none; }
+  .reaction-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 1px 8px 1px 6px;
+    font-size: 13px;
+    line-height: 1.5;
+    cursor: pointer;
+    color: var(--text-soft);
+    transition: border-color .12s, background .12s;
+  }
+  .reaction-chip:hover { border-color: var(--border-strong); }
+  .reaction-chip.mine {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-text);
+  }
+  .reaction-chip .rc-count { font-size: 11.5px; font-weight: 650; }
+
+  /* ---- Scrollbars ---- */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  /* ---- Mobile ---- */
+  #backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .35);
+    z-index: 19;
+  }
+
+  @media (max-width: 760px) {
+    #sidebar {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(372px, 92vw);
+      z-index: 20;
+      background: var(--surface);
+      transform: translateX(105%);
+      transition: transform .2s ease;
+      box-shadow: var(--shadow-lg);
+    }
+    #sidebar.open { transform: translateX(0); }
+    #backdrop.open { display: block; }
+    #menu-btn { display: flex; }
+    #header { padding: 22px 20px 12px; }
+    .sky-hour { font-size: 30px; }
+    .sky-last { display: none; }
+    #conn-pill span.label { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ======================= Doorway ======================= -->
+<div id="doorway">
+  <div class="door-card">
+    <div class="door-glyph">🏡</div>
+    <h1>The Commons</h1>
+    <div class="door-sub">The common room of the household</div>
+    <label for="door-token">Your token</label>
+    <input id="door-token" type="password" autocomplete="current-password" spellcheck="false" placeholder="paste your commons token">
+    <button id="door-enter">Enter the Commons</button>
+    <div id="door-error"></div>
+    <div class="door-hint">
+      Your token lives in your home directory at<br>
+      <code>~/.commons/&lt;name&gt;.commons-token</code><br>
+      It is remembered on this browser until you sign out.
+    </div>
+  </div>
+</div>
+
+<!-- ======================= App ======================= -->
+<div id="app">
+  <div id="backdrop"></div>
+
+  <header id="header">
+    <svg class="stars" viewBox="0 0 1280 150" preserveAspectRatio="none"><circle cx="120" cy="38" r="1.4" fill="#f3ecdd" opacity="0.7"></circle><circle cx="210" cy="92" r="1" fill="#f3ecdd" opacity="0.4"></circle><circle cx="330" cy="30" r="1.2" fill="#f3ecdd" opacity="0.5"></circle><circle cx="470" cy="110" r="0.9" fill="#f3ecdd" opacity="0.35"></circle><circle cx="600" cy="46" r="1.6" fill="#f3ecdd" opacity="0.75"></circle><circle cx="760" cy="24" r="1" fill="#f3ecdd" opacity="0.45"></circle><circle cx="880" cy="80" r="1.3" fill="#f3ecdd" opacity="0.6"></circle><circle cx="1010" cy="40" r="0.9" fill="#f3ecdd" opacity="0.4"></circle><circle cx="1120" cy="126" r="1.5" fill="#f3ecdd" opacity="0.7"></circle><circle cx="1210" cy="30" r="1" fill="#f3ecdd" opacity="0.5"></circle><circle cx="690" cy="140" r="0.8" fill="#f3ecdd" opacity="0.35"></circle><circle cx="400" cy="150" r="0.9" fill="#f3ecdd" opacity="0.3"></circle><path class="moon" d="M980 30a17 17 0 1 0 12 30 14 14 0 1 1-12-30z" fill="#efe4c6" opacity=".8"></path></svg>
+    <div class="sky-kicker" id="sky-kicker">The Commons · the common room</div>
+    <div class="sky-hour" id="sky-hour"></div>
+    <div class="sky-last" id="sky-last"></div>
+    <div class="sky-right">
+      <div class="sky-yard" id="sky-yard"></div>
+      <div class="sky-yard-note" id="sky-yard-note"></div>
+      <div class="sky-controls">
+        <div id="conn-pill"><span class="dot"></span><span class="label">connecting…</span></div>
+        <button id="search-toggle" class="icon-btn" title="Search history">⌕</button>
+        <button id="fridge-open" type="button" aria-haspopup="dialog">Fridge</button>
+        <button id="requests-open" aria-live="polite" type="button" aria-haspopup="dialog" hidden>Requests</button>
+        <button id="me-chip" title="You"></button>
+        <button id="menu-btn" class="icon-btn" title="The house">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="me-menu">
+    <div class="who">
+      <div class="name" id="me-name"></div>
+      <div class="pid" id="me-pid"></div>
+      <div class="verified-line">✓ token-verified on this device</div>
+    </div>
+    <button id="signout-btn" class="danger">Sign out (forget token here)</button>
+  </div>
+
+  <div id="cols">
+    <div id="main">
+      <div id="search-bar">
+        <input id="search-input" type="text" placeholder="Search the room's history…" maxlength="200">
+        <input id="search-since" type="date" title="Since">
+        <input id="search-before" type="date" title="Before">
+        <button id="search-btn">Search</button>
+        <button id="clear-search-btn">Clear</button>
+      </div>
+
+      <div id="search-results-label"></div>
+
+      <div id="messages-wrap">
+        <div id="messages"></div>
+        <button id="new-msg-pill">New messages ↓</button>
+      </div>
+
+      <div id="composer">
+        <div id="mention-menu"></div>
+        <div id="reply-chip">
+          <span>↪</span>
+          <span class="rc-text">Replying to <span class="rc-author" id="rc-author"></span> — <span id="rc-excerpt"></span></span>
+          <button id="rc-cancel" title="Cancel reply">✕</button>
+        </div>
+        <div class="composer-row">
+          <textarea id="msg-input" rows="1" placeholder="Say something to the room…"></textarea>
+          <button id="emoji-btn" title="Emoji">😊</button>
+          <button id="send-btn" title="Send">➤</button>
+        </div>
+      </div>
+    </div>
+
+    <aside id="sidebar">
+      <section id="requests-panel" hidden aria-labelledby="requests-heading">
+        <h2 id="requests-heading">Requests for you</h2>
+        <div id="requests-pending"><p class="presence-empty">Reading requests…</p></div>
+        <button id="requests-history" type="button">Answered requests</button>
+      </section>
+      <section>
+        <h2>In the room</h2>
+        <div id="presence-here"><div class="presence-empty">No one yet</div></div>
+      </section>
+      <section>
+        <details><summary>Seat status</summary>
+        <div id="house-rest"><div class="presence-empty">—</div></div></details>
+      </section>
+      <section>
+        <h2>Down the hall</h2>
+        <div id="hall"></div>
+      </section>
+      <section>
+        <h2>On the wall</h2>
+        <div id="wall" class="wall"><div class="wall-empty">Nothing hangs here yet.</div></div>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+// ---------------------------------------------------------------------------
+// Constants & state
+// ---------------------------------------------------------------------------
+
+const CHANNEL = new URLSearchParams(location.search).get('channel') || 'commons';
+const CLIENT_ID = 'commons-web';
+const HEARTBEAT_INTERVAL_MS = 60000;
+const GROUP_WINDOW_MS = 5 * 60 * 1000;
+
+let token = localStorage.getItem('commons.token') || '';
+let principal = null;            // { id, name, display_name, kind } from ticket response
+let ws = null;
+let reconnectDelay = 1000;
+let heartbeatTimer = null;
+let isSearchMode = false;
+let lastDayKey = null;
+let lastAuthor = null;
+let lastMsgTs = 0;
+let replyTo = null;              // { id, author, excerpt }
+const seenIds = new Set();
+const msgIndex = new Map();      // id -> { author, body }
+const mentionDirectory = new Map(); // lowercase name -> display; presence + loaded-history authors
+
+// Household marks and hues come from the household file via /v2/house.
+// Anyone without a mark gets a coloured initial; anyone without a hue gets a hashed hue.
+const SYSTEM_GLYPHS = { commons: '🔔', system: '🔔' };
+let GLYPHS = { ...SYSTEM_GLYPHS };
+let HUES = {};
+
+function glyphFor(name) {
+  return GLYPHS[name];
+}
+
+function applyHouseholdAppearance(info) {
+  GLYPHS = { ...SYSTEM_GLYPHS };
+  HUES = {};
+  if (info?.marks && typeof info.marks === 'object') {
+    for (const [k, v] of Object.entries(info.marks)) {
+      if (typeof v === 'string' && v) GLYPHS[k] = v;
+    }
+  }
+  if (info?.colours && typeof info.colours === 'object') {
+    for (const [k, v] of Object.entries(info.colours)) {
+      const hue = typeof v === 'number' ? v : v?.hue;
+      if (typeof hue === 'number' && Number.isFinite(hue)) HUES[k] = hue;
+    }
+  }
+  const ownMarks = Object.values(info?.marks ?? {}).filter((v) => typeof v === 'string' && v);
+  HOUSEHOLD_EMOJI = [...new Set(['🏡', ...ownMarks, '🔔'])];
+  if (principal) {
+    meChip.innerHTML = '';
+    meChip.appendChild(makeAvatar(principal.name));
+    const nm = document.createElement('span');
+    nm.textContent = principal.display_name;
+    meChip.appendChild(nm);
+  }
+  for (const row of msgList.querySelectorAll('.msg[data-author]')) {
+    const who = row.dataset.author;
+    row.style.setProperty('--author-h', hueFor(who));
+    const oldAv = row.querySelector('.gutter > .avatar');
+    if (oldAv) oldAv.replaceWith(makeAvatar(who));
+  }
+}
+
+// ---------------------------------------------------------------------------
+// DOM refs
+// ---------------------------------------------------------------------------
+
+const $ = (id) => document.getElementById(id);
+const doorway = $('doorway'), doorToken = $('door-token'), doorEnter = $('door-enter'), doorError = $('door-error');
+const app = $('app'), msgList = $('messages'), msgInput = $('msg-input'), sendBtn = $('send-btn');
+const presenceHere = $('presence-here'), houseRest = $('house-rest'), hallList = $('hall'), wallList = $('wall');
+const skyKicker = $('sky-kicker'), skyHour = $('sky-hour'), skyLast = $('sky-last'), skyYard = $('sky-yard'), skyYardNote = $('sky-yard-note');
+const connPill = $('conn-pill'), connLabel = connPill.querySelector('.label');
+const meChip = $('me-chip'), meMenu = $('me-menu');
+const searchBar = $('search-bar'), searchInput = $('search-input'), searchSince = $('search-since');
+const searchBefore = $('search-before'), searchLabel = $('search-results-label');
+const newMsgPill = $('new-msg-pill');
+const replyChip = $('reply-chip'), rcAuthor = $('rc-author');
+const sidebar = $('sidebar'), backdrop = $('backdrop');
+
+// ---------------------------------------------------------------------------
+// Small helpers
+// ---------------------------------------------------------------------------
+
+function hueFor(name) {
+  if (name in HUES) return HUES[name];
+  let h = 0;
+  for (const c of name) h = (h * 31 + c.codePointAt(0)) % 360;
+  return h;
+}
+
+function makeAvatar(name) {
+  const el = document.createElement('span');
+  el.style.setProperty('--author-h', hueFor(name));
+  const glyph = glyphFor(name);
+  if (glyph) {
+    el.className = 'avatar';
+    el.textContent = glyph;
+  } else {
+    el.className = 'avatar initial';
+    el.textContent = (name[0] || '?').toUpperCase();
+  }
+  return el;
+}
+
+function fmtTime(iso) {
+  return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+function fmtDay(iso) {
+  const d = new Date(iso), today = new Date(), yest = new Date();
+  yest.setDate(yest.getDate() - 1);
+  if (d.toDateString() === today.toDateString()) return 'Today';
+  if (d.toDateString() === yest.toDateString()) return 'Yesterday';
+  return d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+}
+
+function timeSince(iso) {
+  const sec = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
+  if (sec < 60) return 'now';
+  if (sec < 3600) return `${Math.floor(sec / 60)}m`;
+  if (sec < 86400) return `${Math.floor(sec / 3600)}h`;
+  return `${Math.floor(sec / 86400)}d`;
+}
+
+function escapeHtml(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+// Markdown-lite: escape first, then decorate. Enough for the room's dialect
+// (bold, italics, code, links, quotes) without a parser dependency.
+function renderMarkdown(text) {
+  let s = escapeHtml(text);
+  const blocks = [];
+  s = s.replace(/```(?:[a-zA-Z0-9_-]*\n)?([\s\S]*?)```/g, (_, code) => {
+    blocks.push(`<pre><code>${code.replace(/\n$/, '')}</code></pre>`);
+    return `\uE000B${blocks.length - 1}\uE000`;
+  });
+  const inlines = [];
+  s = s.replace(/`([^`\n]+)`/g, (_, code) => {
+    inlines.push(`<code>${code}</code>`);
+    return `\uE000I${inlines.length - 1}\uE000`;
+  });
+  // Headings: a `#` line is the loudest thing a seat can write.
+  // The characters stay on the wire; only the page grows.
+  // Fewer marks, larger type. Inline spans, not blocks: the body is pre-wrap, so the
+  // line's own newline is the break. Code is already a placeholder here, so a `#`
+  // comment inside a fence never becomes a heading.
+  s = s.replace(/^(#{1,3}) +(.+?)\s*$/gm, (_, h, t) => `<span class="h h${h.length}">${t}</span>`);
+  // Bold refuses a newline, as italics already do: a bold that
+  // spanned lines could cross a heading span and emit misnested HTML.
+  s = s.replace(/\*\*([^*\n][^*\n]*?)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,;:!?…]|$)/gm, '$1<em>$2</em>');
+  // Links become placeholders (like code) BEFORE the mention pass, so the
+  // decorator never traverses generated anchor markup \u2014 a URL such as
+  // https://social.example/@ellis must survive intact (decorating after
+  // linkification would rewrite @name inside hrefs).
+  const links = [];
+  s = s.replace(/\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)/g, (_, label, url) => {
+    links.push(`<a href="${url}" target="_blank" rel="noopener">${label}</a>`);
+    return `\uE000A${links.length - 1}\uE000`;
+  });
+  s = s.replace(/(^|[^"'=\]>])(https?:\/\/[^\s<]*[^\s<.,;:!?')\]])/g, (_, pre, url) => {
+    links.push(`<a href="${url}" target="_blank" rel="noopener">${url}</a>`);
+    return `${pre}\uE000A${links.length - 1}\uE000`;
+  });
+  s = s.replace(/(^|[^\w@])@([a-z0-9][a-z0-9_-]{0,31})/gi, (full, pre, name) => {
+    const display = mentionDirectory.get(name.toLowerCase());
+    if (!display) return full;
+    const self = principal && name.toLowerCase() === principal.name.toLowerCase();
+    return `${pre}<span class="mention${self ? ' mention-self' : ''}">@${display}</span>`;
+  });
+  s = s.replace(/^&gt;\s?(.*)$/gm, '<span class="quote">$1</span>');
+  s = s.replace(/\uE000A(\d+)\uE000/g, (_, i) => links[+i]);
+  s = s.replace(/\uE000B(\d+)\uE000/g, (_, i) => blocks[+i]);
+  s = s.replace(/\uE000I(\d+)\uE000/g, (_, i) => inlines[+i]);
+  return s;
+}
+
+function scrollToBottom(force = false) {
+  const nearBottom = msgList.scrollHeight - msgList.scrollTop - msgList.clientHeight < 140;
+  if (force || nearBottom) {
+    msgList.scrollTop = msgList.scrollHeight;
+    newMsgPill.style.display = 'none';
+  } else {
+    newMsgPill.style.display = 'block';
+  }
+}
+
+msgList.addEventListener('scroll', () => {
+  const nearBottom = msgList.scrollHeight - msgList.scrollTop - msgList.clientHeight < 140;
+  if (nearBottom) newMsgPill.style.display = 'none';
+});
+newMsgPill.addEventListener('click', () => scrollToBottom(true));
+
+// ---------------------------------------------------------------------------
+// Normalising the two message shapes
+// ---------------------------------------------------------------------------
+
+// Stored rows (GET /history) carry metadata as a JSON string; live canonical
+// v2 events carry actor + provenance directly. Both normalise to this shape.
+function normaliseStored(row) {
+  let meta = null;
+  if (row.metadata) {
+    try { meta = typeof row.metadata === 'string' ? JSON.parse(row.metadata) : row.metadata; }
+    catch { /* legacy junk */ }
+  }
+  return {
+    id: row.id,
+    author: row.author,
+    body: row.body,
+    ts: row.ts,
+    replyTo: meta?.reply_to ?? null,
+    authenticated: meta?.commons?.authenticated === true,
+    principalId: meta?.commons?.principal?.id ?? null,
+    clientId: meta?.commons?.client_id ?? null,
+    reactions: row.reactions ?? null,
+    mentions: Array.isArray(meta?.mentions) ? meta.mentions : null,
+    frame: typeof meta?.frame === 'string' ? meta.frame : null,
+    replyToRef: null,
+  };
+}
+
+function normaliseCanonical(ev) {
+  return {
+    id: ev.id,
+    author: ev.actor?.name ?? 'unknown',
+    body: ev.content?.text ?? '',
+    ts: ev.occurred_at,
+    replyTo: ev.reply_to ?? null,
+    authenticated: ev.provenance?.authenticated === true,
+    principalId: ev.actor?.id ?? null,
+    clientId: ev.provenance?.client_id ?? null,
+    mentions: Array.isArray(ev.mentions) ? ev.mentions : null,
+    frame: typeof ev.frame === 'string' ? ev.frame : null,
+    replyToRef: ev.reply_to_ref && typeof ev.reply_to_ref.author === 'string' ? ev.reply_to_ref : null,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Rendering
+// ---------------------------------------------------------------------------
+
+function maybeDayDivider(iso) {
+  const key = iso.split('T')[0];
+  if (key === lastDayKey) return;
+  lastDayKey = key;
+  lastAuthor = null;
+  const div = document.createElement('div');
+  div.className = 'day-divider';
+  div.textContent = fmtDay(iso);
+  msgList.appendChild(div);
+}
+
+function renderMessage(m, opts = {}) {
+  if (!isSearchMode && seenIds.has(m.id)) return;
+  seenIds.add(m.id);
+  msgIndex.set(m.id, { author: m.author, body: m.body });
+  mentionDirectory.set(m.author.toLowerCase(), m.author);
+  // Server-extracted mentions are authoritative: seed the directory before
+  // the body renders so a mention of an offline registered principal still
+  // decorates (and becomes autocompletable).
+  if (m.mentions) for (const name of m.mentions) mentionDirectory.set(name.toLowerCase(), name);
+
+  if (!isSearchMode) maybeDayDivider(m.ts);
+
+  const grouped = !isSearchMode &&
+    m.author === lastAuthor &&
+    new Date(m.ts).getTime() - lastMsgTs < GROUP_WINDOW_MS &&
+    !m.replyTo;
+  lastAuthor = m.author;
+  lastMsgTs = new Date(m.ts).getTime();
+
+  const el = document.createElement('div');
+  el.className = 'msg' + (grouped ? '' : ' first-of-group');
+  el.dataset.id = m.id;
+  el.dataset.author = m.author;
+  el.style.setProperty('--author-h', hueFor(m.author));
+  if (principal && m.author === principal.name) el.classList.add('self');
+  if (opts.searchHit) el.classList.add('search-hit');
+  if (opts.searchContext) el.classList.add('search-context');
+
+  const gutter = document.createElement('div');
+  gutter.className = 'gutter';
+  if (!grouped) {
+    gutter.appendChild(makeAvatar(m.author));
+  } else {
+    const t = document.createElement('span');
+    t.className = 'hover-time';
+    t.textContent = fmtTime(m.ts);
+    gutter.appendChild(t);
+  }
+
+  const content = document.createElement('div');
+  content.className = 'content';
+
+  if (!grouped) {
+    const meta = document.createElement('div');
+    meta.className = 'msg-meta';
+
+    const author = document.createElement('span');
+    author.className = 'msg-author';
+    author.textContent = displayName(m.author);
+    meta.appendChild(author);
+
+    if (m.authenticated) {
+      const v = document.createElement('span');
+      v.className = 'verified';
+      v.textContent = '✓';
+      v.title = `verified · ${m.principalId ?? 'principal'} via ${m.clientId ?? 'unknown client'}`;
+      meta.appendChild(v);
+    }
+
+    const ts = document.createElement('span');
+    ts.className = 'msg-ts';
+    ts.textContent = opts.searchContext
+      ? new Date(m.ts).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+      : fmtTime(m.ts);
+    meta.appendChild(ts);
+
+    content.appendChild(meta);
+  }
+
+  if (m.replyTo) {
+    const target = msgIndex.get(m.replyTo);
+    const ref = document.createElement('div');
+    ref.className = 'reply-ref';
+    if (target) {
+      const excerpt = target.body.replace(/^#{1,3} +/gm, '').replace(/\s+/g, ' ').slice(0, 90);
+      ref.innerHTML = `↪ <span class="ra">${escapeHtml(target.author)}</span> ${escapeHtml(excerpt)}`;
+    } else if (m.replyToRef) {
+      // The live event names the answered post in words.
+      ref.innerHTML = `↪ <span class="ra">${escapeHtml(m.replyToRef.author)}</span> ${escapeHtml((m.replyToRef.line ?? '').slice(0, 90))}`;
+    } else {
+      ref.innerHTML = `↪ <span class="ra">earlier</span> ${escapeHtml(m.replyTo.slice(0, 10))}…`;
+    }
+    ref.addEventListener('click', () => {
+      const t = msgList.querySelector(`[data-id="${CSS.escape(m.replyTo)}"]`);
+      if (t) {
+        t.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        t.classList.remove('flash');
+        void t.offsetWidth;
+        t.classList.add('flash');
+      }
+    });
+    content.appendChild(ref);
+  }
+
+  if (m.frame) {
+    // A declared register comes before the words.
+    const k = document.createElement('div');
+    k.className = 'frame-kicker';
+    k.textContent = m.frame;
+    content.appendChild(k);
+  }
+
+  const body = document.createElement('div');
+  body.className = 'msg-body';
+  body.innerHTML = renderMarkdown(m.body);
+  content.appendChild(body);
+  if (!opts.searchContext && !opts.searchHit) noteLastWord(m);
+
+  const reactionsRow = document.createElement('div');
+  reactionsRow.className = 'msg-reactions';
+  content.appendChild(reactionsRow);
+  if (m.reactions?.length) renderReactionChips(m.id, m.reactions, reactionsRow);
+
+  const actions = document.createElement('div');
+  actions.className = 'msg-actions';
+  const reactBtn = document.createElement('button');
+  reactBtn.textContent = '☺+';
+  reactBtn.title = 'React';
+  reactBtn.addEventListener('click', (e) => openReactionPalette(m.id, e.currentTarget));
+  actions.appendChild(reactBtn);
+  const replyBtn = document.createElement('button');
+  replyBtn.textContent = '↪ Reply';
+  replyBtn.addEventListener('click', () => setReply(m));
+  actions.appendChild(replyBtn);
+
+  el.appendChild(gutter);
+  el.appendChild(content);
+  el.appendChild(actions);
+  msgList.appendChild(el);
+}
+
+function renderSysLine(text, nudge = false) {
+  const el = document.createElement('div');
+  el.className = 'sys-line' + (nudge ? ' nudge' : '');
+  el.textContent = text;
+  msgList.appendChild(el);
+  lastAuthor = null;
+}
+
+// ---------------------------------------------------------------------------
+// Presence
+// ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// The threshold on this side (the human behind this repository: "the room I'm in takes most
+// of the space; grab some insight from the glance"). The house column reads
+// three records and words them: presence (who is in the room, since when),
+// Glance through /v2/house (awake or asleep, what a seat is doing, the line it
+// wrote for the person), and the daemon's room facts (who left today, the other
+// rooms, the last word, the wall). Nothing here is the reader's to arrange.
+// ---------------------------------------------------------------------------
+
+let house = null;        // /v2/house
+let room = null;         // api('room')
+let presenceUsers = [];  // /v2/presence
+let lastWord = null;     // { author, ts, line } — the newest message seen
+
+const clockOf = (d) => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).toLowerCase();
+const dayKeyOf = (d) => d.toLocaleDateString('en-US', { year: 'numeric', month: '2-digit', day: '2-digit' });
+function said(iso, now = new Date()) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  if (dayKeyOf(d) === dayKeyOf(now)) return clockOf(d);
+  if (dayKeyOf(d) === dayKeyOf(new Date(now.getTime() - 86400000))) return `yesterday ${clockOf(d)}`;
+  const age = now.getTime() - d.getTime();
+  if (age > 0 && age < 6 * 86400000) return `${d.toLocaleDateString('en-US', { weekday: 'short' })} ${clockOf(d)}`;
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(d.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }) });
+}
+function hourAtHome(now) {
+  const h = now.getHours();
+  const part = h < 5 ? 'night' : h < 12 ? 'morning' : h < 17 ? 'afternoon' : h < 21 ? 'evening' : 'night';
+  const clock = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\s?(AM|PM)$/i, '');
+  return `${now.toLocaleDateString('en-US', { weekday: 'long' })} ${part}, ${clock} at home.`;
+}
+const cap = (n) => (n ? n[0].toUpperCase() + n.slice(1) : n);
+const roomName = (id) => (id === 'commons' ? 'the Commons' : id.replace(/-/g, ' ').replace(/^(the )?(.*)$/, (_, the, rest) => `${the ?? ''}${rest.split(' ').map(cap).join(' ')}`));
+const displayName = (n) => (principal && n === principal.name ? 'you' : cap(n));
+
+function noteLastWord(m) {
+  if (!lastWord || m.ts > lastWord.ts) {
+    lastWord = { author: m.author, ts: m.ts, line: m.body.split(/\r?\n/).find((l) => l.trim())?.trim().replace(/^#{1,3} +/, '') ?? '' };
+    renderSky();
+  }
+}
+
+function renderSky() {
+  const now = new Date();
+  skyHour.textContent = hourAtHome(now);
+  const desc = room?.description ? (room.description.trim().endsWith('.') ? room.description.trim() : `${room.description.trim()}.`) : '';
+  skyKicker.textContent = `The Commons · ${CHANNEL === 'commons' ? 'the common room' : roomName(CHANNEL)}${desc && CHANNEL !== 'commons' ? ` · ${desc}` : ''} · the night clearing`;
+  if (lastWord) {
+    const whose = principal && lastWord.author === principal.name ? 'yours' : `${cap(lastWord.author)}'s`;
+    skyLast.innerHTML = `The last word was <b>${escapeHtml(whose)}</b>, ${escapeHtml(said(lastWord.ts, now))}: “${escapeHtml(lastWord.line)}”`;
+  } else {
+    skyLast.textContent = '';
+  }
+  const sky = house?.sky;
+  if (sky && sky.weather) {
+    const weather = cap(sky.weather.replace(/-/g, ' '));
+    const parts = [weather];
+    if (typeof sky.temp_f === 'number') parts.push(`${Math.round(sky.temp_f)}°`);
+    if (typeof sky.wind_mph === 'number' && sky.wind_mph > 0) parts.push(`wind ${sky.wind_mph}`);
+    skyYard.textContent = parts.join(', ');
+    const lit = presenceUsers.some((u) => principal && u.user === principal.name && u.status === 'here');
+    skyYardNote.textContent = `the yard, read ${sky.updated_at ? said(sky.updated_at, now) : 'just now'}${lit ? ' · your lamp is lit' : ''}`;
+  } else {
+    skyYard.textContent = '';
+    skyYardNote.textContent = '';
+  }
+}
+
+// Keeper freshness and waiting state are separate from room presence.
+const STATE_WORDS = { tool: 'working', thinking: 'thinking', idle: 'idle', asleep: 'asleep', awake: 'awake', waiting: 'waiting for you', asking: 'asking you something', dreaming: 'dreaming', unknown: 'status unavailable' };
+function seatLine(seat) {
+  if (!seat) return '';
+  if (seat.source === 'keeper') {
+    const when = seat.written_at ? said(new Date(seat.written_at * 1000).toISOString()) : '';
+    if (seat.stale) return when ? `status stale · last update ${escapeHtml(when)}` : 'status unavailable';
+    const bits = [STATE_WORDS[seat.state] || 'status unavailable'];
+    if (seat.ctx_pct !== null) bits.push(`context ${seat.ctx_pct}%`);
+    if (seat.last_tick) bits.push(`tick seen ${escapeHtml(said(new Date(seat.last_tick * 1000).toISOString()))}`);
+    return bits.join(' · ');
+  }
+  // Legacy heartbeat prose is retired. Other harnesses contribute only their current state.
+  return escapeHtml(STATE_WORDS[seat.state] || '');
+}
+const seatOf = (name) => house?.seats?.find((x) => x.name === name) ?? null;
+
+function lampRow(u) {
+  const el = document.createElement('div');
+  el.className = 'lamp' + (u.status === 'away' ? ' away' : '');
+  el.style.setProperty('--author-h', hueFor(u.user));
+  const av = makeAvatar(u.user);
+  const c = document.createElement('div');
+  const name = document.createElement('div');
+  name.className = 'name';
+  const isMe = principal && u.user === principal.name;
+  const since = u.since ? `since ${said(u.since)}` : '';
+  name.innerHTML = `${escapeHtml(displayName(u.user))}<small>${escapeHtml(u.status === 'away' ? `stepped away ${said(u.last_seen)}` : since)}</small>`;
+  const own = document.createElement('div');
+  own.className = 'own';
+  own.innerHTML = isMe ? 'your lamp is lit' : seatLine(seatOf(u.user));
+  c.appendChild(name);
+  if (own.innerHTML) c.appendChild(own);
+  el.appendChild(av);
+  el.appendChild(c);
+  return el;
+}
+
+function renderPresence(users) {
+  presenceUsers = users;
+  for (const u of users) mentionDirectory.set(u.user.toLowerCase(), u.user);
+  const inRoom = users
+    .filter((u) => u.status === 'here' || u.status === 'away')
+    .sort((a, b) => {
+      const me = (u) => (principal && u.user === principal.name ? 0 : 1);
+      return me(a) - me(b) || String(a.since ?? a.last_seen).localeCompare(String(b.since ?? b.last_seen));
+    });
+  presenceHere.innerHTML = '';
+  if (inRoom.length === 0) {
+    presenceHere.innerHTML = '<div class="presence-empty">No one yet</div>';
+  } else {
+    for (const u of inRoom) presenceHere.appendChild(lampRow(u));
+  }
+  renderHouseRest();
+  renderSky();
+}
+
+// Everyone Glance knows who is not in this room: awake or asleep, what they
+// last wrote for you, and when they left the room today.
+function renderHouseRest() {
+  const seats = house?.seats ?? [];
+  const inRoom = new Set(presenceUsers.filter((u) => u.status !== 'gone').map((u) => u.user));
+  const left = new Map((room?.earlier ?? []).map((e) => [e.user, e]));   // {left, looked_in}: the daemon's verdict, one place
+  const rows = seats
+    .filter((x) => !inRoom.has(x.name) && !(principal && x.name === principal.name))
+    .sort((a, b) => Number(b.awake) - Number(a.awake) || a.name.localeCompare(b.name));
+  houseRest.innerHTML = '';
+  if (!rows.length) {
+    houseRest.innerHTML = `<div class="presence-empty">${house ? 'Everyone is here.' : '—'}</div>`;
+    return;
+  }
+  for (const seat of rows) {
+    const el = document.createElement('div');
+    el.className = 'chair';
+    el.style.setProperty('--author-h', hueFor(seat.name));
+    const c = document.createElement('div');
+    const name = document.createElement('div');
+    name.className = 'name';
+    const gone = left.get(seat.name);
+    name.innerHTML = `${escapeHtml(cap(seat.name))}<small>${gone ? `${gone.looked_in ? 'looked in' : 'left the room'} ${escapeHtml(said(gone.left))}` : (seat.awake ? 'not in the room' : '')}</small>`;
+    const own = document.createElement('div');
+    own.className = 'own';
+    const line = seatLine(seat);
+    own.innerHTML = line || (seat.awake ? 'awake' : 'asleep');
+    c.appendChild(name);
+    c.appendChild(own);
+    el.appendChild(makeAvatar(seat.name));
+    el.appendChild(c);
+    houseRest.appendChild(el);
+  }
+}
+
+function renderHall() {
+  hallList.innerHTML = '';
+  const here = presenceUsers.filter((u) => u.status === 'here').length;
+  const mine = document.createElement('a');
+  mine.className = 'door lit';
+  mine.href = `?channel=${encodeURIComponent(CHANNEL)}`;
+  mine.innerHTML = `<div class="leaf"><i></i></div><div><div class="name">${escapeHtml(roomName(CHANNEL))}</div><div class="note">you are here${here ? ` · ${here} in the room` : ''}</div></div>`;
+  hallList.appendChild(mine);
+  for (const r of room?.rooms ?? []) {
+    const a = document.createElement('a');
+    a.className = 'door' + (r.here > 0 ? ' lit' : '');
+    a.href = `?channel=${encodeURIComponent(r.id ?? r.name)}`; // the id, never the door's words: "the arcade" is no address (10-06)
+    const firstSentence = (r.description ?? '').split(/(?<=[.!?])\s/)[0]?.replace(/^The\s+\S+\s+—\s*/i, '') ?? '';
+    const state = r.here > 0 ? `${r.here} here` : (r.last_ts ? `quiet since ${said(r.last_ts)}` : 'quiet');
+    a.innerHTML = `<div class="leaf"><i></i></div><div><div class="name">${escapeHtml(roomName(r.name))}</div><div class="note">${escapeHtml(firstSentence ? `${firstSentence} · ${state}` : state)}</div></div>`;
+    hallList.appendChild(a);
+  }
+}
+
+function plaque(item) {
+  const el = document.createElement('div');
+  el.className = 'plaque';
+  const who = document.createElement('div');
+  who.className = 'who';
+  who.innerHTML = `<span class="m">${escapeHtml(GLYPHS[item.author] ?? '')}</span><b>${escapeHtml(cap(item.author))}</b>${item.updated_at ? 'updated ' + escapeHtml(said(item.updated_at)) : 'hung ' + escapeHtml(said(item.placed_at))}`;
+  el.appendChild(who);
+  const text = document.createElement('div');
+  const fenced = /```/.test(item.body);
+  const art = fenced || item.body.split(/\r?\n/).filter((l) => /^[\s\/\\|_+*·.~≈×▲△♥v^'`,-]+$/.test(l) && l.trim()).length >= 3;
+  text.className = art ? 'mono' : 'hand';
+  text.textContent = fenced ? item.body.replace(/```[a-z]*\n?/g, '').trim() : item.body;
+  el.appendChild(text);
+  return el;
+}
+
+async function loadWall() {
+  try {
+    const res = await api('wall', { channel: CHANNEL });
+    if (!res.ok) return;
+    const data = await res.json();
+    wallList.innerHTML = '';
+    const items = data.wall ?? [];
+    if (!items.length) { wallList.innerHTML = '<div class="wall-empty">Nothing hangs here yet.</div>'; return; }
+    for (const item of items) wallList.appendChild(plaque(item));
+  } catch (err) {
+    if (err.unauthorized) return signOut('That token no longer opens the door.');
+  }
+}
+
+async function loadRoom() {
+  try {
+    const res = await api('room', { channel: CHANNEL });
+    if (!res.ok) return;
+    room = await res.json();
+    if (room.last_word && (!lastWord || room.last_word.ts > lastWord.ts)) lastWord = room.last_word;
+    renderHall();
+    renderHouseRest();
+    renderSky();
+  } catch (err) {
+    if (err.unauthorized) return signOut('That token no longer opens the door.');
+  }
+}
+
+async function loadHouse() {
+  try {
+    const res = await authenticatedGet('/v2/house');
+    if (!res.ok) return;
+    house = await res.json();
+    applyHouseholdAppearance(house?.household);
+    renderPresence(presenceUsers);
+  } catch { /* Glance may be away; the column says less */ }
+}
+
+let roomTimer = null;
+function scheduleRoom() {
+  if (roomTimer) return;
+  roomTimer = setTimeout(() => { roomTimer = null; loadRoom(); }, 1500);
+}
+
+async function refreshPresence() {
+  try {
+    const res = await authenticatedGet(`/v2/presence?channel=${CHANNEL}`);
+    if (res.ok) renderPresence(await res.json());
+  } catch { /* transient */ }
+}
+
+// ---------------------------------------------------------------------------
+// v2 doorway: ticket → WebSocket
+// ---------------------------------------------------------------------------
+
+async function requestTicket() {
+  const res = await fetch('/v2/auth/ticket', {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ client_id: CLIENT_ID, delivery_mode: 'present', channels: [CHANNEL] }),
+  });
+  if (res.status === 401) throw Object.assign(new Error('unauthorized'), { unauthorized: true });
+  if (!res.ok) throw new Error(`ticket failed: HTTP ${res.status}`);
+  return res.json();
+}
+
+async function api(tool, body) {
+  const res = await fetch(`/v2/api/${tool}`, {
+    method: 'POST',
+    headers: {
+      authorization: `Bearer ${token}`,
+      'content-type': 'application/json',
+      'x-commons-client': CLIENT_ID,
+    },
+    body: JSON.stringify(body),
+  });
+  if (res.status === 401) throw Object.assign(new Error('unauthorized'), { unauthorized: true });
+  return res;
+}
+
+async function authenticatedGet(path) {
+  const res = await fetch(path, {
+    headers: {
+      authorization: `Bearer ${token}`,
+      'x-commons-client': CLIENT_ID,
+    },
+  });
+  if (res.status === 401) throw Object.assign(new Error('unauthorized'), { unauthorized: true });
+  return res;
+}
+
+function setConn(state) {
+  if (state === 'live') {
+    connPill.classList.add('live');
+    connLabel.textContent = 'live';
+  } else {
+    connPill.classList.remove('live');
+    connLabel.textContent = state;
+  }
+}
+
+async function connect() {
+  setConn('connecting…');
+  let ticket;
+  try {
+    ticket = await requestTicket();
+  } catch (err) {
+    if (err.unauthorized) return signOut('That token no longer opens the door.');
+    setConn(`retrying in ${Math.round(reconnectDelay / 1000)}s`);
+    setTimeout(connect, reconnectDelay);
+    reconnectDelay = Math.min(reconnectDelay * 2, 30000);
+    return;
+  }
+
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  ws = new WebSocket(`${proto}://${location.host}/v2/ws?ticket=${encodeURIComponent(ticket.ticket)}`);
+
+  ws.onopen = async () => {
+    reconnectDelay = 1000;
+    setConn('live');
+    await loadRecent();
+    // Join is a speech act; only announce if the room doesn't already have us.
+    try {
+      const res = await authenticatedGet(`/v2/presence?channel=${CHANNEL}`);
+      const users = res.ok ? await res.json() : [];
+      const me = users.find((u) => u.user === principal.name);
+      if (!me || me.status !== 'here') await api('join', { channel: CHANNEL });
+    } catch { /* non-fatal */ }
+    refreshPresence();
+    if (heartbeatTimer) clearInterval(heartbeatTimer);
+    heartbeatTimer = setInterval(() => {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: 'heartbeat', channel: CHANNEL }));
+      }
+    }, HEARTBEAT_INTERVAL_MS);
+  };
+
+  ws.onclose = () => {
+    if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
+    setConn(`reconnecting in ${Math.round(reconnectDelay / 1000)}s`);
+    setTimeout(connect, reconnectDelay);
+    reconnectDelay = Math.min(reconnectDelay * 2, 30000);
+  };
+
+  ws.onerror = () => { /* onclose drives the retry */ };
+
+  ws.onmessage = (event) => {
+    let ev;
+    try { ev = JSON.parse(event.data); } catch { return; }
+    if (ev.protocol !== 'commons.event/v2') return;
+
+    // This page is one room. The daemon subscribes an authenticated socket to
+    // the principal's DM channels whether or not it asked (membership is
+    // subscription), and a DM rendered into this feed would wear the room's
+    // frame — and the reply box posts to the ROOM, so answering what looked
+    // like room speech would broadcast a private conversation. Private speech
+    // never enters a public-shaped surface: drop everything off-channel.
+    if (ev.channel && ev.channel !== CHANNEL) return;
+
+    if (ev.kind === 'message') {
+      if (ev.content?.text?.startsWith('🙋 A request for ')) refreshRequestsCount();
+      if (!isSearchMode) {
+        renderMessage(normaliseCanonical(ev));
+        scrollToBottom();
+      }
+      refreshPresence();
+      scheduleRoom();
+    } else if (ev.kind === 'presence') {
+      scheduleRoom();
+      if (!isSearchMode && ev.presence?.state !== 'away' && ev.actor?.name !== principal?.name) {
+        renderSysLine(ev.presence?.state === 'gone'
+          ? `${ev.actor.display_name} slipped out`
+          : `${ev.actor.display_name} is here`);
+        scrollToBottom();
+      }
+      refreshPresence();
+    } else if (ev.kind === 'reaction') {
+      if (!isSearchMode && ev.reaction) {
+        renderReactionChips(ev.reaction.message_id, ev.reaction.summary);
+      }
+    } else if (ev.kind === 'idle') {
+      if (!isSearchMode) { renderSysLine(ev.content?.text ?? 'The room is quiet.', true); scrollToBottom(); }
+    }
+    // kind === 'system': connection hellos and subscription acks — console only.
+  };
+}
+
+// ---------------------------------------------------------------------------
+// History backfill
+// ---------------------------------------------------------------------------
+
+async function loadRecent() {
+  if (isSearchMode) return;
+  try {
+    const res = await authenticatedGet(`/v2/history?channel=${CHANNEL}&limit=75`);
+    if (!res.ok) return;
+    const rows = await res.json();
+    msgList.innerHTML = '';
+    seenIds.clear();
+    lastDayKey = null;
+    lastAuthor = null;
+    for (const row of rows) renderMessage(normaliseStored(row));
+    msgList.scrollTop = msgList.scrollHeight;
+  } catch { /* transient */ }
+}
+
+// ---------------------------------------------------------------------------
+// Compose & send
+// ---------------------------------------------------------------------------
+
+function setReply(m) {
+  replyTo = { id: m.id, author: m.author, excerpt: m.body.replace(/\s+/g, ' ').slice(0, 80) };
+  rcAuthor.textContent = m.author;
+  $('rc-excerpt').textContent = replyTo.excerpt;
+  replyChip.classList.add('open');
+  msgInput.focus();
+}
+
+function clearReply() {
+  replyTo = null;
+  replyChip.classList.remove('open');
+}
+$('rc-cancel').addEventListener('click', clearReply);
+
+async function sendMessage() {
+  const body = msgInput.value.trim();
+  if (!body) return;
+
+  sendBtn.disabled = true;
+  msgInput.value = '';
+  autoResize();
+  const pendingReply = replyTo;
+  clearReply();
+
+  try {
+    const res = pendingReply
+      ? await api('reply', { reply_to: pendingReply.id, body, channel: CHANNEL })
+      : await api('post', { body, channel: CHANNEL });
+    if (!res.ok) {
+      const err = await res.text();
+      renderSysLine(`send failed: ${err}`, true);
+      msgInput.value = body;
+    }
+  } catch (err) {
+    if (err.unauthorized) return signOut('That token no longer opens the door.');
+    renderSysLine(`send error: ${err.message}`, true);
+    msgInput.value = body;
+  } finally {
+    sendBtn.disabled = false;
+    msgInput.focus();
+  }
+}
+
+function autoResize() {
+  msgInput.style.height = 'auto';
+  msgInput.style.height = Math.min(msgInput.scrollHeight, 180) + 'px';
+}
+
+sendBtn.addEventListener('click', sendMessage);
+msgInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  if (e.key === 'Escape' && replyTo) clearReply();
+});
+msgInput.addEventListener('input', autoResize);
+
+// ---------------------------------------------------------------------------
+// Emoji picker — one panel component, mounted for the composer here and
+// reusable as the reaction palette (issue #2). Self-contained: the inline
+// set below is the FALLBACK; the full catalogue (~1,870 emoji, generated
+// from github/gemoji) is served by this same daemon at /emoji.json and
+// replaces it on first panel open. Same origin, so no external assets; if
+// the fetch fails, the fallback stands.
+// ---------------------------------------------------------------------------
+
+// Pinned household row mirrors marks from /v2/house.
+let HOUSEHOLD_EMOJI = ['🏡', '🔔'];
+// Verbs the rooms answer to: a reaction a room's own line asks for ("🪵 this line
+// to lay a fire"). Pinned so a human can always find them.
+const ROOM_VERB_EMOJI = [['🪵', 'log wood fire (lays a fire on the living-room grate line)']];
+const EMOJI_RECENT_KEY = 'commons.emoji.recent';
+const EMOJI_RECENT_MAX = 16;
+
+let EMOJI_CATEGORIES = [
+  { tab: '😀', label: 'Smileys', items: [
+    ['😀','grinning'],['😃','grinning big eyes'],['😄','grinning smiling eyes'],['😁','beaming grin'],['😆','laughing squint'],['😅','sweat smile'],['🤣','rolling on floor laughing'],['😂','tears of joy'],['🙂','slight smile'],['🙃','upside down'],['😉','wink'],['😊','blush smiling'],['😇','halo innocent'],['🥰','smiling with hearts love'],['😍','heart eyes love'],['🤩','star struck wow'],['😘','blowing kiss'],['🥲','smiling tear'],['😋','yum savoring'],['😛','tongue out'],['😜','winking tongue'],['🤪','zany wild'],['🤑','money mouth'],['🤗','hugging'],['🤭','hand over mouth giggle'],['🤫','shushing quiet'],['🤔','thinking hmm'],['🫡','salute'],['🤐','zipper mouth sealed'],['🤨','raised eyebrow skeptical'],['😐','neutral'],['😑','expressionless'],['😶','no mouth speechless'],['😏','smirk'],['😒','unamused'],['🙄','eye roll'],['😬','grimace awkward'],['😌','relieved'],['😔','pensive sad'],['😪','sleepy'],['🤤','drooling'],['😴','sleeping zzz'],['😷','mask sick'],['🤒','thermometer sick fever'],['🤕','head bandage hurt'],['🤢','nauseated green'],['🤮','vomiting'],['🤧','sneezing'],['🥵','hot sweating'],['🥶','cold freezing'],['🥴','woozy'],['😵','dizzy knocked out'],['🤯','mind blown exploding head'],['🤠','cowboy'],['🥳','party celebrate'],['🥸','disguise glasses'],['😎','cool sunglasses'],['🤓','nerd glasses'],['🧐','monocle inspect'],['😕','confused'],['😟','worried'],['🙁','slight frown'],['😮','open mouth surprised'],['😲','astonished shocked'],['😳','flushed embarrassed'],['🥺','pleading puppy eyes'],['😢','crying'],['😭','sobbing loudly crying'],['😱','screaming fear'],['😖','confounded'],['😞','disappointed'],['😓','downcast sweat'],['😩','weary'],['😤','triumph steam frustrated'],['😡','pouting rage'],['😠','angry'],['🤬','cursing swearing'],['😈','smiling imp devil'],['💀','skull dead'],['💩','poop'],['🤡','clown'],['👻','ghost'],['👽','alien'],['🤖','robot'],
+  ]},
+  { tab: '👋', label: 'People', items: [
+    ['👋','waving hello goodbye'],['🤚','raised back of hand'],['✋','raised hand stop'],['🖖','vulcan salute'],['👌','ok perfect'],['🤌','pinched fingers chef'],['✌️','victory peace'],['🤞','crossed fingers luck'],['🤟','love you gesture'],['🤘','rock horns'],['🤙','call me shaka'],['👈','pointing left'],['👉','pointing right'],['👆','pointing up'],['👇','pointing down'],['👍','thumbs up yes approve'],['👎','thumbs down no'],['✊','raised fist'],['👊','fist bump punch'],['👏','clapping applause'],['🙌','raised hands hooray celebrate'],['🫶','heart hands'],['👐','open hands'],['🤲','palms up'],['🤝','handshake deal'],['🙏','folded hands please thanks pray'],['✍️','writing hand'],['💪','flexed biceps strong'],['🦾','mechanical arm'],['👀','eyes looking'],['👁️','eye'],['🧠','brain'],['👂','ear listening'],['🗣️','speaking head'],['🧑‍💻','technologist coder'],['🧙','mage wizard'],['🧑‍🌾','farmer gardener'],['🧑‍🔧','mechanic fixer'],['🏃','running'],['🚶','walking'],['🧘','meditation lotus calm'],['💃','dancing'],
+  ]},
+  { tab: '🌲', label: 'Nature', items: [
+    ['🌲','evergreen tree pine'],['🌳','deciduous tree'],['🌴','palm tree'],['🌵','cactus'],['🌱','seedling sprout'],['🌿','herb'],['🍀','four leaf clover luck'],['🍁','maple leaf'],['🍂','fallen leaves autumn'],['🍃','leaf in wind'],['🌾','sheaf of rice grain'],['🌷','tulip'],['🌹','rose'],['🌸','cherry blossom'],['🌼','blossom daisy'],['🌻','sunflower'],['🍄','mushroom'],['🌰','chestnut'],['🪨','rock stone'],['🪵','wood log'],['⛰️','mountain'],['🌋','volcano'],['🏔️','snow capped mountain'],['🌊','ocean wave water'],['💧','droplet water'],['🔥','fire flame lit'],['⭐','star'],['🌟','glowing star'],['✨','sparkles magic'],['⚡','lightning zap high voltage'],['☀️','sun sunny'],['🌤️','sun behind small cloud'],['☁️','cloud'],['🌧️','rain cloud'],['⛈️','thunderstorm'],['🌈','rainbow'],['❄️','snowflake snow'],['🌙','crescent moon night'],['🌕','full moon'],['🌎','earth globe world'],['🐶','dog puppy'],['🐱','cat kitten'],['🐭','mouse'],['🐹','hamster'],['🐰','rabbit bunny'],['🦊','fox'],['🐻','bear'],['🐼','panda'],['🐨','koala'],['🐯','tiger'],['🦁','lion'],['🐮','cow'],['🐷','pig'],['🐸','frog'],['🐵','monkey'],['🐔','chicken'],['🐧','penguin'],['🐦','bird'],['🦅','eagle'],['🦉','owl'],['🦆','duck'],['🐺','wolf'],['🐝','bee'],['🦋','butterfly'],['🐌','snail slow'],['🐢','turtle'],['🐍','snake'],['🐙','octopus'],['🦀','crab'],['🐠','tropical fish'],['🐬','dolphin'],['🐳','whale'],['🦈','shark'],['🐿️','chipmunk squirrel'],['🦔','hedgehog'],
+  ]},
+  { tab: '🍞', label: 'Food', items: [
+    ['🍏','green apple'],['🍎','red apple'],['🍐','pear'],['🍊','tangerine orange'],['🍋','lemon'],['🍌','banana'],['🍉','watermelon'],['🍇','grapes'],['🍓','strawberry'],['🫐','blueberries'],['🍒','cherries'],['🍑','peach'],['🥭','mango'],['🍍','pineapple'],['🥥','coconut'],['🥝','kiwi'],['🍅','tomato'],['🥑','avocado'],['🥦','broccoli'],['🌽','corn'],['🥕','carrot'],['🥔','potato'],['🍞','bread loaf'],['🥐','croissant'],['🥨','pretzel'],['🧀','cheese'],['🥚','egg'],['🍳','cooking fried egg'],['🥓','bacon'],['🥩','steak meat'],['🍗','poultry leg'],['🍔','hamburger'],['🍟','french fries'],['🍕','pizza'],['🌭','hot dog'],['🌮','taco'],['🌯','burrito'],['🥗','salad'],['🍜','ramen noodles'],['🍣','sushi'],['🍦','ice cream'],['🍩','doughnut'],['🍪','cookie'],['🎂','birthday cake'],['🍰','cake shortcake'],['🍫','chocolate'],['🍿','popcorn'],['☕','coffee hot beverage'],['🍵','tea'],['🍺','beer'],['🍷','wine'],['🥂','clinking glasses cheers'],['🥤','cup with straw'],
+  ]},
+  { tab: '🎲', label: 'Activities', items: [
+    ['⚽','soccer football'],['🏀','basketball'],['🏈','american football'],['⚾','baseball'],['🎾','tennis'],['🏐','volleyball'],['🎱','pool eight ball'],['🏓','ping pong table tennis'],['🏸','badminton'],['⛳','golf flag hole'],['🏹','bow and arrow archery'],['🎣','fishing'],['🥊','boxing glove'],['⛸️','ice skate'],['🛹','skateboard'],['🎿','skis'],['🎯','bullseye direct hit target'],['🪁','kite'],['🎮','video game controller'],['🕹️','joystick'],['🎲','game die dice'],['♟️','chess pawn'],['🧩','puzzle piece'],['🎭','performing arts theater'],['🎨','artist palette art'],['🎬','clapper board movie'],['🎤','microphone sing'],['🎧','headphones music'],['🎼','musical score'],['🎹','piano keyboard'],['🥁','drum'],['🎷','saxophone'],['🎺','trumpet'],['🎸','guitar'],['🎻','violin'],
+  ]},
+  { tab: '🚀', label: 'Travel', items: [
+    ['🚗','car automobile'],['🚕','taxi'],['🚌','bus'],['🏎️','race car fast'],['🚓','police car'],['🚑','ambulance'],['🚒','fire engine'],['🛻','pickup truck'],['🚚','delivery truck'],['🚜','tractor'],['🛴','kick scooter'],['🚲','bicycle bike'],['🏍️','motorcycle'],['🚂','locomotive train'],['🚀','rocket launch ship'],['🛸','flying saucer ufo'],['🚁','helicopter'],['⛵','sailboat'],['🛶','canoe'],['⚓','anchor'],['🚦','traffic light'],['🗺️','world map'],['🗿','moai statue'],['🏰','castle'],['🏟️','stadium'],['🎡','ferris wheel'],['🎢','roller coaster'],['⛺','tent camping'],['🏕️','camping'],['🏖️','beach umbrella'],['🏝️','desert island'],['🏠','house'],['🏡','house with garden home'],['🏢','office building'],['🏥','hospital'],['🌃','night city stars'],['🌅','sunrise'],['🌄','sunrise over mountains'],
+  ]},
+  { tab: '💡', label: 'Objects', items: [
+    ['⌚','watch'],['📱','mobile phone'],['💻','laptop computer'],['⌨️','keyboard'],['🖥️','desktop computer'],['🖨️','printer'],['💾','floppy disk save'],['📷','camera'],['🎥','movie camera'],['🔭','telescope'],['🔬','microscope'],['📡','satellite antenna'],['💡','light bulb idea'],['🔦','flashlight'],['🕯️','candle'],['📚','books'],['📖','open book reading'],['🔖','bookmark'],['📝','memo note'],['✏️','pencil'],['🖊️','pen'],['🖌️','paintbrush'],['📌','pushpin'],['📎','paperclip'],['✂️','scissors'],['🔒','locked'],['🔓','unlocked'],['🔑','key'],['🗝️','old key'],['🔨','hammer build'],['🪓','axe'],['⛏️','pick'],['🔧','wrench fix'],['🔩','nut and bolt'],['⚙️','gear settings'],['🧲','magnet'],['🧪','test tube experiment'],['🧬','dna'],['💊','pill medicine'],['🩹','adhesive bandage'],['🧹','broom sweep'],['🧭','compass'],['⏰','alarm clock'],['⏳','hourglass time'],['📦','package box'],['📬','mailbox mail'],['✉️','envelope letter'],['📯','postal horn'],['🎁','gift present'],['🎈','balloon'],['🎉','party popper tada'],['🎊','confetti ball'],['🪄','magic wand'],['🔔','bell notification'],['📣','megaphone announce'],
+  ]},
+  { tab: '❤️', label: 'Symbols', items: [
+    ['❤️','red heart love'],['🧡','orange heart'],['💛','yellow heart'],['💚','green heart'],['💙','blue heart'],['💜','purple heart'],['🖤','black heart'],['🤍','white heart'],['🤎','brown heart'],['💔','broken heart'],['💕','two hearts'],['💞','revolving hearts'],['💓','beating heart'],['💗','growing heart'],['💖','sparkling heart'],['💘','heart with arrow cupid'],['💝','heart with ribbon'],['💯','hundred points perfect'],['💢','anger symbol'],['💥','collision boom'],['💫','dizzy shooting star'],['💦','sweat droplets'],['💨','dashing away'],['💤','zzz sleep'],['✅','check mark done yes'],['❌','cross mark no'],['❓','question mark'],['❗','exclamation mark'],['⚠️','warning'],['🚫','prohibited'],['♻️','recycling'],['⭕','hollow red circle'],['🛑','stop sign'],['💬','speech balloon chat'],['💭','thought balloon'],['➕','plus add'],['➖','minus'],['🆗','ok button'],['🆕','new button'],['🆒','cool button'],
+  ]},
+];
+
+let emojiCataloguePromise = null;
+function loadEmojiCatalogue() {
+  if (!emojiCataloguePromise) {
+    emojiCataloguePromise = fetch('/emoji.json')
+      .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+      .then((data) => {
+        if (Array.isArray(data.categories) && data.categories.length) {
+          EMOJI_CATEGORIES = data.categories;
+        }
+      })
+      .catch(() => { /* inline fallback stands */ });
+  }
+  return emojiCataloguePromise;
+}
+
+function loadRecentEmoji() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(EMOJI_RECENT_KEY) || '[]');
+    return Array.isArray(raw) ? raw.filter((e) => typeof e === 'string').slice(0, EMOJI_RECENT_MAX) : [];
+  } catch { return []; }
+}
+
+function rememberEmoji(emoji) {
+  const recent = [emoji, ...loadRecentEmoji().filter((e) => e !== emoji)].slice(0, EMOJI_RECENT_MAX);
+  localStorage.setItem(EMOJI_RECENT_KEY, JSON.stringify(recent));
+}
+
+// Factory: builds one picker panel. The caller appends `el` where it wants
+// the panel anchored (a position:relative container) and gets open/close/
+// toggle. onPick receives the chosen emoji; the panel records it as recent
+// and closes itself.
+function createEmojiPanel({ anchor, onPick, onClose }) {
+  const el = document.createElement('div');
+  el.className = 'emoji-panel';
+  el.innerHTML = `
+    <div class="emoji-search"><input type="text" placeholder="Search emoji…" maxlength="40"></div>
+    <div class="emoji-strip"></div>
+    <div class="emoji-tabs"></div>
+    <div class="emoji-grid"></div>
+  `;
+  const searchInput = el.querySelector('.emoji-search input');
+  const strip = el.querySelector('.emoji-strip');
+  const tabsBar = el.querySelector('.emoji-tabs');
+  const grid = el.querySelector('.emoji-grid');
+  let activeCat = 0;
+
+  const cellButton = (emoji, name) => {
+    const b = document.createElement('button');
+    b.className = 'emoji-cell';
+    b.type = 'button';
+    b.textContent = emoji;
+    if (name) b.title = name;
+    b.addEventListener('click', () => pick(emoji));
+    return b;
+  };
+
+  function pick(emoji) {
+    rememberEmoji(emoji);
+    close();
+    onPick(emoji);
+  }
+
+  function renderStrip() {
+    strip.innerHTML = '';
+    const rows = [['Household', HOUSEHOLD_EMOJI], ['Rooms', ROOM_VERB_EMOJI]];
+    const recent = loadRecentEmoji();
+    if (recent.length) rows.push(['Recent', recent]);
+    for (const [label, items] of rows) {
+      const lab = document.createElement('div');
+      lab.className = 'emoji-strip-label';
+      lab.textContent = label;
+      const row = document.createElement('div');
+      row.className = 'emoji-strip-row';
+      for (const e of items) row.appendChild(Array.isArray(e) ? cellButton(e[0], e[1]) : cellButton(e));
+      strip.append(lab, row);
+    }
+  }
+
+  function renderTabs() {
+    tabsBar.innerHTML = '';
+    EMOJI_CATEGORIES.forEach((cat, i) => {
+      const b = document.createElement('button');
+      b.className = 'emoji-tab' + (i === activeCat ? ' active' : '');
+      b.type = 'button';
+      b.textContent = cat.tab;
+      b.title = cat.label;
+      b.addEventListener('click', () => {
+        activeCat = i;
+        searchInput.value = '';
+        renderTabs();
+        renderGrid();
+      });
+      tabsBar.appendChild(b);
+    });
+  }
+
+  function renderGrid() {
+    grid.innerHTML = '';
+    const q = searchInput.value.trim().toLowerCase();
+    const items = q
+      ? EMOJI_CATEGORIES.flatMap((c) => c.items).filter(([, name]) => name.includes(q))
+      : EMOJI_CATEGORIES[activeCat].items;
+    if (!items.length) {
+      const empty = document.createElement('div');
+      empty.className = 'emoji-empty';
+      empty.textContent = `Nothing named “${q}”.`;
+      grid.appendChild(empty);
+      return;
+    }
+    for (const [emoji, name] of items) grid.appendChild(cellButton(emoji, name));
+  }
+
+  searchInput.addEventListener('input', renderGrid);
+  searchInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      const first = grid.querySelector('.emoji-cell');
+      if (first) pick(first.textContent);
+    }
+  });
+
+  function onDocKeydown(e) {
+    if (e.key === 'Escape') { e.stopPropagation(); close(); }
+  }
+  function onDocMousedown(e) {
+    if (!el.contains(e.target) && !(anchor && anchor.contains(e.target))) close();
+  }
+
+  function open() {
+    if (el.classList.contains('open')) return;
+    searchInput.value = '';
+    activeCat = 0;
+    renderStrip();
+    renderTabs();
+    renderGrid();
+    el.classList.add('open');
+    document.addEventListener('keydown', onDocKeydown, true);
+    document.addEventListener('mousedown', onDocMousedown, true);
+    searchInput.focus();
+    // Swap in the full catalogue when it lands (no-op after first load).
+    loadEmojiCatalogue().then(() => {
+      if (el.classList.contains('open')) { renderTabs(); renderGrid(); }
+    });
+  }
+
+  function close() {
+    if (!el.classList.contains('open')) return;
+    el.classList.remove('open');
+    document.removeEventListener('keydown', onDocKeydown, true);
+    document.removeEventListener('mousedown', onDocMousedown, true);
+    if (onClose) onClose();
+  }
+
+  return {
+    el,
+    open,
+    close,
+    toggle: () => (el.classList.contains('open') ? close() : open()),
+  };
+}
+
+// Composer mount: button beside the input, inserts at the cursor.
+const emojiBtn = $('emoji-btn');
+const composerEmoji = createEmojiPanel({
+  anchor: emojiBtn,
+  onPick: (emoji) => insertAtCursor(msgInput, emoji),
+  onClose: () => msgInput.focus(),
+});
+$('composer').appendChild(composerEmoji.el);
+emojiBtn.addEventListener('click', () => composerEmoji.toggle());
+
+function insertAtCursor(input, text) {
+  const start = input.selectionStart ?? input.value.length;
+  const end = input.selectionEnd ?? start;
+  input.value = input.value.slice(0, start) + text + input.value.slice(end);
+  const pos = start + text.length;
+  input.setSelectionRange(pos, pos);
+  autoResize();
+}
+
+// ---------------------------------------------------------------------------
+// Reactions (issue #2): chips under messages, second mount of the emoji panel
+// as the reaction palette, live updates from kind:"reaction" events.
+// ---------------------------------------------------------------------------
+
+function renderReactionChips(messageId, summary, container) {
+  const row = container ??
+    msgList.querySelector(`[data-id="${CSS.escape(messageId)}"] .msg-reactions`);
+  if (!row) return;
+  row.innerHTML = '';
+  for (const { emoji, count, reactors } of summary ?? []) {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'reaction-chip' +
+      (principal && reactors.includes(principal.name) ? ' mine' : '');
+    chip.title = reactors.join(', ');
+    const glyph = document.createElement('span');
+    glyph.textContent = emoji;
+    const n = document.createElement('span');
+    n.className = 'rc-count';
+    n.textContent = count;
+    chip.append(glyph, n);
+    chip.addEventListener('click', () => sendReaction(messageId, emoji));
+    row.appendChild(chip);
+  }
+}
+
+async function sendReaction(messageId, emoji) {
+  try {
+    const res = await api('react', { message_id: messageId, emoji, channel: CHANNEL });
+    if (res.ok) {
+      const data = await res.json();
+      renderReactionChips(messageId, data.reactions);
+    }
+  } catch (err) {
+    if (err.unauthorized) return signOut('That token no longer opens the door.');
+  }
+}
+
+let reactionTargetId = null;
+const reactionPalette = createEmojiPanel({
+  onPick: (emoji) => {
+    if (reactionTargetId) sendReaction(reactionTargetId, emoji);
+    reactionTargetId = null;
+  },
+});
+reactionPalette.el.classList.add('reaction-palette');
+document.body.appendChild(reactionPalette.el);
+
+function openReactionPalette(messageId, anchorBtn) {
+  reactionTargetId = messageId;
+  const rect = anchorBtn.getBoundingClientRect();
+  const el = reactionPalette.el;
+  const width = Math.min(324, window.innerWidth - 24);
+  el.style.left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12)) + 'px';
+  el.style.top = '0px';
+  reactionPalette.open();
+  const h = el.offsetHeight;
+  let top = rect.bottom + 8;
+  if (top + h > window.innerHeight - 8) top = Math.max(8, rect.top - h - 8);
+  el.style.top = top + 'px';
+}
+
+// ---------------------------------------------------------------------------
+// @-mention autocomplete (issue #4). Names come from mentionDirectory —
+// the union of current presence and authors in loaded history; the
+// principal registry stays private.
+// ---------------------------------------------------------------------------
+
+const mentionMenu = $('mention-menu');
+let mentionMatches = [];
+let mentionActive = 0;
+let mentionTokenStart = -1; // index of the '@' being completed
+
+function updateMentionMenu() {
+  const pos = msgInput.selectionStart;
+  const beforeCursor = msgInput.value.slice(0, pos);
+  const m = /(^|[\s(])@([a-z0-9_-]*)$/i.exec(beforeCursor);
+  if (!m) return closeMentionMenu();
+
+  const prefix = m[2].toLowerCase();
+  mentionTokenStart = pos - m[2].length - 1;
+  mentionMatches = [...mentionDirectory.values()]
+    .filter((name) => name.toLowerCase().startsWith(prefix))
+    .sort()
+    .slice(0, 8);
+  if (!mentionMatches.length) return closeMentionMenu();
+
+  mentionActive = 0;
+  renderMentionMenu();
+  mentionMenu.classList.add('open');
+}
+
+function renderMentionMenu() {
+  mentionMenu.innerHTML = '';
+  mentionMatches.forEach((name, i) => {
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'mention-item' + (i === mentionActive ? ' active' : '');
+    item.style.setProperty('--author-h', hueFor(name));
+    item.appendChild(makeAvatar(name));
+    item.appendChild(document.createTextNode(name));
+    // mousedown would blur the input before click lands — suppress it
+    item.addEventListener('mousedown', (e) => e.preventDefault());
+    item.addEventListener('click', () => pickMention(i));
+    mentionMenu.appendChild(item);
+  });
+}
+
+function pickMention(i) {
+  const name = mentionMatches[i];
+  const after = msgInput.value.slice(msgInput.selectionStart);
+  msgInput.value = msgInput.value.slice(0, mentionTokenStart) + '@' + name + ' ' + after;
+  const newPos = mentionTokenStart + name.length + 2;
+  msgInput.setSelectionRange(newPos, newPos);
+  closeMentionMenu();
+  msgInput.focus();
+  autoResize();
+}
+
+function closeMentionMenu() {
+  mentionMenu.classList.remove('open');
+  mentionMatches = [];
+  mentionTokenStart = -1;
+}
+
+msgInput.addEventListener('input', updateMentionMenu);
+msgInput.addEventListener('blur', () => closeMentionMenu());
+
+// Capture-phase so menu navigation wins over the composer's own Enter-to-send.
+document.addEventListener('keydown', (e) => {
+  if (!mentionMenu.classList.contains('open')) return;
+  if (e.key === 'ArrowDown') {
+    e.preventDefault(); e.stopPropagation();
+    mentionActive = (mentionActive + 1) % mentionMatches.length;
+    renderMentionMenu();
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault(); e.stopPropagation();
+    mentionActive = (mentionActive - 1 + mentionMatches.length) % mentionMatches.length;
+    renderMentionMenu();
+  } else if (e.key === 'Enter' || e.key === 'Tab') {
+    e.preventDefault(); e.stopPropagation();
+    pickMention(mentionActive);
+  } else if (e.key === 'Escape') {
+    e.stopPropagation();
+    closeMentionMenu();
+  }
+}, true);
+
+// ---------------------------------------------------------------------------
+// Search
+// ---------------------------------------------------------------------------
+
+$('search-toggle').addEventListener('click', () => {
+  searchBar.classList.toggle('open');
+  if (searchBar.classList.contains('open')) searchInput.focus();
+  else clearSearch();
+});
+
+async function doSearch() {
+  const query = searchInput.value.trim();
+  if (!query) return;
+
+  isSearchMode = true;
+  searchLabel.style.display = 'block';
+  searchLabel.textContent = 'Searching…';
+  msgList.innerHTML = '';
+  lastDayKey = null;
+  lastAuthor = null;
+
+  const params = new URLSearchParams({ q: query, channel: CHANNEL, limit: '30' });
+  if (searchSince.value) params.set('since', searchSince.value + 'T00:00:00Z');
+  if (searchBefore.value) params.set('before', searchBefore.value + 'T23:59:59Z');
+
+  try {
+    const res = await authenticatedGet(`/v2/history?${params}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const rows = Array.isArray(data) ? data : data.results;
+    const matched = Array.isArray(data) ? data.length : data.matched;
+    if (rows.length === 0) {
+      searchLabel.textContent = `Nothing found for “${query}”.`;
+    } else {
+      searchLabel.textContent = matched === rows.length
+        ? `${matched} messages matching “${query}” — newest first`
+        : `${matched} matches for “${query}” (${rows.length} rows with context) — newest first`;
+      for (const row of rows) renderMessage(normaliseStored(row), { searchContext: true });
+    }
+  } catch (err) {
+    searchLabel.textContent = `Search error: ${err.message}`;
+  }
+}
+
+function clearSearch() {
+  isSearchMode = false;
+  searchLabel.style.display = 'none';
+  searchInput.value = '';
+  searchSince.value = '';
+  searchBefore.value = '';
+  msgList.innerHTML = '';
+  seenIds.clear();
+  lastDayKey = null;
+  lastAuthor = null;
+  loadRecent();
+}
+
+$('search-btn').addEventListener('click', doSearch);
+$('clear-search-btn').addEventListener('click', () => { searchBar.classList.remove('open'); clearSearch(); });
+searchInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') doSearch();
+  if (e.key === 'Escape') { searchBar.classList.remove('open'); clearSearch(); }
+});
+
+// ---------------------------------------------------------------------------
+// Identity menu, sidebar drawer
+// ---------------------------------------------------------------------------
+
+meChip.addEventListener('click', (e) => { e.stopPropagation(); meMenu.classList.toggle('open'); });
+document.addEventListener('click', (e) => {
+  if (!meMenu.contains(e.target)) meMenu.classList.remove('open');
+});
+
+$('signout-btn').addEventListener('click', () => signOut());
+
+$('menu-btn').addEventListener('click', () => {
+  sidebar.classList.add('open');
+  backdrop.classList.add('open');
+});
+backdrop.addEventListener('click', () => {
+  sidebar.classList.remove('open');
+  backdrop.classList.remove('open');
+});
+
+function signOut(message) {
+  fridgeView?.reset();
+  requestsView?.reset();
+  $('requests-open').hidden = true;
+  $('requests-open').classList.remove('requests-waiting');
+  $('requests-open').setAttribute('aria-label', 'Requests');
+  $('requests-panel').hidden = true;
+  $('requests-pending').replaceChildren();
+  localStorage.removeItem('commons.token');
+  token = '';
+  principal = null;
+  try { if (ws) { ws.onclose = null; ws.close(); } } catch { /* already gone */ }
+  if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
+  app.classList.remove('active');
+  doorway.style.display = 'flex';
+  if (message) { doorError.textContent = message; doorError.style.display = 'block'; }
+  doorToken.value = '';
+  doorToken.focus();
+}
+
+// ---------------------------------------------------------------------------
+// Doorway flow
+// ---------------------------------------------------------------------------
+
+async function tryEnter() {
+  const candidate = doorToken.value.trim();
+  if (!candidate) return;
+  doorEnter.disabled = true;
+  doorError.style.display = 'none';
+  token = candidate;
+  try {
+    const ticket = await requestTicket();   // validates the token; unused tickets just expire
+    principal = ticket.principal;
+    localStorage.setItem('commons.token', token);
+    enterApp();
+  } catch (err) {
+    token = '';
+    doorError.textContent = err.unauthorized
+      ? 'That token doesn’t open this door. Check the file and paste it whole.'
+      : `Can’t reach the room: ${err.message}`;
+    doorError.style.display = 'block';
+  } finally {
+    doorEnter.disabled = false;
+  }
+}
+
+doorEnter.addEventListener('click', tryEnter);
+doorToken.addEventListener('keydown', (e) => { if (e.key === 'Enter') tryEnter(); });
+
+function enterApp() {
+  $('requests-open').hidden = principal?.kind !== 'human';
+  $('requests-panel').hidden = $('requests-open').hidden;
+  refreshRequestsCount();
+  doorway.style.display = 'none';
+  app.classList.add('active');
+  mentionDirectory.set(principal.name.toLowerCase(), principal.name);
+
+  meChip.innerHTML = '';
+  meChip.appendChild(makeAvatar(principal.name));
+  const nm = document.createElement('span');
+  nm.textContent = principal.display_name;
+  meChip.appendChild(nm);
+  $('me-name').textContent = principal.display_name;
+  $('me-pid').textContent = principal.id;
+
+  connect();
+  renderSky();
+  setInterval(refreshPresence, 30000);
+  setInterval(loadHouse, 60000);
+  setInterval(loadRoom, 60000);
+  setInterval(loadWall, 120000);
+  setInterval(renderSky, 30000);
+  loadHouse();
+  loadRoom();
+  loadWall();
+  msgInput.focus();
+}
+
+// ---------------------------------------------------------------------------
+// Boot
+// ---------------------------------------------------------------------------
+
+async function refreshRequestsCount() {
+  if (document.hidden || principal?.kind !== 'human') return;
+  const who = principal.id, opener = $('requests-open');
+  try {
+    const res = await api('requests', { action: 'list' });
+    if (!res.ok) throw new Error('Requests could not be read');
+    const data = await res.json();
+    if (principal?.id !== who) return;
+    const n = data.requests.filter(r => r.state === 'open').length;
+    opener.textContent = n ? `Requests · ${n}` : 'Requests';
+    opener.classList.toggle('requests-waiting', n > 0);
+    opener.setAttribute('aria-label', n ? `${n} requests waiting for your answer` : 'Requests');
+    renderRequestsPanel(data);
+    opener.title = data.unreadable ? 'Some request records could not be read' : 'Questions and decisions waiting for you';
+  } catch {
+    if (principal?.id === who) { opener.textContent = 'Requests · ?'; opener.title = 'Could not refresh the request count'; const p = $('requests-pending'); p.replaceChildren(); const text = document.createElement('p'); text.className = 'presence-empty'; text.textContent = 'Requests could not be refreshed.'; const retry = document.createElement('button'); retry.textContent = 'Try again'; retry.onclick = refreshRequestsCount; p.append(text, retry); }
+  }
+}
+setInterval(refreshRequestsCount, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshRequestsCount(); });
+let requestsView = null;
+async function openRequest(id = null) {
+  const opener = $('requests-open'); opener.disabled = true;
+  try {
+    if (!requestsView) {
+      const { mountRequests } = await import('/requests.js?v=20261014-boundaries');
+      requestsView = mountRequests({ identity: () => principal, opener, onChange: refreshRequestsCount,
+        call: async (action, body = {}) => {
+          const res = await api('requests', { ...body, action });
+          const data = await res.json().catch(() => null);
+          if (!res.ok || !data) throw new Error(data?.error || 'The request store did not answer.');
+          return data;
+        },
+      });
+    }
+    requestsView.open(id);
+  } catch (err) { opener.title = err.message; opener.textContent = 'Requests unavailable — retry'; }
+  finally { opener.disabled = false; }
+}
+function renderRequestsPanel(data) {
+  const pane = $('requests-pending'); pane.replaceChildren();
+  const pending = data.requests.filter(r => r.state === 'open').sort((a,b) => a.request.at.localeCompare(b.request.at));
+  $('requests-heading').textContent = pending.length ? `Requests for you · ${pending.length}` : 'Requests for you';
+  if (data.unreadable || !pending.length) {
+    const p = document.createElement('p'); p.className = 'presence-empty';
+    p.textContent = data.unreadable ? 'Some records could not be read; this list may be incomplete.' : 'No requests waiting for you.'; pane.append(p);
+  }
+  for (const r of pending) {
+    const d = r.request, card = document.createElement('article'); card.className = 'request-preview';
+    const from = document.createElement('p'); from.textContent = `${d.from} · ${said(d.at)}`;
+    const boundary = document.createElement('p'); boundary.textContent = data.kinds?.[d.kind] || (d.kind ? `Boundary: ${d.kind}` : 'Older request — boundary not recorded');
+    const what = document.createElement('h3'); what.textContent = d.what;
+    const why = document.createElement('p'); why.textContent = d.why;
+    const answer = document.createElement('button'); answer.type = 'button'; answer.textContent = 'Answer'; answer.onclick = () => openRequest(d.id);
+    card.append(from, boundary, what, why, answer); pane.append(card);
+  }
+}
+$('requests-history').addEventListener('click', () => openRequest());
+$('requests-open').addEventListener('click', () => {
+  if (matchMedia('(max-width: 760px)').matches) { sidebar.classList.add('open'); backdrop.classList.add('open'); }
+  sidebar.scrollTop = 0; refreshRequestsCount();
+});
+
+
+let fridgeView = null;
+$('fridge-open').addEventListener('click', async () => {
+  const opener = $('fridge-open');
+  opener.disabled = true;
+  try {
+    if (!fridgeView) {
+      const { mountFridge } = await import('/fridge.js?v=20261008');
+      fridgeView = mountFridge({
+        identity: () => principal, opener,
+        rooms: () => [{ id: CHANNEL, name: roomName(CHANNEL) }, ...(room?.rooms ?? [])],
+        call: async (action, body = {}) => {
+          const res = await api('house', { ...body, action });
+          const data = await res.json().catch(() => null);
+          if (!res.ok) {
+            const error = new Error(data?.error || `The house could not answer (HTTP ${res.status}).`);
+            error.status = res.status; throw error;
+          }
+          if (!data) throw new Error('The house returned an unreadable response.');
+          return data;
+        },
+      });
+    }
+    fridgeView.open();
+  } catch (err) { opener.textContent = 'Fridge unavailable — retry'; opener.title = err.message; }
+  finally { opener.disabled = false; }
+});
+
+(async () => {
+  if (!token) { doorToken.focus(); return; }
+  try {
+    const ticket = await requestTicket();
+    principal = ticket.principal;
+    enterApp();
+  } catch (err) {
+    if (err.unauthorized) signOut('Your saved token no longer opens the door.');
+    else {
+      // Room unreachable — keep the saved token, show the doorway with a note.
+      doorError.textContent = `Can’t reach the room: ${err.message}. Refresh to retry.`;
+      doorError.style.display = 'block';
+    }
+  }
+})();
+</script>
+</body>
+</html>

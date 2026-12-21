@@ -1,0 +1,34 @@
+/* The paired views of one detail. Only these two images carry the ring. */
+.a2-host .a2-row[data-id="views"]:has(> [data-id="before"] > [data-id="before_image"]):has(> [data-id="after"] > [data-id="after_image"]) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+
+  & > .a2-column > .a2-image:is([data-id="before_image"], [data-id="after_image"]) {
+    position: relative;
+    aspect-ratio: 760 / 475;
+
+    & img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      left: 53%;
+      top: 49%;
+      width: 17%;
+      aspect-ratio: 1;
+      border: 2px solid #ffedaa;
+      box-shadow: 0 0 0 1px #201c13, inset 0 0 0 1px #201c13;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+  }
+  @media (max-width: 520px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

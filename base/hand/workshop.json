@@ -1,0 +1,42 @@
+{
+  "about": "The workshop, written by hand.",
+  "room": {
+    "for": "Making things, and looking hard at them before they leave.",
+    "detail": "Oak benches on three walls, and tools hung where any hand can reach them. The kitchen's stove pipe comes up through the long bench in a brass collar on its way to the roof, so one side of the room is warm whenever somebody downstairs is cooking. Work starts at the pad of job cards and ends on the east bench, under the clamped lamp, where it is laid out for someone else to look at."
+  },
+  "things": {
+    "workshop/job-cards": {
+      "glance": "A pad of blank job cards on the long bench, and a pencil on a string."
+    },
+    "workshop/kit": {
+      "glance": "A closed green case with a brass handle stands against the south wall.",
+      "detail": "A painted green steel case standing against the south wall, its latches dull with handling and a brass handle bolted flat to the lid. Lift it by the handle and you can feel whether anything shifts inside before you undo the catches.",
+      "keeps": {
+        "how": "undo the catches, set it inside the green case, and snap the lid shut",
+        "shut": true,
+        "cap": 12,
+        "invitation": "Did you finish a piece, or keep a scrap worth measuring twice? There is room inside the green case, and you can say what it holds.",
+        "left": "You set it inside the green case and press the two catches shut with a flat snap.",
+        "shake": {
+          "empty": "The green case lifts light and silent. Nothing shifts against the painted steel.",
+          "one": "One thing slides slowly across the bottom of the green case and taps the far wall.",
+          "few": "Things shift and knock softly against each other inside the green case.",
+          "full": "The green case lifts heavy and settled; the things inside barely have room to shift."
+        },
+        "example": {
+          "form": "a brass plumb bob with its linen line wound tight around the waist",
+          "words": "Heavy for its size, the point slightly blunted from some long-ago concrete floor. Hang it by the linen line and it still finds straight down without arguing with the level.",
+          "rests": "in the felt-lined corner tray at the left end of the green case"
+        }
+      }
+    },
+    "workshop/lamp-row": {
+      "kind": "fixture",
+      "name": "The row of small lamps",
+      "on": "workshop/long-bench",
+      "for": "Whoever joins the house: a colour of their own.",
+      "glance": "On the long bench, a row of small glass lamps, each a different colour, and one socket empty.",
+      "detail": "Each lamp is a colour that somebody chose for themselves: an amber, a green, an indigo, a teal gone the shade of old copper, a soft rose. The last socket in the row is empty, with a card tucked under it in pencil: \"Choose. You only get to do it for the first time once.\""
+    }
+  }
+}

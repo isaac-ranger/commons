@@ -1,0 +1,322 @@
+{
+	"room": "ridge",
+	"version": 1,
+	"about": "The climb from the blaze post at the trailhead to the foot of the lookout's tower, walked by words. The path and the top are two rooms: the catwalk and the cab door are the lookout's places, and they join at last-switchback. Built since the words: the hill (scripts/west_hill.gd), the tread (scripts/west_trail.gd) and the tower's outside (scripts/hill_lookout.gd). 'plan' is [x, height, z] in the house's metres, at the turns; the hill is fitted through it. The summit is about 30 m at (-120, -10), where the sightlines put it. Unmarked on purpose: past the first place these words name no blaze and no stack, and two turns have a wrong way that comes back. Anyone may leave a stone at a turn they found hard (visit --as <you> mark stone); a stone is a mark, found by standing there, so these words stay unmarked. A place with no_ground takes no stone. An exposed place is open to the weather: a gust of near gale takes the top stone off a stack there, never the base, and anyone may tend it back (interaction/marks.ts; notes/workshop/trail-weathering-20261114/WORDS.md). Out of the conifers and the chaparral, those are the shoulder, the slab, the knob and the saddle; the last switchback sits in the crest's lee. The words name no hour and no weather; real back-country weather on the climb is still to come. interaction/test/ridge.test.ts holds these words to their plan.",
+	"start": "under-conifers",
+	"out": "the trailhead, at the blaze post",
+	"plan_summit": [-120, 30, -10],
+	"places": {
+		"under-conifers": {
+			"name": "Under the conifers",
+			"plan": [-50.9, 3, -4.4],
+			"words": "The trail goes in under the conifers, a foot wide and soft with needles, and starts to climb. Within a few steps the garden's wall is out of sight. Behind you the cedar post with its white blaze is the last paint on this trail. Ahead there isn't any. Away to the south-west, something pale shows between the trunks in broken pieces, higher up than this hill goes.",
+			"see": [
+				"trail",
+				"conifers"
+			],
+			"ways": {
+				"on up the trail": "first-turn",
+				"back down to the blaze post": "trailhead/trees",
+				"down the footpath round the trailhead, to the garden's west gate": "grounds/west-gate"
+			}
+		},
+		"first-turn": {
+			"name": "At the first turn",
+			"bends": {"under-conifers": [[-65.89, 9.44], [-65.79, 9.02], [-65.6, 8.19], [-64.76, 5.65], [-64.0, 4.12], [-63.01, 2.16], [-61.6, -0.65], [-60.98, -1.89], [-60.02, -2.39], [-59.22, -2.81], [-55.92, -5.25], [-55.53, -5.69], [-53.4, -4.97], [-51.75, -4.42]]},
+			"plan": [-66, 8, 10],
+			"words": "The slope steepens and the trail stops going straight at it. It doubles back round a fallen trunk, and now you're climbing north across the hill instead of west up it. Down through the trunks there's a little sky where the garden is.",
+			"see": [
+				"trail",
+				"conifers",
+				"fallen-trunk"
+			],
+			"ways": {
+				"north across the hill": "wash",
+				"back down the trail": "under-conifers"
+			}
+		},
+		"wash": {
+			"name": "At the dry wash",
+			"plan": [-74, 11, -6],
+			"words": "A dry wash cuts down the hill across your way, a bed of coarse grey sand and round stones. The trail runs down into it and stops being a trail. Up the wash something like a path goes on. Across it the far bank is all brush, with one low place in it that might be nothing.",
+			"seasons": {"winter": "The dry wash cuts down the hill across your way, a bed of coarse grey sand and round stones, and in winter it's dry only between storms: after one it runs brown for an afternoon, and for days the sand stays dark under its crust and gives under a boot. The round stones stand dry on top of it; those are where your feet go. The trail runs down into it and stops being a trail. Up the wash something like a path goes on. Across it the far bank is all brush, with one low place in it that might be nothing."},
+			"do": {"crouch and read the sand": {"only_in": ["winter"], "says": ["You crouch and press a hand into the bed. The crust gives, and under it the sand is cold and damp and keeps the shape of your palm. Run your hand on toward the far bank and you find other shapes like it: a boot's heel, then its toe, pointing up into the low place.","Deer have been along the wash since the last rain: small split hearts pressed into the sand, going up toward the pour-off. Theirs is the path that looks like a path.","The last water left its line along the bank, knee high: pine needles, twigs and a pine cone, laid where the wash ran fullest and dropped what it carried."]}},
+			"see": [
+				"wash",
+				"low-place",
+				"conifers"
+			],
+			"ways": {
+				"up the wash, the easy way": "wash-head",
+				"across, and up at the low place": "scrub-line",
+				"back along the trail to the turn": "first-turn"
+			}
+		},
+		"wash-head": {
+			"name": "At the head of the wash",
+			"plan": [-82, 14, -20],
+			"words": "The wash narrows, and the path you thought you were on turns out to be where the water goes. It ends at a dry pour-off of bare rock, higher than your head. There's no way up it. Deer have been here.",
+			"see": [
+				"wash",
+				"pour-off"
+			],
+			"ways": {
+				"back down the wash": "wash"
+			}
+		},
+		"scrub-line": {
+			"name": "Where the conifers stop",
+			"plan": [-84, 14, 2],
+			"words": "Up through the low place, and the conifers are behind you. The trail comes out into chaparral, chest high: chamise, scrub oak, manzanita with its red bark, and the smell of sage. The trail is plain again, swinging south across the hill, and there's more sky than you've had since the gate. The pale pieces from under the trees come together in it: off to the south-west, over the hill's own shoulder, a mountain. Grey granite at the crown and a long green shoulder running inland, a long way off and a long way up.",
+			"seasons": {"winter": "Up through the low place, and the conifers are behind you. The trail comes out into chaparral, chest high: chamise, scrub oak, manzanita with its red bark, and the smell of sage. The trail is plain again, swinging south across the hill, and there's more sky than you've had since the gate. The pale pieces from under the trees come together in it: off to the south-west, over the hill's own shoulder, a mountain. White at the crown this time of year, snow on the granite, and below it a long green shoulder running inland, a long way off and a long way up."},
+			"see": [
+				"trail",
+				"chaparral",
+				"mountain"
+			],
+			"ways": {
+				"south across the hill": "shoulder",
+				"back down through the low place": "wash"
+			}
+		},
+		"shoulder": {
+			"name": "On the shoulder",
+			"plan": [-96, 18, 14],
+			"exposed": true,
+			"words": "The hill gives you a flat place: a shelf of pale gravel, a boulder the right height to sit on, and a view. East, about a hundred metres off and well below you, is the house, its slate roofs and the Commons' lantern at the top, the garden round it and the wall round that. It's the best place on the hill to stop, and the trail will still be here. It goes on behind the boulder, steeper.",
+			"see": [
+				"boulder",
+				"house-below",
+				"chaparral"
+			],
+			"ways": {
+				"on up behind the boulder": "slab",
+				"back down the trail": "scrub-line"
+			}
+		},
+		"slab": {
+			"name": "On the slab",
+			"plan": [-104, 22, -4],
+			"exposed": true,
+			"words": "The brush stops at a long tilted slab of bare granite, and the trail stops with it: rock takes no tread, so there's nothing to follow. Straight up the slab looks like the way, and looks short. Off to the left, across the rock, there's a scuff in the lichen that could be a boot or could be weather.",
+			"see": [
+				"slab",
+				"scuff"
+			],
+			"ways": {
+				"straight up the slab": "false-top",
+				"left across the rock, by the scuff": "saddle",
+				"back down to the shoulder": "shoulder"
+			}
+		},
+		"false-top": {
+			"name": "On the knob",
+			"plan": [-102, 24, -26],
+			"exposed": true,
+			"words": "The slab tops out on a knob of rock, and the hill goes on without you. A gully drops away on every side but the one you came up. But you can see now what you've been climbing toward: south-west, across the gully, on the true ridge, a tower on four legs with a glass cab at the top. You can't get there from here.",
+			"see": [
+				"slab",
+				"tower-far"
+			],
+			"ways": {
+				"back down the slab": "slab"
+			}
+		},
+		"saddle": {
+			"name": "At the saddle",
+			"plan": [-122, 26, 16],
+			"exposed": true,
+			"words": "The scuffs turn back into a trail, and the trail comes up onto the crest at a low saddle, where the hill ends. West of here the ground drops away. North along the crest is the way on. South-south-east, past everything, there's a flat grey line that isn't sky. That's the sea, and it's the first you've seen of it. Right of it, to the south-west, the mountain stands whole now, down to its foot, where the plain runs out to meet it and the sea comes in beside.",
+			"seasons": {"winter": "The scuffs turn back into a trail, and the trail comes up onto the crest at a low saddle, where the hill ends. West of here the ground drops away. North along the crest is the way on. South-south-east, past everything, there's a flat grey line that isn't sky. That's the sea, and it's the first you've seen of it. Right of it, to the south-west, the mountain stands whole now: snow on its crown down to where the granite gives way to brush, and the brush on down to its foot, where the plain runs out to meet it and the sea comes in beside."},
+			"see": [
+				"saddle",
+				"far-slope",
+				"sea-line",
+				"mountain"
+			],
+			"ways": {
+				"north along the crest": "last-switchback",
+				"over the crest and down the far side": "farside/drop",
+				"back down across the slab": "slab"
+			}
+		},
+		"last-switchback": {
+			"name": "On the last switchback",
+			"plan": [-114, 28, 0],
+			"words": "The crest rears up into rock, so the trail drops off its east side and makes one last turn under the summit. Close above you now are the tower's legs, four timbers braced every few metres, and the underside of the catwalk. There's nowhere on this turn you can't be seen from up there.",
+			"see": [
+				"tower-legs",
+				"trail"
+			],
+			"ways": {
+				"up the tower's stairs": "catwalk",
+				"back along the crest to the saddle": "saddle"
+			}
+		},
+		"catwalk": {
+			"name": "On the catwalk",
+			"bends": {"last-switchback": [[-117.45, -7.5, 40.0], [-117.45, -5.0, 40.0], [-117.45, -1.88, 37.8], [-117.45, -1.38, 37.8], [-118.55, -1.38, 37.8], [-118.55, -1.88, 37.8], [-118.55, -5.0, 35.6], [-118.55, -5.5, 35.6], [-117.45, -5.5, 35.6], [-117.45, -5.0, 35.6], [-117.45, -1.88, 33.4], [-117.45, -1.38, 33.4], [-118.55, -1.38, 33.4], [-118.55, -1.88, 33.4], [-118.55, -5.0, 31.2], [-118.55, -5.5, 31.2], [-117.45, -5.5, 31.2], [-117.45, -5.0, 31.2], [-117.45, -2.6, 29.545], [-117.45, -2.0, 29.47]]},
+			"plan": [-117.35, 40.06, -7.35], "usePlanHeight": true,
+			"no_ground": true,
+			"words": "The stairs come up through a trapdoor onto the catwalk, and the rail runs round all four sides of the cab. A lookout sees who's coming before anyone knocks: whoever keeps this one has watched you since the last switchback, and out here in the open, before the cab, is where you're met. East, about a hundred and twenty metres off and a long way down, is the house, small enough to cover with your hand, the Commons' lantern on its roof. South, about two kilometres across open water, is an island, and just this side of it and a little to the left, on the sea point where the cut goes out, stands the white tower of the lighthouse, so that from up here its light turns in front of the island. South-south-west the mountain stands over all of it, its crown a little over a kilometre off and more than four hundred metres above this rail. Everything else out there is below you. For the mountain you tip your head back. Wired to the rail by the trapdoor is a tin box with the register in it.",
+			"see": [
+				"trapdoor",
+				"rail",
+				"house-small",
+				"lighthouse-far",
+				"island-far",
+				"mountain",
+				"register",
+				"cab-door"
+			],
+			"ways": {
+				"round to the cab door": "cab-door",
+				"down the stairs, through the trapdoor": "last-switchback"
+			}
+		},
+		"cab-door": {
+			"name": "At the cab door",
+			"plan": [-119.0, 40.06, -7.15], "usePlanHeight": true,
+			"no_ground": true,
+			"words": "The cab door is in the south wall, and it stands open. Through it, and out through the glass on the cab's far side, there's country, but not this country: no sea, no house, no hill falling away to the gate. The far glass shows canopy running out to ridges, and a long freeway. That's the cab's own glass, and it shows what it always has. One step in and you're in the lookout.",
+			"see": [
+				"cab-door",
+				"cab-glass",
+				"rail"
+			],
+			"ways": {
+				"in through the door": "lookout/door",
+				"back round the catwalk": "catwalk"
+			}
+		}
+	},
+	"fixtures": [
+		{
+			"id": "trail",
+			"name": "The trail",
+			"detail": "A foot of worn ground and no more. Nobody has built it; it's where feet have gone, so it's there when it's easy and gone when it isn't."
+		},
+		{
+			"id": "conifers",
+			"name": "The conifers",
+			"detail": "The same dark conifers as the garden's west treeline and the trailhead, thinning as the hill climbs."
+		},
+		{
+			"id": "fallen-trunk",
+			"name": "The fallen trunk",
+			"detail": "A conifer down across the slope long enough ago to have gone grey. The trail turns on it because it's easier than climbing over."
+		},
+		{
+			"id": "wash",
+			"name": "The dry wash",
+			"detail": "Coarse grey sand and round stones, sorted by the last water through. It has been dry a while, and it'll run again.",
+			"seasons": {"winter": "Coarse grey sand and round stones, sorted by the last water through. In winter the last water is never long ago: under the crust the sand is cold and damp, and it keeps whatever steps in it."}
+		},
+		{
+			"id": "low-place",
+			"name": "The low place",
+			"detail": "A dip in the brush on the far bank, about the width of a person. Nothing says it's the way."
+		},
+		{
+			"id": "pour-off",
+			"name": "The pour-off",
+			"detail": "Smooth dark rock, polished by water that only comes in storms. A good place to learn that you've gone wrong."
+		},
+		{
+			"id": "chaparral",
+			"name": "The chaparral",
+			"detail": "Chamise, scrub oak and red-barked manzanita, chest high and tight enough that you stay on the trail because you have to."
+		},
+		{
+			"id": "boulder",
+			"name": "The boulder",
+			"detail": "A granite boulder with a flat top, the right height to sit on. Nobody put it there."
+		},
+		{
+			"id": "house-below",
+			"name": "The house, below",
+			"detail": "The whole house at once, small enough to hold in a look, with the garden wall round it. You can't see in from here, only that it's there."
+		},
+		{
+			"id": "slab",
+			"name": "The slab",
+			"detail": "Pale granite tilted about as steeply as a roof, patched with lichen. It holds a boot well enough and shows nothing of who's been across."
+		},
+		{
+			"id": "scuff",
+			"name": "The scuff in the lichen",
+			"detail": "A pale mark the length of a hand. It might be a boot. There's another one a few steps on, if you go and look."
+		},
+		{
+			"id": "tower-far",
+			"name": "The tower, across the gully",
+			"detail": "Four timber legs and a glass cab on the true ridge, near enough to make out the rail. It's a lot further on foot."
+		},
+		{
+			"id": "saddle",
+			"name": "The saddle",
+			"detail": "The lowest place on the crest, a bare dip of gravel with brush on either hand."
+		},
+		{
+			"id": "far-slope",
+			"name": "The far slope",
+			"detail": "The hill's other side, going down into haze. There's no trail on it and no map of it."
+		},
+		{
+			"id": "sea-line",
+			"name": "The grey line",
+			"detail": "The open water, a long way off to the south-south-east. From here it's only a line. The view of it is from the top."
+		},
+		{
+			"id": "tower-legs",
+			"name": "The tower's legs",
+			"detail": "Four timber legs splaying down to the rock, braced every few metres, with a cable running down one corner to the ground."
+		},
+		{
+			"id": "trapdoor",
+			"name": "The trapdoor",
+			"detail": "A square of planks in the catwalk floor, hinged on one side, where the stairs come up. Asking comes from below and the answer from above: you call up the stairs before you open it."
+		},
+		{
+			"id": "rail",
+			"name": "The rail",
+			"detail": "Timber, waist high, worn smooth on top where hands go. It runs all the way round, so every side of the country is somebody's to watch."
+		},
+		{
+			"id": "house-small",
+			"name": "The house, from the top",
+			"detail": "Slate roofs, the wall round the garden, the Commons' lantern. From up here it's one thing you can hold in a look, and the trail you came up is somewhere in the trees between."
+		},
+		{
+			"id": "lighthouse-far",
+			"name": "The lighthouse, on the sea point",
+			"detail": "A white tower on its rock at the sea point, where the cut opens onto the sea, its lamp room at the top. Built to be steered by; from up here you can see why it stands where it does."
+		},
+		{
+			"id": "island-far",
+			"name": "The island, far off",
+			"detail": "An island, a long way out to the south across open water. The cove the boats land in is on the side facing you."
+		},
+		{
+			"id": "register",
+			"name": "The register",
+			"detail": "A tin box wired to the rail, with a notebook inside and a pencil on a string, for whoever made the climb to sign."
+		},
+		{
+			"id": "cab-door",
+			"name": "The cab door",
+			"detail": "A plain door in the cab's south wall, half glass, standing open. The latch is worn bright."
+		},
+		{
+			"id": "cab-glass",
+			"name": "The cab's glass",
+			"detail": "Glass on four sides, and through it the country the lookout has always watched: canopy, ridges, the freeway. Not the hill you're standing on. The glass is real, and it keeps its own view."
+		},
+		{
+			"id": "mountain",
+			"name": "The mountain",
+			"detail": "Grey granite at the crown, brush in the folds, and a long shoulder running north-west inland. Nothing on this hill comes near its height.",
+			"seasons": {"winter": "Snow at the crown this time of year, white on the grey granite down to where the brush begins, and a long shoulder running north-west inland. Nothing on this hill comes near its height."}
+		}
+	]
+}

@@ -1,0 +1,38 @@
+{
+  "about": "The ridge's words, by its keeper. The trail up the hill behind the house, from the trailhead's blaze to the lookout's catwalk. Its places keep their own words in godot/data/walk/ridge.json; this is the room itself, thing zero.",
+  "room": {
+    "glance": "A foot-wide trail climbing out of the conifers into chaparral, and a tower on the ridge above.",
+    "detail": "The ridge: the trail from the trailhead's blaze up the hill behind the house to the lookout. It goes in under the conifers, soft with needles, doubles back round a fallen trunk, and loses itself in a dry wash before it finds itself again where the conifers stop and the chaparral starts, chest high, the manzanita red-barked and the air smelling of sage. On the shoulder a boulder is the right height to sit on, and the house lies below with its slate roofs and the Commons' lantern. Above that, bare granite takes no tread; the hill tops out on a knob and goes on without you; at the saddle a flat grey line past everything turns out not to be sky. One last turn under the tower's legs, and a trapdoor up onto the catwalk. Only the first post is painted. The rest you read, and where it turns hard, someone may have left a stone.",
+    "says": {
+      "night": "No lamp was ever hung on this trail. At night you keep it by the worn ground under your feet.",
+      "dawn": "The crest has the light first. Down in the conifers it is still last night.",
+      "day": "The chaparral gives no shade. By day the granite above it is too bright to look at for long.",
+      "dusk": "The house's lamps come on below while the ridge still has the sun."
+    },
+    "wall": {
+      "asks": "Nothing up here has a wall. What a walker wants kept goes under a flat stone at the trail's edge, where the next one up will lift it: a drawing, a poem, a few lines. Leave one, with a title if you like.",
+      "hung": "You set it under a flat stone at the trail's edge."
+    }
+  },
+  "things": {
+    "ridge/boulder": {
+      "kind": "rock",
+      "name": "The boulder",
+      "glance": "A granite boulder with a flat top, the right height to sit on.",
+      "detail": "A granite boulder with a flat top, the right height to sit on. Nobody put it there. From it the house lies below, small, with the Commons' lantern at the top.",
+      "keeps": {
+        "how": "lay it on the boulder's flat top",
+        "shut": false,
+        "cap": 8,
+        "invitation": "Is there something you'd like to find here again? The boulder's top is flat, and you can say what it holds.",
+        "left": "You lay it on the boulder's flat top. Below, the house is small, and the lantern is still lit.",
+        "example": {
+          "form": "a sprig of white sage",
+          "words": "Rest here. The house will still be there below, and so will the trail.",
+          "rests": "on the boulder's flat top"
+        },
+        "on": "On the boulder's flat top"
+      }
+    }
+  }
+}

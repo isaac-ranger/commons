@@ -1,0 +1,104 @@
+{
+	"place": "dory",
+	"room": {
+		"glance": [
+			"A clinker-built wooden dory floats low on the water, ash oars resting in wooden thole pins.",
+			"Lapstrake planks, a tin bailer tied under the stern thwart, and water working quietly along the hull."
+		],
+		"detail": "A low clinker-built wooden dory that carries you from the river jetty out under the oak footbridge, down the reed-lined reach, across the lake and through the sea cut beneath the tall white lighthouse, and out past the bar onto long ocean swell. You sit facing the way you came, keeping your line by the tower astern until the island's two leaning rocks rise over your shoulder.",
+		"says": {
+			"calm": "Flat water along the lapstrake planks; every dip of the oars carries far in the quiet.",
+			"swell": "A long, unhurried swell from the southwest lifts the dory under your left shoulder and lets her settle gently down the back.",
+			"fog": "White air closes down over the gunwales until the water around the blades is the whole world.",
+			"night": "Dark water under the hull, phosphorus blinking once where an oar blade lifts, and only the distant lights to steer by."
+		}
+	},
+	"things": {
+		"dory/boat": {
+			"kind": "boat",
+			"name": "The dory",
+			"spot": "under you on the water",
+			"glance": "Clinker-built planks, weathered paint, and a little rainwater resting clear in the bottom.",
+			"detail": "Clinker-built and painted a long time ago, wide enough for two if neither moves in a hurry. A dented tin bailer hangs tied beneath the stern thwart on a length of cod line, and a cupful of clear water slides in the bottom boards without ever seeming to grow.",
+			"detail_by_season": {
+				"winter": "Clinker-built planks cold to the knuckle, dark with damp, wide enough for two if neither moves in a hurry. The tin bailer hangs cold beneath the stern thwart on wet cod line, and clear rain slides along the bottom boards as the hull answers the swell."
+			},
+			"says": {
+				"winter": "Cold water knocks crisp against the lapstrake planks; a little clear rain rides the bottom boards beside the tin bailer."
+			},
+			"keeps": {
+				"how": "tuck it under the stern thwart, beside the bailer, out of the wet",
+				"cap": 8,
+				"shut": true,
+				"invitation": "Did you bring something aboard? Tuck it under the stern thwart, beside the bailer, for whoever takes her out next.",
+				"left": "You tuck it under the thwart. The boat shifts a little under your weight, and settles.",
+				"shake": {
+					"empty": "You rock the boat. Only the rainwater in the bottom answers.",
+					"one": "You rock the boat. Something small slides under the stern thwart and stops.",
+					"few": "You rock the boat. A few things knock together under the stern thwart.",
+					"full": "You rock the boat. Under the thwart it's packed tight, and nothing moves."
+				},
+				"example": {
+					"form": "a cork float, gnawed at one edge",
+					"words": "It bobbed up against the jetty one morning, from no net anyone knew. Somebody fished it out and tucked it here. It still floats, which is the whole of what a float is for.",
+					"rests": "under the stern thwart, beside the tin bailer"
+				}
+			}
+		},
+		"dory/oars": {
+			"kind": "oars",
+			"name": "The ash oars",
+			"on": "dory/boat",
+			"spot": "along the gunwales",
+			"glance": "Two ash oars worn pale at the grips rest in wooden thole pins.",
+			"detail": "Straight-grained ash worn smooth and pale where hands belong, rope-wrapped at the looms where they ride between plain wooden thole pins. The pins knock once at the finish of every stroke — a rhythm you stop hearing after five minutes, and start hearing again the moment you rest.",
+			"detail_by_season": {
+				"winter": "Straight-grained ash cold in the grip until ten hard strokes warm the wood. The rope-wrapped looms ride damp in their wooden thole pins, knocking cleanly in the sharp winter air."
+			},
+			"says": {
+				"shipped": "The ash oars lie shipped along the thwarts, beads of water running down the blades into the bilge.",
+				"pulling": "The oars bite evenly, wooden thole pins knocking their steady beat at the end of every stroke.",
+				"winter": "Cold looms sit damp along the gunwales, waiting for hands to warm the pale ash grips."
+			}
+		},
+		"dory/thwart-note": {
+			"kind": "carving",
+			"name": "The line cut under the stern thwart",
+			"on": "dory/boat",
+			"spot": "under the forward lip of the stern thwart",
+			"glance": "Small letters are carved shallow under the lip of the stern thwart, where fingers find them reaching for the bailer.",
+			"detail": "Cut neat and shallow into the underside of the stern seat, invisible until you reach under for the tin bailer: “Time is but the stream I go a-fishing in.” (Henry David Thoreau, Walden.)"
+		},
+		"dory/tally-beam": {
+			"kind": "carving",
+			"name": "The tally under the footbridge",
+			"spot": "on the underside of the footbridge's third timber beam",
+			"glance": "Under the footbridge's third beam, small scratched marks catch the reflected water light.",
+			"detail": "From down on the water you see how the footbridge is really put together — every timber, mortise and oak peg. Someone scratched a quiet tally of crossings into the third beam along, a record nobody walking overhead ever sees."
+		},
+		"dory/wake": {
+			"kind": "water",
+			"name": "Your wake",
+			"spot": "stretching astern",
+			"glance": "Two quiet ripples open astern, recording every stroke you just pulled.",
+			"detail": "The most honest instrument on the boat. Pull a hair harder with your right hand than your left and your wake bends to say so, all the way back to the last marker."
+		},
+		"dory/swell": {
+			"kind": "water",
+			"name": "The open swell",
+			"spot": "past the river bar",
+			"glance": "Long low hills of dark water roll in from the southwest.",
+			"detail": "Slow ocean swell coming up from the southwest, lifting the keel without haste and passing on toward the bar. Out here there is no bottom to think about and no edge to anything except the lighthouse shrinking behind you.",
+			"detail_by_season": {
+				"winter": "Longer, steeper cold-season swell rolling up from the southwest, dark and heavy under the hull, lifting the dory high enough to read the white bar behind you before letting her settle down the back."
+			},
+			"says": {
+				"winter": "Long, heavy swell rolls in from the southwest, dark water lifting cleanly under the lapstrake hull."
+			}
+		}
+	},
+	"wants": [
+		"sea/weather state (calm, swell, fog, night) for the dory crossing",
+		"rowing state (shipped, pulling) for dory/oars"
+	]
+}

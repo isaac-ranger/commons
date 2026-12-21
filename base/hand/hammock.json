@@ -1,0 +1,61 @@
+{
+  "place": "hammock",
+  "room": {
+    "glance": "Two pines carry the hammock. Through the gap beneath the tarp you can see the river.",
+    "detail": "The tent has the level ground. The hammock has the two trees and a long view down to the water. It hangs low enough that the first part of getting in is just sitting down."
+  },
+  "things": {
+    "hammock/hammock": {
+      "kind": "fixture",
+      "name": "The navy hammock",
+      "glance": "The green tarp is hitched higher on one side. That’s the side to look out of.",
+      "detail": "Pick a diamond of bark on the far pine. Each time the hammock swings back, there it is. A leaf on the river gets one turn in the gap and keeps going.",
+      "at": [
+        -20.5,
+        42.0
+      ],
+      "floor": 0,
+      "spot": "hammock/hammock"
+    },
+    "hammock/tent-pocket": {
+      "kind": "pocket",
+      "name": "The pocket inside the tent door",
+      "spot": "inside the tent's door, a mesh pocket sewn to the wall at shoulder height",
+      "at": [
+        -23.2,
+        40.2
+      ],
+      "y": 0.6,
+      "floor": 0,
+      "glance": "Inside the tent door a mesh pocket hangs against the wall.",
+      "keeps": {
+        "how": "tuck it into the mesh pocket inside the door",
+        "shut": false,
+        "cap": 12,
+        "invitation": "Is there something the next one to sleep here should find? The pocket inside the door is for that.",
+        "left": "You tuck it into the mesh pocket, and it hangs there against the tent wall.",
+        "example": {
+          "form": "a map of the river, folded small",
+          "tell": "a folded paper shows through the mesh",
+          "words": "Folded and unfolded so many times the creases have gone soft as cloth. A small pencil x marks the pool below the camp.",
+          "rests": "in the mesh pocket inside the tent door"
+        }
+      }
+    },
+    "hammock/turning-stone": {
+      "kind": "fixture",
+      "name": "The turning stone",
+      "at": [
+        -12.2,
+        38.15
+      ],
+      "y": 0.08,
+      "says": {
+        "day": "At the far end, through the trunks, there's a bit of green that isn't a tree and an A-shape that isn't either.",
+        "dawn": "Between two trunks the sloping sides of the tent are beginning to come clear.",
+        "dusk": "There is just enough sky between the trunks to see the slant of the tent.",
+        "night": "The going is soft toward camp. Under your other foot the edge of the turning stone leads onto the firmer tread."
+      }
+    }
+  }
+}

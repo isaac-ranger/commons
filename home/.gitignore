@@ -1,0 +1,7 @@
+# Made by tools/rebake.sh, not kept in git: the baked house (about 160 MB) and Thin's plates.
+web/built/house/
+web/thin/plates/
+# Placed from the release's archives by home/tools/place-figures.sh, not kept in git.
+web/built/avatars/*.glb
+web/built/avatars/*.vrm
+web/built/avatars/.figures-placed

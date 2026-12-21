@@ -1,0 +1,99 @@
+{
+	"room": "glade",
+	"version": 1,
+	"outside": true,
+	"feet": "at",
+	"about": "The glade, walked by words: a clearing in the trees outside the house's east end, kept for celebrations and for games played outside, the fire already lit. Fixture words come from glade.gd (glade.fixtures.json); this file adds only where you stand and how you move. Places follow the built clearing (north is -z): the path comes in from the north-west, the fire burns north of the middle with the crescent mark just south of it, the log benches round the fire, the picnic table to the south-east, the pumpkins at the north-east edge. From the picnic table, ways lead out through the house's south-east hall door and east over the footbridge to the stream. The weather is a live line from the yard's own report (tools/glade_weather.py).",
+	"start": "path",
+	"out": "the house's north hall",
+	"places": {
+		"path": {
+			"plan": [19.8, 0.065, -4.65], "usePlanHeight": true,
+			"name": "Where the path comes in",
+			"words": "The cobbled path from the house brings you over a little footbridge and into a clearing ringed with maples and dark conifers. It's kept for celebrations, for games played outside, and for doing nothing much by the fire; and the weather here is the real weather, so you feel it as it is. Bring what you're celebrating. A table game played indoors belongs in the arcade. Lantern strings sag between posts round its rim. A few steps east the fire burns low in a ring of stones, with log benches drawn up round it; further off, to the south-east, a picnic table. There's another way in from the house's south-east hall door, and a footbridge going out east to the stream.",
+			"see": [
+				"path",
+				"fire",
+				"log-benches",
+				"lanterns",
+				"treeline",
+				"leaves"
+			],
+			"ways": {
+				"over to the fire": "fire",
+				"across to the picnic table": "table",
+				"back along the path to the house": "halls/g-north-east-end"
+			},
+			"seasons": {
+				"fall": "The cobbled path from the house brings you over a little footbridge and into a clearing ringed with autumn maples and dark conifers. It's kept for celebrations, for games played outside, and for doing nothing much by the fire; and the weather here is the real weather, so you feel it as it is. Bring what you're celebrating. A table game played indoors belongs in the arcade. Lantern strings sag between posts round its rim. A few steps east the fire burns low in a ring of stones, with log benches drawn up round it; further off, to the south-east, a picnic table. There's another way in from the house's south-east hall door, and a footbridge going out east to the stream.",
+				"late-fall": "The cobbled path from the house brings you over a little footbridge and into a clearing ringed with autumn maples and dark conifers. It's kept for celebrations, for games played outside, and for doing nothing much by the fire; and the weather here is the real weather, so you feel it as it is. Bring what you're celebrating. A table game played indoors belongs in the arcade. Lantern strings sag between posts round its rim. A few steps east the fire burns low in a ring of stones, with log benches drawn up round it; further off, to the south-east, a picnic table. There's another way in from the house's south-east hall door, and a footbridge going out east to the stream."
+			}
+		},
+		"fire": {
+			"at": [22.32, -3.96, 0],
+			"bends": {"mark": [[22.27, -3.66], [22.22, -3.26], [22.22, -2.76]], "path": [[22.1, -3.25], [21.8, -2.95], [21.1, -3.15, 0.043], [20.0, -4.25, 0.098], [19.7, -4.55, 0.066]]},
+			"name": "At the fire",
+			"words": "You sit on a log at the fire. It's warm on your face and the sparks go up toward the treetops. The other logs are drawn up round it, close enough to talk across. Just south of the fire there's a mark scratched in the earth.",
+			"see": [
+				"fire",
+				"kettle",
+				"log-benches",
+				"ground-pattern",
+				"jack-o-lanterns",
+				"lanterns",
+				"treeline",
+				"leaves"
+			],
+			"ways": {
+				"round to the crescent mark": "mark",
+				"across to the picnic table": "table",
+				"back to the path": "path"
+			},
+			"seasons": {
+				"fall": "You sit on a log at the fire. It's warm on your face and the sparks go up toward the treetops. The other logs are drawn up round it, close enough to talk across. Just south of the fire there's a mark scratched in the earth, and at the clearing's north-east edge two carved pumpkins grin at the flames."
+			}
+		},
+		"mark": {
+			"at": [23.16, -1.5, 0],
+			"name": "By the crescent mark",
+			"words": "You stand just south of the fire, over a mark scratched in the bare earth. The firelight moves across it. Mossy rocks and mushrooms sit out toward the trees.",
+			"see": [
+				"ground-pattern",
+				"fire",
+				"log-benches",
+				"rocks",
+				"leaves"
+			],
+			"ways": {
+				"back to the fire": "fire",
+				"across to the picnic table": "table",
+				"back to the path": "path"
+			}
+		},
+		"table": {
+			"at": [22.4, 2.1, 0],
+			"bends": {"grounds/glade-bridge": [[23.45, 0.35], [26.35, -0.95]], "grounds/outlook": [[23.45, 0.35], [26.35, -0.95]], "halls/g-south-east-end": [[22.55, 2.65], [22.45, 3.45], [21.75, 3.95]]},
+			"name": "At the picnic table",
+			"words": "A weathered picnic table in the south-east of the clearing, out of the fire's heat. From here the fire is a warm light across the clearing, the lantern strings run overhead, and the treeline is close behind you. A few steps south-west the house's south-east hall door opens onto the clearing, and to the north-east a gap in the trees leads to a footbridge over the stream.",
+			"see": [
+				"picnic-table",
+				"fire",
+				"lanterns",
+				"treeline",
+				"rocks",
+				"leaves"
+			],
+			"ways": {
+				"over to the fire": "fire",
+				"round to the crescent mark": "mark",
+				"through the south-east door, into the house": "halls/g-south-east-end",
+				"over the east footbridge, to the stream": "grounds/glade-bridge",
+				"back to the path": "path"
+			},
+			"seasons": {
+				"fall": "A weathered picnic table in the south-east of the clearing, out of the fire's heat. From here the fire is a warm light across the leaves, the lantern strings run overhead, and the treeline is close behind you. A few steps south-west the house's south-east hall door opens onto the clearing, and to the north-east a gap in the trees leads to a footbridge over the stream.",
+				"late-fall": "A weathered picnic table in the south-east of the clearing, out of the fire's heat. From here the fire is a warm light across the leaves, the lantern strings run overhead, and the treeline is close behind you. A few steps south-west the house's south-east hall door opens onto the clearing, and to the north-east a gap in the trees leads to a footbridge over the stream."
+			}
+		}
+	}
+}

@@ -1,0 +1,147 @@
+{
+	"built_without": [],
+	"fixtures": [
+		{
+			"detail": "The walnut wall between the two flights of every level, three floors tall, with a brass handrail on each face. The flights wind around it: up one side, across the turn, up the other.",
+			"id": "spine",
+			"name": "Walnut spine wall"
+		},
+		{
+			"detail": "10 oak treads with walnut nosings, climbing south along the west wall from the ground floor to the half-landing. Underfoot it is one smooth ramp, so the floor never jolts; a walnut soffit closes its underside.",
+			"id": "flight-1-west",
+			"name": "First flight up from the ground floor"
+		},
+		{
+			"detail": "10 oak treads climbing north along the east wall from the half-landing to the second floor's landing, arriving beside its doorway. Smooth ramp underfoot, walnut soffit beneath.",
+			"id": "flight-1-east",
+			"name": "Second flight up to the second floor"
+		},
+		{
+			"detail": "10 oak treads with walnut nosings, climbing south along the west wall from the second floor to the half-landing. Underfoot it is one smooth ramp, so the floor never jolts; a walnut soffit closes its underside.",
+			"id": "flight-2-west",
+			"name": "First flight up from the second floor"
+		},
+		{
+			"detail": "10 oak treads climbing north along the east wall from the half-landing to the top floor's landing, arriving beside its doorway. Smooth ramp underfoot, walnut soffit beneath.",
+			"id": "flight-2-east",
+			"name": "Second flight up to the top floor"
+		},
+		{
+			"detail": "An oak half-landing the full width of the stair hall at its south wall, halfway between the ground floor and the second floor. The west flight arrives on it; the east flight leaves it northward. A lantern hangs over it and a tall slit of window stands in the south wall beside it.",
+			"id": "turn-1",
+			"name": "Half-landing between the ground floor and the second floor"
+		},
+		{
+			"detail": "An oak half-landing the full width of the stair hall at its south wall, halfway between the second floor and the top floor. The west flight arrives on it; the east flight leaves it northward. A lantern hangs over it and a tall slit of window stands in the south wall beside it.",
+			"id": "turn-2",
+			"name": "Half-landing between the second floor and the top floor"
+		},
+		{
+			"detail": "On the west wall beside the first flight up: autumn woods in mist, oaks gone orange among dark firs, a small fire on the fallen leaves, and a lantern set on the ground beside it, lit. In a walnut frame with a gilt lip, under a brass picture light.",
+			"id": "painting-first-flight",
+			"name": "Painting by the first flight"
+		},
+		{
+			"detail": "High on the east wall above the second flight: the same woods, the fire a little further off down an aisle of trees, and the lantern now hung from an oak branch on the left. Walnut frame, gilt lip, brass picture light.",
+			"id": "painting-second-flight",
+			"name": "Painting above the second flight"
+		},
+		{
+			"detail": "On the west wall beside the flight up from the second floor: the fire small now in a misted clearing, the lantern hung high in a tree to the right, smoke low over the ground. The last of the three; the walk through autumn ends here, and the top flight's walls are plain.",
+			"id": "painting-upper-flight",
+			"name": "Painting on the way to the top floor"
+		},
+		{
+			"detail": "A hall lantern over the top-floor landing by its doorway, burning amber: the last pool of light on the way up, the first on the way down.",
+			"id": "lantern-top",
+			"name": "Lantern over the top landing"
+		},
+		{
+			"detail": "A hall lantern hung over the half-landing between the ground floor and the second floor, burning amber. Its pool of light covers the turn and the ends of both flights.",
+			"id": "lantern-turn-1",
+			"name": "Lantern over the half-landing"
+		},
+		{
+			"detail": "A hall lantern hung over the half-landing between the second floor and the top floor, burning amber. Its pool of light covers the turn and the ends of both flights.",
+			"id": "lantern-turn-2",
+			"name": "Lantern over the half-landing"
+		},
+		{
+			"detail": "A tall narrow window in the south wall above the half-landing, 0.6 m wide and 2.2 m tall, in a timber frame. It gives the turn its daylight; what lies beyond the glass is not claimed here.",
+			"id": "slit-1",
+			"name": "Window slit, the ground floor"
+		},
+		{
+			"detail": "A tall narrow window in the south wall above the half-landing, 0.6 m wide and 2.2 m tall, in a timber frame. It gives the turn its daylight; what lies beyond the glass is not claimed here.",
+			"id": "slit-2",
+			"name": "Window slit, the second floor"
+		},
+		{
+			"detail": "The highest of the three slits in the south wall, above the upper half-landing, 0.6 m wide and 2.2 m tall, in a timber frame. It lights the top of the stair hall; what lies beyond the glass is not claimed here.",
+			"id": "slit-3",
+			"name": "Window slit, the top floor"
+		},
+		{
+			"detail": "A brass handrail at hand height following the outer walls without a break: up the west flight, round the half-landing, and up the east flight to the second floor. The spine carries its own rail on each face.",
+			"id": "rail-1",
+			"name": "Outer brass handrail, the ground floor to the second floor"
+		},
+		{
+			"detail": "A brass handrail at hand height following the outer walls without a break: up the west flight, round the half-landing, and up the east flight to the top floor. The spine carries its own rail on each face.",
+			"id": "rail-2",
+			"name": "Outer brass handrail, the second floor to the top floor"
+		},
+		{
+			"detail": "Two brass pegs on walnut roses, at shoulder height on the north wall east of the doorway. On the first hangs an oil lantern, burning low, a small glow in its glass; the second peg is empty. For whoever climbs next: the lanterns above are already burning, so this one is company, not need.",
+			"id": "lantern-peg",
+			"name": "Lantern pegs by the door"
+		},
+		{
+			"detail": "A walnut plate under the plaque, 1.6 m wide, with brass lettering under its own small picture light: \"GROUND FLOOR / Commons · Nook · Living Room · Garage / Kitchen · Guest Room · Glade\". The same words the plaque's description carries, for the eye.",
+			"id": "blaze-1",
+			"name": "Lettered plate, the ground floor"
+		},
+		{
+			"detail": "A small brass picture light on an arm above the plaque and the lettered plate, hooded, throwing a warm pool down the wall so the floor's leaf pairs and the blaze can be read from the doorway.",
+			"id": "plaque-light-1",
+			"name": "Picture light over the plaque, the ground floor"
+		},
+		{
+			"detail": "A walnut plate under the plaque, 1.6 m wide, with brass lettering under its own small picture light: \"SECOND FLOOR / Gallery · Library · The Scaffold / North hall: Arcade · Workshop\". The same words the plaque's description carries, for the eye.",
+			"id": "blaze-2",
+			"name": "Lettered plate, the second floor"
+		},
+		{
+			"detail": "A small brass picture light on an arm above the plaque and the lettered plate, hooded, throwing a warm pool down the wall so the floor's leaf pairs and the blaze can be read from the doorway.",
+			"id": "plaque-light-2",
+			"name": "Picture light over the plaque, the second floor"
+		},
+		{
+			"detail": "A walnut plate under the plaque, 1.6 m wide, with brass lettering under its own small picture light: \"TOP FLOOR / Gallery · Observatory\". The same words the plaque's description carries, for the eye.",
+			"id": "blaze-3",
+			"name": "Lettered plate, the top floor"
+		},
+		{
+			"detail": "A small brass picture light on an arm above the plaque and the lettered plate, hooded, throwing a warm pool down the wall so the floor's leaf pairs and the blaze can be read from the doorway.",
+			"id": "plaque-light-3",
+			"name": "Picture light over the plaque, the top floor"
+		},
+		{
+			"detail": "One brass leaf pair on a walnut plaque beside the ground-floor doorway, and a lettered plate under it. Through the door: the south hall; across it the Commons' south door, east along it the Nook's closed door, then the living room, the garage, the kitchen, the guest room with its door standing open, and the Glade at the hall's end.",
+			"id": "landing-1",
+			"name": "Floor 1 landing mark"
+		},
+		{
+			"detail": "Two brass leaf pairs on a walnut plaque beside the second-floor doorway, and a lettered plate under it. Through the door: the second-floor south hall; across it the gallery door into the Commons, east along it the library's south door, and at the hall's end the door of the scaffold. Through the Commons to its north door and the north hall: the arcade to the west, the workshop to the east.",
+			"id": "landing-2",
+			"name": "Floor 2 landing mark"
+		},
+		{
+			"detail": "Three brass leaf pairs on a walnut plaque beside the top-floor doorway, and a lettered plate under it. Through the door: the landing hall; across it the Commons' top gallery, and round the gallery to the north hall, where the observatory's door is, west, under its copper dome. Nothing climbs higher than this landing.",
+			"id": "landing-3",
+			"name": "Floor 3 landing mark"
+		}
+	],
+	"room": "stairs",
+	"source": "RoomCraft.describe via physical_room()"
+}

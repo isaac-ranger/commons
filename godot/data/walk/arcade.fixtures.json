@@ -1,0 +1,81 @@
+{
+	"built_without": [],
+	"fixtures": [
+		{
+			"detail": "A round table of smoked walnut in the middle of the floor, under a brass pendant, a green wool cloth let into its top. When a game is open the house lays it from the table card: a chair for each seat, the game on the cloth with its state written above it, and whoever is playing in their chair. An empty chair keeps its name card. No score is kept.",
+			"id": "game-table",
+			"name": "The family's table"
+		},
+		{
+			"detail": "A low brass shade on a dark cord over the family's table, dropping a warm pool on the green cloth. Its twin hangs over the watching bench behind.",
+			"id": "table-pendant",
+			"name": "The pendant over the table"
+		},
+		{
+			"detail": "An oak bench behind the family's table, between the two walls of cabinets, a dark green wool pad on one half. A place to watch someone else play, with room on it for one more.",
+			"id": "bench",
+			"name": "The watching bench"
+		},
+		{
+			"detail": "A low brass shade on a dark cord over the watching bench, dropping a warm pool on the planks between the cabinets' coloured glow. Its twin hangs over the family's table in front.",
+			"id": "bench-pendant",
+			"name": "The pendant over the bench"
+		},
+		{
+			"detail": "An upright cabinet in oxblood. On the screen, the attack modifier deck: the yellow button draws a card with a flourish, the teal one shuffles. Whatever comes up, the little party round the table cheers or groans, which is the fun of it. Press its buttons with a hand and it buzzes back (E and R at a desk). No score, no timer, no losing.",
+			"id": "gloom",
+			"name": "GLOOMHAVEN"
+		},
+		{
+			"detail": "An upright cabinet in hill green. On the screen, a pink worm on a green hill lobs a banana: the yellow button turns the aim, the teal one throws. It always bounces somewhere silly and blows a little hole, and the worm cheers whatever happens. Press its buttons with a hand and it buzzes back (E and R at a desk). No score, no timer, no losing.",
+			"id": "worms",
+			"name": "WORMS"
+		},
+		{
+			"detail": "Against the back wall under a warm spot: a glass case with two teal glass eyes floating in it, and two buttons below, MAY and MAY NOT. Either one brightens the eyes for a moment, equally; neither wins anything. A pressed red maple leaf is stuck in the coin slot.",
+			"id": "timshel",
+			"name": "The Timshel Cabinet",
+			"seasons": {
+				"fall": "Against the back wall under a warm spot: a glass case with two teal glass eyes floating in it, and two buttons below, MAY and MAY NOT. Either one brightens the eyes for a moment, equally; neither wins anything. A pressed red maple leaf is stuck in the coin slot, and a paper cone of pumpkin seeds sits on the ledge.",
+				"late-fall": "Against the back wall under a warm spot: a glass case with two teal glass eyes floating in it, and two buttons below, MAY and MAY NOT. Either one brightens the eyes for a moment, equally; neither wins anything. A pressed red maple leaf is stuck in the coin slot, and a paper cone of pumpkin seeds sits on the ledge."
+			}
+		},
+		{
+			"detail": "An upright cabinet in deep blue, its marquee lit. On the screen, planets go round on brass rings: the yellow button speeds the years along, the teal one lets a comet through. Press its buttons with a hand and it buzzes back (E and R at a desk). No score, no timer, no losing.",
+			"id": "orrery",
+			"name": "THE ORRERY"
+		},
+		{
+			"detail": "An upright cabinet in steel blue. On the screen, a little mech on an island grid shoves a bug: the yellow button picks which bug, the teal one shoves it a square. Shoved into the sea, a bug paddles off sulking; shoved into another bug, both bonk. Press its buttons with a hand and it buzzes back (E and R at a desk). No score, no timer, no losing.",
+			"id": "breach",
+			"name": "INTO THE BREACH"
+		},
+		{
+			"detail": "A small glass terrarium on the window sill, gone green at the corners, four round plants in dark soil. The one thing in the room that grows.",
+			"id": "terrarium",
+			"name": "The terrarium"
+		},
+		{
+			"detail": "Next along the west wall from Gloomhaven, a cabinet's footprint chalked on the planks, with a small X where its front will stand. A brass socket on the skirting, and a cord coiled beneath it, its plug lying loose on top, plugged into nothing. Room for the next game the family plays.",
+			"id": "empty-bay",
+			"name": "The empty bay"
+		},
+		{
+			"detail": "The room's name in teal neon over the door, the same teal as the cabinets' stripes. It throws a little light into the dark room.",
+			"id": "neon",
+			"name": "THE ARCADE"
+		},
+		{
+			"detail": "A waist-high walnut shelf against the door wall, on your right as you come in: a notebook for each game the house plays, spines in the cabinets' colours, and on top a ledger lying open with a pencil on a string. What the house has learned about a game is written in them, dated and signed, to be looked up when you sit down to play it, not read through on the way in. Nothing is torn out.",
+			"id": "shelf",
+			"name": "The shelf by the door"
+		},
+		{
+			"detail": "Cork in an oak frame on the door wall, under teal neon that says \"made us laugh\". Nine cards are pinned up with red pins, all blank: what made the family laugh is told at the live arcade's table, and these walls don't keep it.",
+			"id": "cork-board",
+			"name": "The cork board"
+		}
+	],
+	"room": "arcade",
+	"source": "RoomCraft.describe via physical_room()"
+}

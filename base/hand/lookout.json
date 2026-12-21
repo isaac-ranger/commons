@@ -1,0 +1,173 @@
+{
+	"place": "lookout",
+	"room": {
+		"glance": "A room of glass on a tower over the trees, the country on every side of you.",
+		"detail": "A fire lookout's cab, four metres of glass on a tower over the canopy, with a catwalk all the way round outside. Everything in it is placed so a person can stand in the middle and turn: the firefinder under your hands, the stool for storms in one corner, the stove and kettle in another, a shelf and a low lamp along the west wall. Nobody watches for fire up here any more. People come up to see a long way, which is the same thing done for a different reason.",
+		"says": {
+			"dawn": "Dawn is coming up behind the ridges. The east panes have it first; the west ones are still holding the night.",
+			"day": "Daylight on every side. The eaves keep the sun off the glass, and the country is sharp out to the haze.",
+			"dusk": "Dusk. The ridges go blue one behind another, and the first headlights start along the far freeway.",
+			"night": "Night. The glass gives you back the low lamp and the brass of the firefinder, and past your own reflection the freeway is a thin string of lights."
+		},
+		"wall": {
+			"asks": "The cab is glass on every side but one short stretch of wall by the door, where the framed credits hang. There is room beside them for something worth keeping: a drawing, a poem, a few lines you would want to see when you look up from the map. Pin one there, with a title if you like.",
+			"hung": "You pin it beside the framed credits, where the east panes will find it first in the morning."
+		}
+	},
+	"things": {
+		"lookout/catwalk": {
+			"glance": "The catwalk runs on round the cab, the treetops just under its boards.",
+			"says": {
+				"calm": "No wind on the catwalk. Out here you can hear the stove tick through the open door.",
+				"light": "A light wind along the rail, just enough to find the gap at your collar.",
+				"breeze": "A steady breeze along the catwalk, cool off the ridges, and the canopy below turns its leaves over.",
+				"fresh": "The wind leans on the glass and hums in the lightning cable.",
+				"strong": "A hard wind round the catwalk. The tower doesn't sway, but everything on it talks: the rail, the cable, the open door against its stop."
+			}
+		},
+		"lookout/firefinder": {
+			"glance": "The firefinder's brass ring catches whatever light there is."
+		},
+		"lookout/water-glass": {
+			"glance": "A glass of water on the east sill, two-thirds full and perfectly still.",
+			"says": {
+				"shivering": "The glass of water on the east sill is shivering, rings going out from its middle and coming back."
+			}
+		},
+		"lookout/roof": {
+			"says": {
+				"raining": "Rain on the roof, soft under the eaves, and the glass beaded so the ridges blur.",
+				"pouring": "Rain on the roof, loud under the eaves, and the glass running so the ridges come and go."
+			}
+		},
+		"lookout/logbook": {
+			"glance": "A green logbook lies shut on the shelf.",
+			"detail": "A green clothbound logbook on the shelf, shut. A lookout writes the day in it, and what it holds stays in it. Inside the front cover, in an older hand than the rest: “The heat on the far slope at first light is the brick kiln. They fire at dawn.” A few pages on, a newer hand logs that same heat as a fire, four mornings running, before the entries stop and somebody turns back to the cover."
+		},
+		"lookout/spare-stool": {
+			"glance": "A folding stool leans shut by the door, for whoever comes up next."
+		},
+		"lookout/lantern": {
+			"kind": "lantern",
+			"name": "The green lantern",
+			"on": "lookout/landing",
+			"floor": 0,
+			"space": "lookout-pocket",
+			"at": [
+				6002.75,
+				0.0
+			],
+			"y": 1.7,
+			"glance": "A green lantern hangs on the corner post at the top of the stair.",
+			"detail": "A brass lantern with green glass, hung on the corner post where the stair comes up onto the catwalk. It was carried up the tower as a gift, so that whoever keeps this place could, for once, see its own light from below.",
+			"says": {
+				"day": "The green lantern at the stair head is out. Its glass holds a little of the sky.",
+				"dusk": "The green lantern at the stair head has just been lit.",
+				"night": "The green lantern at the stair head is lit. From the trail below, it's the first thing you see."
+			}
+		},
+		"lookout/carving": {
+			"kind": "carving",
+			"name": "Words cut in the south rail",
+			"on": "lookout/catwalk",
+			"floor": 0,
+			"space": "lookout-pocket",
+			"at": [
+				6001.6,
+				-0.45
+			],
+			"y": 1.1,
+			"glance": "Someone has cut small letters into the rail by the stair.",
+			"detail": "Small letters cut into the rail by the stair head with a pocketknife, just where your hands come to rest when you look south-south-west: FOR THE MOUNTAIN YOU TIP YOUR HEAD BACK. The tower stands on a foothill, and whoever cut the words was glad of it."
+		},
+		"lookout/mountain": {
+			"kind": "mountain",
+			"name": "The mountain",
+			"on": "lookout/ridges",
+			"floor": 0,
+			"space": "lookout-pocket",
+			"at": [
+				4632.0,
+				3755.0
+			],
+			"y": 300.0,
+			"glance": "Far to the south-south-west, one summit stands above the rest.",
+			"detail": "Far off to the south-south-west, over the near ridges, one summit taller than everything round it. It is the only thing in sight that stands higher than the catwalk.",
+			"detail_by_season": {"winter": "Far off to the south-south-west, over the near ridges, one summit taller than everything round it, with white on its top: the only snow in sight. It is the only thing out there that stands higher than the catwalk."}
+		},
+		"lookout/credits": {
+			"kind": "frame",
+			"name": "The framed credits",
+			"on": "lookout/cab",
+			"floor": 0,
+			"space": "lookout-pocket",
+			"at": [
+				5999.4,
+				-1.62
+			],
+			"y": 1.45,
+			"glance": "A small black frame hangs on the wall by the door.",
+			"detail": "A card in a plain black frame on the south wall by the door, typed like the end of a film: the closing credits of a small ship's last run. Engines: nothing. Pilot: nothing. Both hulls gone to zero in the same second, and the run counted as made anyway. Under it, in pen, in another hand: “Keep this.”"
+		},
+		"lookout/poem-card": {
+			"kind": "card",
+			"name": "The card by the east window",
+			"on": "lookout/cab",
+			"floor": 0,
+			"space": "lookout-pocket",
+			"at": [
+				6002.0,
+				-2.6
+			],
+			"y": 1.5,
+			"glance": "An index card is pinned beside the east window.",
+			"detail": "An index card pinned beside the east window, written in pencil: one line from a poem another lookout wrote on another mountain, one August in 1953. “Through high still air.” (Gary Snyder, “Mid-August at Sourdough Mountain Lookout”.)"
+		},
+		"lookout/match-tin": {
+			"kind": "tin",
+			"name": "The match tin",
+			"on": "lookout/shelf",
+			"spot": "on the shelf under the west sill, at the end nearest the stove",
+			"glance": "A dented match tin sits at the stove end of the shelf, its lid pressed down.",
+			"detail": "A flat tin that held strike-anywhere matches once. The striker strip on its side is worn smooth, and the lid fits tight.",
+			"keeps": {
+				"how": "drop it in the tin and press the lid back down",
+				"shut": true,
+				"cap": 12,
+				"invitation": "Did you carry something up the stairs? It can stay here. Say where it came from, if you like.",
+				"left": "It drops in with a small knock against whatever is already there, and the lid goes back down with a click.",
+				"shake": {
+					"empty": "Nothing answers. The tin is empty.",
+					"one": "One small thing knocks from side to side.",
+					"few": "Things shift inside and click against each other.",
+					"full": "It hardly rattles at all. The tin is nearly full."
+				},
+				"example": {
+					"form": "a small grey pinecone, its scales still shut tight",
+					"words": "Picked up on the last switchback below the tower, where the trail turns and the cab's windows first show through the trees. It still smells faintly of pitch.",
+					"rests": "at the bottom of the tin"
+				}
+			}
+		},
+		"lookout/lintel": {
+			"kind": "lintel",
+			"name": "The lintel over the door",
+			"on": "lookout/cab-door",
+			"floor": 0,
+			"space": "lookout-pocket",
+			"at": [
+				6000.55,
+				-1.54
+			],
+			"y": 2.1,
+			"glance": "There are words burned into the wood over the door.",
+			"detail": "Burned small into the wood over the cab door, where you read it on your way out: “Not all those who wander are lost.” (J. R. R. Tolkien, The Fellowship of the Ring.)"
+		}
+	},
+	"wants": [
+		"the sky's part of the day (dawn, day, dusk, night) for the room and the lantern; the house keeps the sky, so this may only need joining",
+		"the wind at the house's weather station for the catwalk: calm under 3 mph, light to 10, fresh to 20, strong past it",
+		"rain at the station in the last hour, for the roof",
+		"a quake felt near home in the last hour, for the water glass"
+	]
+}

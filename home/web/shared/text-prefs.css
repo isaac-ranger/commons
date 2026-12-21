@@ -1,0 +1,180 @@
+/* Text size & font type popover and talk-first scaled typography overrides.
+   Loaded right beside emoji.css by common.js, keeping style.css's talk-first grid lines free for layout work. */
+
+.talkhead-tools {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.text-prefs-btn {
+  font: 600 clamp(12px, calc(13px * var(--text-scale, 1)), 15px) var(--text-font, var(--serif));
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  background: var(--paper-2);
+  color: var(--ink);
+  cursor: pointer;
+  line-height: 1.2;
+  white-space: nowrap;
+  flex: none;
+}
+.text-prefs-btn:hover,
+.text-prefs-btn:focus-visible {
+  border-color: #8c4636;
+  outline: none;
+}
+.text-prefs-btn.open,
+.text-prefs-btn.custom {
+  border-color: #8c4636;
+  background: #fffaf0;
+}
+
+.text-prefs-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: min(268px, calc(100vw - 24px));
+  padding: 12px 13px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 12px 34px rgba(30, 20, 10, 0.32);
+  z-index: 40;
+  font: 13px/1.35 var(--sans);
+}
+.text-prefs-panel[hidden] { display: none; }
+
+.text-prefs-panel .tp-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.text-prefs-panel .tp-head + .tp-fonts { margin-bottom: 0; }
+.text-prefs-panel .tp-sizes + .tp-head { margin-top: 11px; }
+.text-prefs-panel .tp-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #6b5b47;
+}
+.text-prefs-panel .tp-value {
+  font-size: 12px;
+  color: var(--ink);
+  opacity: 0.8;
+}
+
+.text-prefs-panel .tp-sizes {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+.text-prefs-panel .tp-size {
+  font: 600 13px var(--sans);
+  padding: 6px 0;
+  border-radius: 7px;
+  border: 1px solid var(--rule);
+  background: #fffaf0;
+  color: var(--ink);
+  cursor: pointer;
+}
+.text-prefs-panel .tp-size[data-size="xs"] { font-size: 11px; }
+.text-prefs-panel .tp-size[data-size="sm"] { font-size: 12px; }
+.text-prefs-panel .tp-size[data-size="md"] { font-size: 13px; }
+.text-prefs-panel .tp-size[data-size="lg"] { font-size: 14.5px; }
+.text-prefs-panel .tp-size[data-size="xl"] { font-size: 16px; }
+.text-prefs-panel .tp-size:hover { border-color: #8c4636; }
+.text-prefs-panel .tp-size.on {
+  background: #8c4636;
+  border-color: #8c4636;
+  color: #fff5e4;
+}
+
+.text-prefs-panel .tp-fonts {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+}
+.text-prefs-panel .tp-font {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--rule);
+  background: #fffaf0;
+  color: var(--ink);
+  cursor: pointer;
+  line-height: 1.2;
+}
+.text-prefs-panel .tp-font .tp-sample { font-size: 16px; font-weight: 600; }
+.text-prefs-panel .tp-font .tp-name { font-size: 13px; }
+.text-prefs-panel .tp-font:hover { border-color: #8c4636; }
+.text-prefs-panel .tp-font.on {
+  background: rgba(140, 70, 54, 0.14);
+  border-color: #8c4636;
+  box-shadow: inset 0 0 0 1px #8c4636;
+}
+
+.text-prefs-panel .tp-foot {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  justify-content: flex-end;
+}
+.text-prefs-panel .tp-reset {
+  font: 12px var(--sans);
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: #6b5b47;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.text-prefs-panel .tp-reset:hover:not(:disabled) { color: var(--ink); }
+.text-prefs-panel .tp-reset:disabled {
+  opacity: 0.4;
+  cursor: default;
+  text-decoration: none;
+}
+
+/* Scale talk-head and talk-first typography via --text-scale without touching the grid lines in style.css */
+.talkhead h2 { font-size: calc(24px * var(--text-scale, 1)); }
+#roomwho { font-size: calc(13.5px * var(--text-scale, 1)); }
+body.talk-first #talk .talkhead h2 { font-size: calc(28px * var(--text-scale, 1)); }
+body.talk-first #lines p { font-size: calc(18px * var(--text-scale, 1)); }
+
+/* Keep A2UI cards inside chat harmonized with the chosen font & scale */
+#lines .a2-card { font-family: var(--text-font, var(--serif)); font-size: calc(14.5px * var(--text-scale, 1)); }
+#lines .a2-text.a2-h1, #lines .a2-text.a2-h2, #lines .a2-text.a2-h3 { font-size: calc(15.5px * var(--text-scale, 1)); }
+#lines .a2-text.a2-caption, #lines .a2-note { font-size: calc(12.5px * var(--text-scale, 1)); }
+#lines .a2-button { font-size: clamp(11px, calc(13px * var(--text-scale, 1)), 16px); }
+
+/* Keep composer and room controls crisp and usable even at XL on narrow screens */
+#tabs button { font: clamp(11px, calc(13px * var(--text-scale, 1)), 15.5px) var(--text-font, var(--sans)); }
+#walk-exits, .talkhead .moves #goto, .talkhead .moves #walk-exits, #describe { font: clamp(11px, calc(13px * var(--text-scale, 1)), 15.5px) var(--text-font, var(--sans)); }
+#views select { font: clamp(11px, calc(13px * var(--text-scale, 1)), 15.5px) var(--text-font, var(--sans)); }
+#say > #to { max-width: 14.5em; overflow: hidden; text-overflow: ellipsis; }
+
+@media (max-width: 740px) {
+  body.talk-first #lines p { font-size: calc(16.5px * var(--text-scale, 1)); }
+  .talkhead-tools { justify-content: flex-start; }
+}
+
+/* On narrow phones (especially at Large/XL), put the audience chip above the box so typing keeps full width */
+@media (max-width: 560px) {
+  #say { grid-template-columns: 1fr auto auto; }
+  #say > #to { grid-column: 1 / -1; justify-self: start; padding: 4px 12px; max-width: 100%; }
+}

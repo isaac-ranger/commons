@@ -1,0 +1,51 @@
+{
+	"room": "garage",
+	"version": 1,
+	"about": "The garage, walked by words. Places, what can be seen from each, and the named ways between them. Fixture words come from garage.gd (garage.fixtures.json); this file adds only where you stand and how you move. Facings are true to the built room: the door is in the north wall, the furnace on the south wall, the bench in the south-east corner. Nothing in a box or cabinet is claimed beyond its label.",
+	"start": "door",
+	"out": "the south hall",
+	"anchor": {"beside": "door:north", "name": "the garage door"},
+	"places": {
+		"door": {
+			"name": "Just inside the garage door",
+			"bends": {"east-shelves": [[1.85, 6.05]], "west-shelves": [[-1.35, 6.05]]},
+			"beside": "door:north",
+			"at": [0.3, 5.7, 0],
+			"words": "You've come in from the south hall onto a slate floor. One bare bulb hangs on a cord in the middle of the ceiling. Open shelves of cardboard boxes stand close on either side of you; across the room, against the far wall, a steel furnace shows a small blue light low on its front, its flue pipe running left along the wall into a brick chimney in the far left corner. Grey steel cabinets line both side walls, and along the left wall, short of the chimney, a workbench sits under a pegboard of tools.",
+			"see": ["shelves-west", "shelves-east", "bulb", "furnace", "flue", "cabinet-west", "cabinet-east", "bench", "pegboard"],
+			"ways": {"to the west shelves": "west-shelves", "to the east shelves": "east-shelves", "across to the furnace": "furnace", "to the bench": "bench", "back out to the hall": "halls/g-south-living-garage"}
+		},
+		"west-shelves": {
+			"name": "At the shelves west of the door",
+			"beside": "shelves-west",
+			"at": [-1.65, 5.7, 0],
+			"words": "Pine shelves on steel uprights against the north wall, cardboard boxes labelled in marker. On the middle shelf a box stands open, four coloured bulbs standing up in it.",
+			"see": ["shelves-west", "spare-bulbs", "cabinet-west"],
+			"ways": {"back to the door": "door", "across to the furnace": "furnace"}
+		},
+		"east-shelves": {
+			"name": "At the shelves east of the door",
+			"beside": "shelves-east",
+			"at": [2.15, 5.7, 0],
+			"words": "The other set of shelves, the house's spares: a box of the kitchen's terracotta tile, a box of the halls' limewash, cables, manuals, cups.",
+			"see": ["shelves-east", "cabinet-east"],
+			"ways": {"back to the door": "door", "to the bench": "bench"}
+		},
+		"furnace": {
+			"name": "In front of the furnace",
+			"beside": "furnace",
+			"at": [0.18, 9.35, 0],
+			"words": "The south wall. The furnace stands taller than your shoulder, steel panels, its flue rising from the top and running east along the wall into the brick chimney in the corner. Crouch and the sight-glass low on its front shows the pilot, burning blue. A brass thermostat dial is set in the wall beside it.",
+			"see": ["furnace", "flue", "bulb"],
+			"ways": {"back to the door": "door", "over to the bench": "bench"}
+		},
+		"bench": {
+			"name": "At the workbench",
+			"beside": "bench",
+			"at": [1.85, 9.475, 0],
+			"words": "A pine bench along the east wall, between the steel cabinet and the brick chimney, a vise at its north end and a clamp lamp over it. On the bench, something half done. Above it, the pegboard: tools hung over painted outlines, and one outline with nothing on it.",
+			"see": ["bench", "lantern-on-bench", "pegboard", "furnace"],
+			"ways": {"back to the door": "door", "over to the furnace": "furnace", "to the east shelves": "east-shelves"}
+		}
+	}
+}

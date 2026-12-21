@@ -1,0 +1,367 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "house-thing/1",
+  "title": "A thing in the house",
+  "description": "One placed thing, as it is written down (docs/things.md). A reader ignores any field it does not know and passes it on, so a household or a later version may add what turns out to matter. Metres, x east, z south.",
+  "type": "object",
+  "required": [
+    "id",
+    "kind"
+  ],
+  "properties": {
+    "schema": {
+      "const": "house-thing/1",
+      "description": "Optional on a record inside a file that declares it once at the top."
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable and never reused. By custom <room>/<name>."
+    },
+    "kind": {
+      "type": "string",
+      "minLength": 1,
+      "description": "One word for what it is. A kind the house knows can live (a fire, a noticeboard, a seat). Any other word is still a thing that is simply there."
+    },
+    "name": {
+      "type": "string",
+      "description": "What it is called here, as you would say it in a sentence."
+    },
+    "for": {
+      "type": "string",
+      "description": "What it is for, in its keeper's sentence."
+    },
+    "detail": {
+      "type": "string",
+      "description": "What it is made of and looks like: the fixed side, read on a closer look."
+    },
+    "glance": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ],
+      "description": "One line, for when the eye lands on it as you come in. A room deals one glance for each arrival, from the things in it that have one, and does not deal the same one again until the others have had a turn. A list is this thing's own deck."
+    },
+    "says": {
+      "type": "object",
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          {
+            "type": "object"
+          }
+        ]
+      },
+      "description": "For a thing that lives, or a room: the words for each state it can be in, written ahead of time by whoever keeps it. A state's name, then the words; a list is a deck dealt in turn; an object is a reading cut into bands, each band's name and then its words (the trailhead's rosemary). The house only chooses among them by the state it holds, and never composes."
+    },
+    "hand": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The fields of this record that a keeper wrote by hand in base/hand. The base tool sets it; nobody writes it. A reader that prefers a keeper's words uses it to tell a written name from a carried one."
+    },
+    "detail_by_season": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "What it looks like in each season, where that differs: a season's name, then the words. The house's clock says which season it is."
+    },
+    "room": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The place it is in. Null only when the plan has no room at its point."
+    },
+    "floor": {
+      "type": "integer"
+    },
+    "at": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "[x, z] in metres. Left out when nobody has measured it: then spot says where it is said to be, and a look answers '? because'."
+    },
+    "y": {
+      "type": "number",
+      "description": "Height of its middle above the ground floor's floor, in metres."
+    },
+    "face": {
+      "type": "string",
+      "description": "Which way it faces: north, south, east, west, or centre."
+    },
+    "size": {
+      "description": "Its footprint [w, d] in metres, or one number for a prop's scale. Not needed when a drawn part gives the size.",
+      "oneOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 3
+        }
+      ]
+    },
+    "look": {
+      "type": "string",
+      "description": "The part that draws it (base/parts), or a household's own image. With none it is drawn as nothing and is still there for an agent."
+    },
+    "space": {
+      "type": "string",
+      "description": "Named when the thing is measured in a space of its own (a room that is a world of its own). Distances are only ever said within one space."
+    },
+    "spot": {
+      "type": "string",
+      "description": "Where it is said to be, when there is no measured at."
+    },
+    "on": {
+      "type": "string",
+      "description": "The id of the thing it stands on, hangs on or is set in."
+    },
+    "part_of": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The id of the thing it belongs to (a card on a board)."
+    },
+    "holds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Ids of the things that belong to it."
+    },
+    "lives_as": {
+      "type": "string",
+      "description": "The name its kind keeps its living state under, when that differs from the id."
+    },
+    "seasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The seasons it is there in, when not all."
+    },
+    "everywhere": {
+      "type": "boolean",
+      "description": "Sensed from anywhere in the room, with no one place (the room's air)."
+    },
+    "along": {
+      "type": "boolean",
+      "description": "It runs along where you stand (a wall round a garden, a path, a brook's bank): beside you at every place that lists it in view, with no one place and no range. List it in view only where that is true."
+    },
+    "ring": {
+      "type": "boolean",
+      "description": "It runs all round you (a gallery): it has a height and no one range."
+    },
+    "pair": {
+      "type": "array",
+      "description": "The second member's own point, when the thing is two (a pair of lamps).",
+      "items": {
+        "type": "object"
+      }
+    },
+    "reading": {
+      "type": "boolean",
+      "description": "A reading with no place of its own (the rain)."
+    },
+    "from": {
+      "type": "string",
+      "description": "Which file or note this record was carried from."
+    },
+    "parts": {
+      "description": "The pieces of one thing that the house's plan draws apart (the glade's three logs are its log benches), in the plan's order: where each is drawn and its footprint [w, d] in metres. A thing with parts has no single size, and a range to it is measured to its nearest part. Set by tools/base-things.ts from base/plan-links.json; nobody writes it.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "size": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "required": [
+          "at",
+          "size"
+        ]
+      }
+    },
+    "keeps": {
+      "description": "Either a sentence, what a thing keeps (\"recipes with pencilled margin notes\"), shown on a closer look as \"It keeps:\"; or an object, which makes this thing the room's keeping place, where a visitor leaves a kept thing: an object with a moment in it (docs/kept-things.md). The object is written by the room's keeper in base/hand/<room>.json and checked by interaction/keeps.ts, which refuses a misspelt piece by name. One a room.",
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "required": [
+            "how",
+            "cap",
+            "invitation"
+          ],
+          "properties": {
+            "how": {
+              "type": "string",
+              "minLength": 1,
+              "description": "How a thing is left here, as a visitor is told it."
+            },
+            "shut": {
+              "type": "boolean",
+              "description": "True for a drawer or a tin: it says nothing from across the room and answers only being opened or shaken. Default false."
+            },
+            "cap": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "How many it holds. A wall has 12."
+            },
+            "invitation": {
+              "type": "string",
+              "minLength": 1,
+              "description": "What the empty place asks, in the room's own terms."
+            },
+            "at": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "The walk's places a hand reaches it from; every other place that sees it is across the room. Without it, every place that sees it."
+            },
+            "on": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The keeper's own words for what is seen at the place, before the things themselves (\"Tied to the lantern post:\"). Without it the door says it plainly."
+            },
+            "left": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The keeper's words for the moment a visitor leaves a thing here (\"You set it on the pile, word side down. The cairn stands a stone taller.\"). Without it the house says only \"You leave it.\""
+            },
+            "stacked": {
+              "type": "boolean",
+              "description": "Things left here go on top of each other, like a cairn, and are read laid on in turn, the last one on top."
+            },
+            "example": {
+              "type": "object",
+              "required": [
+                "form"
+              ],
+              "description": "One kept thing written by the keeper, with no names in it, there from the start (key example:<room>). Leave it out for a place meant to begin empty.",
+              "properties": {
+                "form": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "What it is, in the keeper's words."
+                },
+                "words": {
+                  "type": "string",
+                  "description": "The moment it holds."
+                },
+                "rests": {
+                  "type": "string",
+                  "description": "Where in the keeping place it rests."
+                },
+                "made_by": {
+                  "type": "string",
+                  "description": "Whose hand made it, if that is said."
+                },
+                "carried_from": {
+                  "type": "string",
+                  "description": "Where it was carried from, in the carrier's words."
+                },
+                "leads": {
+                  "enum": [
+                    "words",
+                    "made_by",
+                    "carried_from"
+                  ],
+                  "description": "Rarest of all: what the hand says first, if the maker said."
+                },
+                "tell": {
+                  "type": "string",
+                  "description": "For an open place: the quiet cue seen from across the room, without the form (\"a smaller chipped blue rim shows above one of the stoneware mugs\")."
+                }
+              },
+              "additionalProperties": false
+            },
+            "shake": {
+              "type": "object",
+              "required": [
+                "empty",
+                "one",
+                "few",
+                "full"
+              ],
+              "description": "A shut place's answer to a shake, one line a band; the house picks by count.",
+              "properties": {
+                "empty": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "one": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "few": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "full": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "additionalProperties": true
+}

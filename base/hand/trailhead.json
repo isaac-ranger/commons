@@ -1,0 +1,134 @@
+{
+  "about": "The trailhead's words, by its keeper. glance: one line for when the eye lands on it coming in; detail: what a closer look gives; says: for a thing that lives, one phrase for each state it can be in. The rosemary's states are its sensor's readings in bands. They are a first cut, and a household re-cuts them for its own plant. tools/rosemary-line.ts says them, and interaction/test/rosemary-line.test.ts holds its words to these.",
+  "room": {
+    "glance": "A clearing inside a dry-stone wall, a lantern lit on a post, the trees standing close.",
+    "detail": "The trailhead: a small clearing at the forest's edge, walled in dry stone, with one gap a person wide where the trail comes through. A rosemary bush grows in the gap. Inside are a cairn of stacked stones and a register box on a post with a brass lantern lit on its lid, and past them a cedar post with a white blaze where the trail goes into the trees and up the hill. Nothing here hurries. It is a place to set out from, and a place to come back to.",
+    "says": {
+      "night": "The lantern on the register box is the only light here. It reaches the cairn and stops.",
+      "dawn": "The white blaze on the cedar post shows before the post does.",
+      "day": "The lantern is still lit. By day you have to look for it.",
+      "dusk": "The conifers go dark before the sky does, and the lantern begins to matter."
+    },
+    "wall": {
+      "asks": "There is no wall here to hang on, only the dry-stone one, and it keeps what is tucked between its stones: a drawing, a poem, a few lines you'd want found again. Tuck one in, with a title if you like.",
+      "hung": "You fold it and tuck it between two stones of the wall."
+    }
+  },
+  "things": {
+    "trailhead/gap": {
+      "glance": "The gap in the wall, a person wide.",
+      "detail": "A waist-high dry-stone wall with a gap a person's width where the trail comes through, its step stone dished by feet. A rosemary bush grows in it. The way back to the hall is back through it."
+    },
+    "trailhead/rosemary": {
+      "glance": "A rosemary bush in the gap at your heel, grey-green.",
+      "detail": "A rosemary bush growing in the gap of the wall, grey-green and resinous; brush past it and the air smells of rosemary. A small sensor is staked in its soil and the sky over the clearing follows its light, so it is the one thing here that is read rather than drawn. \"There's rosemary, that's for remembrance; pray, love, remember.\" (William Shakespeare, Hamlet)",
+      "says": {
+        "as": "<name>, <light>: <soil of> <soil>, the air <air><humidity>. Then the sensor's numbers, in brackets. voice holds the name and the other words that say whose it is; a household that has named its plant writes its own voice.",
+        "voice": {
+          "name": "The rosemary",
+          "soil": "its soil",
+          "sensor": "its own sensor",
+          "unread": "A rosemary bush grows here, a sensor staked in its soil. The sensor has nothing that can be read.",
+          "sky": "The sky over the trailhead follows the light sensor staked beside the rosemary, which reads <lux> lux: <what>.",
+          "shaded": "the sun is up over the yard but hasn't reached it yet, so the cairn is still in the dark"
+        },
+        "soil": {
+          "under 20%": "dry as dust",
+          "20% to 45%": "dry",
+          "45% to 70%": "only just damp",
+          "70% to 88%": "damp",
+          "88% to 95%": "wet",
+          "95% and over": "soaked"
+        },
+        "air": {
+          "under 36°F": "near freezing",
+          "36°F to 50°F": "cold",
+          "50°F to 65°F": "cool",
+          "65°F to 78°F": "mild",
+          "78°F to 90°F": "warm",
+          "90°F and over": "hot"
+        },
+        "humidity": {
+          "85% and over": " and close",
+          "30% and under": " and dry"
+        },
+        "light": {
+          "under 1 lux": "in the dark",
+          "under 25 lux, before noon": "in the first light",
+          "under 25 lux, from noon": "in the last light",
+          "under 2,000 lux": "in soft light",
+          "under 20,000 lux": "in daylight",
+          "20,000 lux and over": "in full sun"
+        }
+      }
+    },
+    "trailhead/cairn": {
+      "glance": "The cairn, stones stacked knee-high beside the trail.",
+      "detail": "Stones stacked beside the trail, flat ones laid across round ones: a cairn, left to show the way to walkers its makers will never meet. Each stone was carried here by someone who thought the next walker might need it, and none of them says who.",
+      "keeps": {
+        "how": "turn a stone over, scratch a word on its underside, and set it on the pile",
+        "shut": false,
+        "cap": 12,
+        "invitation": "Is there something you'd like to find here again? Turn a stone over, scratch a word on its underside, and set it on the cairn.",
+        "left": "You set it on the pile, word side down. The cairn stands a stone taller.",
+        "stacked": true,
+        "example": {
+          "form": "a flat grey stone",
+          "words": "This way.",
+          "rests": "among the others on the pile",
+          "tell": "one flat grey stone sits a little crooked, as if someone has turned it over and put it back"
+        }
+      },
+      "says": {
+        "winter": [
+          "The cairn's stones are dark with the wet. After rain the flat ones on top each hold a little water, a small dish of whatever sky there is.",
+          "In the short days the cairn is the last thing the lantern reaches before the dark, and the first thing a walker coming down can make out."
+        ]
+      }
+    },
+    "trailhead/register-box": {
+      "glance": "A register box on a post, its lid shut.",
+      "detail": "A trail register box on a post at chest height, the kind walkers sign before they set out, its lid shut. It stands a few steps from the cairn: the stones keep no names, and the box keeps nothing but names. What is written inside stays unread here.",
+      "says": {
+        "winter": [
+          "The register box's lid is dark with damp, except for a dry ring where the lantern sits. In winter walkers sign early: the dark comes before five."
+        ]
+      }
+    },
+    "trailhead/lantern": {
+      "glance": "A brass lantern lit on the register box's lid.",
+      "detail": "A brass hurricane lantern left lit on the register box's lid, its light a warm amber, like a lamp left on in a window for someone still on the road. It burns the same whatever the sky does: a dark sky with the lantern lit is night, and a dusk that never changes is the clearing not hearing its sensor.",
+      "says": {
+        "winter": [
+          "In winter the lantern is the clearing's light by a quarter to five, and on a cold evening the brass is worth standing near."
+        ]
+      }
+    },
+    "trailhead/blaze": {
+      "glance": "A white blaze on a cedar post, where the trail goes into the trees.",
+      "detail": "A cedar post where the trail leaves the clearing, with a white blaze painted on its face, a stripe two inches by six: the trail's first mark, kept fresh by whoever keeps the trail. It is the only paint on the way up. Past it you read the ground, and where the way turns hard, walkers before you may have left a stone.",
+      "says": {
+        "winter": [
+          "Winter is what the blaze is for. On the short afternoons it's the last thing at the treeline to go grey."
+        ]
+      }
+    },
+    "trailhead/treeline": {
+      "glance": "Pines and firs close round, darker trees behind.",
+      "detail": "Pines and broad firs ring the trailhead at the edge of the forest, darker trees standing deep behind them, with mossy stones, mushrooms and a fallen log at their feet. The trail runs on south between them. It can be wandered, not walked off.",
+      "says": {
+        "winter": [
+          "The firs keep their dark all winter. Under them the air is a step colder, and smells of resin and old needles.",
+          "After the rains, small brown mushrooms come up along the fallen log, and the moss on the stones turns from grey to green."
+        ]
+      }
+    },
+    "trailhead/walking-stick": {
+      "kind": "stick",
+      "name": "A walking stick",
+      "on": "trailhead/register-box",
+      "glance": "A walking stick leans on the register post.",
+      "detail": "A plain ash walking stick leaning against the register post, its grip worn dark by hands. It is left here for whoever wants it going up, and whoever brings it down leans it here again."
+    }
+  }
+}

@@ -1,0 +1,1321 @@
+{
+  "about": "Hand-composed camera frames (approach, porch, entry, red rug, noticeboard) verified by eye on the real GPU. Coordinates are in v3 Built world metres (x east, z south, y up) with world.js orbit angles (az clockwise from north, el above horizon, dist metres). Indoor cameras use near: 0.25 and world.lookInto(null) so ceilings and galleries stay intact with no observatory dome.",
+  "wind": {
+    "from_deg": 245,
+    "speed_kn": 7,
+    "gust_kn": 11
+  },
+  "composed": {
+    "approach": {
+      "label": "The house from across the brook, at dusk",
+      "target": [
+        -8.8,
+        4.6,
+        -7.2
+      ],
+      "az": 0.64,
+      "el": 0.21,
+      "dist": 36,
+      "fov": 34,
+      "near": 1,
+      "lookInto": null
+    },
+    "commons/porch": {
+      "label": "On the porch — eye height at the bridge end looking through the open doors",
+      "note": "A 1.65 m eye-height fix aimed at doorway [-9.6, 1.55, -5.7]: radial fanlight, firewood stack, warm timber posts, and straight through into the red rug and roundel.",
+      "target": [
+        -9.6,
+        1.55,
+        -5.7
+      ],
+      "az": 0.06,
+      "el": 0.02,
+      "dist": 6.2,
+      "fov": 50,
+      "near": 0.25,
+      "lookInto": null
+    },
+    "commons/entry": {
+      "label": "In the entry bay — looking south into the three-storey Commons",
+      "note": "Standing inside the front doors looking down the red rug toward the twin alcove benches, south arch, carved roundel, coat rack, and soaring timber galleries.",
+      "target": [
+        -9.6,
+        2.5,
+        0.8
+      ],
+      "az": 0.06,
+      "el": -0.13,
+      "dist": 5.5,
+      "fov": 58,
+      "near": 0.25,
+      "lookInto": null
+    },
+    "commons/middle": {
+      "label": "On the red rug — looking south-east toward the noticeboard and south arch",
+      "note": "Shows the fringed red rug, cedar noticeboard between the east windows, potted ferns, alcove bench, carved roundel over the south arch, and overhead timber gallery.",
+      "target": [
+        -7.6,
+        1.9,
+        0.6
+      ],
+      "az": -0.95,
+      "el": 0.01,
+      "dist": 4.5,
+      "fov": 58,
+      "near": 0.25,
+      "lookInto": null
+    },
+    "commons/board": {
+      "label": "At the noticeboard — facing the cedar board between the east windows",
+      "note": "Centered on the east-wall noticeboard between its two windows so the reading-size card overlay sits naturally over the real wall.",
+      "target": [
+        -6.73,
+        1.55,
+        -0.65
+      ],
+      "az": -1.52,
+      "el": 0.03,
+      "dist": 2.55,
+      "fov": 50,
+      "near": 0.25,
+      "lookInto": null
+    },
+    "arcade/door": {
+      "label": "Just inside the door",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        -15.9,
+        4.8,
+        -1.17
+      ],
+      "az": 0,
+      "el": 0.24,
+      "dist": 1.88,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "Kept as computed after inspection."
+    },
+    "arcade/orrery": {
+      "label": "At the planet cabinet",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [-17.903, 5.0, -1.964],
+      "az": 1.8416,
+      "el": 0.2235,
+      "dist": 1.128,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": false,
+      "seen": "Kept as computed after inspection."
+    },
+    "arcade/breach": {
+      "label": "At Into the Breach",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [-13.894, 5.0, -1.961],
+      "az": -1.9216,
+      "el": 0.2235,
+      "dist": 1.128,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": false,
+      "seen": "Kept as computed after inspection."
+    },
+    "arcade/table": {
+      "label": "At the family's table",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        -15.9,
+        4.8,
+        -0.31
+      ],
+      "az": 0,
+      "el": 0.47,
+      "dist": 1,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "Kept as computed after inspection."
+    },
+    "arcade/bench": {
+      "label": "On the watching bench",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        -15.62,
+        4.8,
+        -0.91
+      ],
+      "az": -2.93,
+      "el": 0.33,
+      "dist": 1.41,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "Kept as computed after inspection."
+    },
+    "arcade/gloom": {
+      "label": "At Gloomhaven",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [-17.902, 5.0, -0.362],
+      "az": 1.9216,
+      "el": 0.2235,
+      "dist": 1.128,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": false,
+      "seen": "Kept as computed after inspection."
+    },
+    "arcade/worms": {
+      "label": "At Worms",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [-13.894, 5.0, -0.374],
+      "az": -1.8816,
+      "el": 0.2235,
+      "dist": 1.128,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": false,
+      "seen": "Kept as computed after inspection."
+    },
+    "arcade/bay": {
+      "label": "At the empty bay",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        -16.63,
+        4.8,
+        0.62
+      ],
+      "az": -1.97,
+      "el": 0.29,
+      "dist": 1.55,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "Kept as computed after inspection."
+    },
+    "arcade/timshel": {
+      "label": "Before the Timshel Cabinet",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        -15.4,
+        4.8,
+        -0.32
+      ],
+      "az": -2.91,
+      "el": 0.2,
+      "dist": 2.22,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "Kept as computed after inspection."
+    },
+    "garage/door": {
+      "label": "Just inside the garage door",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        0.92,
+        1.2,
+        8.13
+      ],
+      "az": -0.25,
+      "el": 0.18,
+      "dist": 2.55,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "Kept as computed after inspection."
+    },
+    "garage/west-shelves": {
+      "label": "At the shelves west of the door",
+      "note": "Hand-tuned at eye level: the eye stands back from the place's point so the thing is seen whole, aimed at it.",
+      "target": [
+        -1.85,
+        1.15,
+        5.35
+      ],
+      "az": 2.7,
+      "el": 0.15,
+      "dist": 3.41,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "In the rendered view, the pine shelves on their steel uprights from two steps back, a box on each shelf, the grey cabinet beside them and the doorway to the hall at the right"
+    },
+    "garage/east-shelves": {
+      "label": "At the shelves east of the door",
+      "note": "Hand-tuned at eye level: the eye stands back from the place's point so the thing is seen whole, aimed at it.",
+      "target": [
+        2.15,
+        1.1,
+        5.35
+      ],
+      "az": -2.16,
+      "el": 0.18,
+      "dist": 3,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "In the rendered view, the east shelves from across the floor, a box on each shelf, the grey cabinet clear at the right and the hall's arch at the left"
+    },
+    "garage/furnace": {
+      "label": "In front of the furnace",
+      "note": "Hand-tuned at eye level: the eye stands back from the place's point so the thing is seen whole, aimed at it.",
+      "target": [
+        0.6,
+        1.3,
+        10.6
+      ],
+      "az": -0.36,
+      "el": 0.1,
+      "dist": 3.44,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "In the rendered view, the steel furnace square in the frame from across the slate floor, its flue running east along the wall into the brick chimney in the corner"
+    },
+    "garage/bench": {
+      "label": "At the workbench",
+      "note": "Hand-tuned at eye level: the eye stands back from the place's point so the thing is seen whole, aimed at it.",
+      "target": [
+        2.7,
+        1.2,
+        9.5
+      ],
+      "az": -1.23,
+      "el": 0.17,
+      "dist": 2.69,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "In the rendered view, the pine bench under the pegboard, the vise and the clamp lamp, the hammer and the two files on their outlines and the one outline with nothing on it, the brick chimney beside"
+    },
+    "kitchen/north-door": {
+      "label": "Just inside the north doorway",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        7.37,
+        1.2,
+        -1.07
+      ],
+      "az": 0.36,
+      "el": 0.22,
+      "dist": 2.11,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "Oak table ahead with bread and apples, two pendants, black stove with copper kettle under copper hood, south arch to the hall."
+    },
+    "kitchen/table": {
+      "label": "At the table",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        8.85,
+        1.2,
+        -0.13
+      ],
+      "az": -1.11,
+      "el": 0.44,
+      "dist": 1.05,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "At the oak table looking toward the three potted herbs on the east windowsill and the fridge."
+    },
+    "kitchen/stove-side": {
+      "label": "By the stove",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        7.22,
+        1.2,
+        -0.05
+      ],
+      "az": -1.25,
+      "el": 0.34,
+      "dist": 1.36,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "Across the oak table and bench toward the three potted herbs, the fridge, and the south arch."
+    },
+    "kitchen/sink-side": {
+      "label": "At the sink",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        8,
+        1.2,
+        -0.05
+      ],
+      "az": 0.52,
+      "el": 0.13,
+      "dist": 3.42,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "Diagonal across the whole kitchen: table and chairs, copper hood over the stove and kettle, fridge and herbs on the left, south arch ahead."
+    },
+    "kitchen/herb-window": {
+      "label": "At the herb window",
+      "note": "Hand-tuned on GPU so all three potted herbs on the east windowsill and the fridge notes sit cleanly in frame.",
+      "target": [
+        10.4,
+        1.35,
+        0.8
+      ],
+      "az": -1.35,
+      "el": 0.14,
+      "dist": 2.2,
+      "fov": 58,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "All three potted herbs on the east sill with the fridge and its pinned notes beside them."
+    },
+    "kitchen/fridge-side": {
+      "label": "By the fridge",
+      "note": "Hand-tuned on GPU to clear the fridge side panel while standing beside it.",
+      "target": [
+        7.8,
+        1.25,
+        -0.9
+      ],
+      "az": 2.58,
+      "el": 0.15,
+      "dist": 2.45,
+      "fov": 60,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "Clear across the oak table to the black stove, copper hood and kettle, sage cupboards, cups, hanging pans and north arch."
+    },
+    "kitchen/south-door": {
+      "label": "Just inside the south doorway",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        8.58,
+        1.2,
+        0.3
+      ],
+      "az": -2.83,
+      "el": 0.28,
+      "dist": 1.63,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "Oak table ahead, sage cupboards flanking the north arch, three hanging pans over the sink, herbs on the right sill."
+    },
+    "library/north-door": {
+      "label": "At the second-floor north hall door",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        -2.25,
+        4.8,
+        -2.28
+      ],
+      "az": -1.11,
+      "el": 0.29,
+      "dist": 1.57,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "From the north door: slip box on the left, rolling ladder on tall shelves, oak table with open book, bookcase between windows, gramophone and south arch."
+    },
+    "library/aisle": {
+      "label": "Between the two reading places",
+      "note": "Hand-tuned on GPU to eye level down the aisle past the oak table instead of looking down at the rug.",
+      "target": [
+        -1.2,
+        4.95,
+        0.3
+      ],
+      "az": -0.65,
+      "el": 0.1,
+      "dist": 2,
+      "fov": 60,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "Along the aisle past the oak table and open book toward the tall shelves, window, brass gramophone and south arch."
+    },
+    "library/table": {
+      "label": "At the oak table",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        -0.38,
+        4.8,
+        -0.56
+      ],
+      "az": -1.55,
+      "el": 0.24,
+      "dist": 1.92,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "Seated at the oak table with open book, tall bookcase between windows ahead, gramophone on the right, rolling ladder on the left."
+    },
+    "library/window": {
+      "label": "Beside the west window seat",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        -4.66,
+        4.8,
+        -0.5
+      ],
+      "az": 0.32,
+      "el": 0.3,
+      "dist": 1.54,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "West window nook with potted fern, season shelf, reading stand with open ledger and south arch."
+    },
+    "library/shelves": {
+      "label": "At the north-east browsing shelves",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        0.02,
+        4.8,
+        -2.62
+      ],
+      "az": 2.09,
+      "el": 0.44,
+      "dist": 1.05,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "Along the rolling oak ladder and packed bookshelves toward the slip box, chimney plaque and north arch."
+    },
+    "library/stand": {
+      "label": "At the reading stand",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        -4.74,
+        4.8,
+        1.05
+      ],
+      "az": 1.08,
+      "el": 0.4,
+      "dist": 1.16,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "At the reading stand: open lined ledger and two ink pots below the window."
+    },
+    "library/listening": {
+      "label": "Beside the listening sideboard",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        0.91,
+        4.8,
+        1.5
+      ],
+      "az": -1.54,
+      "el": 0.29,
+      "dist": 1.58,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "At the console: brass-horn gramophone beside the window and tall bookshelves."
+    },
+    "library/south-door": {
+      "label": "At the south hall door",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        -1.61,
+        4.8,
+        -0.33
+      ],
+      "az": -3.06,
+      "el": 0.19,
+      "dist": 2.38,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "From the south arch across the oak table to the stone chimney breast, rolling ladder, packed shelves and north arch."
+    },
+    "library/slips": {
+      "label": "Beside the questions by the north door",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        -1.25,
+        4.8,
+        -3.32
+      ],
+      "az": -2.21,
+      "el": 0.24,
+      "dist": 1.93,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "At the wooden slip box and chimney plaque with the rolling ladder and bookshelves beside."
+    },
+    "library/season": {
+      "label": "At the season's shelf",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        -5.15,
+        4.8,
+        -0.64
+      ],
+      "az": 1.26,
+      "el": 0.42,
+      "dist": 1.1,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "The potted fern on its stand beneath the season shelf between two windows."
+    },
+    "living/north-door": {
+      "label": "Just inside the north doorway",
+      "note": "Hand-tuned on GPU: river-stone chimney breast honest on the right edge while the living room opens around it.",
+      "target": [
+        0.3,
+        1.35,
+        -0.3
+      ],
+      "az": 0.05,
+      "el": 0.1,
+      "dist": 3.1,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "Back corner of the river-stone chimney breast on the right, opening around its edge to the fire irons, cushions, reading chair, beams, fern and south arch."
+    },
+    "living/circle": {
+      "label": "By the tea table, in the sitting circle",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        -1.25,
+        1.2,
+        0.33
+      ],
+      "az": -3.12,
+      "el": 0.63,
+      "dist": 0.76,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "Across the hearthrug to the river-stone hearth, logs on the grate, brass fender, rocking chair, floor cushions and fire irons."
+    },
+    "living/rocking-chair": {
+      "label": "In the rocking chair",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        -1.35,
+        1.2,
+        0.04
+      ],
+      "az": -1.45,
+      "el": 0.3,
+      "dist": 1.55,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "From the rocking chair across the tea table with teapot and cups toward the reading chair, lantern, wooden chair and south arch."
+    },
+    "living/sofa": {
+      "label": "On the plum sofa",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        -1.77,
+        1.2,
+        0.48
+      ],
+      "az": -2.06,
+      "el": 0.24,
+      "dist": 1.87,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "From the sofa across the tea table to the stone hearth and mantle clock, rocking chair, floor cushions, reading chair and windows."
+    },
+    "living/armchair": {
+      "label": "In the rust armchair",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        -1.3,
+        1.2,
+        0.44
+      ],
+      "az": -2.74,
+      "el": 0.21,
+      "dist": 2.18,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "From the armchair across the tea table to the full stone hearth and mantle clock, rocking chair with throw, cushions and windows."
+    },
+    "living/reading-chair": {
+      "label": "In the deep reading chair",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        -0.86,
+        1.2,
+        0.17
+      ],
+      "az": 2.21,
+      "el": 0.23,
+      "dist": 1.94,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "From the reading chair across the tea table toward the green sofa, rocking chair, log basket and stone hearth."
+    },
+    "living/wooden-chair": {
+      "label": "On the plain wooden chair",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        -1.252,
+        1.2,
+        0.697
+      ],
+      "az": 2.59,
+      "el": 0.21,
+      "dist": 2.21,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "Across the full sitting circle: tea table, green sofa, rocking chair, stone hearth with mantle clock and north arch beyond."
+    },
+    "living/cushions": {
+      "label": "On the floor cushions",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        -1.21,
+        1.2,
+        -0.17
+      ],
+      "az": 1.5,
+      "el": 0.32,
+      "dist": 1.42,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "Low view from the cushions across the hearthrug, tea table, rust armchair, green sofa, rocking chair and log basket."
+    },
+    "living/hearthrug": {
+      "label": "On the hearthrug",
+      "note": "Hand-tuned on GPU to frame the full firebox, grate, granite slab and mantel with clock.",
+      "target": [
+        -1.29,
+        1.25,
+        -0.95
+      ],
+      "az": 3.1,
+      "el": 0.18,
+      "dist": 1.75,
+      "fov": 58,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "Full river-stone hearth centered from the hearthrug: logs on the grate, granite slab, wooden mantel with clock and north arch peeking past."
+    },
+    "living/south-door": {
+      "label": "Just inside the south doorway",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        -1.11,
+        1.2,
+        0.59
+      ],
+      "az": 2.87,
+      "el": 0.23,
+      "dist": 1.94,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "From the south doorway across the tea table and rocking chair to the full river-stone hearth, beams overhead and north arch past the chimney."
+    },
+    "stairs/ground": {
+      "label": "At the foot of the Stair, ground floor",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        -8.72,
+        1.2,
+        6.94
+      ],
+      "az": 0.47,
+      "el": 0.31,
+      "dist": 1.45,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "Kept as computed after inspection."
+    },
+    "stairs/turn-1": {
+      "label": "On the first half-landing",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        -7.07,
+        3,
+        7.79
+      ],
+      "az": -2.78,
+      "el": 0.15,
+      "dist": 2.94,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "Kept as computed after inspection."
+    },
+    "stairs/second": {
+      "label": "On the second-floor landing",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        -8.81,
+        4.8,
+        6.83
+      ],
+      "az": 0.57,
+      "el": 0.33,
+      "dist": 1.41,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "Kept as computed after inspection."
+    },
+    "stairs/turn-2": {
+      "label": "On the upper half-landing",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        -7.46,
+        6.6,
+        7.69
+      ],
+      "az": -2.92,
+      "el": 0.15,
+      "dist": 2.92,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "Kept as computed after inspection."
+    },
+    "stairs/top": {
+      "label": "At the top of the Stair",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        -8.34,
+        8.4,
+        7.04
+      ],
+      "az": 0.18,
+      "el": 0.32,
+      "dist": 1.44,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "Kept as computed after inspection."
+    },
+    "workshop/door": {
+      "label": "Just inside the workshop door",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        7.25,
+        4.8,
+        -1.13
+      ],
+      "az": 0.43,
+      "el": 0.22,
+      "dist": 2.11,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "Kept as computed after inspection."
+    },
+    "workshop/under-beam": {
+      "label": "Under the beam, facing the door",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        8.98,
+        4.8,
+        -3.29
+      ],
+      "az": -1.68,
+      "el": 0.17,
+      "dist": 2.67,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "Kept as computed after inspection."
+    },
+    "workshop/long-bench": {
+      "label": "At the long bench",
+      "note": "Hand-tuned at eye level: the eye stands back from the place's point so the thing is seen whole, aimed at it.",
+      "target": [
+        5.8,
+        4.7,
+        -0.5
+      ],
+      "az": 2.12,
+      "el": 0.17,
+      "dist": 3.32,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "In the rendered view, the long oak bench under the west windows, cut round the copper pipe in its brass collar, the tool rail broken where the pipe passes, the east bench at the right"
+    },
+    "workshop/east-bench": {
+      "label": "At the east bench",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        5.83,
+        4.8,
+        -1.24
+      ],
+      "az": 1.66,
+      "el": 0.1,
+      "dist": 4.41,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "Kept as computed after inspection."
+    },
+    "workshop/kit": {
+      "label": "At the south wall, by the kit",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        6.97,
+        4.8,
+        -2.33
+      ],
+      "az": -3.14,
+      "el": 0.11,
+      "dist": 4.15,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "Kept as computed after inspection."
+    },
+    "commons/benches": {
+      "label": "At the benches by the south arch",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        -9.6,
+        1.2,
+        -1.77
+      ],
+      "az": 3.14,
+      "el": 0.13,
+      "dist": 3.6,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "Kept as computed. North from the benches across the hall, through the open front doors with the carriage lamps lit either side, out over the porch to the footbridge"
+    },
+    "commons/gallery1": {
+      "label": "At the second-floor gallery rail, on its north side",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        -9.6,
+        4.8,
+        0.06
+      ],
+      "az": 0,
+      "el": 0.15,
+      "dist": 3.09,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "Kept as computed. South across the atrium from the first gallery to the far gallery's arch, the stair rising beyond it, the lantern overhead"
+    },
+    "commons/gallery1-south": {
+      "label": "At the second-floor gallery rail, on its south side",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        -9.6,
+        4.8,
+        -1.34
+      ],
+      "az": 3.14,
+      "el": 0.14,
+      "dist": 3.17,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "Kept as computed. North across the atrium to the far gallery's arch and its window on the night, the gallery rail and the lights below"
+    },
+    "commons/gallery2": {
+      "label": "At the top-floor gallery rail, on its north side",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        -9.6,
+        8.4,
+        -0.5
+      ],
+      "az": 0,
+      "el": 0.18,
+      "dist": 2.54,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "Kept as computed. From the top gallery the candle ring hangs at eye height, its candles and chains in the foreground, the far arch through them"
+    },
+    "commons/gallery2-south": {
+      "label": "At the top-floor gallery rail, on its south side",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        -9.6,
+        8.4,
+        -1.34
+      ],
+      "az": 3.14,
+      "el": 0.14,
+      "dist": 3.17,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": false,
+      "seen": "In the rendered view, one candle of the ring stands in the middle of the frame and hides the far arch; wants the eye a step to one side (untested)"
+    },
+    "grounds/front-footbridge": {
+      "label": "On the front footbridge",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        -9.14,
+        1.2,
+        -10.74
+      ],
+      "az": -0.2,
+      "el": 0.19,
+      "dist": 2.35,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "Kept as computed after inspection."
+    },
+    "grounds/west-bridge": {
+      "label": "On the treeline footbridge",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        -23.15,
+        1.2,
+        -2.05
+      ],
+      "az": -2.97,
+      "el": 0.3,
+      "dist": 1.54,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "Kept as computed after inspection."
+    },
+    "grounds/landing": {
+      "label": "On the riverbank landing",
+      "note": "Hand-tuned at eye level: the eye stands back from the place's point so the thing is seen whole, aimed at it.",
+      "target": [
+        -7.5,
+        0.8,
+        13.3
+      ],
+      "az": 1.67,
+      "el": 0.27,
+      "dist": 3.13,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "In the rendered view, on the landing stage from its east end: the oak bench on the deck, the boat tied at the stage with its sails furled loose, the river and the trees across it"
+    },
+    "grounds/glade-bridge": {
+      "label": "On the Glade's streamside bridge",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        33.2,
+        1.2,
+        -1.2
+      ],
+      "az": -1.57,
+      "el": 0.09,
+      "dist": 5.02,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "Kept as computed after inspection."
+    },
+    "grounds/north-gate": {
+      "label": "At the North Arrival Lychgate",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        -9.6,
+        1.2,
+        -15.8
+      ],
+      "az": 0,
+      "el": 0.24,
+      "dist": 1.86,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "Kept as computed after inspection."
+    },
+    "grounds/nw-stone": {
+      "label": "By the stone at the northwest treeline",
+      "note": "Hand-tuned at eye level: the eye stands back from the place's point so the thing is seen whole, aimed at it.",
+      "target": [
+        -19.4,
+        0.8,
+        -12.4
+      ],
+      "az": 0.9,
+      "el": 0.23,
+      "dist": 3.66,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "In the rendered view, the stone at the treeline with the brook beside the path and the lychgate back to the north, the conifers behind"
+    },
+    "grounds/west-gate": {
+      "label": "At the West Trailhead Way-Gate",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        -25.1,
+        1.2,
+        -0.6
+      ],
+      "az": -1.57,
+      "el": 0.46,
+      "dist": 1.01,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "Kept as computed after inspection."
+    },
+    "grounds/bow-walk": {
+      "label": "On the Southern Bow Walk",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        -7.75,
+        1.2,
+        17.2
+      ],
+      "az": -1.82,
+      "el": 0.07,
+      "dist": 6.47,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "Kept as computed after inspection."
+    },
+    "grounds/south-stone": {
+      "label": "By the stone by the south river",
+      "note": "Hand-tuned at eye level: the eye stands back from the place's point so the thing is seen whole, aimed at it.",
+      "target": [
+        -1.8,
+        0.7,
+        12.2
+      ],
+      "az": -2.2,
+      "el": 0.34,
+      "dist": 2.88,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "In the rendered view, the stone from the bank: basalt post, walnut fins, brass rings and the amber core, the landing's timbers behind it at the left"
+    },
+    "grounds/spring-stone": {
+      "label": "By the stone by the spring",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        4.45,
+        1.2,
+        -12.9
+      ],
+      "az": 1.26,
+      "el": 0.07,
+      "dist": 6.26,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "Kept as computed after inspection."
+    },
+    "grounds/spring": {
+      "label": "At the spring basin",
+      "note": "Computed with the eye 1.65 m at the place's standing point on the basin's south rim, aimed at the weir, the basin to the right and the brook going on to the left. The standing point moved off the weir slab because the walk to it waded the basin. The previous frame stood on the weir slab looking west down the brook.",
+      "target": [
+        5.4,
+        0.2,
+        -13.2
+      ],
+      "az": 0.620,
+      "el": 0.399,
+      "dist": 3.734,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": false
+    },
+    "grounds/confluence-stone": {
+      "label": "By the stone at the confluence",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        26.4,
+        1.2,
+        -4.8
+      ],
+      "az": -0.37,
+      "el": 0.09,
+      "dist": 4.96,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "Kept as computed after inspection."
+    },
+    "grounds/outlook": {
+      "label": "On the streamside outlook",
+      "note": "Hand-tuned at eye level: the eye stands back from the place's point so the thing is seen whole, aimed at it.",
+      "target": [
+        26.5,
+        1,
+        -1.2
+      ],
+      "az": 1.71,
+      "el": 0.11,
+      "dist": 5.79,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "In the rendered view, west from the outlook over the footbridge into the Glade: the string lights, the fire's warm ground, the house beyond"
+    },
+    "grounds/east-gate": {
+      "label": "At the East Glade Woods-Gate",
+      "note": "Computed with the eye 1.65 m at the place's standing point, aimed at the middle of what it sees.",
+      "target": [
+        30.7,
+        1.2,
+        -1.2
+      ],
+      "az": 1.57,
+      "el": 0.26,
+      "dist": 1.76,
+      "fov": 62,
+      "near": 0.2,
+      "lookInto": null,
+      "looked": true,
+      "seen": "Kept as computed after inspection."
+    }
+  },
+  "after-rain": {
+    "after-rain/threshold": {"target": [1998.95, 1.27, -1.85], "az": 2.896006, "el": 0.087502, "dist": 4.00503, "fov": 66, "near": 0.1, "pocket": "World_after-rain"},
+    "after-rain/window-seat": {"target": [1997.55, 1.38, -5.54], "az": 2.92211, "el": 0.01251, "dist": 3.99617, "fov": 68, "near": 0.1, "pocket": "World_after-rain"},
+    "after-rain/tea-ledge": {"target": [1996.9, 0.87, -0.76], "az": 2.334553, "el": 0.341123, "dist": 1.7337, "fov": 62, "near": 0.1, "pocket": "World_after-rain"},
+    "after-rain/veranda": {"target": [2005.072, 1.1714, -3.4251], "az": 3.071779, "el": 0.087266, "dist": 4, "fov": 64, "near": 0.1, "pocket": "World_after-rain"},
+    "after-rain/rain-court": {"target": [2001.75, 0.58, -6.9], "az": 2.43645, "el": 0.20459, "dist": 4.77445, "fov": 64, "near": 0.1, "pocket": "World_after-rain"}
+  },
+  "river": {
+    "river/south-end": {"label": "The footbridge's south end, the oak planks leading out and the boathouse window across the water", "target": [4002.436, 2.085, 2.193], "az": -2.5958, "el": 0.0872, "dist": 5, "fov": 62, "near": 0.25, "pocket": "World_river", "looked": true, "seen": "Tuned by eye"},
+    "river/mid-bridge": {"label": "The middle of the footbridge, rope rail and water beneath, boathouse across", "target": [4003.526, 2.158, -2.551], "az": -2.2597, "el": 0.1327, "dist": 5, "fov": 62, "near": 0.25, "pocket": "World_river", "looked": true, "seen": "Tuned by eye"},
+    "river/north-end": {"label": "The footbridge's north end, stone steps and bridgehead lantern with the oak planks running back across the river", "target": [4001.537, 1.514, -4.094], "az": -0.4698, "el": 0.1538, "dist": 5, "fov": 62, "near": 0.25, "pocket": "World_river", "looked": true, "seen": "Tuned by eye"},
+    "river/bank": {"label": "The north bank before the boathouse, looking west to the arched footbridge", "target": [4009.792, 1.871, -4.38], "az": 1.176, "el": 0.0559, "dist": 5, "fov": 60, "near": 0.25, "pocket": "World_river", "looked": true, "seen": "Tuned by eye"}
+  },
+  "trailhead": {
+    "trailhead/gap": {"label": "At the gap, looking in: the two ends of the dry-stone wall frame it, the rosemary grows in the gap, the lantern burns on the register box, the firs behind", "target": [1001.09, 0.85, 0.4], "az": 0.003, "el": 0.26, "dist": 4.2, "fov": 62, "near": 0.25, "pocket": "World_trailhead", "looked": true, "seen": "On the trial house's visit page, the first numbers aimed past the cairn and the lantern, which stand 1.6 m from the gap, so both sat under the Near-you panel; from 2.2 m outside the gap (the eye 1.9 m up) they fit, with the wall framing them."},
+    "trailhead/register": {"label": "At the register box: the lit lantern on its lid left of centre, the cairn beyond it to the right", "target": [1001.449, 1.3, 0.323], "az": 1.222, "el": 0.176, "dist": 2.0, "fov": 60, "near": 0.25, "pocket": "World_trailhead", "looked": true, "seen": "Kept as drawn in the trial house."},
+    "trailhead/cairn": {"label": "Beside the cairn, looking back north: the stones in the foreground left, the gap and rosemary behind, the lantern to the right", "target": [1000.35, 0.45, 0.03], "az": -2.793, "el": 0.192, "dist": 3.6, "fov": 60, "near": 0.25, "pocket": "World_trailhead", "looked": true, "seen": "The scene adds 1000 to the model's x coordinate. On inspection the target was off the stones, so the cairn sat far left and low under the Near-you panel. The new target [1000.35, 0.45, 0.03], the rest as it was. Checked in the rendered view."},
+    "trailhead/trees": {"label": "At the edge of the trees, on the trail: down it into the conifers, the blazed post about ten degrees right of centre", "target": [1000.479, 0.5, 10.56], "az": 0.105, "el": 0.07, "dist": 5.0, "fov": 60, "near": 0.25, "pocket": "World_trailhead", "looked": true, "seen": "The scene adds 1000 to the model's x coordinate. On inspection the post faces the eye with its blaze, but sits low, under the Near-you panel. The new target y 0.5 (was 1.30), the rest as it was. Checked in the rendered view."}
+  },
+  "observatory": {
+    "observatory/hatch": {"label": "Up through the hatch, the telescope ahead under the open slit", "target": [3000.0, 1.3, -0.8], "az": 3.1416, "el": 0.088, "dist": 3.97, "fov": 60, "near": 0.25, "pocket": "World_observatory", "looked": true, "seen": "Checked by eye in a trial house at night: the dome open on the stars, the telescope under the slit, the orrery left and the red lamp right; kept as drawn"},
+    "observatory/bench": {"label": "From the bench, the whole room in front of you", "target": [3000.5, 1.1, -0.4], "az": -1.5708, "el": 0.016, "dist": 3.1, "fov": 64, "near": 0.25, "pocket": "World_observatory", "looked": true, "seen": "Checked by eye in a trial house at night: the telescope against the slit, the ledge's red lamp past it, the hatch low right; az turned from 1.5708 (that stood at the ledge looking back)"},
+    "observatory/telescope": {"label": "Under the open slit: beside the telescope, along its tube up to the slit", "target": [3000.0, 2.9, -2.6], "az": 2.8966, "el": -0.4232, "dist": 3.165, "fov": 60, "near": 0.2, "pocket": "World_observatory", "looked": false, "seen": "Ordinary eye height, the thing itself, never down the eyepiece. Not yet checked by eye."},
+    "observatory/orrery": {"label": "At the orrery: the brass planets on their round walnut table", "target": [2998.15, 1.14, -1.95], "az": 2.3239, "el": 0.3972, "dist": 1.189, "fov": 60, "near": 0.2, "pocket": "World_observatory", "looked": false, "seen": "Ordinary eye height, the thing itself, never down the eyepiece. Not yet checked by eye."},
+    "observatory/ledge": {"label": "At the observing ledge: from its south end, north-west along it: the shut book and the glass under the red lamp near you, the bench and the small dark window across the room", "target": [2998.0, 1.1, -0.6], "az": 1.9531, "el": 0.0954, "dist": 5.251, "fov": 60, "near": 0.2, "looked": false, "seen": "Not yet checked by eye.", "pocket": "World_observatory"}
+  },
+  "lookout": {
+    "lookout/door": {"label": "The cab's door, the firefinder ahead", "target": [5998.929, -0.06, -6.521], "az": 2.7901, "el": 0.3427, "dist": 5.0, "fov": 60, "near": 0.25, "pocket": "World_lookout", "looked": true, "seen": "Checked by eye in a trial house as Jo, under the sky that stands round the eye: kept as drawn"},
+    "lookout/firefinder": {"label": "At the firefinder, out through the glass", "target": [6000.0, 1.175, -8.28], "az": -3.1416, "el": 0.0891, "dist": 5.0, "fov": 60, "near": 0.25, "pocket": "World_lookout", "looked": true, "seen": "Checked by eye in a trial house as Jo, under the sky that stands round the eye: kept as drawn"}
+  },
+  "scaffold": {
+    "scaffold/doors": {"label": "Just inside the saloon doors at about 2.2 m, down the walk; the doors behind you, the teal lamp at your shoulder", "target": [4999.886, 1.897, 3.584], "az": -0.0373, "el": 0.1, "dist": 3.2, "fov": 60, "near": 0.25, "pocket": "World_scaffold", "looked": false, "seen": "Walked in a trial house before the sky stood round the eye"},
+    "scaffold/bay-0": {"label": "Under the first frame, looking along the boards", "target": [4999.286, 1.0, 5.6], "az": 0.3092, "el": 0.1703, "dist": 3.835, "fov": 60, "near": 0.25, "pocket": "World_scaffold", "looked": false, "seen": "The first frame stands 3.4 m from the doors. Each frame after it is 3.2 m farther along the walk."},
+    "scaffold/bay-1": {"label": "Under the second frame, looking along the boards", "target": [4999.286, 1.0, 8.8], "az": 0.3092, "el": 0.1703, "dist": 3.835, "fov": 60, "near": 0.25, "pocket": "World_scaffold", "looked": false, "seen": "The first frame stands 3.4 m from the doors. Each frame after it is 3.2 m farther along the walk."},
+    "scaffold/bay-2": {"label": "Under the third frame, looking along the boards", "target": [4999.286, 1.0, 12.0], "az": 0.3092, "el": 0.1703, "dist": 3.835, "fov": 60, "near": 0.25, "pocket": "World_scaffold", "looked": false, "seen": "The first frame stands 3.4 m from the doors. Each frame after it is 3.2 m farther along the walk."},
+    "scaffold/bay-3": {"label": "Under the fourth frame, looking along the boards", "target": [4999.286, 1.0, 15.2], "az": 0.3092, "el": 0.1703, "dist": 3.835, "fov": 60, "near": 0.25, "pocket": "World_scaffold", "looked": false, "seen": "The first frame stands 3.4 m from the doors. Each frame after it is 3.2 m farther along the walk."},
+    "scaffold/bay-4": {"label": "Under the fifth frame, looking along the boards", "target": [4999.286, 1.0, 18.4], "az": 0.3092, "el": 0.1703, "dist": 3.835, "fov": 60, "near": 0.25, "pocket": "World_scaffold", "looked": false, "seen": "The first frame stands 3.4 m from the doors. Each frame after it is 3.2 m farther along the walk."},
+    "scaffold/bay-5": {"label": "Under the sixth frame, looking along the boards", "target": [4999.286, 1.0, 21.6], "az": 0.3092, "el": 0.1703, "dist": 3.835, "fov": 60, "near": 0.25, "pocket": "World_scaffold", "looked": false, "seen": "The first frame stands 3.4 m from the doors. Each frame after it is 3.2 m farther along the walk."},
+    "scaffold/bay-6": {"label": "Under the seventh frame, looking along the boards", "target": [4999.286, 1.0, 24.8], "az": 0.3092, "el": 0.1703, "dist": 3.835, "fov": 60, "near": 0.25, "pocket": "World_scaffold", "looked": false, "seen": "The first frame stands 3.4 m from the doors. Each frame after it is 3.2 m farther along the walk."},
+    "scaffold/bay-7": {"label": "Under the eighth frame, looking along the boards", "target": [4999.286, 1.0, 28.0], "az": 0.3092, "el": 0.1703, "dist": 3.835, "fov": 60, "near": 0.25, "pocket": "World_scaffold", "looked": false, "seen": "The first frame stands 3.4 m from the doors. Each frame after it is 3.2 m farther along the walk."},
+    "scaffold/bay-8": {"label": "Under the ninth frame, looking along the boards", "target": [4999.286, 1.0, 31.2], "az": 0.3092, "el": 0.1703, "dist": 3.835, "fov": 60, "near": 0.25, "pocket": "World_scaffold", "looked": false, "seen": "The first frame stands 3.4 m from the doors. Each frame after it is 3.2 m farther along the walk."},
+    "scaffold/bay-9": {"label": "At the tenth frame, looking across the boards", "target": [4999.2, 1.0, 33.5], "az": 1.1, "el": 0.22, "dist": 2.5, "fov": 60, "near": 0.25, "pocket": "World_scaffold", "looked": false, "seen": "The tenth frame stands 32.2 m from the doors. The camera turns across the walk here."},
+    "scaffold/chalk": {"label": "The chalked bays: past the last frame, looking down at the chalk on the boards", "target": [4999.786, 0.0, 38.8], "az": 0.0651, "el": 0.3437, "dist": 4.896, "fov": 60, "near": 0.25, "pocket": "World_scaffold", "looked": false, "seen": "Looking down past the last frame to the chalk on the boards."}
+  },
+  "halls": {
+    "halls/g-south-east-end": {"label": "At the Glade's door, the east end of the south hall: diagonally through the Glade's doorway (x 22.8, 1.3 m east), the Glade beyond", "target": [24.75, 1.4, 1.425], "az": -2.2502, "el": 0.0478, "dist": 4.182, "fov": 60, "near": 0.25, "looked": false, "seen": "Due north met the wall and plaster filled the frame. Aimed through the doorway's centre. Not yet checked by eye."}
+  },
+  "ridge": {
+    "ridge/cab-door": {"label": "At the cab door: the lookout's own cab from its door, the edge of the lookout's country, with no sea and no house", "target": [5998.929, -0.06, -6.521], "az": 2.7901, "el": 0.3427, "dist": 5.0, "fov": 60, "near": 0.25, "pocket": "World_lookout", "looked": true, "seen": "The lookout/door frame, checked by its keeper from inside the scene."},
+    "ridge/catwalk": {"label": "On the catwalk where the stair comes up, between the glass and the rail, facing east", "target": [-114.35, 41.46, -7.35], "az": -1.5708, "el": 0.0666, "dist": 3.007, "fov": 60, "near": 0.2, "looked": false, "seen": "Not yet checked by eye."}
+  },
+  "theatre": {
+    "theatre/back-row": {"label": "In the back row of the winter hall: across the hall to the stage", "target": [-50.0, 4.15, 44.5], "az": 2.3562, "el": -0.0357, "dist": 9.804, "fov": 60, "near": 0.2, "looked": false, "seen": "The eye met plaster. Aimed at the stage, the eye a step toward it. Not yet checked by eye."},
+    "theatre/hands-wing": {"label": "Inside the stagehands' door: along the wing, close backstage", "target": [-45.76, 4.2, 42.359], "az": -0.6981, "el": 0.2111, "dist": 2.148, "fov": 60, "near": 0.1, "looked": false, "seen": "No line from here reaches the stage. Of the rays cast every 10 degrees the longest was 2.3 m. Aimed along the wing's own depth. Not yet checked by eye."},
+    "theatre/wing": {"label": "In the prompt wing: along the wing, close backstage", "target": [-52.045, 4.2, 48.651], "az": -0.8727, "el": 0.2326, "dist": 1.953, "fov": 60, "near": 0.1, "looked": false, "seen": "No line from here reaches the stage. Of the rays cast every 10 degrees the longest was 2.3 m. Aimed along the wing's own depth. Not yet checked by eye."}
+  },
+  "lighthouse": {
+    "lighthouse/lamp-room": {"label": "In the lamp room: across the lamp and out through the glass to sea, the lantern before you, not in your face", "target": [572.394, 26.8, 223.991], "az": 0.2618, "el": 0.0296, "dist": 13.506, "fov": 60, "near": 0.2, "looked": false, "seen": "The stops stood at the land's 5.6 m under a 20 m tower. Not yet checked by eye."},
+    "lighthouse/gallery": {"label": "On the gallery: out to sea on the tower's sea bearing (195 deg), the rail before you", "target": [570.324, 26.6, 235.319], "az": 0.2618, "el": 0.03, "dist": 20.009, "fov": 60, "near": 0.2, "looked": false, "seen": "The stops stood at the land's 5.6 m under a 20 m tower. Not yet checked by eye."}
+  },
+  "dory": {
+    "dory/channel": {"label": "Under the footbridge: up the water the way the boat came, toward the landing stage", "target": [-9.0, 0.9, 22.0], "az": -2.8717, "el": 0.0205, "dist": 14.632, "fov": 60, "near": 0.2, "looked": false, "seen": "The last step faced the bank. Aimed upstream along the water. Not yet checked by eye."},
+    "dory/bar": {"label": "At the river bar: out across the water to the open sea, the near bank's end at the left edge", "target": [549.732, 0.893, 244.166], "az": -0.2104, "el": 0.0205, "dist": 15.0, "fov": 60, "near": 0.2, "looked": false, "seen": "Computed with the eye 1.2 m at the bar, turned 25 degrees from the open water toward the near bank (land 1-2 m up, 10 m off, 70-80 degrees to the left in a fan read off the house's land), so it frames the left edge; the page draws the sea itself"}
+  }
+}

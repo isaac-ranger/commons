@@ -1,0 +1,47 @@
+// Pure figure catalog loading and selection shared by bodies.js and avatar-picker.js (zero Three.js dependency).
+
+/** Somewhere you pass through and don't settle: the halls, the stairs, the gallery round the Commons. One who walks in another body
+ *  keeps it on there, in the picture and in the words alike (interaction/mind-forms.ts asks this too). */
+export const passingThrough = (room, place) => room === "halls" || room === "stairs" || (room === "commons" && typeof place === "string" && /^gallery/.test(place));
+
+/** The figures a page can dress people in: the base's, then the household's over them by name. Neither file is required. */
+export async function loadFigures(base = new URL("../built/avatars/", import.meta.url), fetchFn = fetch) {
+  const read = (u) => fetchFn(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const [mine, ours] = await Promise.all([read(new URL("bodies.json", base)), read(new URL("household/bodies.json", base))]);
+  const figures = {};
+  const put = (list, dir) => {
+    for (const [id, f] of Object.entries(list?.figures ?? {})) {
+      figures[id] = {
+        ...f,
+        id,
+        url: f.file ? new URL(f.file, dir).href : `figure:${id}`,   // some are drawn by the page and have no file
+        ...(f.motion ? { motionUrl: new URL(f.motion, dir).href } : {}),
+        ...(f.thumb ? { thumbUrl: new URL(f.thumb, dir).href } : {}),
+      };
+    }
+  };
+  put(mine, base);
+  put(ours, new URL("household/", base));
+  // A shape that can't walk names the figure that does its walking (`walksAs`), so both come on together.
+  for (const f of Object.values(figures)) if (f.walksAs && Object.hasOwn(figures, f.walksAs) && f.walksAs !== f.id) f.walker = figures[f.walksAs];
+  const source = Array.isArray(ours?.generic) ? ours : mine;
+  const generic = (source?.generic ?? []).filter((id) => Object.hasOwn(figures,id));
+  return { figures, generic, defaultSlots: source?.defaultSlots };
+}
+
+/** Which figure a name wears: their chosen one, if it's generic or a second figure of their own (`of` in its record says whose it
+ *  is, and nobody else is ever drawn in it), else their own by name, else a generic chosen by the name alone so the same visitor
+ *  looks the same tomorrow. `hands`: they need hands where they are (at a ship's wheel), so never a second figure. */
+export function figureFor(name, { figures = {}, generic = [], defaultSlots } = {}, preferred = null, { hands = false } = {}) {
+  const eligible = generic.filter((id) => Object.hasOwn(figures,id));
+  if (preferred && !hands && Object.hasOwn(figures,preferred) && figures[preferred].of === name) return figures[preferred];
+  if (preferred && eligible.includes(preferred)) return figures[preferred];
+  if (Object.hasOwn(figures,name) && !figures[name].of) return figures[name];
+  if (!eligible.length) return null;
+  let h = 2166136261;
+  for (const c of String(name ?? "")) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  // A household can keep its name assignments stable when its list changes.
+  const slots = defaultSlots?.length ? defaultSlots : generic;
+  const usual = slots[(h >>> 0) % slots.length];
+  return figures[eligible.includes(usual) ? usual : eligible[(h >>> 0) % eligible.length]];
+}

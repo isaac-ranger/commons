@@ -1,0 +1,97 @@
+{
+	"room": "observatory",
+	"version": 1,
+	"about": "The observatory, walked by words. A round room under a copper dome on the roof, its own place: you step in from the top-floor hall and arrive at the hatch, facing north; the dome turns its open quarter to what the telescope looks at, and the sky's live line says where. Fixture words come from observatory.gd (observatory.fixtures.json); this file adds only where you stand and how you move. Places follow the built room: the hatch on the south side, the telescope just north of the middle, the sky plate in the floor before it, the orrery on its table north-west of it, the bench on the west side and the observing ledge on the east side, each a step out from its wall. The sky in the slit is a live line (tools/observatory_sky.py writes world/live/observatory.json from the far eye's frame; visit works out its age). A household with a far eye can hold its tools at the telescope as buttons (its own overlay adds them as the place's press), so the room provides the skill and a seat needn't carry it at boot.",
+	"start": "hatch",
+	"out": "the top-floor hall",
+	"places": {
+		"hatch": {
+			"name": "At the hatch",
+			"words": "You come up into a round room under a copper dome. Overhead a whole quarter of the dome is rolled back, and the sky stands in the opening. A brass telescope stands just past the middle of the room. On your left, on the west side of the room, a long bench with a small dark window in the wall behind it. On your right, on the east side, a ledge with a book on it and a red lamp over it. At your feet the hatch, and a small warm lantern beside it.",
+			"see": [
+				"return-hatch",
+				"dome",
+				"sky",
+				"telescope",
+				"orrery",
+				"bench",
+				"red-lamp",
+				"floor-compass"
+			],
+			"ways": {
+				"up to the telescope": "telescope",
+				"over to the bench": "bench",
+				"across to the ledge": "ledge",
+				"back down the hatch": "halls/t-north-west"
+			}
+		},
+		"telescope": {
+			"name": "Under the open slit",
+			"words": "You stand at the telescope, under the open quarter of the dome. Overhead the copper stops and the sky begins. A brass line in the floor runs from your feet to the north wall, and a small brass plate is set in the floor just in front of you. The orrery is on its table just ahead on your left; behind you, across the room, the lantern marks the hatch.",
+			"see": [
+				"telescope",
+				"sky-plate",
+				"sky",
+				"dome",
+				"floor-compass",
+				"orrery"
+			],
+			"ways": {
+				"over to the orrery": "orrery",
+				"over to the bench": "bench",
+				"across to the ledge": "ledge",
+				"back to the hatch": "hatch"
+			}
+		},
+		"orrery": {
+			"name": "At the orrery",
+			"words": "A round walnut table stands in the north-west of the room, at the edge of the slit's light, with brass planets on their arms. The telescope is beside you, and the bench is a few steps behind on your left.",
+			"see": [
+				"orrery",
+				"telescope",
+				"sky",
+				"dome"
+			],
+			"ways": {
+				"back to the telescope": "telescope",
+				"down to the bench": "bench",
+				"back to the hatch": "hatch"
+			}
+		},
+		"bench": {
+			"name": "On the bench",
+			"words": "You sit on the long bench on the west side of the room, a step out from the wall, the small dark window behind your shoulder. The whole room is in front of you: the telescope under the slit, the red lamp on the far ledge, the lantern at the hatch. There's room for two more.",
+			"see": [
+				"bench",
+				"west-window",
+				"telescope",
+				"sky",
+				"red-lamp",
+				"return-hatch",
+				"dome"
+			],
+			"ways": {
+				"up to the telescope": "telescope",
+				"over to the orrery": "orrery",
+				"across to the ledge": "ledge",
+				"back to the hatch": "hatch"
+			}
+		},
+		"ledge": {
+			"name": "At the observing ledge",
+			"words": "The ledge stands on the east side of the room, a step out from the wall, under a hooded red lamp, at the height you'd write standing up. The observing book lies shut on it, and a glass of water stands beside it. Across the room, the bench.",
+			"see": [
+				"observing-ledge",
+				"observing-book",
+				"water-glass",
+				"red-lamp",
+				"bench"
+			],
+			"ways": {
+				"over to the telescope": "telescope",
+				"across to the bench": "bench",
+				"back to the hatch": "hatch"
+			}
+		}
+	}
+}

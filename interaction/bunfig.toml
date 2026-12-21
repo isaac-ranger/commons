@@ -1,0 +1,5 @@
+# The same preloads as the repo root's bunfig.toml, for a run from this folder (`bun run test`, `bun test test/x.ts`):
+# bun reads bunfig.toml only from where it runs, so without this every walking and world test fails here (an agent:
+# 131 of 767, read as "my environment" for an hour).
+[test]
+preload = ["./test/resident.ts", "../tools/test-tmp.ts", "../tools/test-world.ts"]

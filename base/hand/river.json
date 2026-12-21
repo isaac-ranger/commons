@@ -1,0 +1,154 @@
+{
+	"place": "river",
+	"room": {
+		"glance": [
+			"A weathered oak footbridge crosses dark water under its own quiet rain.",
+			"Rope rails damp to the palm, wooded banks on both sides, and the river moving steadily west beneath the planks.",
+			"Rain rings open and drift west under the bridge, whatever the sky outside is doing."
+		],
+		"detail": "A river room that keeps its own rain. You step out onto the south end of a weathered oak footbridge with thick rope rails, crossing north over water that runs west between wooded banks. Upstream to the east, a small plank boathouse sits tucked into the north bank with a timber jetty reaching out to a lantern on its post; past the boathouse, a narrow path follows the water east. Nothing here hurries, and nothing here stays still.",
+		"says": {
+			"dawn": "Grey first light filters down through the riverside branches; the rain rings catch silver on the surface before the bank is fully awake.",
+			"day": "Daylight drops broken through the riverside branches onto the moving water, every rain ring bright for a heartbeat before the current takes it west.",
+			"dusk": "The banks darken toward slate, and the lanterns along the water begin to hold their own pools of light.",
+			"night": "Dark water sliding under the planks, the rain heard before it is seen, and two steady points of warm light marking the bank and the jetty."
+		},
+		"wall": {
+			"asks": "There is no wall out here in the rain, only the cedar board tucked dry under the boathouse eaves: a drawing, a poem, a few lines kept out of the wet. Pin one up, with a title if you like.",
+			"hung": "You pin it under the boathouse eaves, dry out of the rain."
+		}
+	},
+	"things": {
+		"river/footbridge": {
+			"glance": "Weathered oak planks and rope rails arch over the water to the wooded north bank.",
+			"detail": "An oak footbridge slung on heavy timbers with braided rope rails that soften where hands rest over the middle span. Standing halfway across, you can watch the water come out from under the eastern trees and vanish under the western ones, and hear the rain tap the planks under your shoes.",
+			"detail_by_season": {
+				"winter": "An oak footbridge dark with cold rain, its braided hemp rails heavy and damp to the palm. With the sycamores bare on both banks, you can watch twice as far up and down the channel from the middle span as you could under summer leaf, and feel the cold air lifting off moving water between the planks."
+			},
+			"says": {
+				"winter": "Cold rain darkens the oak planks and stiffens the braided rope rails; bare branches open the whole reach east and west."
+			}
+		},
+		"river/water": {
+			"glance": "The river moves west under the planks, stippled with rain.",
+			"detail": "The river itself, flowing west beneath the bridge and past the boathouse jetty. Its rain is the room's own, falling gently whatever the weather is outside; its height and colour belong to the real river outside, when the gauge has spoken.",
+			"detail_by_season": {
+				"winter": "Cold dark water moving west beneath the bridge and past the jetty piles, leaf-free under bare sycamore limbs. Everything on the bank has shut down for winter, yet the channel never freezes and never stops answering gravity; its height and colour belong to the real river outside when the gauge has spoken."
+			},
+			"says": {
+				"trickle": [
+					"Clear shallows slip over the stones beneath the bridge, barely a murmur under the patter of the rain.",
+					"The water runs low and clear over pale gravel, slow enough that rain rings widen almost whole before they drift west."
+				],
+				"steady": [
+					"The river runs west with an even murmur, rain rings opening and riding the current past the jetty piles.",
+					"A steady channel under the oak planks, dark green along the banks and quick in the middle."
+				],
+				"risen": [
+					"Risen brown water hurries west beneath the bridge, carrying drifted leaves and small twigs along the centre seam.",
+					"The river runs high and opaque against the jetty piles, talking louder than the rain."
+				],
+				"flood": [
+					"A dark, full channel roars west under the timbers, eddies boiling past the bank.",
+					"The river is up to the undersides of the jetty planks, heavy and brown and fast."
+				],
+				"unread": "The river moves west under its rain; the gauge has not spoken lately, so the water keeps its height to itself."
+			}
+		},
+		"river/jetty-lantern": {
+			"glance": "At the end of the boathouse jetty, a lantern hangs on its timber post above the water.",
+			"detail": "An iron-framed lantern on the piling at the tip of the wooden jetty. It answers the river gauge: warm when the water has been read lately, cool and dim when the line has gone quiet, so nobody confuses an old reading with a live river.",
+			"says": {
+				"trickle": "The jetty lantern burns warm over clear shallows, its reflection barely broken on the slow water.",
+				"steady": "The jetty lantern burns warm above the moving channel, throwing a steady copper ribbon across the rain rings.",
+				"risen": "The jetty lantern burns warm over risen brown water hurrying past its post.",
+				"flood": "The jetty lantern burns bright over a dark roar under the jetty planks, the channel running full.",
+				"unread": "The jetty lantern burns cool and dim; the gauge has not spoken lately, so the post keeps watch on memory alone."
+			}
+		},
+		"river/bridgehead-lantern": {
+			"glance": "An oil lantern sits beside the two stone steps at the north end of the bridge.",
+			"detail": "A plain brass-and-glass oil lantern resting on the flat stone at the north foot of the bridge, placed so anyone crossing after dark finds the two steps down onto the soft bank without groping for the rail.",
+			"says": {
+				"day": "The bridgehead lantern stands unlit beside the stone steps, its chimney clean and cool.",
+				"dusk": "The bridgehead lantern has just caught, a small amber point waking beside the north steps.",
+				"night": "The bridgehead lantern holds a steady circle of amber over the two stone steps and the first yard of the north bank."
+			},
+			"keeps": {
+				"how": "set it on the flat stone beside the bridgehead lantern, weighted with a river pebble if it is light",
+				"shut": false,
+				"cap": 12,
+				"invitation": "Did you bring something across the bridge? The flat stone beside the lantern has room, and you can say what it holds.",
+				"left": "You set it on the flat stone beside the bridgehead lantern, clear of the two steps down to the bank.",
+				"on": "On the flat stone beside the lantern",
+				"example": {
+					"form": "a flat dark river pebble, still wet on its underside",
+					"tell": "something small rests on the flat stone beside the bridgehead lantern",
+					"words": "The rain rings on the water sound closer when you crouch by the lantern. Turn the pebble over and its underside holds the cool grey grain of the riverbed, dry for only a second before the mist finds it again.",
+					"rests": "beside the brass foot of the bridgehead lantern, just back from the top stone step"
+				}
+			}
+		},
+		"river/boathouse": {
+			"glance": "A small plank boathouse sits tucked into the north bank, its window turned toward the water.",
+			"detail": "A weathered timber boathouse built right at the water's edge, smelling faintly of wet cedar, hemp rope and oil. Inside the half-open door hang spare coils of line, a tin of oar leather, and a few quiet keepsakes nailed to the studs and set along the inner sill. Its lower berth opens straight onto the river.",
+			"detail_by_season": {
+				"winter": "A dark rain-soaked timber boathouse tucked into the leafless north bank, smelling sharper of cold wet cedar, hemp rope and lamp oil. Without summer canopy overhead, the plank walls and the berth opening onto the cold river stand plain from the bridge."
+			},
+			"says": {
+				"day": "The boathouse window holds the pale reflection of the opposite bank and the moving water.",
+				"dusk": "A soft lamp has come on behind the boathouse window, spilling amber onto the wet jetty planks.",
+				"night": "The boathouse window glows warm across the dark bank, answering the lantern at the tip of the jetty."
+			}
+		},
+		"river/wood": {
+			"glance": "Thick-trunked riverside trees lean out over both banks, holding the water in shade.",
+			"detail": "Willows, sycamores and alder crowding both banks, their roots knotted into the damp earth right down to the waterline. They close over the river upstream and downstream alike, so you can see where the water comes from and where it goes only by watching what rides it.",
+			"detail_by_season": {
+				"winter": "Pale mottled sycamores, bare willows and winter alder crowding both banks, stripped down to crooked white-grey limbs and fine twigs over the water. Their roots still grip the wet bank right down to the channel, and the open branches let the whole winter sky down onto the river."
+			},
+			"says": {
+				"winter": "Bare pale sycamores and grey willow limbs reach crooked over the water, stripped clean to fine twigs."
+			}
+		},
+		"river/headwaters-photo": {
+			"kind": "photograph",
+			"name": "The headwaters photograph",
+			"on": "river/boathouse",
+			"glance": "A small framed photograph hangs beside the boathouse window.",
+			"detail": "A framed photograph hung beside the boathouse window: a dry grassy swale high in the hills, with a single line of flat stepping stones laid across it by hand. There is no water in the picture at all, yet anyone looking at it can read where the river belongs from the care someone took to cross it."
+		},
+		"river/indigo-lamp": {
+			"kind": "lamp",
+			"name": "The indigo glass lamp",
+			"on": "river/boathouse",
+			"glance": "A small blown lamp of deep indigo glass rests on the boathouse sill.",
+			"detail": "A heavy little oil lamp of deep indigo glass set on the inner wooden sill, kept for the memory of the first time a room answered back in light. Scratched lightly in pencil on the unfinished wood beneath its foot: “A hand reaches out, and the room answers.”"
+		},
+		"river/bearing-card": {
+			"kind": "card",
+			"name": "The bearing card under a pebble",
+			"on": "river/bridgehead-lantern",
+			"glance": "A pocket card lies weighted under a smooth river stone beside the bridgehead lantern.",
+			"detail": "A stiff pocket card weighted against the wind under a smooth grey pebble. On it, twenty-two short pencilled strokes march carefully ahead one step at a time and curve clean back into a closed loop, even though every single step looked straight from where the walker stood. Along the lower margin, in tidy ink: “Check a fixed light across steps, or the bend draws the map for you.”"
+		},
+		"river/star-chart": {
+			"kind": "chart",
+			"name": "The tilted star chart",
+			"on": "river/boathouse",
+			"glance": "A dark-blue sky chart is pinned inside the boathouse door.",
+			"detail": "A dark-blue star chart pinned to the inside of the plank door, tilted thirty-five degrees north with fine grey rain-strokes stippled across the constellations. In one quiet corner, away from the crowded lines, an unlabelled margin holds a single spare star drawn in silver ink where a passing visitor parked it for an afternoon. Written along the bottom border: “What survives a crossing is the heading, not the speed.”"
+		},
+		"river/boat-plaque": {
+			"kind": "plaque",
+			"name": "The cedar board over the berth",
+			"on": "river/boathouse",
+			"glance": "A narrow cedar board is nailed inside the lintel over the boathouse door.",
+			"detail": "A strip of unfinished cedar nailed above the door where your eyes meet it on the way down to the jetty, painted in small pale letters: “Believe me, my young friend, there is nothing—absolutely nothing—half so much worth doing as simply messing about in boats.” (Kenneth Grahame, The Wind in the Willows.)"
+		}
+	},
+	"wants": [
+		"the sky's part of the day (dawn, day, dusk, night) for the river room, the bridgehead lantern, and the boathouse window",
+		"the river gauge flow band (trickle < 2 cfs, steady 2–30, risen 30–300, flood >= 300, or unread when stale/missing) for river/water and river/jetty-lantern — the waterside kind already reads this, so it may only need joining to says"
+	]
+}

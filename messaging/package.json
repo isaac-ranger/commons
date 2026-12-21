@@ -1,0 +1,22 @@
+{
+  "name": "commons-engine",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "daemon": "bun run engine/src/daemon.ts",
+    "porch": "bun run engine/adapters/porch.ts",
+    "test:evolution": "bun run test",
+    "test": "bun test",
+    "check": "bun node_modules/typescript/bin/tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0"
+  }
+}

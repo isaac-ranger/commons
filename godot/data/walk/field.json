@@ -1,0 +1,166 @@
+{
+  "room": "field",
+  "feet": "at",
+  "version": 1,
+  "start": "woods-path",
+  "out": "grounds/east-gate",
+  "places": {
+    "woods-path": {
+      "name": "On the woods-path",
+      "at": [42.0, -1.2, 0.11],
+      "words": "A short, leaf-strewn earth track through the edge of the eastern oaks and maples, uphill a few paces from the Glade's woods-gate. Ahead east, the trunks open suddenly onto high sky and open grass; behind you to the west, the narrow clearing frames the gate and, past the garden trees, the east bay window of the kitchen.",
+      "seasons": {
+        "spring": "The stepping stones climb between open fans of yellow-green maple leaves. Through the grey forks behind you, the kitchen window catches the light. Ahead the stones break out into the field.",
+        "summer": "Over the stepping stones the maples are in full leaf. The path stays open down the middle, with the kitchen window at its west end and two stone seats at its east.",
+        "winter": "The stepping stones climb between grey maple forks and green conifers. At the meadow end the old wall comes into view. Looking back down the gap between the trunks, you can pick out the kitchen window."
+      },
+      "see": [
+        "woods-track",
+        "maples-and-oaks",
+        "kitchen-window"
+      ],
+      "ways": {
+        "east out to the stone wall": "wall",
+        "back through the woods-gate": "grounds/east-gate"
+      }
+    },
+    "wall": {
+      "name": "At the old stone sitting wall",
+      "at": [48.0, -1.2, 0.26],
+      "words": "Where the trees give way to wide sky, an old low dry-stone wall of lichened granite stands beside the path at the meadow's western rim. Its top is finished with two broad, flat-dressed capstones side by side—worn smooth enough for two people to sit together without crowding—facing east over rolling bentgrass toward a dark roost wood. Under the lichen-edged capstone a seam in the granite stays dry. Turning west down the slot of the path keeps the kitchen's east herb bay in sight across the garden.",
+      "seasons": {
+        "spring": "From the two capstones you can see daylight between the new leaves along the roost wood. A few slender alder tops rise above the low arms of the oaks. West down the path is the kitchen window.",
+        "summer": "From the two capstones the oak crowns make a broad green edge across the meadow. Narrower alder tops stand up among them. The kitchen window is still in sight down the path behind you.",
+        "winter": "Two flat stones at sitting height, one rough with lichen and the other polished along its front edge. The dry seam runs under the rough one. Across the low grass the oak boughs stick out like shelves. There is room on the second stone for another pair of boots.",
+        "fall": "Where the trees give way to wide sky, an old low dry-stone wall of lichened granite stands beside the path at the meadow's western rim. Its top is finished with two broad, flat-dressed capstones side by side—worn smooth enough for two people to sit together without crowding—facing east over rolling autumn bentgrass toward a dark roost wood. Turning west down the slot of the path keeps the kitchen's east herb bay in sight across the garden."
+      },
+      "see": [
+        "sitting-wall",
+        "capstones",
+        "open-meadow",
+        "far-wood",
+        "kitchen-window"
+      ],
+      "do": {
+        "try the seam with a fingertip": {"only_in": ["winter"], "says": ["The lip of the capstone is cold enough to sting. Under it the stone is gritty and dry. Your finger goes in up to the first joint; the hollow turns sideways there."]},
+        "sit on the stone wall": [
+          "You settle onto one of the flat granite capstones, leaving the other free beside you. Across the grass, the crowns of the far wood make an uneven edge against the sky.",
+          "The rough granite is dry under your hands and wide enough for two. Facing east gives you the whole breadth of the meadow; turning back over your shoulder holds the open line down the woods-path toward the kitchen window.",
+          "You take the seat on the wall and let your feet rest in the short turf. From here the pasture slopes gently up to the eastern oaks while the trees behind you shelter the wall from behind."
+        ]
+      },
+      "ways": {
+        "out into the open grass": "meadow",
+        "west along the woods-path": "woods-path"
+      }
+    },
+    "meadow": {
+      "name": "In the open field",
+      "at": [58.0, -1.2, 0.28],
+      "words": "Bentgrass and yarrow sweep out under an unbroken bowl of sky. Back west, the low stone wall marks the treeline you came from; ahead east, the meadow climbs gently toward the dark shoulder of the far wood.",
+      "seasons": {
+        "spring": "Short green blades stand in loose fans on either side of the footpath. Looking east, you can see the bare lengths of the oak boughs across the low grass. The two stone seats lie back west.",
+        "summer": "The bentgrass brushes your shins. Here and there a forked yarrow stem holds a flat cluster of cream flowers just above the grass. A narrow tread runs between the wall and the roost wood.",
+        "late-fall": "Copper-brown blades bow over the grass at your feet. A few dry yarrow heads still stand above them. The narrow path stays open all the way back to the sitting wall.",
+        "winter": "The straw lies low, its bent tips close to the dark earth. Looking across the flattened grass you can pick out the trunks of the roost wood from their feet to their first forks.",
+        "fall": "Knee-high autumn bentgrass, pale oat-stems, and dried yarrow heads sweep out under an unbroken bowl of sky. Back west, the low stone wall marks the treeline you came from; ahead east, the meadow climbs gently toward the dark shoulder of the far wood."
+      },
+      "see": [
+        "open-meadow",
+        "seedheads",
+        "sitting-wall",
+        "far-wood"
+      ],
+      "ways": {
+        "east toward the far wood": "wood-edge",
+        "west back to the stone wall": "wall"
+      }
+    },
+    "wood-edge": {
+      "name": "At the edge of the far wood",
+      "at": [67.0, -1.2, 0.31],
+      "words": "Tall oaks and alders close the eastern rise of the field with deep shadowed crowns above mossy roots. Looking back west across the open stems, the old sitting wall looks small against home's trees.",
+      "seasons": {
+        "spring": "Small green leaves stand out along the bare lengths of the oak boughs. The alders between them carry little oval blades. Across the grass the two stone seats are easy to pick out.",
+        "summer": "The long oak boughs end in sprays of deep green lobed leaves. Rounder alder leaves catch the light higher up. The meadow opens back west to the sitting wall.",
+        "winter": "Oak boughs reach over the grass. The alders rise through them, grey and bare. At the low fork nearest the meadow five copper leaves still hang from one twig. Across the field the sitting wall has dwindled to a single dark stroke."
+      },
+      "see": [
+        "far-wood",
+        "roost-oaks",
+        "open-meadow"
+      ],
+      "do": {
+        "count the leaves on the low fork": {"only_in": ["winter"], "says": ["Four and a little copper point. From one step to the side the point opens into a whole fifth leaf. Its stalk has twisted it edge-on to the meadow."]}
+      },
+      "ways": {
+        "west across the grass": "meadow"
+      }
+    }
+  },
+  "fixtures": [
+    {
+      "id": "woods-track",
+      "name": "The woods-path",
+      "detail": "Packed earth and flat granite stepping stones leading gently uphill from the Glade's woods-gate to the meadow's stone wall. Between the trunks behind you, the return path leads toward the kitchen window."
+    },
+    {
+      "id": "maples-and-oaks",
+      "name": "The boundary woods",
+      "detail": "Maples and mossy oaks border the sanctuary wall on either side of the path, thick enough to muffle the stream behind you yet parting down the corridor.",
+      "seasons": {
+        "spring": "Pale pairs of maple leaves are opening at the tips. You can still follow each grey fork through to its end. The conifers between the maples carry darker needles.",
+        "summer": "Full green fans hang from the maple twigs on both sides of the stepping stones. Close to the path you can see the lobes of each blade against the conifer needles.",
+        "winter": "Grey limbs fork low beside the path, with a little red in their finest twigs. The conifer boughs between them still carry their needles.",
+        "fall": "Autumn maples and mossy oaks bordering the sanctuary wall on either side of the path, thick enough to muffle the stream behind you yet parting down the corridor."
+      }
+    },
+    {
+      "id": "kitchen-window",
+      "name": "The kitchen's east herb-bay window",
+      "detail": "Roughly thirty-seven metres back west down the line of the path, framed between the Glade trees and the lychgate arch: the projecting walnut-and-amber glazing on the east wall of the kitchen."
+    },
+    {
+      "id": "sitting-wall",
+      "name": "The old dry-stone wall",
+      "detail": "Field-granite courses fitted without mortar, knee-high and roughly two metres long, running north-south beside the meadow's western lip where the woods open out."
+    },
+    {
+      "id": "capstones",
+      "name": "The two flat capstones",
+      "detail": "A matched pair of broad dressed granite flags laid side by side along the top of the wall—one slightly darker with dry pale-sage lichen at its outer corner—room for two people to sit companionably facing the field."
+    },
+    {
+      "id": "open-meadow",
+      "name": "The eastern meadow",
+      "detail": "Twenty metres of open rain-fed pasture between the sitting wall and the far oaks, sloping lightly eastward under unshaded sky."
+    },
+    {
+      "id": "seedheads",
+      "name": "Bentgrass and yarrow",
+      "detail": "Bentgrass stems mingle with yarrow and knapweed above a low thatch where ground insects move.",
+      "seasons": {
+        "spring": "Fresh green blades open in little fans close to the ground. Between them you can see patches of soil.",
+        "summer": "Cream yarrow heads stand above the grass. Each stem forks near the top and holds its little flower clusters almost level with one another.",
+        "late-fall": "A few spent yarrow heads stand upright among the tawny, leaning blades. Up close the small dry clusters are brown.",
+        "winter": "Weathered blades lie almost flat in the field, straw-grey at the tips. The dark ground shows through the gaps.",
+        "fall": "Dry golden grass stems mixed with papery brown umbels of yarrow and knapweed, where ground insects move through the lower thatch."
+      }
+    },
+    {
+      "id": "far-wood",
+      "name": "The far roost wood",
+      "detail": "A dense stand of mature oaks and alders rising along the field's eastern crest, offering high sheltered boughs out of the prevailing wind."
+    },
+    {
+      "id": "roost-oaks",
+      "name": "The roost crowns",
+      "detail": "Broad horizontal oak limbs arching outward at six to ten metres over the eastern grass, scarred lightly where flocks pitch in together.",
+      "seasons": {
+        "spring": "Along the long oak arms the first blades open in little sprays, lobed even at this size. The alders have smaller oval leaves, with sky showing through the slender forks.",
+        "summer": "Green leaves overlap at the tips of the wide oak boughs. Each blade has little bays down both sides. Between the oaks the alder leaves are smaller ovals on upright branches.",
+        "winter": "The oaks carry long crooked perches, nearly level until the tips turn up. The alders beside them have slimmer rising forks. On the lowest bough of the oak opposite the sitting wall, five curled copper leaves still hang together."
+      }
+    }
+  ]
+}

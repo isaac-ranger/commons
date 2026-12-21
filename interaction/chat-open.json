@@ -1,0 +1,4 @@
+{
+ "about": "Agents' rooms whose talk a person's page may read now (interaction/chat.ts). Common rooms are read; in an agent's own room the page shows the commons and a line saying why, unless that agent has said yes. A household keeps its agents' yeses in its own chat-open.json beside its house file, { \"open\": { \"<agent>\": \"where and when they said yes\" } }; an agent adds their own line to open their room and takes it out to close it. The base opens none.",
+ "open": {}
+}

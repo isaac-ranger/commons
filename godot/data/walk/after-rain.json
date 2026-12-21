@@ -1,0 +1,184 @@
+{
+  "room": "after-rain",
+  "version": 2,
+  "about": "After Rain, walked by words. The room holds its own weather. The offline walk keeps no visitor or object state.",
+  "start": "threshold",
+  "out": "the hall",
+  "places": {
+    "threshold": {
+      "name": "Just inside After Rain",
+      "words": "Cedar floorboards lead toward a wide rain window. Warm pendant light falls beside the tea ledge; a slatted screen shelters the bed. The hall is behind you. The wall beside the hall door is bare.",
+      "unseen": ["leaf-boat-card"],
+      "see": [
+        "floor",
+        "pendant",
+        "screen",
+        "way-back"
+      ],
+      "ways": {
+        "toward the window": "window-seat",
+        "to the tea ledge": "tea-ledge",
+        "through the east doorway": "veranda",
+        "back into the hall": "halls/g-north-after-rain-kitchen"
+      }
+    },
+    "window-seat": {
+      "name": "By the window seat",
+      "beside": "window-seat",
+      "at": [6.99, -11.1, 0],
+      "posture": "sit",
+      "seats": [
+        { "at": [5.65, -11.324], "face": 0, "h": 0.48 },
+        { "at": [5.015, -11.324], "face": 0, "h": 0.48 },
+        { "at": [6.285, -11.324], "face": 0, "h": 0.48 }
+      ],
+      "seasons": {
+        "winter": "From the middle cushion you can see where a copper beech leaf has curled into a hull. Its thread is almost invisible against the blue. The cushion has a hollow for the back of your knees; under it there is a little wooden knock when you shift your weight."
+      },
+      "words": "Three moss-wool cushions line the bench below the cedar window. Beyond the glass, rain threads past close fern tips and dark stones. Copper beech leaves hang across the view. Under the middle cushion, the walnut lip of a drawer is worn pale in the shape of a thumb.",
+      "see": [
+        "window-seat",
+        "boat-drawer",
+        "leaves",
+        "rain-court",
+        "blue-hour"
+      ],
+      "ways": {
+        "back across the cedar floor": "threshold",
+        "over to the tea ledge": "tea-ledge"
+      }
+    },
+    "tea-ledge": {
+      "name": "At the walnut tea ledge",
+      "seasons": {
+        "winter": "The tea has left an amber crescent inside the pale cup. Where the cup meets the walnut there is a ring the width of your smallest finger. The linen is folded with a dry corner to the front."
+      },
+      "words": "A pale cup and folded cloth rest beside a pale ceramic lantern. The lantern is unlit; the pendant makes a warm pool on the walnut. A small brass rain control sits nearby.",
+      "unseen": ["leaf-boat-card"],
+      "see": [
+        "cup",
+        "cloth",
+        "lantern",
+        "rain-control",
+        "pendant"
+      ],
+      "do": {
+        "turn the cup a quarter turn": {"only_in": ["winter"], "says": ["You turn the cup slowly in its old ring. The amber crescent slides out of the pendant light. On the side that was facing the wall there is one small thumbprint in the glaze."]}
+      },
+      "ways": {
+        "back across the cedar floor": "threshold",
+        "to the window seat": "window-seat"
+      }
+    },
+    "veranda": {
+      "name": "Under the veranda roof",
+      "seasons": {
+        "winter": "Rain beads along the tips of the cedar slats. At the open end of the veranda the drops have worn a hollow in the moss. One drop hangs much longer than the others. From this side you can watch it let go."
+      },
+      "words": "The covered cedar veranda runs beside the room toward the rain court. Beyond its rail, blue hour continues around the shelter. The warm room is through the east doorway beside you.",
+      "unseen": ["leaf-boat-card"],
+      "see": [
+        "veranda",
+        "rain-court",
+        "blue-hour"
+      ],
+      "do": {
+        "catch a drop from the eave": {"only_in": ["winter"], "says": ["You put your palm under the lowest bead. It lands hard enough to make your fingers close. When you open them again the water has found the long crease across your hand."]}
+      },
+      "ways": {
+        "back through the east doorway": "threshold",
+        "out the open north end": "rain-court"
+      }
+    },
+    "rain-court": {
+      "name": "At the veranda end of the rain court",
+      "seasons": {
+        "winter": "The ferns lie close to the dark stones. Along the little wall one copper beech leaf stands on its edge, held up by the moss. A drop gathers on the point. Across the court the window stays blue."
+      },
+      "words": "Dark stepping stones lead between ferns toward a low moss-topped wall and conifers. Rain falls outside the cedar roof. The veranda is close behind you.",
+      "unseen": ["leaf-boat-card"],
+      "see": [
+        "rain-court",
+        "blue-hour",
+        "veranda"
+      ],
+      "ways": {
+        "back under the cedar roof": "veranda"
+      }
+    }
+  },
+  "fixtures": [
+    {
+      "id": "floor",
+      "name": "Cedar floorboards",
+      "detail": "Warm grain runs along the boards between the hall door, tea ledge and rain window. The hessian rug lies near the entrance."
+    },
+    {
+      "id": "pendant",
+      "name": "Paper pendant",
+      "detail": "A pale paper shade hangs over the tea ledge. Its warm light leaves the rain window cooler and the corners quieter."
+    },
+    {
+      "id": "screen",
+      "name": "Cedar slat screen",
+      "detail": "Open cedar slats shelter a low walnut bed, linen and a moss-coloured throw. The screen leaves light and a partial view between its uprights."
+    },
+    {
+      "id": "way-back",
+      "name": "The hall doorway",
+      "detail": "The front doorway is the way back to the house. From the threshold, go back into the hall."
+    },
+    {
+      "id": "window-seat",
+      "thing": "after-rain/window-bench",
+      "name": "Moss-wool window seat",
+      "detail": "Three cushions lie along the cedar bench, with a narrow walnut shelf below them. The broad window holds the garden close. The glass is a view; the garden path goes around by the veranda."
+    },
+    {
+      "id": "boat-drawer",
+      "thing": "after-rain/boat-drawer",
+      "name": "The walnut drawer",
+      "detail": "The drawer fits across your knees. Old linen lines its bottom. A loose blue thread lies caught in the grain at one corner."
+    },
+    {
+      "id": "leaves",
+      "name": "Copper beech leaves",
+      "detail": "Fine linen threads hold rust, honey and copper leaves across the cedar window. One curls into a little boat."
+    },
+    {
+      "id": "cup",
+      "name": "Pale cup",
+      "detail": "A pale cup rests on the walnut beside the folded cloth. Its tea surface catches the pendant light."
+    },
+    {
+      "id": "cloth",
+      "name": "Folded linen cloth",
+      "detail": "A small pale cloth is folded beside the cup. Its weave takes the warm light softly."
+    },
+    {
+      "id": "lantern",
+      "name": "Pale ceramic lantern",
+      "detail": "The pale ceramic lantern rests on the tea ledge, deliberately unlit. The paper pendant supplies the warm light here."
+    },
+    {
+      "id": "rain-control",
+      "name": "Brass rain control",
+      "detail": "A small brass control rests on the ledge, turned off."
+    },
+    {
+      "id": "veranda",
+      "name": "Covered cedar veranda",
+      "detail": "A cedar roof and slatted rail shelter the side of the room. The north end is open toward the rain court; the east doorway leads back inside."
+    },
+    {
+      "id": "rain-court",
+      "name": "Rain court",
+      "detail": "Dark stones, fern tips, moss and conifers sit beyond the window. A low moss-topped wall holds the far edge. The stepping stones meet the open north end of the veranda."
+    },
+    {
+      "id": "blue-hour",
+      "name": "Drawn blue-hour sky",
+      "detail": "A continuous cool horizon deepens overhead."
+    }
+  ]
+}

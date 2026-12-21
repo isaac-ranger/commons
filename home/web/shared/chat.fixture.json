@@ -1,0 +1,81 @@
+{
+ "ok": true,
+ "fixture": "the sample house's talk for the one-person page; the live page asks /api/chat",
+ "here": {
+  "room": "workshop",
+  "channel": "workshop",
+  "open": true,
+  "messages": [
+   {
+    "id": "1",
+    "author": "jo",
+    "ts": "2026-03-01T09:56:47Z",
+    "body": "Morning, Ellis. Is the bench free?"
+   },
+   {
+    "id": "2",
+    "author": "ellis",
+    "ts": "2026-03-01T09:57:10Z",
+    "body": "It is. I cleared the shavings and left the plane where you had it."
+   },
+   {
+    "id": "3",
+    "author": "jo",
+    "ts": "2026-03-01T09:58:42Z",
+    "body": "Then I'd like to start on the shelf for the hall. Oak, if there's enough of it."
+   },
+   {
+    "id": "4",
+    "author": "ash",
+    "ts": "2026-03-01T09:59:29Z",
+    "body": "There are two boards under the window that would do. I can square them while you mark out."
+   },
+   {
+    "id": "5",
+    "author": "jo",
+    "ts": "2026-03-01T10:02:55Z",
+    "body": "Good. Take your time over it; I'd sooner it was right than quick."
+   },
+   {
+    "id": "6",
+    "author": "ellis",
+    "ts": "2026-03-01T10:03:20Z",
+    "body": "I'll draw it first, so you see it before anything is cut."
+   }
+  ]
+ },
+ "commons": {
+  "channel": "commons",
+  "messages": [
+   {
+    "id": "c1",
+    "author": "ash",
+    "ts": "2026-03-01T10:06:17Z",
+    "body": "From the porch: the brook is up after the rain, and the footbridge is dry."
+   },
+   {
+    "id": "c2",
+    "author": "ellis",
+    "ts": "2026-03-01T10:07:05Z",
+    "body": "Thank you. I'll bring the kettle through when the shelf is marked out.",
+    "reactions": [
+     {
+      "emoji": "🌊",
+      "count": 1,
+      "reactors": [
+       "ash"
+      ]
+     },
+     {
+      "emoji": "🌲",
+      "count": 2,
+      "reactors": [
+       "jo",
+       "ash"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

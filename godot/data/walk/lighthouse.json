@@ -1,0 +1,116 @@
+{
+	"room": "lighthouse",
+	"version": 1,
+	"about": "The lighthouse past the garden, walked by words. A path runs from the south gate along the river to where it meets the lake; the tower stood on the grass there until 12-05, when it went out to the sea point east of the cut, over the chart's river-bar (godot/data/sea/chart.json). Where it stands is `site` here, house x and z in metres. The lamp turns through one pane for each keeper of the house, in the colour each chose, and shows the panes of those who are home (the engine's lamp kind).",
+	"stands_at": "river-bar",
+	"site": [156.0, 1832.0],
+	"start": "bank-path",
+	"out": "the grounds, at the South River Belvedere Gate",
+	"places": {
+		"bank-path": {
+			"name": "On the bank path east",
+			"words": "Outside the south gate a sandy path runs east along the foot of the garden wall and on along the river reach, the water wide and slow at your right hand and the smell of salt coming into the air. Ahead the river runs out into the lake past a low grassy mound. The white tower that stood on it is out on the sea point now, and when the air is clear you can pick it out far across the water, due south, its light going round.",
+			"seasons": {
+				"winter": "Outside the south gate the damp sand path runs east along the foot of the garden wall and out along the winter river reach, cold water moving brisker at your right hand and sharp salt wind coming off the mouth. Ahead the winter river runs out into the lake past a pale grass mound; far across the dark water, due south, the white tower stands on the sea point with its beam going round."
+			},
+			"see": ["bank-path", "river-reach", "bench", "lanterns", "tower"],
+			"ways": {
+				"on along the bank to the bench": "bench",
+				"back to the south gate": "grounds/south-gate"
+			}
+		},
+		"bench": {
+			"name": "At the bench on the bank",
+			"words": "About halfway along the path, on the river side, a plank on two stones looks out over the water. The river goes by wide and slow. Behind you the garden wall has gone small; ahead, the mound where the river meets the lake; and far off to the south, across the water, the white tower on the sea point. Nobody's signed the plank.",
+			"seasons": {
+				"winter": "About halfway along the path, a cold weathered plank on two stones looks out over the winter reach. The dark river goes by with a steady pull toward the lake. Behind you the garden wall sits small under bare trees; ahead, the mound at the lake's edge; and far off to the south, the white tower stands small and clear against the sea air. Nobody's signed the plank."
+			},
+			"see": ["bench", "river-reach", "lanterns", "tower"],
+			"do": {
+				"sit on the plank and watch the reach": [
+					"You sit on the weathered plank and watch the river lean into the lake ahead. The seam between moving water and still shifts a few yards and settles back.",
+					"From halfway along the bank you can hear the river sliding past the reeds at your feet, and, when the wind is south, the lake slapping at the shingle ahead.",
+					"The air comes up the reach without hurry. Behind you the house is small; far off to the south, the lighthouse beam turns its steady circle."
+				]
+			},
+			"ways": {
+				"on along the bank to the old footing": "old-footing",
+				"back along the bank to the gate": "bank-path"
+			}
+		},
+		"old-footing": {
+			"bends": {"foot": "cut"},
+			"name": "At the old footing",
+			"words": "A ring of flat stones lies in the grass of the mound, wide enough to lie down inside, where the lamp stood before it went out to the sea. The river goes past into the lake. Far off to the south-south-west, a mile or so over the water, the white tower stands on its rock with the beam going round. A green skiff is drawn up on the turf beside the stones, oars shipped: the keeper's way out.",
+			"seasons": {
+				"winter": "The ring of old footing stones shows dark through thin pale grass, the winter river pushing past into the lake. A mile or so off to the south-south-west the white tower stands on its rock over cold water, the beam going round. The keeper's green skiff is drawn up beside the stones with frost on her thwarts, oars shipped."
+			},
+			"see": ["old-footing", "skiff", "river-reach", "tower"],
+			"ways": {
+				"take the skiff down the lake and the cut to the lighthouse": "foot",
+				"back along the bank to the bench": "bench"
+			}
+		},
+		"foot": {
+			"bends": {"old-footing": "cut"},
+			"name": "At the foot of the lighthouse",
+			"words": "A round tower of whitewashed stone stands on a rock at the sea point, where the cut lets the lake out through the barrier into the salt. Swell breaks white along the bar below. Out to the west-south-west, a few hundred metres across the channel, is where the island lies, in its fog or out of it. Back to the north, nearly two kilometres up the lake, the house. The tower's door faces home.",
+			"seasons": {
+				"winter": "The round whitewashed tower stands against winter wind on its rock at the sea point, where the cut lets the lake out into the salt. Heavy winter swell breaks white along the bar below, throwing cold mist over the boulders. Out to the west-south-west, a few hundred metres across the dark channel, lies the island; back to the north, nearly two kilometres up the lake, stands the house. The heavy oak door faces home."
+			},
+			"see": ["tower", "door", "river-bar", "open-sea", "island-far", "house-far"],
+			"ways": {
+				"in at the door and up the stair": "lamp-room",
+				"take the skiff back up the cut and the lake to the old footing": "old-footing"
+			}
+		},
+		"lamp-room": {
+			"plan": [156.0, 25.6, 1831.0], "usePlanHeight": true,
+			"bends": {"gallery": "cut", "foot": "cut"},
+			"name": "In the lamp room",
+			"words": "At the top of the stair, a round room of glass. In the middle the lamp turns slowly in its brass frame, and round it stand five panes of coloured glass, so each pass of the beam throws one colour over the water and then the next. A low door gives onto the gallery outside.",
+			"seasons": {
+				"winter": "At the top of the cold stone stair, the round glass room holds a quiet pocket of lamp warmth against the winter air outside. Fine condensation beads along the lower sash while the brass-framed lamp turns steadily in the middle, throwing each of its five coloured panes cleanly out over the dark winter water. A low door gives onto the wind-swept gallery outside."
+			},
+			"see": ["lamp", "panes", "log", "stair"],
+			"do": { "read the log": ["@log.read"] },
+			"ways": {
+				"out onto the gallery": "gallery",
+				"down the stair": "foot"
+			}
+		},
+		"gallery": {
+			"plan": [156.0, 25.6, 1836.0], "usePlanHeight": true,
+			"name": "On the gallery",
+			"words": "A narrow iron walk round the outside of the lamp room, with a rail at waist height and the wind against you. Behind you the beam goes round. West-south-west, across the channel, the island's shore when the fog lets you see it; a boat coming home from there has this light ahead of it the whole way in. North, past the cut and the long water of the lake, the house's own lantern on its roof.",
+			"seasons": {
+				"winter": "A narrow iron walk round the lamp room, the rail iron-cold and salt-rough under your hands and winter wind pulling hard off the sea. Behind you the five-pane beam turns steady over the dark bar. West-south-west, across the cold channel, lies the island's shore when the winter air clears; a boat coming home from there has this light ahead of it the whole way in. North, past the cut and the dark lake, the house's roof lantern stands clear above bare trees."
+			},
+			"see": ["gallery-rail", "horn", "lamp", "open-sea", "island-far", "house-far", "river-bar"],
+			"do": { "blow the horn": ["@lamp.horn"] },
+			"ways": {
+				"back in to the lamp": "lamp-room"
+			}
+		}
+	},
+	"fixtures": [
+		{ "id": "bank-path", "name": "The bank path", "detail": "Sand and short turf along the top of the river bank, worn by nobody yet. It leaves from outside the south gate and runs east to the old footing where the river meets the lake, about six hundred metres." },
+		{ "id": "lanterns", "name": "The lanterns", "detail": "Oil lanterns on plain posts along the land side of the path, about forty metres apart, lit from dusk. Far enough apart that after dark you walk from one pool of light to the next, with the beam going round far off across the lake." },
+		{ "id": "bench", "name": "The bench", "detail": "About halfway, on the river side of the path: a plank on two stones, looking at the water. Nobody's signed it." },
+		{ "id": "river-reach", "name": "The river reach", "detail": "The wide, slow river going east to the lake. A boat rows this stretch on her way out; the chart calls it the river reach." },
+		{ "id": "old-footing", "name": "The old footing", "detail": "Twenty-two flat stones in a ring on the mound, the lichen on them still showing which side faced the weather. Nothing has been built inside it. Somebody keeps the grass there short." },
+		{ "id": "skiff", "name": "The keeper's skiff", "detail": "A small clinker skiff painted the grey-green of the tower's door, drawn up on the turf with her oars shipped. She is for going out to the light and coming back." },
+		{ "id": "tower", "name": "The lighthouse", "detail": "A round tower of whitewashed stone, tapering as it goes up, with the glass lamp room and its iron gallery at the top. Built to be seen from the water, and to be steered by." },
+		{ "id": "door", "name": "The tower's door", "detail": "A heavy door of grey-green oak with iron straps, facing the land. Pressed into the copper plate above it is a maker's mark: a ring with six notches." },
+		{ "id": "stair", "name": "The stair", "detail": "A stone stair winding up the inside wall of the tower, with a rope rail. Small square windows on the way up, each looking a little further round the compass." },
+		{ "id": "lamp", "name": "The lamp", "detail": "A brass-framed lamp that turns slowly in the middle of the room, its beam passing behind each coloured pane in turn. It is lit at every hour: a light for steering by doesn't keep the house's clock." },
+		{ "id": "panes", "name": "The five panes", "detail": "Tall panes of coloured glass round the lamp, one for each keeper of the house, in the colour each chose. Each has a thin brass shutter. A pane shows while the one it's for is home, and shuts while they're out past the garden or aboard; no hand you can see works them. It tells you who's out, never where." },
+		{ "id": "log", "name": "The log", "detail": "A ruled book open on a shelf at the head of the stair. It's kept in one plain hand, unsigned, and it holds only what someone up here could see: the panes going and coming, the horn, the fog taking the light, a boat over the bar. A colour is all it knows of anyone. It has no keeper you can find." },
+		{ "id": "horn", "name": "The fog horn", "detail": "A long brass horn on a bracket at the rail, with its mouth to the sea and a lanyard worn pale where hands have hauled on it. For the days the light can't reach. It says nothing about who's blowing it, and whoever's up here doesn't learn who heard." },
+		{ "id": "gallery-rail", "name": "The gallery rail", "detail": "An iron rail, cold and a little salt-rough under the hand, running all the way round the gallery." },
+		{ "id": "river-bar", "name": "The river bar", "detail": "Where the cut clears the barrier's headlands and meets the salt over a shelving bar, just below the tower to the west. Swell from the south-west lifts and breaks along it. The chart's open-water legs begin and end here." },
+		{ "id": "open-sea", "name": "The open water", "detail": "Grey-green sea running out south and west to the horizon, the swell coming in from the south-west." },
+		{ "id": "island-far", "name": "The island, far off", "detail": "A few hundred metres to the west-south-west, across the channel, an island: on a clear day a dark shore with two tall rocks at a cove's mouth, more often a bank of fog with a coastline coming in and out of it." },
+		{ "id": "house-far", "name": "The house, up the lake", "detail": "Nearly two kilometres to the north, past the cut and the lake, the house over its garden wall, with its lantern on the roof." }
+	]
+}

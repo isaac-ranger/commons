@@ -1,0 +1,41 @@
+{
+ "schema": "plan-links/1",
+ "why": "v3's floor plan (house_layout.json) labels some pieces differently from the place that describes them (the garage's \"shelves\" is its \"shelves-west\"), so the base carried them as two records of one thing. Each entry names, for a plan piece by the id the base would give it, the described record it is: that record keeps its own measured point and words and takes the plan's footprint as its size, as a piece whose label matches does (tools/base-things.ts). A link to a prop (prop-…) absorbs the piece and leaves the prop's own point and size as they are. Only a piece that is plainly the same thing, within half a metre of it, but for the workshop's long bench (1.09 m: the stovepipe cuts it in two, and its description sits on the first section); a piece the plan draws and no place describes, or several pieces of one described thing, is not here. From the 46 counted in interaction/arrival.ts.",
+ "links": {
+  "garage/shelves": "garage/shelves-west",
+  "garage/shelves-2": "garage/shelves-east",
+  "garage/wall-cabinet": "garage/cabinet-west",
+  "garage/wall-cabinet-2": "garage/cabinet-east",
+  "workshop/bench": "workshop/bench-north-west",
+  "workshop/bench-2": "workshop/bench-north-east",
+  "workshop/bench-3": "workshop/long-bench",
+  "workshop/bench-4": "workshop/bench-east",
+  "kitchen/counters-sink": "kitchen/sink",
+  "kitchen/stove-counter": "kitchen/stove",
+  "guest-room/bench": "guest-room/bag-bench",
+  "guest-room/plinth-boxes-": "guest-room/boxes",
+  "guest-room/closed-south-oculus-wall-fixture-": "guest-room/round-window",
+  "living/fireplace-and-mantel": "living/hearth",
+  "glade/the-fire": "glade/fire",
+  "commons/coat-rack-plant": "prop-10-coat_rack",
+  "commons/bench-planter": "prop-3-window_bench",
+  "commons/bench-planter-2": "prop-4-window_bench",
+  "glade/log": "glade/log-benches",
+  "glade/log-2": "glade/log-benches",
+  "glade/log-3": "glade/log-benches",
+  "glade/forest-edge": "glade/treeline",
+  "glade/forest-edge-2": "glade/treeline",
+  "glade/forest-edge-3": "glade/treeline",
+  "commons/small-plant-east-wall-": "prop-7-fern",
+  "commons/big-potted-plant-east-wall-": "prop-8-fern"
+ },
+ "drops": {
+  "arcade/cabinets": "the plan's one coarse box for the east-wall run; arcade.gd draws the two cabinets that stand in it (Worms, Into the Breach) by its own offsets, and they have their own words",
+  "arcade/the-desk": "nothing is drawn at its rect: the arcade draws its own furniture (house_builder.gd OWN_ALL_FURNITURE) and arcade.gd places no desk",
+  "arcade/corner-cabinet": "nothing is drawn at its rect: arcade.gd places no corner cabinet (the nearest are the neon over the door and the shelf by it)",
+  "river/water-west-of-footbridge-": "the plan's coarse box west of the footbridge in house coordinates; the river lives in its own river-pocket space (everywhere: true) and river/water carries its words — linking as parts would mix two coordinate spaces",
+  "river/water-east-of-footbridge-": "the plan's coarse box east of the footbridge in house coordinates; the river lives in its own river-pocket space (everywhere: true) and river/water carries its words — linking as parts would mix two coordinate spaces",
+  "scaffold/right-hand-shelving": "a blocking box from the plan's first use as a game map, kept as a label; the scaffold's walk and its 3D room draw no shelving",
+  "scaffold/corner-kit": "a blocking box from the plan's first use as a game map, kept as a label; the scaffold's walk and its 3D room draw no kit"
+ }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "mitten",
+  "title": "The Wren in the Mitten",
+  "bill": "A winter shadow play for one hand in the prompt wing. The mitten on the nail has begun to move.",
+  "opening": "One red mitten hangs from a nail. Snow goes past the window behind it. The mitten is empty except for the thumb, which gives a little kick.",
+  "stations": ["wing"],
+  "beats": [{
+    "public": "A stitch pulls tight across the red wool.",
+    "parts": {
+      "wing": {
+        "text": "A thread of red wool clings to the bare hook by your stool. Through the slit in the baize you can see the mitten on its nail. The wren is folded out of black paper inside the thumb. One wire brings her out through the cuff. On the other side of your stool a lamp can shine through the knitting.",
+        "choices": [
+          {"id": "fly", "label": "Ease the wire out through the cuff.", "atBeat": "A beak parts the cuff. The bird comes free. Her shadow takes up the whole plaster wall.", "atCurtain": "The mitten swings twice on its nail. Down in the third row, someone ducks."},
+          {"id": "shelter", "label": "Leave her tucked inside. Turn the lamp.", "atBeat": "Light comes through the knitting. Inside the thumb a breast as small as an acorn rises, falls, and rises again.", "atCurtain": "The lamp goes down to three bright stitches. From the mitten comes the sound of a bird settling her feathers."}
+        ]
+      }
+    }
+  }],
+  "curtain": "Beyond the window the last flakes go by."
+}

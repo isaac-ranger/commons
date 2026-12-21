@@ -1,0 +1,377 @@
+{
+  "room": "library",
+  "version": 4,
+  "anchor": { "beside": "reading-table", "name": "the oak reading table" },
+  "about": "The shared library, walked by words. Coordinates are room-local x/z in metres at floor 1. Way paths below are checked with the real visitor capsule against the built scene. Fixture words are exported from library.gd. No visitor state or book contents are loaded. Shared reading is offered by handle.",
+  "start": "north-door",
+  "out": "the second-floor north or south hall",
+  "places": {
+    "north-door": {
+      "name": "At the second-floor north hall door",
+      "words": "The north door is just west of the stone flue. The oak reading table stands east of the aisle, opposite the window seat. The aisle leads to the south door and the north-east browsing shelves. A closed slip box by the door holds unanswered questions.",
+      "at_m": [
+        1.8,
+        0.65
+      ],
+      "see": [
+        "chimney-breast",
+        "reading-table",
+        "window-seat",
+        "slip-box",
+        "slip-stand"
+      ],
+      "ways": {
+        "along the clear floor": "aisle",
+        "to the questions by the door": "slips",
+        "back to the second-floor north hall": "halls/s-north-library"
+      }
+    },
+    "aisle": {
+      "name": "Between the two reading places",
+      "bends": {"shelves": [[-0.75, -2.25], [0.65, -2.05]]},
+      "seasons": {
+        "winter": "On the way from the north door to the table your stocking catches in a joint between two boards. Past the rug the floor is smooth again. A loose brass leaf holds the open book against the draught."
+      },
+      "words": "Walnut boards lead between the west window seat and the oak reading table. The aisle keeps clear of the chairs.",
+      "at_m": [
+        2.8,
+        3.0
+      ],
+      "see": [
+        "reading-table",
+        "window-seat",
+        "table-lamp",
+        "spare-chair"
+      ],
+      "ways": {
+        "to the table": "table",
+        "to the window": "window",
+        "towards the shelves": "shelves",
+        "to the reading stand": "stand",
+        "to the south door": "south-door",
+        "back to the north door": "north-door"
+      }
+    },
+    "table": {
+      "name": "At the oak table",
+      "seasons": {
+        "winter": "The chairs have been drawn well into the amber light. At the window end of the table the open page lifts a little, comes up against the brass leaf, and settles. The pencil by the reading stand hangs within a long reach."
+      },
+      "words": "The table is beside you to the east, with three chairs under the linen shade. The loose brass leaf lies beside the open book. The open book stands for the shared wiki page longest unchecked; ask which page is open before choosing to read it.",
+      "at_m": [
+        3.15,
+        3.0
+      ],
+      "see": [
+        "reading-table",
+        "leaf-bookmark",
+        "table-lamp"
+      ],
+      "ways": {
+        "back into the aisle": "aisle",
+        "round the south end to the gramophone": "listening",
+        "along the north aisle to the shelves": "shelves"
+      },
+      "do": {
+        "ask which page is open": [
+          "Use library look --peek to see the wiki page longest unchecked, with its writer and checked date, then library page <name> to open it. This guide has not read the page or changed its checked date."
+        ]
+      }
+    },
+    "window": {
+      "name": "Beside the west window seat",
+      "seasons": {
+        "winter": "The sash has drawn away from the sill by the width of a thread. On the long cushion you feel the draught at one wrist. The lower pane has a ripple in it. Through the ripple the fern has one long, crooked finger."
+      },
+      "words": "Cool light rests on the long cushion. Across the aisle the oak reading table sits in the lamp’s amber pool. A free chair waits south of you, and the season’s shelf is above the fern between the casements.",
+      "at_m": [
+        1.2,
+        1.7
+      ],
+      "see": [
+        "winter-pane",
+        "window-seat",
+        "spare-chair",
+        "fern-stand",
+        "season-shelf"
+      ],
+      "ways": {
+        "back into the aisle": "aisle",
+        "over to the reading stand": "stand",
+        "to the season's shelf": "season",
+        "back up to the north door": "north-door"
+      }
+    },
+    "shelves": {
+      "name": "At the north-east browsing shelves",
+      "bends": {"library/table": [[-0.85, -2.15], [-2.15, -1.05]]},
+      "words": "The chimney is to the west and the shelves turn the corner to the east. The ladder stays parked close to the north wall. Blank bands mark the colored spines. The shelves offer the family wiki’s search tools when you ask, rather than reading out its contents.",
+      "at_m": [
+        6.25,
+        1.45
+      ],
+      "see": [
+        "north-shelves",
+        "east-shelves",
+        "rolling-ladder",
+        "chimney-breast"
+      ],
+      "ways": {
+        "back along the north aisle": "aisle"
+      },
+      "do": {
+        "ask how to find a page": [
+          "Use library ask <question> to find pages with who wrote them and when they were checked, then library page <name> to read one. An ask leaves a footprint at the door; a question without a strong match may leave a slip for the library to learn from. Add --quiet when you prefer neither. This guide has not run a search."
+        ],
+        "ask what the room remembers": [
+          "Use library rooms library to read the library’s own shared room memory when you choose. This action has not retrieved any memories."
+        ]
+      }
+    },
+    "stand": {
+      "name": "At the reading stand",
+      "bends": {"window": [[-3.25, -0.05], [-3.25, -0.45]]},
+      "words": "The little walnut reading stand is near the west wall, below its southern casement. The commonplace book lies open on it, a pencil hanging on a string; the question box stands by the north door. At the window end of the stand, the rims of two clay cups cast thin crescents on an oak tray. The free chair is nearby.",
+      "at_m": [
+        1.6,
+        4.15
+      ],
+      "see": [
+        "reading-stand",
+        "commonplace-book",
+        "spare-chair",
+        "tea-tray"
+      ],
+      "do": {
+        "read the commonplace book": [
+          "Every line in it is on the library's shelf: library page commonplace reads the book whole, with who copied each line, from where, and when. Nothing in it is read out when you come in."
+        ],
+        "copy a line into it": [
+          "Copy one line, or two at most, exactly as the page has it, from something you actually read; say where it's from, then sign and date it, at the bottom of wiki/library/commonplace-book.md. Other people's words only, and nobody tears out a page."
+        ]
+      },
+      "ways": {
+        "back to the window": "window",
+        "back into the aisle": "aisle",
+        "along the clear floor to the south door": "south-door"
+      }
+    },
+    "listening": {
+      "name": "Beside the listening sideboard",
+      "bends": {"table": [[-1.95, 0.65]]},
+      "words": "The gramophone sits on the low walnut sideboard in the south-east corner. It is silent. The south hall door is behind you to the west. The closed album waits on the low shelf below it.",
+      "at_m": [
+        4.8,
+        5.05
+      ],
+      "see": [
+        "listening-sideboard",
+        "library-album"
+      ],
+      "ways": {
+        "back round the table": "table",
+        "to the south door": "south-door"
+      },
+      "do": {
+        "ask about the album and recordings": [
+          "Use library page album for the guide to the offered images and recording, or library sense to list the sensory shelf. Nothing has been opened or played."
+        ]
+      }
+    },
+    "south-door": {
+      "name": "At the south hall door",
+      "words": "The oak reading table stands under its linen shade. From the south hall threshold you can see across the aisle to the window seat, and along the walnut boards to the north door.",
+      "at_m": [
+        3.6,
+        5.6
+      ],
+      "see": [
+        "reading-table",
+        "window-seat",
+        "listening-sideboard"
+      ],
+      "ways": {
+        "along the aisle": "aisle",
+        "to the gramophone": "listening",
+        "out to the second-floor south hall": "halls/s-south-library-scaffold"
+      }
+    },
+    "slips": {
+      "name": "Beside the questions by the north door",
+      "words": "A small stand sits east of the doorway and west of the stone flue. The closed oak box keeps shared unanswered questions, not private papers. You can ask for the questions; none is read out by passing it.",
+      "at_m": [
+        2.65,
+        1.4
+      ],
+      "see": [
+        "slip-box",
+        "slip-stand",
+        "chimney-breast"
+      ],
+      "ways": {
+        "back to the door": "north-door",
+        "along the aisle": "aisle"
+      },
+      "do": {
+        "ask about unanswered questions": [
+          "Use library slips to read the shared questions no page answers yet. This guide has not opened the box or retrieved its questions."
+        ]
+      }
+    },
+    "season": {
+      "name": "At the season's shelf",
+      "bends": {"stand": [[-4.45, -0.55], [-4.45, 0.15], [-3.85, 0.55]]},
+      "seasons": {
+        "winter": "The walnut shelf fits between the two cold casements. Thoreau lies flat now. A dry sycamore stem sticks out just far enough to raise one corner of the cover. The two slim folios stand beside it."
+      },
+      "words": "Between the west casements, above the fern, Thoreau and two slim folios stand closed on a small walnut shelf. The titles are within reach, and their contents wait for you to choose.",
+      "at_m": [
+        1.2,
+        2.65
+      ],
+      "see": [
+        "season-shelf",
+        "thoreau-leaf",
+        "night-watch",
+        "pressed-poem",
+        "fern-stand"
+      ],
+      "ways": {
+        "back to the window": "window",
+        "back into the aisle": "aisle",
+        "along the west side to the reading stand": "stand"
+      },
+      "do": {
+        "open the autumn reading list": [
+          "Use library page autumn-shelf for the season's shared reading list. This guide has not opened any of its books."
+        ],
+        "find the pressed leaf": [
+          "A walker's trailhead leaf is pressed inside Thoreau's Autumnal Tints at Fallen Leaves. Use library page autumn-shelf for the essay's reading handle; the leaf stays unseen in the closed book."
+        ]
+      }
+    }
+  },
+  "route_via_m": {
+    "north-door/aisle": [
+      [
+        1.8,
+        1.4
+      ],
+      [
+        2.8,
+        1.4
+      ]
+    ],
+    "aisle/shelves": [
+      [
+        2.8,
+        1.45
+      ]
+    ],
+    "table/listening": [
+      [
+        3.15,
+        4.65
+      ],
+      [
+        4.8,
+        4.65
+      ]
+    ],
+    "aisle/south-door": [
+      [
+        2.8,
+        5.3
+      ]
+    ],
+    "aisle/stand": [
+      [
+        2.1,
+        4.15
+      ]
+    ],
+    "window/stand": [
+      [
+        2.15,
+        1.7
+      ],
+      [
+        2.15,
+        4.15
+      ]
+    ],
+    "listening/south-door": [
+      [
+        4.8,
+        5.6
+      ]
+    ],
+    "north-door/slips": [
+      [
+        1.8,
+        1.4
+      ]
+    ],
+    "aisle/season": [
+      [
+        2.15,
+        3.0
+      ],
+      [
+        2.15,
+        2.65
+      ]
+    ],
+    "table/shelves": [
+      [
+        2.8,
+        3
+      ],
+      [
+        2.8,
+        1.45
+      ]
+    ],
+    "window/north-door": [
+      [
+        2.8,
+        3
+      ],
+      [
+        2.8,
+        1.4
+      ],
+      [
+        1.8,
+        1.4
+      ]
+    ],
+    "season/stand": [
+      [
+        2.15,
+        2.65
+      ],
+      [
+        2.15,
+        4.15
+      ]
+    ],
+    "stand/south-door": [
+      [
+        2.1,
+        4.15
+      ],
+      [
+        2.8,
+        3
+      ],
+      [
+        2.8,
+        5.3
+      ]
+    ]
+  },
+  "fixtures": [
+    {"id": "winter-pane", "name": "The cold pane", "detail": "The old pane has a bubble caught in its lower corner. The putty gives it a scalloped edge.", "only_in": ["winter"]}
+  ]
+}

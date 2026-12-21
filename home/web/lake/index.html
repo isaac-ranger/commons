@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c2127">
+<link rel="icon" href="data:,">
+<title>The lake · Commons</title>
+<link rel="stylesheet" href="watch.css">
+<script type="importmap">{"imports":{"three":"../built/vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="sea" aria-label="The lake. Drag to look around, scroll to zoom and double-click to reset."></canvas>
+<canvas id="chart" aria-hidden="true" hidden></canvas>
+<div id="shading"></div>
+<div id="ui">
+  <header>
+    <div id="brand">
+      <canvas id="rose" width="116" height="116"></canvas>
+      <div>
+        <button id="source" class="source" aria-label="Choose a vessel" aria-expanded="false" aria-controls="sources">House lake <span>⌄</span></button>
+        <h1 id="name">The lake</h1>
+        <button id="seat" title="Switch between the hand and their view" hidden></button>
+      </div>
+    </div>
+    <nav id="tools" aria-label="Display">
+      <button data-icon="crew" id="crew" title="Visit a station (C)" aria-label="Visit a station" aria-controls="seats" aria-expanded="false" hidden></button>
+      <button data-icon="sun" id="light" title="Change the light" aria-label="Change the light" aria-controls="hours" aria-expanded="false"></button>
+      <button data-icon="mute" id="sound" title="Sound on (M)" aria-label="Sound on"></button>
+      <button data-icon="eye" id="hide" title="Hide instruments (H)" aria-label="Hide instruments"></button>
+      <button data-icon="full" id="full" title="Fullscreen (F)" aria-label="Fullscreen"></button>
+    </nav>
+  </header>
+  <aside id="sources" class="menu" hidden><h3>On the lake</h3><div id="vessels"></div></aside>
+  <nav id="hours" class="menu" aria-label="Light" hidden>
+    <button data-hour="house" class="chosen">House sky</button>
+    <button data-hour="clear">Preview daylight</button><button data-hour="late">Preview late sun</button>
+    <button data-hour="dusk">Preview dusk</button><button data-hour="moon">Preview moonlight</button>
+  </nav>
+  <nav id="seats" class="menu" aria-label="Crew views" hidden></nav>
+  <aside id="panel" hidden>
+    <div class="panel-head"><h2>On watch</h2><button title="Close" aria-label="Close" id="close" data-icon="close"></button></div>
+    <div id="readings"></div><div id="sails"></div>
+    <h3>Vessels</h3><div id="list"></div><p id="detail"></p>
+  </aside>
+  <div id="call" aria-live="polite"><div id="station"></div><div id="action"></div>
+    <button id="arrive" hidden>Come in to watch</button>
+  </div>
+  <div id="instruments" hidden>
+    <div id="numbers"><span id="altitude" title="Above lake level" hidden></span><span id="speed"></span><span id="hdg"></span></div>
+    <canvas id="compass" width="228" height="228" title="Heading and wind"></canvas>
+  </div>
+  <footer>
+    <a id="home" href="../built/index.html" title="Return to the house">← Home</a>
+    <nav id="cameras" aria-label="Cameras"></nav>
+    <button id="log" aria-expanded="false" aria-controls="panel"><i data-icon="log"></i><span>On watch</span></button>
+  </footer>
+</div>
+<div id="loading"><p id="status">Looking out over the lake</p><div></div><a href="../built/index.html">Return home</a></div>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

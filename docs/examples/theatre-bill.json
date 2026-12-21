@@ -1,0 +1,35 @@
+{
+  "plays": [
+    {
+      "id": "last-lamp",
+      "title": "The Last Lamp",
+      "bill": "One part in the wing. A late train has come in. Someone left a glove at the bottom of the stair.",
+      "stations": ["wing"],
+      "opening": "The last lamp is on the stair, turned low. A glove lies inside out on the bottom step. Outside, a train has stopped and nobody has yet come down the platform.",
+      "beats": [
+        {
+          "public": "Through the door comes the sound of someone taking a step, stopping, and trying it again.",
+          "parts": {
+            "wing": {
+              "text": "You can see just one hand outside the glass. It has a glove on. You can turn the lamp toward the handle of the door, or leave a pool of light around the step.",
+              "choices": [
+                {
+                  "id": "door",
+                  "label": "Turn the lamp toward the door.",
+                  "atCurtain": "The bare hand comes down where the glove was. Instead of putting it on, its owner lifts it to the glass and waves with it."
+                },
+                {
+                  "id": "step",
+                  "label": "Leave the light on the step.",
+                  "atBeat": "A strip of light stays across the bottom stair.",
+                  "atCurtain": "The glove goes back on the hand it fits. When the door closes, a small circle of light stays on the empty step."
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "curtain": "The latch lifts. A traveller has come back for something small enough to forget."
+    }
+  ]
+}

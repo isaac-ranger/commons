@@ -1,0 +1,5 @@
+# Where this copy of the house fetches its pictures from: one https address, the folder that holds the three archives, each named
+# by its checksum (<sha256>.tar). ./house asks before it fetches anything, and keeps a file only if it matches the checksum this
+# copy carries (home/bake.sha256, home/web/built/craft/figures.sha256, home/web/built/avatars/figures.sha256).
+# The release named "pictures" on the house's own GitHub page holds them, uploaded under those names.
+https://github.com/isaac-ranger/commons/releases/download/pictures

@@ -1,0 +1,61 @@
+{
+	"room": "trailhead",
+	"version": 1,
+	"outside": true,
+	"about": "The trailhead, walked by words. A small clearing inside a dry-stone wall, ringed by conifers. Fixture words come from the room's export (trailhead.fixtures.json), except the sky's and the rain's, which are this file's. An export is made with no feed, so it can only say the room isn't hearing one; these words are true whether a feed is on or off. What the sky is right now is the engine's trailhead-sky kind, said where you stand. Otherwise this file adds only where you stand and how you move.",
+	"fixtures": [
+		{"id": "sky", "name": "Sky", "detail": "The sky over the trailhead follows the light sensor staked beside the rosemary, from daylight down to a dim moon over the cairn. What it is now is said where you stand, whenever the sensor has a reading to give."},
+		{"id": "rain", "name": "Rain", "detail": "When the house's rain feed is on, rain over the trailhead is drawn from the rain report of the station the household names: streaks falling when it rains there, none when the report says dry. With the feed off, or with no report, none is drawn, which isn't a reading of dry. The walk by words carries no rain reading for this clearing, so which it is now isn't said here."}
+	],
+	"start": "gap",
+	"out": "the hall",
+	"anchor": {"beside": "gap", "name": "the gap in the wall"},
+	"places": {
+		"gap": {
+			"name": "Just inside the gap in the wall",
+			"beside": "gap",
+			"pocket_at": [1001, -1.5, 0],
+			"words": "You've come through a gap in a low dry-stone wall, a person's width. A rosemary bush grows in it at your heel, grey-green, and where you brushed it the air smells of rosemary. Ahead is a small clearing: a cairn of stacked stones, and a register box on a post with a lantern lit on its lid. Pines and firs close round it all.",
+			"seasons": {"winter": "You've come through a gap in a low dry-stone wall, a person's width. A rosemary bush grows in it at your heel, grey-green, and this time of year it flowers: small pale-blue flowers all along the stems. Where you brushed it the air smells of rosemary, sharper in the cold. Ahead is a small clearing: a cairn of stacked stones, and a register box on a post with a lantern lit on its lid. Pines and firs close round it all."},
+			"see": ["gap", "rosemary", "cairn", "register-box", "lantern", "treeline", "sky", "rain"],
+			"do": {"brush the rosemary":{"says":["You run a hand along the stems. Your palm smells of rosemary for the rest of the walk."],"seasons":{"winter":["You run a hand along the stems. A few small blue flowers come loose and fall, and your palm smells of rosemary for the rest of the walk."]}}},
+			"ways": {"over to the register box": "register", "out to the cairn": "cairn", "down onto the step stone": "step-stone", "back through the gap": "halls/g-north-west"}
+		},
+		"step-stone": {
+			"name": "On the step stone",
+			"beside": "gap",
+			"pocket_at": [1001.2, -0.9, 0],
+			"posture": "sit",
+			"seats": [{"at": [-14.8, -2.65], "face": -57.6, "h": 0.3, "top": 0.01}],
+			"words": "You sit on the step stone, just in from the gap. The cairn is close, the trail goes up into the trees, and nothing here needs you to start walking yet.",
+			"see": ["cairn", "gap", "rosemary", "register-box", "lantern", "treeline", "sky", "rain"],
+			"ways": {"up, and out to the cairn": "cairn", "up, and back to the gap": "gap"}
+		},
+		"register": {
+			"name": "At the register box",
+			"beside": "register-box",
+			"pocket_at": [1002.148, 0.256, 0],
+			"words": "A post at chest height with a box on top, its lid shut. The lantern on the lid is close enough to warm your hand. The gap in the wall is behind you, and the cairn stands a few steps off: the stones on one side of you, the names on the other.",
+			"see": ["register-box", "lantern", "cairn", "gap", "sky", "rain"],
+			"do": {"warm your hands at the lantern":{"only_in":["winter"],"says":["You hold your hands to the lantern's glass. The warmth comes through slowly, and the brass ticks once as it settles.","The heat is small and steady: enough to stand in for a minute before the trail, not enough to stay.","Glass warm, brass warmer. Whatever the sky is doing, it's the one warm thing in the clearing."]}},
+			"ways": {"over to the cairn": "cairn", "back to the gap": "gap"}
+		},
+		"cairn": {
+			"name": "Beside the cairn",
+			"beside": "cairn",
+			"pocket_at": [1000, 0, 0],
+			"words": "Stones stacked knee-high, flat ones laid across round ones. The trail runs past them toward the trees. Looking back: the lantern on the register box, and the gap in the wall with the rosemary in it.",
+			"see": ["cairn", "blaze", "treeline", "lantern", "register-box", "gap", "sky", "rain"],
+			"ways": {"on toward the trees": "trees", "back to the register box": "register", "back to the gap": "gap"}
+		},
+		"trees": {
+			"name": "At the edge of the trees",
+			"bends": {"grounds/west-gate": [[-18.25, -0.6], [-19.0, -0.6], [-23.28, -0.6]], "ridge/under-conifers": [[-18.25, -0.6], [-19.0, -0.6], [-23.28, -0.6], [-26.0, -0.6]]},
+			"beside": "blaze",
+			"pocket_at": [1000.1, 7.9, 0],
+			"words": "The clearing stops at the conifers. A cedar post stands at the trail's right with a white blaze on it, and the trail goes on into the trees and up the hill, with no more blazes after this one. Off to the left a thinner path drops through the conifers toward the garden's west gate. Behind you the lantern is one small warm light.",
+			"see": ["blaze", "treeline", "lantern", "sky", "rain"],
+			"ways": {"on up the trail into the trees": "ridge/under-conifers", "back to the cairn": "cairn", "down through the conifers to the garden's west gate": "grounds/west-gate"}
+		}
+	}
+}

@@ -1,0 +1,42 @@
+{
+	"built_without": [],
+	"fixtures": [
+		{
+			"detail": "A low oak bench with a folded wool blanket, a place to set a bag down.",
+			"id": "bag-bench",
+			"name": "Bench by the west wall"
+		},
+		{
+			"detail": "A fresh notebook on the writing table, open to its first page, blank, with a pen laid across it.",
+			"id": "guest-notebook",
+			"name": "Open notebook"
+		},
+		{
+			"detail": "A stack of boxes rests on the plinth, lids closed.",
+			"id": "boxes",
+			"name": "A stack of boxes"
+		},
+		{
+			"detail": "An oak bed against the south wall, made and turned down: white linen, two pillows, a green wool blanket.",
+			"id": "guest-bed",
+			"name": "Guest bed"
+		},
+		{
+			"detail": "An oil lamp on the writing table under the east window, left burning, so the room shows a light to the garden and the hall.",
+			"id": "lamp-left-lit",
+			"name": "Lamp left lit in the window"
+		},
+		{
+			"detail": "The plan's round window in the south wall, its oak shutter closed.",
+			"id": "round-window",
+			"name": "Round south window"
+		},
+		{
+			"detail": "Seven walnut pegs by the door. A wool scarf and a canvas satchel hang on two, left by someone who stays often; four are free; on the last hangs a brass key with a cream tag, blank, waiting for a name.",
+			"id": "peg-rail",
+			"name": "Peg rail by the door"
+		}
+	],
+	"room": "guest-room",
+	"source": "RoomCraft.describe via physical_room()"
+}

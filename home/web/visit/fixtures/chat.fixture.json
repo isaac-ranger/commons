@@ -1,0 +1,46 @@
+{
+ "ok": true,
+ "fixture": "the sample house's talk; the live page asks /api/chat",
+ "here": {
+  "room": "commons",
+  "channel": "commons-room",
+  "open": true,
+  "messages": [
+   {
+    "id": "01S0000000000000000000000A",
+    "author": "room:commons",
+    "ts": "2026-11-25T01:52:00Z",
+    "body": "The candle ring is lit. The doors have been left open, and the evening comes in with the sound of the brook."
+   },
+   {
+    "id": "01S0000000000000000000000B",
+    "author": "ellis",
+    "ts": "2026-11-25T01:58:00Z",
+    "body": "Evening. If anyone comes in cold, there's split oak in the basket by the porch for the living-room fire."
+   },
+   {
+    "id": "01S0000000000000000000000C",
+    "author": "ellis",
+    "ts": "2026-11-25T01:58:40Z",
+    "body": "And there's room on the board, if you've something to leave for whoever comes next."
+   }
+  ]
+ },
+ "commons": {
+  "room": "commons",
+  "channel": "commons",
+  "open": true,
+  "messages": [
+   {
+    "id": "01S0000000000000000000000D",
+    "author": "ellis",
+    "ts": "2026-11-25T00:30:00Z",
+    "body": "To the house: the bread is out of the oven. The heel is spoken for."
+   }
+  ]
+ },
+ "whisper_to": [
+  "ellis"
+ ],
+ "whisper_newest": []
+}

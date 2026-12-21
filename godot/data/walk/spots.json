@@ -1,0 +1,465 @@
+{
+ "about": "Where a walked place stands on the house's plan, when its walk file doesn't say. \"room/place\": [x, z, floor] in house_layout.json's metres (x east, z south), { \"at\": [...], \"outside\": why } for a spot out of its own room on purpose, or { \"none\": why }; a walk the plan doesn't reach yet is said once under \"none\". Placeholders from tools/places-fill.ts, made from each room's doors and ways: each line is its room owner's to move. A place's own walk file wins (interaction/places.ts).",
+ "none": {
+  "upriver": "outside is a later round: the walk up the real river has no place on the house's plan yet",
+  "island": "the island, reached by the boat: no way from the house leads in, and outside is a later round"
+ },
+ "spots": {
+  "arcade/bay": [
+   -17.2,
+   1.2,
+   1
+  ],
+  "arcade/bench": [
+   -15.9,
+   0.4,
+   1
+  ],
+  "arcade/breach": [
+   -14.6,
+   -2,
+   1
+  ],
+  "arcade/door": [
+   -15.9,
+   -3,
+   1
+  ],
+  "arcade/gloom": [
+   -17.2,
+   -0.4,
+   1
+  ],
+  "arcade/orrery": [
+   -17.2,
+   -2,
+   1
+  ],
+  "arcade/table": [
+   -15.9,
+   -2.45,
+   1
+  ],
+  "arcade/timshel": [
+   -15.9,
+   1.05,
+   1
+  ],
+  "arcade/worms": [
+   -14.6,
+   -0.4,
+   1
+  ],
+  "commons/benches": [
+   -8.85,
+   1.8,
+   0
+  ],
+  "commons/board": [
+   -7.5,
+   -0.65,
+   0
+  ],
+  "commons/entry": [
+   -9.6,
+   -3,
+   0
+  ],
+  "commons/gallery1": [
+   -7.3,
+   -0.6,
+   1
+  ],
+  "commons/gallery2": [
+   -7.3,
+   -0.6,
+   2
+  ],
+  "commons/middle": [
+   -9.6,
+   -0.6,
+   0
+  ],
+  "commons/porch": {
+   "at": [
+    -9.6,
+    -6.7,
+    0
+   ],
+   "outside": "the front step, outside the Commons' doors"
+  },
+  "garage/bench": [
+   -1.35,
+   8.05,
+   0
+  ],
+  "garage/door": [
+   -0.15,
+   5.7,
+   0
+  ],
+  "garage/east-shelves": [
+   -1.8,
+   5.7,
+   0
+  ],
+  "garage/furnace": [
+   2.4,
+   7.5,
+   0
+  ],
+  "garage/west-shelves": [
+   2.4,
+   5.7,
+   0
+  ],
+  "glade/fire": [
+   21.75,
+   -2.05,
+   0
+  ],
+  "glade/mark": [
+   24.3,
+   -2.05,
+   0
+  ],
+  "glade/path": [
+   19.8,
+   -4.65,
+   0
+  ],
+  "glade/table": [
+   21.5,
+   2.4,
+   0
+  ],
+  "kitchen/fridge-side": [
+   10.2,
+   1.8,
+   0
+  ],
+  "kitchen/herb-window": [
+   10.2,
+   -0.6,
+   0
+  ],
+  "kitchen/north-door": [
+   7.65,
+   -3,
+   0
+  ],
+  "kitchen/sink-side": [
+   10.2,
+   -3,
+   0
+  ],
+  "kitchen/south-door": [
+   8.1,
+   1.8,
+   0
+  ],
+  "kitchen/stove-side": [
+   6.0,
+   -0.6,
+   0
+  ],
+  "kitchen/table": [
+   8.1,
+   -1.1,
+   0
+  ],
+  "living/armchair": [
+   -2.14,
+   2.47,
+   0
+  ],
+  "living/circle": [
+   0.95,
+   0.35,
+   0
+  ],
+  "living/cushions": [
+   0.05,
+   0.03,
+   0
+  ],
+  "living/hearthrug": [
+   -1.26,
+   -0.39,
+   0
+  ],
+  "living/north-door": [
+   -0.6,
+   -3,
+   0
+  ],
+  "living/reading-chair": [
+   0.66,
+   1.29,
+   0
+  ],
+  "living/rocking-chair": [
+   -2.82,
+   -0.14,
+   0
+  ],
+  "living/sofa": [
+   -3.38,
+   1.32,
+   0
+  ],
+  "living/south-door": [
+   -0.15,
+   2.7,
+   0
+  ],
+  "living/wooden-chair": [
+   0.05,
+   2.26,
+   0
+  ],
+  "lookout/catwalk": [
+   6,
+   -3,
+   2
+  ],
+  "lookout/door": [
+   8.4,
+   1.8,
+   2
+  ],
+  "lookout/firefinder": [
+   8.4,
+   -0.6,
+   2
+  ],
+  "lookout/landing": [
+   8.4,
+   -3,
+   2
+  ],
+  "lookout/shelf": [
+   6,
+   -0.6,
+   2
+  ],
+  "lookout/on-stool": [
+   10.15,
+   -3.18,
+   2
+  ],
+  "lookout/stool": [
+   10.8,
+   -3,
+   2
+  ],
+  "observatory/bench": [
+   -17.3,
+   -1.7,
+   2
+  ],
+  "observatory/hatch": [
+   -15.6,
+   -3.0,
+   2
+  ],
+  "observatory/ledge": [
+   -13.55,
+   -0.45,
+   2
+  ],
+  "observatory/orrery": [
+   -15.4,
+   -0.15,
+   2
+  ],
+  "observatory/telescope": [
+   -15.5,
+   -1.5,
+   2
+  ],
+  "river/bank": [
+   -14.55,
+   10.05,
+   0
+  ],
+  "river/mid-bridge": [
+   -12.75,
+   5.7,
+   0
+  ],
+  "river/north-end": [
+   -12.75,
+   8.25,
+   0
+  ],
+  "river/south-end": [
+   -15.3,
+   5.7,
+   0
+  ],
+  "after-rain/rain-court": [
+   8.5,
+   -10.5,
+   0
+  ],
+  "after-rain/tea-ledge": [
+   6.35,
+   -8.85,
+   0
+  ],
+  "after-rain/threshold": [
+   7.65,
+   -6.3,
+   0
+  ],
+  "after-rain/veranda": [
+   9.45,
+   -8.1,
+   0
+  ],
+  "after-rain/window-seat": [
+   5.1,
+   -6.3,
+   0
+  ],
+  "scaffold/bay-0": [
+   -0.75,
+   6.1,
+   1
+  ],
+  "scaffold/chalk": [
+   -0.75,
+   10.85,
+   1
+  ],
+  "scaffold/doors": [
+   -0.75,
+   5.7,
+   1
+  ],
+  "stairs/ground": [
+   -8.85,
+   5.7,
+   0
+  ],
+  "stairs/second": [
+   -8.85,
+   5.7,
+   1
+  ],
+  "stairs/top": [
+   -8.85,
+   5.7,
+   2
+  ],
+  "stairs/turn-1": [
+   -6.3,
+   5.7,
+   0
+  ],
+  "stairs/turn-2": [
+   -6.3,
+   5.7,
+   1
+  ],
+  "trailhead/cairn": [
+   -17.4,
+   -1.0,
+   0
+  ],
+  "trailhead/gap": [
+   -15.2,
+   -3,
+   0
+  ],
+  "trailhead/register": [
+   -16.5,
+   -2,
+   0
+  ],
+  "trailhead/step-stone": [
+   -14.8,
+   -2.65,
+   0
+  ],
+  "trailhead/trees": [
+   -18,
+   -1.8,
+   0
+  ],
+  "workshop/door": [
+   8.1,
+   -3,
+   1
+  ],
+  "workshop/east-bench": [
+   7.2,
+   -0.3,
+   1
+  ],
+  "workshop/kit": [
+   10.2,
+   -3,
+   1
+  ],
+  "workshop/long-bench": [
+   9.9,
+   -1.2,
+   1
+  ],
+  "workshop/under-beam": [
+   6,
+   -3,
+   1
+  ],
+  "lighthouse/bank-path": {
+   "at": [
+    60.0,
+    36.0,
+    0
+   ],
+   "outside": "the walk out along the river reach to the point; the same ground as godot/scripts/lighthouse_walk.gd"
+  },
+  "lighthouse/bench": {
+   "at": [
+    330.0,
+    126.5,
+    0
+   ],
+   "outside": "the walk out along the river reach to the point; the same ground as godot/scripts/lighthouse_walk.gd"
+  },
+  "lighthouse/old-footing": {
+   "at": [
+    575.5,
+    213.0,
+    0
+   ],
+   "outside": "the walk out along the river reach and, past the old footing, the tower on the sea point; the same ground as godot/scripts/lighthouse_walk.gd"
+  },
+  "lighthouse/foot": {
+   "at": [
+    156.9,
+    1828.5,
+    0
+   ],
+   "outside": "the walk out along the river reach and, past the old footing, the tower on the sea point; the same ground as godot/scripts/lighthouse_walk.gd"
+  },
+  "lighthouse/lamp-room": {
+   "at": [
+    156.0,
+    1831.5,
+    1
+   ],
+   "outside": "the walk out along the river reach and, past the old footing, the tower on the sea point; the same ground as godot/scripts/lighthouse_walk.gd"
+  },
+  "lighthouse/gallery": {
+   "at": [
+    156.0,
+    1835.0,
+    1
+   ],
+   "outside": "the walk out along the river reach and, past the old footing, the tower on the sea point; the same ground as godot/scripts/lighthouse_walk.gd"
+  }
+ }
+}

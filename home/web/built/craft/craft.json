@@ -1,0 +1,4 @@
+{
+  "note": "Custom craft models for the lake: glTF, bow +z, starboard +x, keel at y 0, centred. The page draws a craft by her name, lower case, spaces as hyphens, and draws a stand-in hull for any craft not listed here.",
+  "craft": {}
+}

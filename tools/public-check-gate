@@ -1,0 +1,98 @@
+#!/usr/bin/env bun
+// The gate a household runs before every push of the public kit: nothing published can be taken back.
+//
+//   as a git hook:   .git/hooks/pre-push holding the two lines
+//                        #!/bin/sh
+//                        exec "$(git rev-parse --show-toplevel)/tools/public-check-gate" --hook "$@"
+//   by hand:         tools/public-check-gate WORDLIST [REV]                      (checks REV, default HEAD, and all its history)
+//
+// It does two things, in this order, and refuses the push (exit 1) unless both hold.
+// 1. THE CHECK PROVES IT CAN FAIL. A seeded tree is made with a made-up word in a comment, in a path and in an asset's
+//    metadata, and tools/public-check must find all three. A check that cannot fail on a planted word says nothing when
+//    it passes on the real tree.
+// 2. WHAT IS ABOUT TO BE PUBLISHED IS CLEAN. Not the working folder: the commits being pushed. For each one-way trip it
+//    lays out the tip's files (tip/); every path any of the new commits ever held (history/paths/, names only); every
+//    file content they ever held, once each, under one of its names (history/blobs/<object>/); and the commits'
+//    messages and author lines (history/commit-messages.txt). Then it runs the check over all of it. A word that was committed and later removed is still in the history, and still a
+//    hit; so is a binary asset that was added and deleted, which a patch would only call "binary files differ".
+// With no word list it refuses. The list is the household's and lives outside the kit, so the kit never names where:
+// each clone says, with the first argument, or COMMONS_HOUSEHOLD_WORDS, or once with
+//   git config commons.householdWords /path/to/the/households/words.txt
+// (git config is kept in the clone and is never pushed).
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+
+const here = dirname(Bun.fileURLToPath(import.meta.url)), CHECK = join(here, "public-check");
+const say = (s: string) => console.error("public-check-gate: " + s);
+const stop = (s: string): never => { say(s); process.exit(1); };
+const git = (...a: string[]) => { const r = Bun.spawnSync(["git", ...a]); if (r.exitCode !== 0) stop("git " + a.join(" ") + ": " + r.stderr.toString().trim()); return r.stdout; };
+const asHook = process.argv[2] === "--hook";      // then git's own arguments follow (remote name, url) and the refs come on stdin
+const configured = () => { const r = Bun.spawnSync(["git", "config", "--get", "commons.householdWords"]); return r.exitCode === 0 ? r.stdout.toString().trim() : ""; };
+const list = (asHook ? "" : process.argv[2]) || process.env.COMMONS_HOUSEHOLD_WORDS || configured();
+if (!list) stop("no word list. Say where the household's private list is (kept outside the kit): git config commons.householdWords /path/to/words.txt, or COMMONS_HOUSEHOLD_WORDS. Nothing was pushed.");
+
+const tmp = mkdtempSync(join(tmpdir(), "public-check-gate-"));
+// Every way out goes through here, the refusals too: stop() ends the process from inside the try, and a finally does
+// not run then. So the scratch folder is removed as the process ends: on any exit, and on the signals below. (An
+// uncatchable kill cannot run cleanup.)
+process.on("exit", () => { try { rmSync(tmp, { recursive: true, force: true }); } catch { /* nothing more to do on the way out */ } });
+// A push that is cancelled, or whose terminal goes away, ends by a signal, and a signal alone runs no exit step: so each
+// is turned into an ordinary exit, with the usual code for it. (One that arrives while git or the check is running is
+// acted on when that returns.)
+for (const [sig, code] of [["SIGINT", 130], ["SIGTERM", 143], ["SIGHUP", 129]] as const) process.on(sig, () => process.exit(code));
+try {
+  // 1. the seeded proof
+  const seed = "zzseedword" + Math.random().toString(36).slice(2, 8), seedDir = join(tmp, "seeded"), seedList = join(tmp, "seed-words.txt");
+  for (const [p, body] of Object.entries({
+    "src/ok.ts": "// nothing to see\nexport const ok = 1;\n",
+    "src/comment.ts": `// ${seed} hung this here\nexport const a = 1;\n`,
+    [`assets/${seed}-poster.txt`]: "plain words",
+    "assets/thing.gltf": JSON.stringify({ asset: { version: "2.0", extras: { note: `kept by ${seed}` } } }),
+  })) { mkdirSync(dirname(join(seedDir, p)), { recursive: true }); writeFileSync(join(seedDir, p), body); }
+  writeFileSync(seedList, seed + "\n");
+  const proof = Bun.spawnSync([CHECK, seedDir, seedList]), said = proof.stdout.toString();
+  const planted = ["src/comment.ts", `assets/${seed}-poster.txt`, "assets/thing.gltf"], missed = planted.filter(p => !said.includes(p));
+  if (proof.exitCode !== 1 || missed.length || said.includes("src/ok.ts")) stop(`the check did not prove itself on the seeded tree (exit ${proof.exitCode}; missed: ${missed.join(", ") || "none"}). Nothing was pushed.`);
+
+  // 2. what is about to be published
+  const trips: { name: string; tip: string; range: string[] }[] = [];
+  if (asHook) {
+    for (const line of (await Bun.stdin.text()).split("\n").filter(Boolean)) {
+      const [localRef, localSha, , remoteSha] = line.split(" ");
+      if (/^0+$/.test(localSha)) continue;                           // deleting a branch publishes nothing
+      // What the far side already has is only what it has just told git itself: the sha it holds for this ref. For a ref
+      // it does not have, nothing is assumed, and the whole ancestry is read. This clone's remote-tracking refs are a
+      // memory of some earlier fetch, not the far side's word; trusting a stale one let a marked history through.
+      trips.push({ name: localRef, tip: localSha, range: /^0+$/.test(remoteSha) ? [localSha] : [remoteSha + ".." + localSha] });
+    }
+  } else {
+    const rev = process.argv[3] ?? "HEAD";
+    trips.push({ name: rev, tip: git("rev-parse", rev).toString().trim(), range: [rev] });
+  }
+  let dirty = false, n = 0;
+  for (const t of trips) {
+    const dir = join(tmp, "trip" + n++); mkdirSync(join(dir, "tip"), { recursive: true }); mkdirSync(join(dir, "history"));
+    const tar = Bun.spawnSync(["tar", "-x", "-C", join(dir, "tip")], { stdin: git("archive", "--format=tar", t.tip) });
+    if (tar.exitCode !== 0) stop("could not lay out " + t.name + ": " + tar.stderr.toString().trim());
+    writeFileSync(join(dir, "history", "commit-messages.txt"), git("log", "--format=fuller", "--no-color", ...t.range));
+    // Names and contents are counted apart. One content can sit under two names (a clean one and a marked one), and a
+    // listing of objects gives each content a single name; so every tree of every new commit is read for its paths,
+    // and each content is laid out once.
+    const inside = (root: string, path: string) => { const to = join(root, path); if (!to.startsWith(root + "/")) stop("a path in the history leads outside itself: " + path); return to; };
+    const paths = new Set<string>(), blobs = new Map<string, string>();
+    for (const commit of git("rev-list", ...t.range).toString().split("\n").filter(Boolean))
+      for (const entry of git("ls-tree", "-r", "-z", "--full-tree", commit).toString().split("\0").filter(Boolean)) {
+        const tab = entry.indexOf("\t"), [, type, sha] = entry.slice(0, tab).split(" "), path = entry.slice(tab + 1);
+        paths.add(path); if (type === "blob" && !blobs.has(sha)) blobs.set(sha, path);
+      }
+    for (const path of paths) { const to = inside(join(dir, "history", "paths"), path); mkdirSync(dirname(to), { recursive: true }); writeFileSync(to, ""); }
+    for (const [sha, path] of blobs) { const to = inside(join(dir, "history", "blobs", sha.slice(0, 10)), path); mkdirSync(dirname(to), { recursive: true }); writeFileSync(to, git("cat-file", "blob", sha)); }
+    const r = Bun.spawnSync([CHECK, dir, list]);
+    if (r.stderr.length) process.stderr.write(r.stderr);
+    if (r.exitCode === 2) stop("the check could not run on " + t.name + ". Nothing was pushed.");
+    if (r.exitCode !== 0) { dirty = true; say(t.name + " carries household words (tip/ is the files as they would be published; history/ is the commits on the way):"); process.stderr.write(r.stdout); }
+  }
+  if (dirty) stop("Nothing was pushed. Take the words out; if one is in history/, the commit itself has to be remade, since a later fix does not unpublish it.");
+  say(`clean: the seeded check failed as it should, and ${trips.length} trip(s) carry none of the household's words.`);
+} finally { rmSync(tmp, { recursive: true, force: true }); }

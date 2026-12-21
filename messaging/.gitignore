@@ -1,0 +1,17 @@
+node_modules/
+logs/
+*.db
+*.db-shm
+*.db-wal
+# Real credentials never enter the repo — hashes only, in a *local* registry
+principals.local.json
+*.token
+*.commons-token
+
+# Runtime/local state in the live checkout — never repo content
+.claude/
+.mcp.json
+engine/data/
+attic/
+engine/config/*.bak-*
+.bun/

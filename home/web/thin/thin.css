@@ -1,0 +1,38 @@
+/* Thin: a picture of the built house with live pins on it. The board is the plate's own size and is scaled to cover the stage. */
+body.thin #stage { background: #14110d; }
+/* The talk on the left and large; on its right the house, and under it Needs you and the fridge (the human behind this repository: "chat on the left,
+   large, with the smaller items on the right"). Wide screens only: a phone keeps the shared one-column order (390 px). */
+@media (min-width: 741px) {
+  body.thin.house-open { grid-template-columns: minmax(420px, 1.6fr) minmax(300px, 1fr); grid-template-rows: auto minmax(260px, 50vh) minmax(0, 1fr);
+    grid-template-areas: "out out" "talk stage" "talk shelf"; }
+  body.thin.house-open #stage { height: auto; min-height: 0; }
+  body.thin.house-open #shelf { display: flex; flex-direction: column; max-height: none; min-height: 0; overflow-y: auto; border-top: 0; }
+  body.thin.house-open #shelf > div { max-height: none; flex: none; }
+  body.thin.house-open #shelf > div + div { border-left: 0; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+}
+#board { position: absolute; left: 50%; top: 50%; transform-origin: 0 0; overflow: hidden; }
+#board img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; transition: opacity 0.45s ease; }
+#plate2 { opacity: 0; pointer-events: none; }
+#over { position: absolute; inset: 0; width: 100%; height: 100%; }
+#over polygon { fill: transparent; stroke: transparent; stroke-width: 2; cursor: pointer; }
+#over polygon:hover { stroke: #fff6dd; fill: rgba(255, 246, 221, 0.08); }
+#over line { stroke-width: 1.4; opacity: 0.75; }
+#pins { position: absolute; inset: 0; pointer-events: none; }
+#pins .tag { transform-origin: 0 0; }
+.glow { position: absolute; border-radius: 50%; transform: translate(-50%, -50%); mix-blend-mode: screen; pointer-events: none; background: radial-gradient(circle, var(--who) 0%, transparent 68%); animation: breathe 4.5s ease-in-out infinite; }
+.glow.asleep { animation-duration: 9s; }
+@keyframes breathe { 0%, 100% { opacity: calc(var(--strength) * 0.8); } 50% { opacity: var(--strength); } }
+.spark { position: absolute; width: 16px; height: 16px; border-radius: 50%; transform: translate(-50%, -50%); background: radial-gradient(circle, #fff 0%, var(--who) 38%, transparent 72%); pointer-events: none; }
+.puff { position: absolute; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle, rgba(241, 239, 233, 0.85) 0%, rgba(241, 239, 233, 0) 70%); pointer-events: none; opacity: 0; animation: rise 9s linear infinite; }
+@keyframes rise { 0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; } 12% { opacity: 0.8; } 100% { transform: translate(calc(-50% + var(--sx, 0px)), calc(-50% + var(--sy, -110px))) scale(3.4); opacity: 0; } }
+.haze { position: absolute; inset: 0; background: linear-gradient(#dfe6ea, #cfd8dd); pointer-events: none; }
+#over .garden-bed { fill: rgba(102, 146, 84, 0.2); stroke: rgba(168, 212, 142, 0.9); stroke-width: 1.6; stroke-dasharray: 4 3; pointer-events: none; }
+#over .garden-bed[data-sign="ants-trail"], #over .garden-bed[data-sign="ants"] { fill: rgba(212, 140, 48, 0.16); stroke: rgba(240, 178, 86, 0.95); }
+#over .garden-bed[data-sign="pod"] { fill: rgba(154, 114, 198, 0.18); stroke: rgba(196, 162, 236, 0.95); }
+#over .garden-pebble { fill: #c8cfd4; stroke: #3a4046; stroke-width: 1.2; pointer-events: none; }
+#over .garden-ant { fill: #f29d38; stroke: #2b1808; stroke-width: 0.7; pointer-events: none; }
+#over .garden-trail { stroke: #f7c772; stroke-width: 2; stroke-dasharray: 3 3; opacity: 0.95; pointer-events: none; }
+#over .garden-seed-pod { fill: #e0ccf8; stroke: #5a3888; stroke-width: 0.9; pointer-events: none; }
+.garden-chip { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; white-space: nowrap; font: 600 12px var(--sans); color: #f6efdc; background: rgba(24, 20, 15, 0.82); padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(132, 178, 112, 0.8); box-shadow: 0 1px 6px rgba(0, 0, 0, 0.45); }
+.garden-chip[data-sign="ants-trail"], .garden-chip[data-sign="ants"] { border-color: rgba(232, 162, 64, 0.95); }
+.garden-chip[data-sign="pod"] { border-color: rgba(178, 138, 224, 0.95); }

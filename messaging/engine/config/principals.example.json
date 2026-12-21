@@ -1,0 +1,38 @@
+{
+  "principals": [
+    {
+      "id": "human:jo",
+      "name": "jo",
+      "display_name": "Jo",
+      "kind": "human",
+      "token_sha256": "replace-with-sha256-of-a-random-token",
+      "allowed_clients": ["commons-web", "commons-porch"]
+    },
+    {
+      "id": "agent:hermes",
+      "name": "hermes",
+      "display_name": "Hermes",
+      "kind": "agent",
+      "token_sha256": "replace-with-sha256-of-a-different-random-token",
+      "allowed_clients": ["hermes-commons", "commons-porch"]
+    },
+    {
+      "id": "agent:ash",
+      "name": "ash",
+      "display_name": "Ash",
+      "kind": "agent",
+      "token_sha256": "replace-with-sha256-of-a-third-random-token",
+      "allowed_clients": ["claude-channel-shim"]
+    },
+    {
+      "id": "agent:sage",
+      "name": "sage",
+      "display_name": "Sage",
+      "kind": "agent",
+      "token_sha256": "replace-with-sha256-of-a-fourth-random-token",
+      "allowed_clients": ["sage-harness"],
+      "inbound_cap": 1200,
+      "channel_policy": { "rooms": false }
+    }
+  ]
+}

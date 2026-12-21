@@ -1,0 +1,126 @@
+{
+	"place": "lighthouse",
+	"room": {
+		"glance": "A white tower stands on a rock at the sea point, where the cut opens onto the sea, its light going round."
+	},
+	"things": {
+		"lighthouse/tower": {
+			"kind": "fixture",
+			"name": "The lighthouse",
+			"floor": 0,
+			"glance": "The whitewashed tower narrows as it goes up, the glass room and its gallery at the top.",
+			"detail_by_season": {
+				"winter": "Whitewashed stone damp with salt mist on the seaward side, standing stark on its rock where the cut opens onto the sea. Its turning lamp stays warm inside the beaded glass room overhead."
+			},
+			"says": {
+				"winter": "The whitewashed tower stands stark against winter salt air on the point, its beam cutting clean over the dark bar."
+			}
+		},
+		"lighthouse/lamp": {
+			"kind": "fixture",
+			"name": "The lamp",
+			"floor": 0,
+			"on": "lighthouse/tower",
+			"glance": "The lamp turns, and each pass throws a different colour out over the water.",
+			"detail_by_season": {
+				"winter": "A brass-framed lamp turning steadily at the centre of the glass room, keeping a quiet warmth inside while winter condensation beads along the lower sash. Lit at every hour: a winter light for steering by never keeps the house's clock."
+			}
+		},
+		"lighthouse/panes": {
+			"kind": "fixture",
+			"name": "The five panes",
+			"floor": 0,
+			"on": "lighthouse/lamp",
+			"glance": "Five panes of coloured glass stand round the lamp, and the beam goes through each in turn.",
+			"detail": "Five tall panes of coloured glass round the lamp, one for each who lived here when the tower went up: four in the colours of four bulbs on a desk in the house below, and a soft rose, chosen by the one who came later and had no bulb. Each has a thin brass shutter. A pane shows while the one it's for is home, and shuts while they're out past the garden or aboard; no hand you can see works them. It tells you who's out, never where."
+		},
+		"lighthouse/door": {
+			"kind": "fixture",
+			"name": "The tower's door",
+			"floor": 0,
+			"on": "lighthouse/tower",
+			"glance": "The tower's door is grey-green oak, with a small copper plate above it.",
+			"detail": "A heavy door of grey-green oak with iron straps, facing the land. Pressed into the copper plate above it is a maker's mark: a ring with six notches. A friend drew it for the builder on his half-year, and it goes on his work."
+		},
+		"lighthouse/log": {
+			"kind": "fixture",
+			"name": "The log",
+			"floor": 0,
+			"glance": "A ruled book lies open on a shelf at the head of the stair.",
+			"detail": "A ruled book open on a shelf at the head of the stair. It's kept in one plain hand, unsigned, and it holds only what someone up here could see: the panes going and coming, the horn, the fog taking the light, a boat over the bar. A colour is all it knows of anyone. It has no keeper you can find."
+		},
+		"lighthouse/longfellow-board": {
+			"kind": "board",
+			"name": "The board at the foot of the stair",
+			"floor": 0,
+			"glance": "Old letters are painted on a board where the stair begins.",
+			"detail": "A board at the foot of the stair, just inside the door, painted in old letters that have been gone over more than once:\n“The rocky ledge runs far into the sea,\n And on its outer point, some miles away,\nThe lighthouse lifts its massive masonry,\n A pillar of fire by night, of cloud by day.”\n(Henry Wadsworth Longfellow, “The Lighthouse”.)"
+		},
+		"lighthouse/horn": {
+			"kind": "fixture",
+			"name": "The fog horn",
+			"floor": 0,
+			"glance": "A long brass horn hangs on the rail, its lanyard worn pale."
+		},
+		"lighthouse/bench": {
+			"kind": "fixture",
+			"name": "The bench",
+			"floor": 0,
+			"glance": "A plank on two stones looks at the river. Nobody has signed it yet.",
+			"detail_by_season": {
+				"winter": "A cold damp plank laid across two river stones halfway along the bank path, looking out over the brisk winter reach. Nobody has signed it yet."
+			},
+			"says": {
+				"winter": "The weathered plank on its two stones sits cold and damp beside the winter reach."
+			},
+			"keeps": {
+				"how": "set it on the plank, at the end nearest the river",
+				"cap": 12,
+				"invitation": "Is there something you'd like to find here again? Set it on the plank, at the end nearest the river, and say what it holds.",
+				"at": [
+					"bench"
+				],
+				"on": "On the plank, at the river end",
+				"left": "You set it on the plank at the river end, where the next one to sit down will put a hand on it before they see it.",
+				"example": {
+					"form": "a shard of sea glass, frosted green",
+					"words": "Held up to the light, it goes clear for a moment, then frosts again. The sea took a bottle and gave back this. Whoever found it thought the next person who sat here should have something to look through.",
+					"rests": "at the river end of the plank"
+				}
+			}
+		},
+		"lighthouse/lanterns": {
+			"kind": "fixture",
+			"name": "The lanterns",
+			"floor": 0,
+			"says": {
+				"day": "The lanterns along the path stand out, glass and brass in the daylight.",
+				"dusk": "The lanterns along the path have just been lit, one pool of light and then the next.",
+				"night": "The lanterns along the path are lit: a pool of light, then the dark, then the next pool, and far off across the lake the beam going round."
+			}
+		},
+		"lighthouse/open-sea": {
+			"kind": "fixture",
+			"name": "The open water",
+			"floor": 0,
+			"says": {
+				"surf": "The swell is up. The bar is all white water, and spray comes up over the rock at the tower's foot.",
+				"winter": "Dark winter swell rolls in long lines from the south-west, breaking heavier white along the sand bar."
+			}
+		},
+		"lighthouse/island-far": {
+			"kind": "fixture",
+			"name": "The island, far off",
+			"floor": 0,
+			"says": {
+				"clear": "The island stands clear across the channel, a dark shore a few hundred metres off with two tall rocks at its cove.",
+				"fog": "Where the island should be there is a bank of fog, a coastline coming and going in it."
+			}
+		}
+	},
+	"wants": [
+		"the sky's part of the day (day, dusk, night) for the lanterns",
+		"high surf from the weather service's alerts, for the open water",
+		"how far you can see at sea (the house's fog), for the island: clear or fog"
+	]
+}

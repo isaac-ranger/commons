@@ -1,0 +1,118 @@
+{
+ "about": "Models placed in the house (godot/assets/meshy, from config/meshy_models.json). Each prop either takes over a plan furniture rectangle (room + label + nth) or stands at an absolute x/z. size is the model's largest dimension in metres; face is 'hearth', 'centre' (of its room), 'north'/'south'/'east'/'west', or degrees.",
+ "props": [
+  {
+   "model": "fern",
+   "at": [
+    -5.0,
+    2.55
+   ],
+   "size": 0.9
+  },
+  {
+   "model": "fern",
+   "at": [
+    3.8,
+    2.55
+   ],
+   "size": 0.9
+  },
+  {
+   "model": "window_bench",
+   "furniture": [
+    "commons",
+    "bench/planter",
+    0
+   ],
+   "size": 1.6,
+   "face": "north"
+  },
+  {
+   "model": "window_bench",
+   "furniture": [
+    "commons",
+    "bench/planter",
+    1
+   ],
+   "size": 1.6,
+   "face": "north"
+  },
+  {
+   "model": "jack1",
+   "furniture": [
+    "commons",
+    "pumpkin corner",
+    0
+   ],
+   "size": 0.42,
+   "face": "centre",
+   "only_in": [
+    "fall"
+   ]
+  },
+  {
+   "model": "jack2",
+   "at": [
+    -12.15,
+    -2.45
+   ],
+   "size": 0.32,
+   "face": "centre",
+   "only_in": [
+    "fall"
+   ]
+  },
+  {
+   "model": "fern",
+   "furniture": [
+    "commons",
+    "small plant",
+    0
+   ],
+   "size": 0.7
+  },
+  {
+   "model": "fern",
+   "furniture": [
+    "commons",
+    "big potted plant",
+    0
+   ],
+   "size": 1.2
+  },
+  {
+   "model": "hall_chest",
+   "at": [
+    -12.2,
+    -2.0
+   ],
+   "size": 1.1,
+   "face": "east"
+  },
+  {
+   "model": "coat_rack",
+   "furniture": [
+    "commons",
+    "coat rack",
+    0
+   ],
+   "size": 1.85,
+   "face": "east"
+  },
+  {
+   "model": "stove", "against": "west",
+   "furniture": [
+    "kitchen",
+    "stove/counter",
+    0
+   ],
+   "size": 1.1,
+   "face": "east",
+   "describe": {
+    "id": "stove",
+    "name": "Cast-iron stove",
+    "detail": "A black cast-iron range against the west wall between the two windows, under the copper hood, with a copper kettle on its plate. Its fire is banked low and lights the tiles in front of it: a modeled glow, not a measured one. Cooking activity is not observed."
+   }
+  }
+ ]
+}

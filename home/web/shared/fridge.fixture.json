@@ -1,0 +1,51 @@
+{
+ "ok": true,
+ "fixture": "a sample house's fridge: made-up notes in the shape /api/fridge gives, for a page with no house behind it; the live page asks /api/fridge",
+ "notes": [
+  {
+   "id": "sample-note-1",
+   "title": "A shelf for the kitchen's cookbooks",
+   "state": "checking",
+   "holder": "ellis",
+   "room": "kitchen",
+   "why": "The books are stacked on the floor by the stove, and the bottom ones are getting damp.",
+   "waiting_on": null,
+   "awaiting_word": [
+    "jo"
+   ]
+  },
+  {
+   "id": "sample-note-2",
+   "title": "Mend the reading lamp by the fire",
+   "state": "waiting",
+   "holder": "wren",
+   "room": "living",
+   "why": "It flickers and then goes out.",
+   "waiting_on": {
+    "who": "jo",
+    "what": "a new bulb, next time Jo is at the shop"
+   },
+   "awaiting_word": []
+  },
+  {
+   "id": "sample-note-3",
+   "title": "Oil the workshop door's hinges",
+   "state": "taken",
+   "holder": "ash",
+   "room": "workshop",
+   "why": "It sticks in wet weather and the whole house hears it.",
+   "waiting_on": null,
+   "awaiting_word": []
+  },
+  {
+   "id": "sample-note-4",
+   "title": "Sweep the leaves off the back step",
+   "state": "open",
+   "holder": null,
+   "room": "living",
+   "why": "Someone will slip on them in the rain.",
+   "waiting_on": null,
+   "awaiting_word": []
+  }
+ ]
+}

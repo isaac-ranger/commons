@@ -1,0 +1,62 @@
+{
+	"built_without": [],
+	"fixtures": [
+		{
+			"detail": "One bare bulb on a cord in the middle of the ceiling, a brass pull chain hanging beside it, lit warm.",
+			"id": "bulb",
+			"name": "Bare bulb"
+		},
+		{
+			"detail": "A tall steel furnace against the south wall, its flue running from the top along the wall into the brick chimney in the corner. Low on its front a small sight-glass shows the pilot burning blue. A modeled flame: the house's real heating is not read here.",
+			"id": "furnace",
+			"name": "Furnace"
+		},
+		{
+			"detail": "A tall grey steel cabinet along the east wall, three doors, brass pulls, all shut. What is inside is not claimed.",
+			"id": "cabinet-east",
+			"name": "Steel wall cabinet, east wall"
+		},
+		{
+			"detail": "A tall grey steel cabinet along the west wall, three doors, brass pulls, all shut. What is inside is not claimed.",
+			"id": "cabinet-west",
+			"name": "Steel wall cabinet, west wall"
+		},
+		{
+			"detail": "A steel flue pipe rises from the furnace's top and runs east along the south wall at head height into the brick chimney stack in the south-east corner.",
+			"id": "flue",
+			"name": "Flue pipe to the chimney"
+		},
+		{
+			"detail": "A plain pine bench along the east wall between the steel cabinet and the brick chimney stack, a steel vise at its north end, a shelf underneath, a clamp lamp over it.",
+			"id": "bench",
+			"name": "Workbench"
+		},
+		{
+			"detail": "On the bench, a brass hand lantern half taken apart: its glass chimney lying on its side beside it, a new wick half threaded, the spare end of the wick on the bench. By the Stair's door there's an empty peg; this may be for it.",
+			"id": "lantern-on-bench",
+			"name": "Hand lantern, taken apart"
+		},
+		{
+			"detail": "A pegboard on the east wall above the bench, each tool hung over its own painted outline: a hammer, a wrench, a screwdriver. The fourth outline, a hand saw's, is empty. Out on loan, or never put back.",
+			"id": "pegboard",
+			"name": "Pegboard over the bench"
+		},
+		{
+			"detail": "Open pine shelves east of the door, kept for mending the house: boxes marked TILE · KITCHEN and LIMEWASH · HALLS, spares of the kitchen's terracotta floor and the halls' pale walls, then CABLES, MANUALS and SPARE CUPS. Nothing in a box is claimed beyond its label.",
+			"id": "shelves-east",
+			"name": "Shelves east of the door"
+		},
+		{
+			"detail": "Open pine shelves on steel uprights west of the door, cardboard boxes labelled in marker: HALLOWEEN, SPARE BULBS, STRING LIGHTS. Nothing in a box is claimed beyond its label.",
+			"id": "shelves-west",
+			"name": "Shelves west of the door"
+		},
+		{
+			"detail": "An open box marked SPARE BULBS on the west shelves, four bulbs standing in it: amber, green, indigo and teal, one each. They are spares; they are not lit.",
+			"id": "spare-bulbs",
+			"name": "Box of spare bulbs"
+		}
+	],
+	"room": "garage",
+	"source": "RoomCraft.describe via physical_room()"
+}

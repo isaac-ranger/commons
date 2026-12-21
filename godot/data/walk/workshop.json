@@ -1,0 +1,51 @@
+{
+	"room": "workshop",
+	"version": 1,
+	"about": "The workshop, walked by words. Places, what can be seen from each, and the named ways between them. Fixture words come from workshop.gd (workshop.fixtures.json); this file adds only where you stand and how you move. Facings are true to the built room: the door is in the north wall, the long bench on the west wall, the kit against the south wall. The beam holds the room's seven lines; the job cards are blank.",
+	"start": "door",
+	"out": "the north hall",
+	"anchor": {"beside": "door:north", "name": "the north door"},
+	"places": {
+		"door": {
+			"name": "Just inside the workshop door",
+			"bends": {"under-beam": [[7.05, -2.35]]},
+			"beside": "door:north",
+			"at": [8.1, -3, 1],
+			"words": "You've come in from the north hall onto plank boards. Oak benches stand against the wall either side of the door behind you, and above them and the door runs a deep beam with words cut into it; turn round to read it. Ahead, a long bench runs down the right-hand wall under a rack of tools, a copper pipe rising through it; a short bench with a lamp stands on the left wall; a closed green case stands at the far end. Three work lamps hang on cords.",
+			"see": ["beam", "bench-north-west", "bench-north-east", "long-bench", "tool-rack", "stove-pipe", "bench-east", "kit"],
+			"ways": {"turn to the beam": "under-beam", "to the long bench": "long-bench", "to the east bench": "east-bench", "down to the kit": "kit", "back out to the hall": "halls/s-north-workshop"}
+		},
+		"under-beam": {
+			"name": "Under the beam, facing the door",
+			"beside": "bench-north-west",
+			"at": [6.37, -2.45, 1],
+			"words": "The north wall, the door in the middle of it and a bench either side, a vise on each at the end nearest the door. Across the whole wall above them, the beam: a deep oak face cut with a heading and the room's seven lines under it.",
+			"see": ["beam-west", "beam", "bench-north-west", "bench-north-east"],
+			"ways": {"back into the room": "door", "out through the door": "halls/s-north-workshop"}
+		},
+		"long-bench": {
+			"name": "At the long bench",
+			"beside": "long-bench",
+			"at": [6.6, -1.235, 1],
+			"words": "The west wall. The long oak bench runs most of its length, cut round a copper pipe that comes up through a brass collar and goes on through the ceiling: the kitchen's stove pipe. Above the bench, an oak rail of tools at hand height, broken where the pipe passes. Near its far end, a pad of cards and a pencil on a string.",
+			"see": ["long-bench", "tool-rack", "stove-pipe", "job-cards"],
+			"ways": {"back to the door": "door", "on to the kit": "kit", "across to the east bench": "east-bench"}
+		},
+		"east-bench": {
+			"name": "At the east bench",
+			"beside": "bench-east",
+			"at": [9.6, -0.84, 1],
+			"words": "A short oak bench on the east wall, a lamp clamped at its end. This is where a branch is laid out to be reviewed: the test, a control that has to fail, a walk, the pictures, and then someone who looks.",
+			"see": ["bench-east", "long-bench"],
+			"ways": {"back to the door": "door", "across to the long bench": "long-bench"}
+		},
+		"kit": {
+			"name": "At the south wall, by the kit",
+			"beside": "kit",
+			"at": [6.96, 1.25, 1],
+			"words": "The far wall. A closed green case stands against it, a brass handle on the lid. Behind you, the length of the room back to the beam over the door.",
+			"see": ["kit", "long-bench", "beam"],
+			"ways": {"back to the door": "door", "to the long bench": "long-bench"}
+		}
+	}
+}

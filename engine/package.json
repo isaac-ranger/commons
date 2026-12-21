@@ -1,0 +1,21 @@
+{
+  "name": "commons-engine",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "daemon": "bun run src/daemon.ts",
+    "test": "bun test",
+    "check": "bun node_modules/typescript/bin/tsc --noEmit",
+    "check:src": "../tools/check-engine-src.sh"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0"
+  }
+}

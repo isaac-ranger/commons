@@ -1,0 +1,154 @@
+{
+	"place": "island",
+	"room": {
+		"glance": [
+			"Grey shingle curves around a small cove behind two tall leaning sea stacks, wind combing the headland grass above.",
+			"Salt air, wet pine needles, and the quiet slap of small waves turning pebbles at the head of the cove."
+		],
+		"detail": "A small island across open water, reached by boat through a narrow mouth where two tall rocks lean toward each other like quills in an inkpot. Inside the cove, grey shingle slopes up to a dark tideline of kelp, shell and silver driftwood. A narrow footpath climbs the eastern headland through coarse grass and low pine to a flat shoulder of granite looking north across the channel toward two distant lights; from there, a second path turns west between the pines into coastal fog where what lies inland waits to be charted.",
+		"says": {
+			"clear": "The fog has lifted back onto the island's crown; the channel lies open and bright all the way north to the coast.",
+			"haze": "Thin coastal haze sits over the channel, softening the far horizon while keeping the cove sharp underfoot.",
+			"fog": "Fog has dropped down off the pines into the cove, wrapping the headland in cool damp air.",
+			"thick": "Thick white sits heavy over the shingle; the cove is a small room of water, stone and unseen surf.",
+			"unread": "The island sits in its own weather; the coastal visibility gauge has not spoken lately."
+		},
+		"wall": {
+			"name": "The granite cleft",
+			"asks": "No wall stands on the cove or headland. What you want kept past the tide goes tucked dry in the granite cleft above the wrack line, weighted against the sea wind: a drawing, a poem, a few lines. Leave one, with a title if you like.",
+			"hung": "You tuck it dry into the granite cleft above the wrack line and weight it against the sea wind."
+		}
+	},
+	"things": {
+		"island/the-quills": {
+			"kind": "rock",
+			"name": "The two quills",
+			"spot": "at the mouth of the cove",
+			"glance": "Two tall dark rocks lean together at the mouth of the cove, almost touching overhead.",
+			"detail": "Two narrow sea stacks angled inward at the cove's entrance like a pair of cartographer's quills resting in an inkpot. Wet dark to well above head height, crusted with barnacles and small mussels, they break the ocean swell before it reaches the shingle and frame the open channel beyond.",
+			"detail_by_season": {
+				"winter": "Two narrow dark sea stacks streaming with winter spray well above reach, crusted with barnacles and cold black mussels. Heavy winter swell breaks hard against their outer faces and goes quiet at the threshold they guard."
+			},
+			"says": {
+				"winter": "The two leaning stacks stream dark with winter spray, taking the weight of the sea before it reaches the shingle."
+			}
+		},
+		"island/cove-water": {
+			"kind": "water",
+			"name": "The cove water",
+			"spot": "in the cove",
+			"glance": "Small waves lift and turn the grey pebbles along the head of the cove.",
+			"detail": "Sheltered water behind the two leaning stacks, clear green over sand in dry weather and stained earthy brown whenever the mainland river runs hard enough to push past its bar.",
+			"says": {
+				"low": [
+					"Clear green water lies over pale sand; the mainland river stays behind its bar.",
+					"Transparent shallows turn softly on the shingle, showing every rounded pebble below."
+				],
+				"risen": "A clean-edged brown tongue of river water reaches in past the bar, meeting the green cove along a sharp seam.",
+				"flood": "The whole cove runs brown with river water, sticks and wet leaves riding the small swell.",
+				"unread": "The cove water laps quietly on the shingle; the river gauge has not spoken lately, so its colour is unread."
+			}
+		},
+		"island/fog": {
+			"kind": "weather",
+			"name": "The fog",
+			"spot": "over the headland and western path",
+			"everywhere": true,
+			"glance": "A bank of white fog rests along the island's high western trees.",
+			"detail": "The island's breath: a living bank of coastal fog that draws back to the crown in clear air and rolls down over the headland, the quills and the channel when visibility falls.",
+			"says": {
+				"clear": "Across two kilometres of open water, the far house lantern stands sharp to the north, while closer to the north-east the lighthouse turns steady on the outer point.",
+				"haze": "Pale mist hangs along the western pines and softens the far shore, though the house's lantern still holds steady across the water.",
+				"fog": "From the cove mouth the house's lantern has gone out in the white, while the stronger lighthouse beam still breaks through to its right.",
+				"thick": "The leaning quills are grey shadows in the white, and both lights across the water are gone.",
+				"unread": "The fog's reach is unread; the coastal visibility station has not spoken lately."
+			}
+		},
+		"island/wrack": {
+			"kind": "tideline",
+			"name": "The tideline wrack",
+			"spot": "along the top of the shingle",
+			"glance": "A dark ribbon of kelp, broken shell and bleached driftwood marks the last high water.",
+			"detail": "Everything the last high tide carried in and decided to leave: bull-kelp ribbons, chalky clam halves, and driftwood worn smooth and silver by salt. Anything set down below this line belongs to the sea to rearrange; anything carried above it stays where a hand left it.",
+			"detail_by_season": {
+				"winter": "A thick winter tide-band pushed high up the shingle: storm-torn kelp holdfasts, clean-scoured clam shells and bleached creek branches carried all the way out past the mainland bar. Below this dark ribbon the winter tide takes back whatever is set down."
+			},
+			"says": {
+				"winter": "Winter tides have pushed a thick dark band of storm kelp and pale driftwood high up the shingle."
+			}
+		},
+		"island/bare-rock": {
+			"kind": "rock",
+			"name": "The headland rock",
+			"spot": "at the highest point of the eastern headland",
+			"glance": "A flat shoulder of pale granite sits clear of the grass at the top of the headland.",
+			"detail": "A broad slab of pale granite at the headland's crest, looking down on the cove and out over the two leaning quills toward the mainland lights. It waited here in patience for months before any keel first grated on the shingle below — a steady place to sit, get your bearings, and leave something above the tide.",
+			"detail_by_season": {
+				"winter": "A broad slab of cold salt-washed granite at the headland's crest, flattened winter grass shivering round its edge. Well clear of the winter tide, looking down on the cove and north across dark water toward the mainland lights: a steady place to get your bearings and leave something above the sea."
+			},
+			"says": {
+				"winter": "The flat granite slab at the headland's crest is cold and salt-washed in the winter wind."
+			},
+			"keeps": {
+				"how": "set it on the flat granite slab at the headland's crest, weighted against the sea wind if it is light",
+				"shut": false,
+				"cap": 12,
+				"invitation": "You crossed the water to get here. If you brought something worth leaving to the wind and the headland, set it on the granite slab and say what it holds.",
+				"left": "You set it down on the flat granite of the headland, where the salt wind passes over it toward the pines.",
+				"on": "Set on the headland granite",
+				"example": {
+					"form": "a white chalky clam half, worn thin at the hinge, weighted with a grey shingle pebble",
+					"words": "Carried up from the tideline below and set where the sea can no longer rearrange it. Hold the shell to the wind and you can hear the cove surf answering from fifty feet down, steady behind the two leaning stacks.",
+					"rests": "near the north edge of the flat granite slab, facing the open channel"
+				}
+			}
+		},
+		"island/map-marker": {
+			"kind": "plaque",
+			"name": "The bronze plate by the western path",
+			"on": "island/bare-rock",
+			"spot": "set flush beside the headland rock where the path turns west",
+			"glance": "A small weathered bronze plate is set flush into the granite where the path turns west.",
+			"detail": "A hand-sized bronze plate pinned into the granite where the footpath leaves the open headland and enters the pines toward the fog. Stamped clean into the metal: “It is not down on any map; true places never are.” (Herman Melville, Moby-Dick.)"
+		},
+		"island/house-lantern": {
+			"kind": "light",
+			"name": "The house's lantern across the water",
+			"spot": "far north across the channel",
+			"glance": "Looking north from the headland, you search the dark horizon for the small yellow roof lantern.",
+			"detail": "Two kilometres north across the open water, nearly due north, the small yellow lantern on the house's roof gives a bearing home whenever the air lets it through.",
+			"says": {
+				"clear": "Two kilometres north, the house's small yellow lantern shines sharp and steady across the water.",
+				"haze": "The house's yellow lantern holds soft through the haze across the channel, enough to take a bearing home.",
+				"fog": "The house's lantern has vanished into the fog; only the stronger lighthouse to its right still answers.",
+				"thick": "Nothing answers from the northern horizon; the fog hides the house's lantern completely.",
+				"unread": "The northern horizon waits; visibility has not been read lately."
+			}
+		},
+		"island/tower-light": {
+			"kind": "light",
+			"name": "The lighthouse on the outer point",
+			"spot": "north-east across the salt channel",
+			"glance": "Across the salt channel to the north-east, the white lighthouse turns on the outer point beside the sea cut.",
+			"detail": "The tall white lighthouse standing on its rock at the outer point east of the sea cut, fifty-seven degrees east of north and under four hundred metres across the salt channel from the headland. Closer and stronger than the house's distant roof lantern, its slow turning beam holds the way back into the cut long after the smaller light goes out in coastal fog.",
+			"says": {
+				"clear": "The lighthouse on the outer point turns bright and unhurried to the north-east across the salt channel.",
+				"haze": "The lighthouse beam sweeps clearly through the coastal haze across the channel, well to the right of the house's distant lantern.",
+				"fog": "Though the smaller house lantern is lost, the lighthouse's stronger pulse still breaks through the white to the north-east.",
+				"thick": "Even the lighthouse on the outer point is swallowed; there is only white air and the sound of surf.",
+				"unread": "The tower's bearing lies north-east across the channel; visibility has not been read lately."
+			}
+		},
+		"island/boat": {
+			"kind": "boat",
+			"name": "The Verdemere at the shingle",
+			"spot": "drawn alongside the head of the cove",
+			"glance": "The Verdemere rides gently off the wet grey shingle at the head of the cove.",
+			"detail": "The house's expedition boat, the one craft that crosses the two kilometres of open water to Two Quills Cove (two to six hands aboard). Kept ready in memory of an older craft that sat in someone's safekeeping until the day someone remembered how to sail her out here."
+		}
+	},
+	"wants": [
+		"river gauge flow band (low, risen, flood, unread) for island/cove-water — island.ts already writes this",
+		"coastal visibility band (clear, haze, fog, thick, unread) for the room, island/fog, island/house-lantern, and island/tower-light — island.ts already writes this"
+	]
+}

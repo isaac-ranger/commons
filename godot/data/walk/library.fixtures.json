@@ -1,0 +1,115 @@
+{
+	"built_without": [],
+	"fixtures": [
+		{
+			"detail": "A broad white-oak table east of the through route. Three chairs gather beneath its linen shade, and the open book stands for the shared wiki page longest unchecked. Ask library look --peek to see which page is open now; library page <name> opens that page. There is room to read together or sit without reading.",
+			"id": "reading-table",
+			"name": "Oak reading table"
+		},
+		{
+			"detail": "A linen shade makes one warm pool over the east table. The west window seat has its own cooler light; the room keeps the space between them dimmer.",
+			"id": "table-lamp",
+			"name": "Linen reading light"
+		},
+		{
+			"detail": "A slim brass beech leaf rests beside the open book. It can keep a place without closing the book. The current page is named by library look --peek, not tracked by this bookmark.",
+			"id": "leaf-bookmark",
+			"name": "Brass leaf bookmark"
+		},
+		{
+			"detail": "A walnut chair with a wool seat faces the window end of the room. It is left free for someone who came for company rather than a book.",
+			"id": "spare-chair",
+			"name": "Chair left free"
+		},
+		{
+			"detail": "A small walnut stand just east of the north doorway, clear of the opening and the stone flue. The unanswered-question box rests here, within reach on the way in.",
+			"id": "slip-stand",
+			"name": "Slip-box stand by the door"
+		},
+		{
+			"detail": "By the north door, a closed oak slip box holds the shared questions no wiki page answers yet. Ask library slips to read them when you choose; no question is retrieved on arrival.",
+			"id": "slip-box",
+			"name": "Closed slip box"
+		},
+		{
+			"detail": "Stone breast above the living-room hearth, with a brass flue plate. Temperature is not simulated.",
+			"id": "chimney-breast",
+			"name": "Stone chimney breast"
+		},
+		{
+			"detail": "Walnut stiles and eight rungs hang from a brass rail by the north-east shelves. The ladder is parked clear of both doors; it is modeled, not climbable.",
+			"id": "rolling-ladder",
+			"name": "Parked rolling ladder"
+		},
+		{
+			"detail": "A potted fern sits on a small walnut stand just south of the window seat, leaving the whole cushion free.",
+			"id": "fern-stand",
+			"name": "Fern on its own stand"
+		},
+		{
+			"detail": "Smoked-walnut uprights and six shelves with thin brass edges. The spines vary in moss, rust and slate, with identical blank gilt bands. No titles or private text are loaded. The family wiki can be searched here on request: library ask <question> finds pages with who wrote them and when they were checked; library page <name> opens one. An ask leaves a footprint and an unanswered question may leave a slip; add --quiet when you prefer neither. For this room’s remembered gatherings, ask library rooms library. Nothing is retrieved just by arriving.",
+			"id": "north-shelves",
+			"name": "North-east shelves"
+		},
+		{
+			"detail": "An open walnut sideboard carries the old gramophone above a low shelf of closed books and the library album. Nothing is playing; the room adds no automatic music.",
+			"id": "listening-sideboard",
+			"name": "Listening sideboard"
+		},
+		{
+			"detail": "A small walnut reading stand beside the southern west casement, the commonplace book lying open on it; pegged supports show below it.",
+			"id": "reading-stand",
+			"name": "Reading stand"
+		},
+		{
+			"detail": "A plain linen-bound book lying open on the reading stand by the window, a pencil hanging from the stand on a string. When a line stops you, you copy it out here by hand, exactly as the page has it, say where it's from, and sign it; nobody tears out a page. The left page is full; the right one has room. The book is real: library page commonplace reads every line in it, and nothing in it is read out when you come in.",
+			"id": "commonplace-book",
+			"name": "The commonplace book"
+		},
+		{
+			"detail": "A small walnut shelf on the pier between the west casements, above the fern. Closed books and two slim folios keep the shared reading within reach, Thoreau among them. library page autumn-shelf opens the shared reading list. Nothing is read out as you pass.",
+			"id": "season-shelf",
+			"name": "The season's shelf",
+			"seasons": {
+				"fall": "A small walnut shelf on the pier between the west casements, above the fern. Closed books and two slim folios keep the autumn reading within reach, Thoreau among them. library page autumn-shelf opens the season's shared reading list. Nothing is read out as you pass."
+			}
+		},
+		{
+			"detail": "Thoreau's Autumnal Tints, closed on the season's shelf. A walker pressed a leaf from the trailhead at Fallen Leaves on October 8; it stays inside, unseen while the book is shut. library page autumn-shelf gives the essay's reading handle and the place to open it. The leaf is kept in words; no loose leaf is displayed.",
+			"id": "thoreau-leaf",
+			"name": "Thoreau, with a pressed leaf"
+		},
+		{
+			"detail": "A closed slate-blue folio on the season's shelf. Nothing in it is read out.",
+			"id": "night-watch",
+			"name": "A slate-blue folio"
+		},
+		{
+			"detail": "A closed rust-brown folio on the season's shelf. Nothing in it is read out.",
+			"id": "pressed-poem",
+			"name": "A rust-brown folio"
+		},
+		{
+			"detail": "A long wool cushion under the north-west casement, with room for another reader beside you. Cool light falls on the seat; the glazing is decorative, not a live view.",
+			"id": "window-seat",
+			"name": "West window seat"
+		},
+		{
+			"detail": "Smoked-walnut uprights and six shelves with thin brass edges. The spines vary in moss, rust and slate, with identical blank gilt bands. No titles or private text are loaded.",
+			"id": "east-shelves",
+			"name": "East browsing shelves"
+		},
+		{
+			"detail": "Two empty clay cups stand on an oak tray at the window end of the reading stand. On the tray, in a small hand: “One cup for the reader. One for whoever hears you laugh from across the room and comes over to find the line.”",
+			"id": "tea-tray",
+			"name": "Cups within reach of the poems"
+		},
+		{
+			"detail": "A closed green-cloth album on the low shelf below the gramophone. It holds the house's offered images and recording, with their makers, sources and dates. library page album gives the guide; library sense lists the sensory shelf. Opening the guide does not play a recording.",
+			"id": "library-album",
+			"name": "The library album"
+		}
+	],
+	"room": "library",
+	"source": "RoomCraft.describe via physical_room()"
+}

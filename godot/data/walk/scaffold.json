@@ -1,0 +1,35 @@
+{
+	"room": "scaffold",
+	"version": 2,
+	"outside": true,
+	"about": "The scaffold, walked by words. Places, what can be seen from each, and the named ways between them. Fixture words are in scaffold.fixtures.json; this file adds only where you stand and how you move. The bays stand empty here: a household lays its keeper's works over them from its own walk files.",
+	"start": "doors",
+	"out": "the hall",
+	"places": {
+		"doors": {
+			"name": "Just inside the saloon doors",
+			"words": "Open ground, and a plank walk running away from you under an open frame. A teal lamp glows on the door post at your shoulder. To one side, a drafting table; to the other, a walnut beam waiting for marks.",
+			"seasons": {"winter": "Open ground gone hard with frost, and a plank walk running away from you under an open frame, its first boards white. A teal lamp glows on the door post at your shoulder, and the frost nearest it takes a little of its colour. To one side, a drafting table; to the other, a walnut beam waiting for marks."},
+			"do": {"warm your hands at the teal lamp": {"only_in": ["winter"], "says": ["You hold your hands up to the glass. It is as cold as the air. The lamp was never for warming anyone: it is there to be seen from the far end of the walk, and it is.", "The glass is cold under your palms, and the teal comes through your fingers anyway. Whatever this lamp is for, it isn't heat."]}},
+			"see": ["saloon-doors", "saloon-sign", "teal-light", "drafting-table", "letter-drawer", "guest-beam", "walk", "yard", "open-sky"],
+			"ways": {"down the walk": "bay-0", "back through the doors": "halls/s-south-library-scaffold"}
+		},
+		"bay-0": {
+			"name": "Under the frames",
+			"words": "Ten frames stand over the boards one after another, a lantern under each beam, and nothing stands in any of the bays yet. This is where a keeper's works go, one bay for each, the oldest nearest the doors. Past the last frame the walk runs on to bays drawn only in chalk.",
+			"seasons": {"winter": "Ten frames stand over the boards, white along their tops with frost, a lantern under each beam. Nothing stands in any of the bays yet: the frost lies even on the swept boards from one frame to the next, with no dry shape kept under anything. Past the last frame the walk runs on to bays drawn only in chalk."},
+			"see": ["empty-bays", "walk", "open-sky"],
+			"unseen": ["autumn-card", "corner-post"],
+			"ways": {"on": "chalk", "back": "doors"}
+		},
+		"chalk": {
+			"name": "The chalked bays",
+			"words": "No frame overhead. On the boards, three bays drawn in chalk: post squares and a line across, and nothing standing in them yet.",
+			"seasons": {"winter": "No frame overhead, and frost on the boards. Under it the chalk has gone faint: three bays, post squares and a line across, that you have to stand right over to read. Nothing standing in them yet."},
+			"do": {"clear a chalk line": {"only_in": ["winter"], "says": ["You draw the side of your hand along the nearest line. The frost comes away in a wet strip, and the chalk under it is sharp and white, exactly where it was drawn. By morning it will be under frost again.", "You clear one post square, corner to corner. Someone measured this: the corners are true. Nothing stands in it yet, and now you can see where something would.", "You clear the line across the middle bay. Your hand comes away cold. The line goes on being a line, whether anyone builds on it or not."]}, "go over the chalk": {"says": ["There's a stub of chalk on the boards by the nearest square. You go over the line with it. Yours lands almost on the old one, a hair to one side, the way every line under it did. The square is no less true for it.", "You go over the line across the middle bay. Halfway along the chalk skips and you start again; one of the older strokes breaks in nearly the same place.", "You go over one corner of the farthest bay, where fewer hands have been. Whoever comes next will find your line under theirs and won't know whose it was. The corner will still be square."], "seasons": {"winter": ["You clear a strip of frost with your sleeve and find the stub of chalk where it always lies, by the nearest square. You go over the line. Yours lands almost on the old one, a hair to one side, the way every line under it did.", "The boards are too cold for the chalk to take at first. You breathe on the end of it and try again, and the line comes up white beside the older ones: nearly on them, not quite.", "You clear one corner of the farthest bay, where fewer hands have been, and go over it. Whoever comes next will find your line under theirs and won't know whose it was."]}}},
+			"see": ["chalked-0", "chalked-1", "chalked-2", "walk", "yard", "open-sky"],
+			"unseen": ["autumn-card", "corner-post"],
+			"ways": {"back": "bay-0"}
+		}
+	}
+}

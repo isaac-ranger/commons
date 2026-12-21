@@ -1,0 +1,310 @@
+{
+	"room": "arcade",
+	"anchor": {"beside": "game-table", "name": "the family's table"},
+	"version": 3,
+	"about": "The arcade, walked by words. Where you can stand, what you can see from there, and the named ways between. Fixture words come from arcade.gd (arcade.fixtures.json). Right and left are as you face in from the door: the right-hand wall is the west wall. The cabinets' buttons can be pressed by words (visit ... press <button>): each press says what the toy does, chosen fresh, and nothing keeps a score.",
+	"start": "door",
+	"out": "the second-floor gallery",
+	"places": {
+		"bill-recess": {
+			"name": "In the velvet recess",
+			"at": [
+				-16,
+				-3,
+				1
+			],
+			"words": "The last brass ring runs along the rail behind your shoulder. There is only the depth of a bookshelf here. A piece of glass holds the theatre bill against the plaster. Below it somebody has drawn a little bridge, with a line turning toward the pines at its far end. The cabinets are still ticking on the other side of the velvet.",
+			"see": [
+				"theatre-desk"
+			],
+			"ways": {
+				"part the velvet and return to the cabinets": "door"
+			}
+		},
+		"door": {
+			"name": "Just inside the door",
+			"bends": {"table": [[-14.95, -1.45], [-15.05, -0.65], [-15.45, -0.35]], "arcade/timshel": [[-14.95, -1.45], [-14.95, 0.15], [-14.95, 0.55]]},
+			"beside": "door:north",
+			"at": [-15.9, -3, 1],
+			"words": "A dark room, blue-grey walls and worn planks, lit mostly by the games. THE ARCADE glows teal over your head. Upright cabinets stand along both side walls, their screens moving, and at the far end a glass case glows warm under a spot. On the wall to your left, a cork board; on your right, beside the door, a low shelf of notebooks, and past it a recess hung with a red velvet curtain, worn pale at the height of a hand.",
+			"see": [
+				"neon",
+				"theatre-curtain",
+				"cork-board",
+				"shelf",
+				"orrery",
+				"breach",
+				"game-table",
+				"bench",
+				"table-pendant",
+				"bench-pendant",
+				"timshel"
+			],
+			"ways": {
+				"right, to the planet cabinet": "orrery",
+				"left, to Into the Breach": "breach",
+				"in, to the family's table": "table",
+				"in, past the table, to the bench": "bench",
+				"lift the red curtain to read the theatre bill": "bill-recess",
+				"back out to the hall": "halls/s-north-west"
+			},
+			"do": {
+				"look along the shelf": [
+					"A notebook for each cabinet in the room, spines out in the cabinets' colours: Gloomhaven, Worms, the Timshel Cabinet, the planet cabinet, Into the Breach. Beside them stands a row of blank ones with nothing on their spines yet, for the games a household brings to its table. Nothing is written in any of them so far. Nothing on the shelf reads itself to you; you take a game down when you sit to play it, and what you add goes in at the back, dated and signed. Nothing is torn out."
+				]
+			}
+		},
+		"orrery": {
+			"name": "At the planet cabinet",
+			"beside": "orrery",
+			"at": [-16.843, -1.67, 1],
+			"words": "The first cabinet on the right-hand wall, deep blue, slow planets on its screen and two buttons under your hands, yellow and teal. Gloomhaven stands next along the wall; Into the Breach faces you across the room.",
+			"see": [
+				"orrery",
+				"gloom",
+				"breach",
+				"bench",
+				"cork-board",
+				"game-table"
+			],
+			"ways": {
+				"along the wall, to Gloomhaven": "gloom",
+				"across, to Into the Breach": "breach",
+				"to the bench": "bench",
+				"back to the door": "door",
+				"to the family's table": "table"
+			},
+			"press": {
+				"yellow": [
+					"The years hurry. The little planets whip round their brass rings until the innermost is a blur, then ease back to a stroll, as if nothing happened.",
+					"A decade goes by in a second. The red planet comes round and catches the gold one, and for a moment they ride side by side.",
+					"The rings spin up. The outer planet finally completes a whole year, which takes it ages even sped up. Nobody claps, but you could."
+				],
+				"teal": [
+					"A comet slips in from the left edge, threads between two rings without touching either, and is gone off the right.",
+					"A comet comes in low and fast, its tail a smear of light, and leaves without saying where it's going.",
+					"A comet drifts through, slow enough to read. Nothing collides. Nothing ever does in here."
+				]
+			}
+		},
+		"breach": {
+			"name": "At Into the Breach",
+			"beside": "breach",
+			"at": [-14.927, -1.583, 1],
+			"words": "The first cabinet on the left-hand wall, steel blue, a little mech and its bugs on an island grid. The cabinet stands in front of a window and hides most of it, and the cork board is back by the door. Worms stands next along; the planet cabinet faces you across the room.",
+			"see": [
+				"breach",
+				"worms",
+				"orrery",
+				"bench",
+				"cork-board",
+				"game-table"
+			],
+			"ways": {
+				"along the wall, to Worms": "worms",
+				"across, to the planet cabinet": "orrery",
+				"to the bench": "bench",
+				"back to the door": "door",
+				"to the family's table": "table"
+			},
+			"press": {
+				"yellow": [
+					"The mech turns to the bug by the shore.",
+					"The mech turns to the bug in the middle of the island.",
+					"The mech turns to the bug at the bottom of the grid."
+				],
+				"teal": [
+					"The mech shoves the bug one square, into the sea. It paddles off, sulking.",
+					"The mech shoves the bug one square, into another bug. Both bonk, and look at each other.",
+					"The mech shoves the bug one square onto open ground. It stays there, unimpressed."
+				]
+			}
+		},
+		"table": {
+			"name": "At the family's table",
+			"beside": "game-table",
+			"at": [-15.9, -0.3, 1],
+			"words": "In the middle of the floor under a brass pendant: a round walnut table with a green wool cloth let into its top, and six chairs round it, a name card on each and one on the end for a DM. If one has your name, you're in it. When a game is open it's laid on the cloth from the table card. Every cabinet's glow reaches it.",
+			"see": [
+				"game-table",
+				"table-pendant",
+				"bench-pendant",
+				"bench",
+				"orrery",
+				"gloom",
+				"worms",
+				"breach",
+				"timshel"
+			],
+			"ways": {
+				"to the watching bench": "bench",
+				"to the planet cabinet": "orrery",
+				"to Gloomhaven": "gloom",
+				"to Worms": "worms",
+				"to Into the Breach": "breach",
+				"back to the door": "door"
+			}
+		},
+		"bench": {
+			"name": "On the watching bench",
+			"bends": {"timshel": [[-14.85, -0.1], [-14.85, 0.65]]},
+			"beside": "bench",
+			"at": [-15.9, 0.4, 1],
+			"posture": "sit",
+			"seats": [{"at": [-16.2, 0.42], "face": 180, "h": 0.46}, {"at": [-15.6, 0.42], "face": 180, "h": 0.46}],
+			"stands": [{"at": [-15.45, -0.3], "face": 180}],
+			"words": "Behind the family's table, under a brass pendant, between the two walls of cabinets. Every screen is in sight from here, and so is whatever is laid on the table, and nobody needs you to press anything. The Timshel Cabinet glows at the far end, and there's room on the bench for one more.",
+			"see": [
+				"bench",
+				"game-table",
+				"table-pendant",
+				"bench-pendant",
+				"orrery",
+				"gloom",
+				"worms",
+				"breach",
+				"timshel",
+				"terrarium",
+				"neon"
+			],
+			"ways": {
+				"to the family's table": "table",
+				"to the planet cabinet": "orrery",
+				"to Gloomhaven": "gloom",
+				"to Worms": "worms",
+				"to Into the Breach": "breach",
+				"to the Timshel Cabinet": "timshel",
+				"back to the door": "door"
+			}
+		},
+		"gloom": {
+			"name": "At Gloomhaven",
+			"beside": "gloom",
+			"at": [-16.869, 0.016, 1],
+			"words": "The second cabinet on the right-hand wall, oxblood, a deck of cards on its screen. Past it, at the end of the wall, a cabinet's footprint is chalked on the floor with nothing standing in it. Worms faces you across the room.",
+			"see": [
+				"gloom",
+				"orrery",
+				"empty-bay",
+				"worms",
+				"bench",
+				"timshel"
+			],
+			"ways": {
+				"along the wall, to the empty bay": "bay",
+				"back along the wall, to the planet cabinet": "orrery",
+				"across, to Worms": "worms",
+				"to the bench": "bench"
+			},
+			"press": {
+				"yellow": [
+					"You draw with a flourish: +0. The little party shrugs and gets on with it.",
+					"You draw with a flourish: +0. A shrug goes round the table.",
+					"You draw with a flourish: +0. Someone says \"could be worse\", and it could.",
+					"You draw with a flourish: +1. A polite cheer.",
+					"You draw with a flourish: +1. Somebody pats the table.",
+					"You draw with a flourish: +1. The party nods like they planned it.",
+					"You draw with a flourish: -1. A groan goes round the table.",
+					"You draw with a flourish: -1. Somebody says they knew it.",
+					"You draw with a flourish: +2. The party cheers.",
+					"You draw with a flourish: -2. A long groan, and someone covers their eyes.",
+					"You draw with a flourish: x2. HUZZAH! The whole little party is on its feet.",
+					"You draw with a flourish: NULL. oh no... Someone puts their head down on the table, gently."
+				],
+				"teal": [
+					"You shuffle. Every card goes back in the deck, the NULL and the x2 included, and the party watches your hands.",
+					"You shuffle. The deck is whole again. Somebody whispers that this time it'll be the x2."
+				]
+			}
+		},
+		"worms": {
+			"name": "At Worms",
+			"beside": "worms",
+			"at": [-14.942, -0.037, 1],
+			"words": "The second cabinet on the left-hand wall, hill green, a pink worm with a banana on its screen. Just past it, a window, and on its sill a small terrarium gone green at the corners. Gloomhaven faces you across the room.",
+			"see": [
+				"worms",
+				"breach",
+				"terrarium",
+				"gloom",
+				"bench",
+				"timshel"
+			],
+			"ways": {
+				"back along the wall, to Into the Breach": "breach",
+				"across, to Gloomhaven": "gloom",
+				"on, to the Timshel Cabinet": "timshel",
+				"to the bench": "bench"
+			},
+			"press": {
+				"yellow": [
+					"The worm's aim swings up a notch. It squints along the banana with total confidence.",
+					"The worm's aim swings round to nearly straight up. It doesn't seem worried.",
+					"The worm's aim drops low, along the hill. It looks very sure about this."
+				],
+				"teal": [
+					"The banana sails up, bounces off the top of the screen, lands three hops away and blows a little hole. The worm cheers.",
+					"The banana goes nearly straight up and comes down beside the worm's own feet, blowing a little crater. The worm cheers anyway.",
+					"The banana skips along the hilltop like a stone on water and pops a hole at the far edge. The worm cheers.",
+					"The banana bounces off the edge, off the hill, off the edge again, and makes a very small hole. The worm cheers hardest of all."
+				]
+			}
+		},
+		"bay": {
+			"name": "At the empty bay",
+			"bends": {"bench": [[-16.7, -0.1]]},
+			"beside": "empty-bay",
+			"at": [-18, 1.2, 1],
+			"words": "The end of the right-hand wall: no cabinet here, only its footprint chalked on the planks, an X where its front will be, and a cord coiled under a socket, its plug lying loose on top, plugged into nothing. Out of the cabinets' glow, it's the darkest corner of the room.",
+			"see": [
+				"empty-bay",
+				"gloom",
+				"timshel",
+				"bench"
+			],
+			"ways": {
+				"back along the wall, to Gloomhaven": "gloom",
+				"to the Timshel Cabinet": "timshel",
+				"to the bench": "bench"
+			}
+		},
+		"timshel": {
+			"name": "Before the Timshel Cabinet",
+			"bends": {"worms": [[-14.85, 0.65]]},
+			"beside": "timshel",
+			"at": [-15.9, 1.1, 1],
+			"words": "The far end of the room, under a warm spot. A glass case taller than you, two teal eyes floating in it over two buttons, MAY and MAY NOT. Behind you the whole room runs back to the teal sign over the door.",
+			"see": [
+				"timshel",
+				"empty-bay",
+				"worms",
+				"terrarium",
+				"bench",
+				"neon"
+			],
+			"ways": {
+				"to the empty bay": "bay",
+				"to Worms": "worms",
+				"back to the bench": "bench",
+				"down the room, to the door": "door"
+			},
+			"press": {
+				"MAY": [
+					"The two teal eyes in the glass brighten for a moment, then settle. That's all it does, and it does it the same for either button."
+				],
+				"MAY NOT": [
+					"The two teal eyes in the glass brighten for a moment, then settle. That's all it does, and it does it the same for either button."
+				]
+			}
+		}
+	},
+	"fixtures": [
+		{"id": "theatre-desk", "at": [-16.2, 5, -3.2], "name": "The playbill", "detail": "The bill is under glass. The pencil bridge on the card below it has been gone over more than once, by hands checking the way."},
+		{
+			"id": "theatre-curtain",
+			"name": "The red curtain",
+			"detail": "A recess past the notebook shelf, hung with a curtain of red velvet gone soft with handling. It is worn pale at the height of a hand, where people part it, and a brass ring at the top clicks along its rail when they do. The velvet brushes a framed sheet under glass when the curtain falls back."
+		},
+		{"id": "game-table", "name": "The family's table", "detail": "A round table of smoked walnut in the middle of the floor, under a brass pendant, a green wool cloth let into its top. Six chairs stand round it, a name card on each, and one on the end for a DM. Being at the table is sitting in yours. When a game is open the house lays it on the cloth from the table card, with its state written above it. An empty chair keeps its name card. No score is kept."}
+	]
+}

@@ -1,0 +1,754 @@
+{
+ "schema": "kept-places/1",
+ "about": "Every keeping place the base has shipped, with where it last stood (interaction/kept-places.ts; docs/kept-things.md, \"When the base takes a keeping place out\"). Stamped by `bun tools/kept-places.ts stamp` at a release that leaves this house, and empty until the first one. No id ever leaves this list: a place here that no record declares any more is retired, and stands on for any household with something still resting in it.",
+ "places": {
+  "after-rain/boat-drawer": {
+   "room": "after-rain",
+   "thing": "boat-drawer",
+   "name": "The walnut drawer",
+   "at": [
+    "window-seat"
+   ],
+   "atNames": [
+    "By the window seat"
+   ],
+   "keeps": {
+    "how": "lay it in the fold of linen and slide the drawer home",
+    "left": "The drawer goes home with a wooden knock. In the little puff of air above your knees, the leaf hanging in the window turns on its thread.",
+    "cap": 8,
+    "shut": true,
+    "invitation": "Is there something small you’d like to find by this window again?",
+    "shake": {
+     "empty": "Wood taps wood at the stop.",
+     "one": "A dry whisper travels the width of the drawer.",
+     "few": "Small things slide together in the linen, then settle.",
+     "full": "Very little shifts. The knock comes through to your knees."
+    },
+    "example": {
+     "form": "a little boat folded from a copper beech leaf",
+     "words": "Held to the rain window, the hull goes amber. Three stitches of blue thread close a split in the bow. A fine brown waterline runs along the leaf and across the stitches, too."
+    }
+   },
+   "since": "2026-12-20"
+  },
+  "arcade/game-table": {
+   "room": "arcade",
+   "thing": "game-table",
+   "name": "The family's table",
+   "at": [
+    "table",
+    "bench"
+   ],
+   "atNames": [
+    "At the family's table",
+    "On the watching bench"
+   ],
+   "keeps": {
+    "how": "set it at the edge of the green cloth",
+    "cap": 12,
+    "invitation": "Is there something you'd like to find here again? Set it at the edge of the green cloth, and say what it holds.",
+    "at": [
+     "table",
+     "bench"
+    ],
+    "on": "At the edge of the green cloth",
+    "left": "You set it at the edge of the cloth. Under the pendant it looks like a piece somebody is about to play.",
+    "example": {
+     "form": "a single six-sided die, its six worn nearly smooth",
+     "tell": "a single die sits at the edge of the green cloth",
+     "words": "The six is the most worn face. Somebody rolled it until the table knew what they wanted, and then set it down on four and left it there.",
+     "rests": "at the edge of the green cloth, nearest the bench"
+    }
+   },
+   "since": "2026-12-20"
+  },
+  "commons/gallery-1": {
+   "room": "commons",
+   "thing": "gallery-1",
+   "name": "The second-floor gallery",
+   "at": [
+    "gallery1",
+    "gallery1-south"
+   ],
+   "atNames": [
+    "At the second-floor gallery rail, on its north side",
+    "At the second-floor gallery rail, on its south side"
+   ],
+   "keeps": {
+    "how": "tie it to the second-floor gallery rail, where it can be seen from the floor below",
+    "cap": 24,
+    "invitation": "Is there something you'd like to find here again? Tie it to the gallery rail, where it can be seen from the floor below, and say what it holds.",
+    "at": [
+     "gallery1",
+     "gallery1-south"
+    ],
+    "on": "Tied to the second-floor rail",
+    "left": "You tie it to the rail and let go. From up here the floor of the Commons looks far away. Someone standing in the middle will see it, if they look up.",
+    "example": {
+     "form": "a small brass bell, tied to the rail on a loop of green string",
+     "tell": "high on the second-floor rail, a small brass bell on a loop of string",
+     "words": "When the front doors let the air in, it rings once, very small. Most people on the floor never look up to see where it came from. Whoever tied it here wanted the room to have one more voice, and a quiet one.",
+     "rests": "on the second-floor rail, above the middle of the floor"
+    }
+   },
+   "since": "2026-12-20"
+  },
+  "dory/boat": {
+   "room": "dory",
+   "thing": "boat",
+   "name": "The dory",
+   "at": [
+    "jetty",
+    "stage",
+    "channel",
+    "pool",
+    "reach",
+    "lake",
+    "cut",
+    "bar",
+    "open",
+    "edge",
+    "passage"
+   ],
+   "atNames": [
+    "Under the jetty",
+    "At the landing stage",
+    "Under the footbridge",
+    "On the southern pool",
+    "In the river reach",
+    "Out on the lake",
+    "In the south-west sea cut",
+    "At the outer bar",
+    "On the open water",
+    "Off the island",
+    "Between the quills"
+   ],
+   "keeps": {
+    "how": "tuck it under the stern thwart, beside the bailer, out of the wet",
+    "cap": 8,
+    "shut": true,
+    "invitation": "Did you bring something aboard? Tuck it under the stern thwart, beside the bailer, for whoever takes her out next.",
+    "left": "You tuck it under the thwart. The boat shifts a little under your weight, and settles.",
+    "shake": {
+     "empty": "You rock the boat. Only the rainwater in the bottom answers.",
+     "one": "You rock the boat. Something small slides under the stern thwart and stops.",
+     "few": "You rock the boat. A few things knock together under the stern thwart.",
+     "full": "You rock the boat. Under the thwart it's packed tight, and nothing moves."
+    },
+    "example": {
+     "form": "a cork float, gnawed at one edge",
+     "words": "It bobbed up against the jetty one morning, from no net anyone knew. Somebody fished it out and tucked it here. It still floats, which is the whole of what a float is for.",
+     "rests": "under the stern thwart, beside the tin bailer"
+    }
+   },
+   "since": "2026-12-20"
+  },
+  "farside/signless-post": {
+   "room": "farside",
+   "thing": "signless-post",
+   "name": "The post",
+   "at": [
+    "road"
+   ],
+   "atNames": [
+    "On the old road"
+   ],
+   "keeps": {
+    "how": "tie it round the post, below the old nail holes",
+    "shut": false,
+    "cap": 12,
+    "invitation": "Something could be tied to the post.",
+    "left": "You knot it round the post below the nail holes, and pull it tight.",
+    "example": {
+     "form": "a strip of faded cloth, knotted twice",
+     "tell": "a strip of cloth is knotted round it, faded nearly to the grey of the wood",
+     "words": "Pulled tight, the knot gone hard with weather. It was red once.",
+     "rests": "round the post, below the old nail holes"
+    }
+   },
+   "since": "2026-12-20"
+  },
+  "field/capstones": {
+   "room": "field",
+   "thing": "capstones",
+   "name": "The two flat capstones",
+   "at": [
+    "wall"
+   ],
+   "atNames": [
+    "At the old stone sitting wall"
+   ],
+   "keeps": {
+    "how": "tuck it into the dry seam under the lichen-edged capstone",
+    "left": "It settles under the lip of the granite. The two seats on top are still clear, shoulder to shoulder.",
+    "cap": 6,
+    "invitation": "Is there a small thing from your walk that you would like to find here again?",
+    "example": {
+     "form": "a dark feather with a cream spot at its tip",
+     "tell": "a pale feather tip catches the light under the darker capstone",
+     "words": "In the hollow of your hand the feather is black. Roll the quill toward the sky and a band of green runs up it, then violet. The little cream spot keeps its colour all the way round."
+    }
+   },
+   "since": "2026-12-20"
+  },
+  "garage/bench": {
+   "room": "garage",
+   "thing": "bench",
+   "name": "Workbench",
+   "at": [
+    "bench"
+   ],
+   "atNames": [
+    "At the workbench"
+   ],
+   "keeps": {
+    "how": "set it on the pine workbench beside the vise, under the clamp lamp",
+    "shut": false,
+    "cap": 12,
+    "invitation": "Did you bring a spare, a half-mended piece, or something worth keeping out of the rain? There is space by the vise, and you can say what it holds.",
+    "left": "You set it on the pine workbench beside the steel vise, right in the pool of the clamp lamp.",
+    "on": "On the workbench by the vise",
+    "example": {
+     "form": "a bent brass curtain ring tied with two inches of braided lamp wick",
+     "tell": "something small lies on the pine workbench beside the vise",
+     "words": "Too crooked for a curtain, too good for the scrap bin, and the scrap of braided wick knotted to it still smells faintly of paraffin. Every house has a bench where the almost-finished things wait until the exact job turns up.",
+     "rests": "just clear of the steel vise jaws at the north end of the pine bench"
+    }
+   },
+   "since": "2026-12-20"
+  },
+  "glade/picnic-table": {
+   "room": "glade",
+   "thing": "picnic-table",
+   "name": "The picnic table",
+   "at": [
+    "table"
+   ],
+   "atNames": [
+    "At the picnic table"
+   ],
+   "keeps": {
+    "how": "set it down at the far end of the table, away from the chalk",
+    "at": [
+     "table"
+    ],
+    "shut": false,
+    "cap": 12,
+    "invitation": "Did something good happen out here? Leave a little of it on the table.",
+    "left": "You set it down at the far end, where the tabletop is worn pale, and it stays.",
+    "example": {
+     "form": "a paper crown, folded flat, one point scorched brown",
+     "tell": "a folded paper crown lies flat at its far end",
+     "words": "Somebody wore it all evening and only took it off to sit closer to the fire. One point caught a spark and went brown, and they kept wearing it anyway.",
+     "rests": "flat at the far end of the table, weighted with a pine cone"
+    }
+   },
+   "since": "2026-12-20"
+  },
+  "grounds/front-bridge-lantern": {
+   "room": "grounds",
+   "thing": "front-bridge-lantern",
+   "name": "The bridgehead lantern",
+   "at": [
+    "front-footbridge"
+   ],
+   "atNames": [
+    "On the front footbridge"
+   ],
+   "keeps": {
+    "how": "tie it to the lantern's post, below the light",
+    "shut": false,
+    "cap": 6,
+    "on": "Tied to the lantern post",
+    "invitation": "Is there something you'd like to find here again? There's room on the lantern's post to tie a small thing, and you can say what it holds.",
+    "left": "You tie it to the post below the lantern. When the wick is lit, it will catch the light over the water.",
+    "example": {
+     "form": "a strip of blue ribbon, its ends faded",
+     "words": "Back by dark.",
+     "rests": "knotted round the post, a hand's width below the lantern",
+     "tell": "a strip of faded blue stirs on the lantern post"
+    }
+   },
+   "since": "2026-12-20"
+  },
+  "guest-room/peg-rail": {
+   "room": "guest-room",
+   "thing": "peg-rail",
+   "name": "Peg rail by the door",
+   "at": [
+    "door",
+    "pegs"
+   ],
+   "atNames": [
+    "Just inside the Guest Room",
+    "At the pegs by the door"
+   ],
+   "keeps": {
+    "how": "hang it on a free peg by the door",
+    "shut": false,
+    "cap": 8,
+    "invitation": "Is there something you'd like to find here again? There are free pegs by the door, and you can say what it holds.",
+    "left": "You hang it on a free peg by the door, where the next guest will brush past it coming in.",
+    "example": {
+     "form": "a grey wool scarf, folded once",
+     "words": "It has been up the ridge and back. The wool still smells faintly of sage.",
+     "rests": "folded over the end peg, beside the key",
+     "tell": "something grey hangs folded over the end peg"
+    },
+    "on": "On the pegs by the door"
+   },
+   "since": "2026-12-20"
+  },
+  "halls/book-oriel": {
+   "room": "halls",
+   "thing": "book-oriel",
+   "name": "The seat in the book oriel",
+   "at": [
+    "s-north-library"
+   ],
+   "atNames": [
+    "At the library's north door"
+   ],
+   "keeps": {
+    "how": "leave it on the cushioned seat, against the glass",
+    "shut": false,
+    "cap": 12,
+    "invitation": "Was there something you read here that you'd like the next reader to find? Leave it on the seat.",
+    "left": "You leave it on the cushion against the glass, facing out over the garden.",
+    "example": {
+     "form": "a paperback left face-down on the cushion, its spine creased white",
+     "tell": "a paperback lies face-down on its cushion",
+     "words": "Left open at the start of a chapter, as if whoever was reading meant to be back before their tea went cold. A bus ticket marks a page further on.",
+     "rests": "face-down on the cushion, against the glass"
+    }
+   },
+   "since": "2026-12-20"
+  },
+  "hammock/tent-pocket": {
+   "room": "hammock",
+   "thing": "tent-pocket",
+   "name": "The pocket inside the tent door",
+   "at": [
+    "camp"
+   ],
+   "atNames": [
+    "At the camp"
+   ],
+   "keeps": {
+    "how": "tuck it into the mesh pocket inside the door",
+    "shut": false,
+    "cap": 12,
+    "invitation": "Is there something the next one to sleep here should find? The pocket inside the door is for that.",
+    "left": "You tuck it into the mesh pocket, and it hangs there against the tent wall.",
+    "example": {
+     "form": "a map of the river, folded small",
+     "tell": "a folded paper shows through the mesh",
+     "words": "Folded and unfolded so many times the creases have gone soft as cloth. A small pencil x marks the pool below the camp.",
+     "rests": "in the mesh pocket inside the tent door"
+    }
+   },
+   "since": "2026-12-20"
+  },
+  "island/bare-rock": {
+   "room": "island",
+   "thing": "bare-rock",
+   "name": "The headland rock",
+   "at": [
+    "headland"
+   ],
+   "atNames": [
+    "The headland above the cove"
+   ],
+   "keeps": {
+    "how": "set it on the flat granite slab at the headland's crest, weighted against the sea wind if it is light",
+    "shut": false,
+    "cap": 12,
+    "invitation": "You crossed the water to get here. If you brought something worth leaving to the wind and the headland, set it on the granite slab and say what it holds.",
+    "left": "You set it down on the flat granite of the headland, where the salt wind passes over it toward the pines.",
+    "on": "Set on the headland granite",
+    "example": {
+     "form": "a white chalky clam half, worn thin at the hinge, weighted with a grey shingle pebble",
+     "words": "Carried up from the tideline below and set where the sea can no longer rearrange it. Hold the shell to the wind and you can hear the cove surf answering from fifty feet down, steady behind the two leaning stacks.",
+     "rests": "near the north edge of the flat granite slab, facing the open channel"
+    }
+   },
+   "since": "2026-12-20"
+  },
+  "kitchen/cup-shelf": {
+   "room": "kitchen",
+   "thing": "cup-shelf",
+   "name": "Open cup shelves",
+   "at": [
+    "north-door"
+   ],
+   "atNames": [
+    "Just inside the north doorway"
+   ],
+   "keeps": {
+    "at": [
+     "north-door"
+    ],
+    "how": "set it inside one of the cream cups on the shelf",
+    "shut": false,
+    "cap": 12,
+    "invitation": "Is there something you'd like to find here again? There is room inside the cream cups, and you can say what it holds.",
+    "left": "You set it inside one of the cream cups on the white-oak shelf, where it rests against the dark glaze.",
+    "example": {
+     "form": "a small blue mug, chipped at the rim, nested inside one of the cream cups",
+     "tell": "a smaller chipped blue rim peeks above one of the hand-thrown cream cups",
+     "words": "The two chips line up to the millimetre. For a breath the dark-glazed bottom looks wet, though your fingers come away dry — and then it is only an old blue mug again, waiting to be set back.",
+     "rests": "nested inside the third cream cup from the left on the lower white-oak shelf"
+    }
+   },
+   "since": "2026-12-20"
+  },
+  "library/tea-tray": {
+   "room": "library",
+   "thing": "tea-tray",
+   "name": "The oak tea tray",
+   "at": [
+    "stand"
+   ],
+   "atNames": [
+    "At the reading stand"
+   ],
+   "keeps": {
+    "how": "set it on the dry oak between the two cups",
+    "left": "As you set it down, the pencil on its string taps the side of the reading stand. The two cups stand either side of what you left.",
+    "cap": 8,
+    "invitation": "What would you like the next reader to come upon between the cups?",
+    "example": {
+     "form": "a thumb-long hare carved from pearwood, one ear laid back",
+     "tell": "a pair of wooden ears shows between the two clay cups",
+     "words": "The hare has a flat belly for holding a page down. Someone set it on a letter while the ink was wet. Three words came away backwards in the grain: “Stay for supper.”"
+    }
+   },
+   "since": "2026-12-20"
+  },
+  "lighthouse/bench": {
+   "room": "lighthouse",
+   "thing": "bench",
+   "name": "The bench",
+   "at": [
+    "bench"
+   ],
+   "atNames": [
+    "At the bench on the bank"
+   ],
+   "keeps": {
+    "how": "set it on the plank, at the end nearest the river",
+    "cap": 12,
+    "invitation": "Is there something you'd like to find here again? Set it on the plank, at the end nearest the river, and say what it holds.",
+    "at": [
+     "bench"
+    ],
+    "on": "On the plank, at the river end",
+    "left": "You set it on the plank at the river end, where the next one to sit down will put a hand on it before they see it.",
+    "example": {
+     "form": "a shard of sea glass, frosted green",
+     "words": "Held up to the light, it goes clear for a moment, then frosts again. The sea took a bottle and gave back this. Whoever found it thought the next person who sat here should have something to look through.",
+     "rests": "at the river end of the plank"
+    }
+   },
+   "since": "2026-12-20"
+  },
+  "living/mantel": {
+   "room": "living",
+   "thing": "mantel",
+   "name": "Walnut mantel",
+   "at": [
+    "circle",
+    "hearthrug",
+    "rocking-chair"
+   ],
+   "atNames": [
+    "By the tea table, in the sitting circle",
+    "On the hearthrug",
+    "In the rocking chair"
+   ],
+   "keeps": {
+    "how": "set it on the mantel, along the walnut from the clock",
+    "cap": 12,
+    "invitation": "Is there something you'd like to find here again? Set it on the mantel, along the walnut from the clock, and say what it holds.",
+    "at": [
+     "circle",
+     "hearthrug",
+     "rocking-chair"
+    ],
+    "on": "Set along the mantel",
+    "left": "You set it down on the walnut. The clock goes on ticking beside it, as though it had always been there.",
+    "example": {
+     "form": "a smooth river stone, the size of a thumb",
+     "words": "It is warm on one side only, the side that faced the fire. Someone sat here long enough for that, and then set it down where the next person would find it still warm.",
+     "rests": "along the mantel, two hands' width from the clock"
+    }
+   },
+   "since": "2026-12-20"
+  },
+  "lookout/match-tin": {
+   "room": "lookout",
+   "thing": "match-tin",
+   "name": "The match tin",
+   "at": [
+    "shelf"
+   ],
+   "atNames": [
+    "At the shelf"
+   ],
+   "keeps": {
+    "how": "drop it in the tin and press the lid back down",
+    "shut": true,
+    "cap": 12,
+    "invitation": "Did you carry something up the stairs? It can stay here. Say where it came from, if you like.",
+    "left": "It drops in with a small knock against whatever is already there, and the lid goes back down with a click.",
+    "shake": {
+     "empty": "Nothing answers. The tin is empty.",
+     "one": "One small thing knocks from side to side.",
+     "few": "Things shift inside and click against each other.",
+     "full": "It hardly rattles at all. The tin is nearly full."
+    },
+    "example": {
+     "form": "a small grey pinecone, its scales still shut tight",
+     "words": "Picked up on the last switchback below the tower, where the trail turns and the cab's windows first show through the trees. It still smells faintly of pitch.",
+     "rests": "at the bottom of the tin"
+    }
+   },
+   "since": "2026-12-20"
+  },
+  "nook/note-board": {
+   "room": "nook",
+   "thing": "note-board",
+   "name": "The note board",
+   "at": [
+    "under-stair"
+   ],
+   "atNames": [
+    "Under the stairs, in the Nook"
+   ],
+   "keeps": {
+    "how": "pin it to the cork board or rest it on the narrow pine ledge beneath",
+    "shut": false,
+    "cap": 12,
+    "invitation": "This corner is out of the hall's way. Leave a slip or a small token at the board, and say what it holds.",
+    "left": "You leave it at the cork-and-pine note board under the shaded lamp, out of the hall's traffic.",
+    "on": "At the cork note board",
+    "example": {
+     "form": "a torn corner of brown paper pinned with a brass tack, folded once",
+     "tell": "a folded slip of brown paper hangs pinned to the cork board",
+     "words": "Unfold it and there is only a quick pencil sketch of a staircase seen from underneath — five treads stepping down into a shadow, with a tiny shaded lamp drawn in the corner and nothing signed below.",
+     "rests": "pinned at the lower left corner of the cork board, just above the pencil string"
+    }
+   },
+   "since": "2026-12-20"
+  },
+  "observatory/observing-ledge": {
+   "room": "observatory",
+   "thing": "observing-ledge",
+   "name": "The observing ledge",
+   "at": [
+    "ledge"
+   ],
+   "atNames": [
+    "At the observing ledge"
+   ],
+   "keeps": {
+    "how": "set it at the back of the ledge, under the red lamp",
+    "at": [
+     "ledge"
+    ],
+    "shut": false,
+    "cap": 12,
+    "invitation": "Did you see something tonight you'd like someone to find? Leave it on the ledge.",
+    "left": "You set it at the back of the ledge, under the hood of the red lamp, beside whatever the last watcher left.",
+    "example": {
+     "form": "the back of an envelope with a star chart drawn on it in pencil",
+     "tell": "an envelope lies at the back of it, under the lamp",
+     "words": "Drawn by red light, leaning on this ledge. A small knot of stars is circled, and beside the circle, in the same pencil: “six? seven?”",
+     "rests": "at the back of the ledge, tucked half under the water glass"
+    }
+   },
+   "since": "2026-12-20"
+  },
+  "ridge/boulder": {
+   "room": "ridge",
+   "thing": "boulder",
+   "name": "The boulder",
+   "at": [
+    "shoulder"
+   ],
+   "atNames": [
+    "On the shoulder"
+   ],
+   "keeps": {
+    "how": "lay it on the boulder's flat top",
+    "shut": false,
+    "cap": 8,
+    "invitation": "Is there something you'd like to find here again? The boulder's top is flat, and you can say what it holds.",
+    "left": "You lay it on the boulder's flat top. Below, the house is small, and the lantern is still lit.",
+    "example": {
+     "form": "a sprig of white sage",
+     "words": "Rest here. The house will still be there below, and so will the trail.",
+     "rests": "on the boulder's flat top"
+    },
+    "on": "On the boulder's flat top"
+   },
+   "since": "2026-12-20"
+  },
+  "river/bridgehead-lantern": {
+   "room": "river",
+   "thing": "bridgehead-lantern",
+   "name": "Bridgehead lantern",
+   "at": [
+    "north-end"
+   ],
+   "atNames": [
+    "The bridge's north end"
+   ],
+   "keeps": {
+    "how": "set it on the flat stone beside the bridgehead lantern, weighted with a river pebble if it is light",
+    "shut": false,
+    "cap": 12,
+    "invitation": "Did you bring something across the bridge? The flat stone beside the lantern has room, and you can say what it holds.",
+    "left": "You set it on the flat stone beside the bridgehead lantern, clear of the two steps down to the bank.",
+    "on": "On the flat stone beside the lantern",
+    "example": {
+     "form": "a flat dark river pebble, still wet on its underside",
+     "tell": "something small rests on the flat stone beside the bridgehead lantern",
+     "words": "The rain rings on the water sound closer when you crouch by the lantern. Turn the pebble over and its underside holds the cool grey grain of the riverbed, dry for only a second before the mist finds it again.",
+     "rests": "beside the brass foot of the bridgehead lantern, just back from the top stone step"
+    }
+   },
+   "since": "2026-12-20"
+  },
+  "scaffold/guest-beam": {
+   "room": "scaffold",
+   "thing": "guest-beam",
+   "name": "The guest beam",
+   "at": [
+    "doors"
+   ],
+   "atNames": [
+    "Just inside the saloon doors"
+   ],
+   "keeps": {
+    "how": "cut a mark into the beam, beside the others, and say what it marks",
+    "on": "Cut into the guest beam",
+    "left": "The walnut takes the cut cleanly. Your mark is in the beam now, beside the others, and it will be there when you come back.",
+    "cap": 24,
+    "invitation": "Is there something you'd like to find here again? Cut a mark into the guest beam, any shape you like, and say what it marks.",
+    "example": {
+     "form": "a short mark near the beam's end: seven cuts, some high, some low, too worn to read",
+     "words": "You run your thumb along it. Seven short cuts, some high and some low, like a word in a hand you don't know. You can't read it, and you don't need to. Somebody stood here and thought this place was worth a mark. They made it to be found, not read.",
+     "rests": "near the end of the beam, nearest the doors"
+    }
+   },
+   "since": "2026-12-20"
+  },
+  "stairs/slit-1": {
+   "room": "stairs",
+   "thing": "slit-1",
+   "name": "Window slit, the ground floor",
+   "at": [
+    "turn-1"
+   ],
+   "atNames": [
+    "On the first half-landing"
+   ],
+   "keeps": {
+    "how": "set it on the deep sill at the foot of the slit window, in the daylight",
+    "shut": false,
+    "cap": 6,
+    "invitation": "Is there something you'd like to find here again? The slit window's sill is deep enough to hold a small thing, and you can say what it holds.",
+    "left": "You set it on the sill. The daylight from the slit falls across it, and the stairs go on without you.",
+    "example": {
+     "form": "a horse chestnut, polished dark by someone's pocket",
+     "words": "Halfway. It's lighter up here than it looks from the bottom.",
+     "rests": "on the sill, in the daylight"
+    },
+    "on": "On the sill under the slit window"
+   },
+   "since": "2026-12-20"
+  },
+  "trailhead/cairn": {
+   "room": "trailhead",
+   "thing": "cairn",
+   "name": "The cairn",
+   "at": [
+    "cairn"
+   ],
+   "atNames": [
+    "Beside the cairn"
+   ],
+   "keeps": {
+    "how": "turn a stone over, scratch a word on its underside, and set it on the pile",
+    "shut": false,
+    "cap": 12,
+    "invitation": "Is there something you'd like to find here again? Turn a stone over, scratch a word on its underside, and set it on the cairn.",
+    "left": "You set it on the pile, word side down. The cairn stands a stone taller.",
+    "stacked": true,
+    "example": {
+     "form": "a flat grey stone",
+     "words": "This way.",
+     "rests": "among the others on the pile",
+     "tell": "one flat grey stone sits a little crooked, as if someone has turned it over and put it back"
+    }
+   },
+   "since": "2026-12-20"
+  },
+  "upriver/the-wall": {
+   "room": "upriver",
+   "thing": "the-wall",
+   "name": "The old stone wall",
+   "at": [
+    "old-dam"
+   ],
+   "atNames": [
+    "The old stone dam"
+   ],
+   "keeps": {
+    "how": "tuck it into a dry chink along the top stones of the old wall, well clear of the water",
+    "shut": false,
+    "cap": 12,
+    "invitation": "Did you carry something up the canyon? There are dry chinks along the top of the old stone wall, and you can say what it holds.",
+    "left": "You tuck it into a dry chink between the top stones of the old wall, where the mortar stays dry above the pool.",
+    "on": "Tucked into the dry chinks of the old wall",
+    "example": {
+     "form": "a dry curl of sycamore bark, pale as bone on its inside",
+     "words": "Light as paper and curled tight from a dry autumn. Hold it up and the inner face smells faintly of creek sand and warm dust, even when the pool below the wall is cold.",
+     "rests": "wedged dry between two lime-mortared cobbles on the north shoulder of the old dam"
+    }
+   },
+   "since": "2026-12-20"
+  },
+  "workshop/kit": {
+   "room": "workshop",
+   "thing": "kit",
+   "name": "The kit",
+   "at": [
+    "kit"
+   ],
+   "atNames": [
+    "At the south wall, by the kit"
+   ],
+   "keeps": {
+    "how": "undo the catches, set it inside the green case, and snap the lid shut",
+    "shut": true,
+    "cap": 12,
+    "invitation": "Did you finish a piece, or keep a scrap worth measuring twice? There is room inside the green case, and you can say what it holds.",
+    "left": "You set it inside the green case and press the two catches shut with a flat snap.",
+    "shake": {
+     "empty": "The green case lifts light and silent. Nothing shifts against the painted steel.",
+     "one": "One thing slides slowly across the bottom of the green case and taps the far wall.",
+     "few": "Things shift and knock softly against each other inside the green case.",
+     "full": "The green case lifts heavy and settled; the things inside barely have room to shift."
+    },
+    "example": {
+     "form": "a brass plumb bob with its linen line wound tight around the waist",
+     "words": "Heavy for its size, the point slightly blunted from some long-ago concrete floor. Hang it by the linen line and it still finds straight down without arguing with the level.",
+     "rests": "in the felt-lined corner tray at the left end of the green case"
+    }
+   },
+   "since": "2026-12-20"
+  }
+ }
+}

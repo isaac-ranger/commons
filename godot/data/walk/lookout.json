@@ -1,0 +1,142 @@
+{
+	"room": "lookout",
+	"anchor": {"beside": "cab-door", "name": "the cab door"},
+	"version": 1,
+	"about": "The lookout, walked by words. A fire lookout's cab of glass on a tower over the canopy, with a catwalk round it. Fixture words come from lookout.gd (lookout.fixtures.json); this file adds only where you stand and how you move. Places follow the built room: the stair comes up at the catwalk's south-east corner, the cab door is in the south wall, the firefinder stands in the middle, the lightning stool in the north-east corner, the shelf on the west wall, the water glass on the east sill.",
+	"start": "landing",
+	"out": "the hall",
+	"places": {
+		"landing": {
+			"name": "At the top of the stair",
+			"outdoors": true,
+			"beside": "landing",
+			"pocket_at": [6002.55, 0.05, 0],
+			"words": "You've come up the last flight onto the corner of a catwalk, high over the trees. On your left is the glass of the cab, and its door stands open a few steps along. On your right is a railing, and past it the country runs out to the ridges.",
+			"seasons": {"winter": "You've come up the last flight into colder air, onto the corner of a catwalk high over the trees. The rail on your right is cold to the hand, and past it the country runs out to the ridges. On your left the cab's glass has misted a little in its lower corners, which is the stove's doing, and its door stands open a few steps along."},
+			"see": ["landing", "stair", "catwalk", "cab-door", "canopy", "ridges", "tower", "rain"],
+			"ways": {"along the catwalk": "catwalk", "in through the cab door": "door", "back down the stair": "halls/t-north-lookout"}
+		},
+		"catwalk": {
+			"name": "On the catwalk, north side",
+			"outdoors": true,
+			"beside": "north-rail",
+			"pocket_at": [6000, -6.8, 0],
+			"words": "The catwalk runs round the cab, a railing on the outside. From here you can look straight down the tower to the ground, or out over the canopy to the ridges and the far freeway. The roof's wide eaves are overhead.",
+			"seasons": {"winter": "The catwalk runs round the cab, its planks dark with damp where the eaves keep the sun off. The canopy below keeps its green all winter; where the crowns part, the ground under them comes up pale with frost on cold mornings. Off to the south-south-west the mountain has white on its top. The roof's wide eaves are overhead, and they drip for a while after rain."},
+			"see": ["catwalk", "north-rail", "tower", "ground", "canopy", "ridges", "freeway", "roof", "rain"],
+			"ways": {"back round to the stair": "landing"},
+			"do": {
+				"lean on the rail": {
+					"only_in": [
+						"winter"
+					],
+					"says": [
+						"You lean on the rail. The cold comes up through your sleeves, and the canopy goes away below you, dark green and very still, and where the crowns open the ground is grey in the shade. Nobody's out there but the country.",
+						"You put both hands on the rail and it's cold enough to ache. Down the tower the ground is pale in the shade, and your breath goes out over the treetops and doesn't come back."
+					]
+				}
+			}
+		},
+		"door": {
+			"name": "Just inside the cab door",
+			"bends": {"ridge/cab-door": "cut"},
+			"beside": "cab-door",
+			"pocket_at": [6000.55, -2.1, 0],
+			"words": "A square room of glass. The firefinder stands in the middle on its post. A stool on green glass feet is in the far right corner, and a shelf with a low lamp runs along the left wall. A small iron stove stands against the far wall, left of the firefinder, its pipe going up through the roof, and a green kettle sits on its lid. A folded stool leans by the door. The door behind you opens two ways. One is the tower's catwalk, with the stair down into the house. The other is the same boards on the hill west of the house, where the trail comes up: the cab stands in both places, and the door goes to whichever you mean.",
+			"seasons": {"winter": "A square room of glass, and warm: the first warm place since the stair. The firefinder stands in the middle on its post. A stool on green glass feet is in the far right corner, and a shelf with a low lamp runs along the left wall. Against the far wall the small iron stove is drawing well, its pipe going up through the roof, and the green kettle on its lid is never quite cold. A folded stool leans by the door. The door behind you opens two ways. One is the tower's catwalk, with the stair down into the house. The other is the same boards on the hill west of the house, where the trail comes up: the cab stands in both places, and the door goes to whichever you mean."},
+			"see": ["cab", "cab-door", "firefinder", "lightning-stool", "shelf", "lamp", "spare-stool", "stove", "kettle", "roof"],
+			"ways": {"over to the firefinder": "firefinder", "across to the stool": "stool", "over to the shelf": "shelf", "back out to the tower's catwalk": "landing", "out the door to the catwalk on the hill": "ridge/cab-door"},
+			"do": {
+				"warm your hands at the stove": {
+					"only_in": [
+						"winter"
+					],
+					"says": [
+						"You hold your hands out to the stove. The heat comes off the iron in a slow push, and after a while your fingers are your own again. Behind the mica the coals breathe, brighter, dimmer.",
+						"You hold your hands to the stove until the palms are too hot and the backs are still cold, then turn them over, the way everybody does. On the lid the kettle ticks."
+					]
+				}
+			}
+		},
+		"firefinder": {
+			"name": "At the firefinder",
+			"beside": "firefinder",
+			"pocket_at": [6000, -3.6, 0],
+			"words": "You stand at the round table in the middle of the cab, the map under its glass and the brass ring round it. From here the glass on every side shows the country, and there's a glass of water on the east sill.",
+			"seasons": {"winter": "You stand at the round table in the middle of the cab, the map under its glass and the brass ring round it. The brass of the ring is cold to the touch until your hands warm it. The glass on every side shows the country, there's a glass of water on the east sill, and the stove's warmth just reaches your back."},
+			"see": ["firefinder", "water-glass", "ridges", "canopy", "freeway", "lightning-stool", "shelf", "stove", "kettle", "cab", "rain"],
+			"ways": {"across to the stool": "stool", "over to the shelf": "shelf", "back to the door": "door"}
+		},
+		"stool": {
+			"name": "By the lightning stool",
+			"beside": "lightning-stool",
+			"pocket_at": [6001.2, -4.7, 0],
+			"words": "The north-east corner, where the stool stands on its four insulators, clear of the floor. In a storm this is where a lookout waits. The glass meets in the corner, ridges on one side and canopy on the other.",
+			"seasons": {"winter": "The north-east corner, where the stool stands on its four insulators, clear of the floor. Winter is the season of storms here, and this is where a lookout waits one out. The glass is coldest in this corner, where it meets: ridges on one side, canopy on the other."},
+			"see": ["lightning-stool", "ridges", "canopy", "firefinder", "water-glass"],
+			"ways": {"sit on the stool": "on-stool", "back to the firefinder": "firefinder", "back to the door": "door"}
+		},
+		"on-stool": {
+			"name": "On the lightning stool",
+			"beside": "lightning-stool",
+			"pocket_at": [6001.2, -4.7, 0],
+			"posture": "sit",
+			"seats": [{"at": [10.15, -3.18], "face": -36, "h": 0.5}],
+			"words": "You sit on the lightning stool with your heels on its rung, a little higher off the floor than a chair would put you. The corner of glass is at your shoulder, ridges on one side and canopy on the other. The whole cab is in front of you from here, the firefinder in the middle of it and the door ahead on your left.",
+			"seasons": {"winter": "You sit on the lightning stool with your heels on its rung, the coldest corner of glass at your shoulder and the stove's warmth coming across the floor to your shins. The whole cab is in front of you from here, the firefinder in the middle of it and the door ahead on your left. A winter storm is waited out from this seat."},
+			"see": ["lightning-stool", "ridges", "canopy", "firefinder", "water-glass", "stove"],
+			"ways": {"get up, back beside the stool": "stool"}
+		},
+		"shelf": {
+			"name": "At the shelf",
+			"beside": "shelf",
+			"pocket_at": [5998.5, -4.2, 0],
+			"words": "The west wall, under the sill. A low lamp lights the shelf and the floor nearby, and leaves the glass dark enough to see out of. The logbook lies beside it, shut, and at the stove end, where the lamp only just reaches, sits a dented match tin with its lid pressed down.",
+			"seasons": {"winter": "The west wall, under the sill. The days are short, and the low lamp is lit early; it lights the shelf and the floor nearby, and leaves the glass dark enough to see out of. The logbook lies beside it, shut, and at the stove end, warm to the touch, sits a dented match tin with its lid pressed down."},
+			"see": ["shelf", "lamp", "logbook", "match-tin", "firefinder", "stove", "kettle", "spare-stool"],
+			"ways": {"back to the firefinder": "firefinder", "back to the door": "door"},
+			"do": {
+				"warm your hands at the stove": {
+					"only_in": [
+						"winter"
+					],
+					"says": [
+						"From the stove end of the shelf you hold your hands to the iron. The match tin beside you is warm too. Behind the mica the coals breathe, brighter, dimmer.",
+						"You turn your hands in front of the stove until they're warm right through, then put them in your pockets to keep it. The kettle ticks on the lid."
+					]
+				}
+			}
+		}
+	},
+	"fixtures": [
+		{
+			"id": "match-tin",
+			"name": "The match tin",
+			"detail": "A flat tin that held strike-anywhere matches once, at the stove end of the shelf. The striker strip on its side is worn smooth, and the lid fits tight."
+		},
+		{
+			"id": "stove",
+			"name": "The stove",
+			"detail": "A small cast-iron stove against the north wall, on four short legs, with one lid on its top and the pipe going up through the roof. A few embers glow behind the mica in its door. It's banked low, enough to keep the chill off the glass.",
+			"seasons": {"winter": "A small cast-iron stove against the north wall, on four short legs, with one lid on its top and the pipe going up through the roof. In winter it's kept in: a deep bed of coals behind the mica, a split log settling on them, and now and then the pipe ticks as it takes the heat. Stand near it and the cold comes off your hands."}
+		},
+		{
+			"id": "kettle",
+			"name": "The kettle",
+			"detail": "A camp kettle on the stove's lid, in deep green enamel with a fine pale speckle and a black rolled rim. Its wire handle stands straight up, and there's a chip at the lip of the spout where the steel shows. It sits flat and keeps warm. It's for whoever comes up when the weather does.",
+			"seasons": {"winter": "A camp kettle on the stove's lid, in deep green enamel with a fine pale speckle and a black rolled rim. Its wire handle stands straight up, and there's a chip at the lip of the spout where the steel shows. It's just off the boil, the lid lifting a breath at a time. It's for whoever comes up when the weather does, and in winter the weather does."}
+		},
+		{
+			"id": "canopy",
+			"name": "The canopy",
+			"detail": "Treetops on every side, a few metres below the catwalk, running out until the haze takes them.",
+			"seasons": {"winter": "Treetops on every side, a few metres below the catwalk, dark green all winter and running out until the haze takes them. Where they part, the ground under them is pale with frost on cold mornings."}
+		},
+		{
+			"id": "ridges",
+			"name": "The ridges",
+			"detail": "Ridge lines far off in most directions, bluer the further they are. The nearest is to the north.",
+			"seasons": {"winter": "Ridge lines far off in most directions, bluer the further they are, and sharper edged in the cold air. The nearest is to the north."}
+		}
+	]
+}

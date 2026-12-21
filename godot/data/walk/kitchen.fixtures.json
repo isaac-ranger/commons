@@ -1,0 +1,57 @@
+{
+	"built_without": [],
+	"fixtures": [
+		{
+			"detail": "A long oak table with a bench and chairs for seven. Bread, apples and a jug of leaves on it; its setting does not change with room membership.",
+			"id": "breakfast-table",
+			"name": "Farmhouse table"
+		},
+		{
+			"detail": "The north brass-and-copper pendant hung low over the farmhouse table on a long rod, pooling light on the oak and leaving the corners dim. Its twin hangs south down the table.",
+			"id": "north-pendant",
+			"name": "North copper pendant"
+		},
+		{
+			"detail": "The south brass-and-copper pendant hung low over the farmhouse table on a long rod, pooling light on the oak and leaving the corners dim. Its twin hangs north down the table.",
+			"id": "south-pendant",
+			"name": "South copper pendant"
+		},
+		{
+			"detail": "A plank bench along the table's west side, room for three.",
+			"id": "table-bench",
+			"name": "Table bench"
+		},
+		{
+			"detail": "A hammered copper hood and its flue over the cast-iron stove, between the two west windows. Cooking activity is not observed.",
+			"id": "range-hood",
+			"name": "Hammered copper range hood"
+		},
+		{
+			"detail": "A black cast-iron range against the west wall between the two windows, under the copper hood, with a copper kettle on its plate. Its fire is banked low and lights the tiles in front of it: a modeled glow, not a measured one. Cooking activity is not observed.",
+			"id": "stove",
+			"name": "Cast-iron stove"
+		},
+		{
+			"detail": "Glazed east bay with three herb pots on the sill, facing the courtyard spring.",
+			"id": "herb-bay",
+			"name": "East herb-bay window"
+		},
+		{
+			"detail": "Recessed basin with a copper gooseneck tap on the north counter.",
+			"id": "sink",
+			"name": "North counter sink"
+		},
+		{
+			"detail": "An old rounded fridge with three paper notes pinned under coloured magnets. Two are blank; the top one says, in pencil, Tuesday dinner, 7 pm: the household's standing date at this table. No private messages are loaded.",
+			"id": "fridge",
+			"name": "Cream fridge"
+		},
+		{
+			"detail": "Two white-oak shelves over the north-west cupboards, five hand-thrown cream cups on each, glazed dark inside.",
+			"id": "cup-shelf",
+			"name": "Open cup shelves"
+		}
+	],
+	"room": "kitchen",
+	"source": "RoomCraft.describe via physical_room()"
+}

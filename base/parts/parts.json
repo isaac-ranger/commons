@@ -1,0 +1,23 @@
+{
+  "about": "Standalone open-tools 3D parts for Commons v3.5 (no Godot required). Every part uses metres, back-center or floor-center origin, and front facing +Z.",
+  "parts": {
+    "noticeboard": {
+      "file": "noticeboard.glb",
+      "size": [
+        1.24,
+        0.94,
+        0.055
+      ],
+      "origin": "back-center",
+      "front": "+z",
+      "ink_nodes": "card-ink-1..9",
+      "license": "CC0 / MIT",
+      "textures": [
+        "Poly Haven CC0 (oak_veneer_02)",
+        "Procedural natural cork + normal (CC0)"
+      ],
+      "builder": "python3 tools/build-noticeboard-part.py",
+      "bytes": 278652
+    }
+  }
+}

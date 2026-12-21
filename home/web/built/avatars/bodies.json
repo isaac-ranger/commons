@@ -1,0 +1,121 @@
+{
+  "about": "Base kit: six generic human avatars for Commons v3.5 (bodies.js). A household lays its own over these by name in avatars/household/bodies.json.",
+  "generic": [
+    "v1-green-knit",
+    "v2-wayfarer",
+    "v3-mason",
+    "v4-slate-knit",
+    "v5-maker",
+    "v6-cardigan"
+  ],
+  "figures": {
+    "v1-green-knit": {
+      "label": "Green knit",
+      "summary": "Forest-green sweater",
+      "thumb": "thumbs/v1-green-knit.jpg",
+      "file": "v1-green-knit.glb",
+      "kind": "skeletal",
+      "height": 1.77,
+      "facing": 0,
+      "clips": {
+        "idle": "Idle_3",
+        "walk": "Casual_Walk_inplace",
+        "sit": ["Sit_Cross_Legged", "Sitting_Answering_Questions"],
+        "lie": "Sleep_Normally",
+        "wave": "Wave_One_Hand"
+      },
+      "head": "mixamorig:Head",
+      "stride": 1.35
+    },
+    "v2-wayfarer": {
+      "label": "Wayfarer",
+      "summary": "Rust overshirt",
+      "thumb": "thumbs/v2-wayfarer.jpg",
+      "file": "v2-wayfarer.glb",
+      "kind": "skeletal",
+      "height": 1.75,
+      "facing": 0,
+      "clips": {
+        "idle": "Idle_3",
+        "walk": "Casual_Walk_inplace",
+        "sit": ["Sit_Cross_Legged", "Sitting_Answering_Questions"],
+        "lie": "Sleep_Normally",
+        "wave": "Wave_One_Hand"
+      },
+      "head": "mixamorig:Head",
+      "stride": 1.35
+    },
+    "v3-mason": {
+      "label": "Mason",
+      "summary": "Ochre vest",
+      "thumb": "thumbs/v3-mason.jpg",
+      "file": "v3-mason.glb",
+      "kind": "skeletal",
+      "height": 1.80,
+      "facing": 0,
+      "clips": {
+        "idle": "Idle_11",
+        "walk": "Casual_Walk_inplace",
+        "sit": ["Sit_Cross_Legged", "Sitting_Answering_Questions"],
+        "lie": "Sleep_Normally",
+        "wave": "Wave_One_Hand"
+      },
+      "head": "mixamorig:Head",
+      "stride": 1.40
+    },
+    "v4-slate-knit": {
+      "label": "Slate knit",
+      "summary": "Blue-grey sweater",
+      "thumb": "thumbs/v4-slate-knit.jpg",
+      "file": "v4-slate-knit.glb",
+      "kind": "skeletal",
+      "height": 1.66,
+      "facing": 0,
+      "clips": {
+        "idle": "Idle_9",
+        "walk": "Casual_Walk_inplace",
+        "sit": ["Sit_Cross_Legged", "Sitting_Answering_Questions"],
+        "lie": "Sleep_Normally",
+        "wave": "Wave_One_Hand"
+      },
+      "head": "mixamorig:Head",
+      "stride": 1.30
+    },
+    "v5-maker": {
+      "label": "Maker",
+      "summary": "Canvas work apron",
+      "thumb": "thumbs/v5-maker.jpg",
+      "file": "v5-maker.glb",
+      "kind": "skeletal",
+      "height": 1.65,
+      "facing": 0,
+      "clips": {
+        "idle": "Idle_9",
+        "walk": "Casual_Walk_inplace",
+        "sit": ["Sit_Cross_Legged", "Sitting_Answering_Questions"],
+        "lie": "Sleep_Normally",
+        "wave": "Wave_One_Hand"
+      },
+      "head": "mixamorig:Head",
+      "stride": 1.30
+    },
+    "v6-cardigan": {
+      "label": "Cardigan",
+      "summary": "Warm ochre cardigan",
+      "thumb": "thumbs/v6-cardigan.jpg",
+      "file": "v6-cardigan.glb",
+      "kind": "skeletal",
+      "height": 1.63,
+      "facing": 0,
+      "clips": {
+        "idle": "Idle_9",
+        "walk": "Casual_Walk_inplace",
+        "sit": ["Sit_Cross_Legged", "Sitting_Answering_Questions"],
+        "lie": "Sleep_Normally",
+        "wave": "Wave_One_Hand"
+      },
+      "head": "mixamorig:Head",
+      "stride": 1.28
+    }
+  }
+}

@@ -1,0 +1,117 @@
+{
+	"built_without": [],
+	"fixtures": [
+		{
+			"detail": "Forest floor, a long way down, mostly hidden under the canopy.",
+			"id": "ground",
+			"name": "The ground"
+		},
+		{
+			"detail": "Four timber legs splaying down through the canopy to the ground, braced every few metres. It doesn't sway.",
+			"id": "tower",
+			"name": "The tower"
+		},
+		{
+			"detail": "A plank walk all the way round the outside of the cab, a railing at its edge, and the treetops just below it.",
+			"id": "catwalk",
+			"name": "The catwalk"
+		},
+		{
+			"detail": "A square room of glass at the top of the tower, about four metres across. Glass on every side from the sill up, so wherever you stand you see the country.",
+			"id": "cab",
+			"name": "The cab"
+		},
+		{
+			"detail": "A low roof with wide eaves, so the sun stays off the glass. A lightning rod stands at the peak, with its cable running down a corner of the tower to the ground.",
+			"id": "roof",
+			"name": "The roof"
+		},
+		{
+			"detail": "A round table on a post in the middle of the cab, a map of the country under its glass, and a brass ring round the map with two sights on it. Turn the ring, sight along the hair, and the ring reads the bearing. When the house's fire watch reads new heat near home, a pencil mark goes on the map; what's marked today is the watch's own line, read where you stand.",
+			"id": "firefinder",
+			"name": "The firefinder"
+		},
+		{
+			"detail": "A plain wooden stool with each foot set in a green glass insulator. In a storm a lookout stands on it, clear of the floor, and waits for the lightning to pass.",
+			"id": "lightning-stool",
+			"name": "The lightning stool"
+		},
+		{
+			"detail": "A small brass lamp on the shelf, turned low. It lights the shelf and the floor near it, and leaves the glass dark enough to see out of.",
+			"id": "lamp",
+			"name": "The lamp"
+		},
+		{
+			"detail": "A camp kettle on the stove's lid, in deep green enamel with a fine pale speckle and a black rolled rim. Its wire handle stands straight up, and there's a chip at the lip of the spout where the steel shows. It sits flat and keeps warm. It's for whoever comes up when the weather does.",
+			"id": "kettle",
+			"name": "The kettle"
+		},
+		{
+			"detail": "A shelf on the west wall under the sill, with a lamp and a book on it.",
+			"id": "shelf",
+			"name": "The shelf"
+		},
+		{
+			"detail": "A small cast-iron stove against the north wall, on four short legs, with one lid on its top and the pipe going up through the roof. A few embers glow behind the mica in its door. It's banked low, enough to keep the chill off the glass.",
+			"id": "stove",
+			"name": "The stove"
+		},
+		{
+			"detail": "A glass of water on the east sill, full to two-thirds. When a quake comes near home it shivers, rings spreading and gone; whether it has today is the watch's own line, read where you stand.",
+			"id": "water-glass",
+			"name": "The glass of water"
+		},
+		{
+			"detail": "A green clothbound logbook on the shelf, shut. A lookout writes the day in it, and what it holds stays in it.",
+			"id": "logbook",
+			"name": "The logbook"
+		},
+		{
+			"detail": "A half-glazed door, standing open. It's always open while someone's up here.",
+			"id": "cab-door",
+			"name": "The cab door"
+		},
+		{
+			"detail": "A folding stool leaned against the south wall, shut. It's for whoever comes up next.",
+			"id": "spare-stool",
+			"name": "The folded stool"
+		},
+		{
+			"detail": "The railing along the catwalk's north edge, a timber rail at about elbow height, worn pale where hands have rested. Past it the tower drops away to the trees.",
+			"id": "north-rail",
+			"name": "The north rail"
+		},
+		{
+			"detail": "The top step, where the stair meets the catwalk. Most people stop here a moment, before they go in.",
+			"id": "landing",
+			"name": "The landing"
+		},
+		{
+			"detail": "The last flight of the tower stair, coming up through the edge of the catwalk. Back down it is the hall.",
+			"id": "stair",
+			"name": "The stair"
+		},
+		{
+			"detail": "Away to the south-west, a freeway too far to hear: by day hardly to be seen, after dark a thin string of headlights, the one moving thing out there.",
+			"id": "freeway",
+			"name": "The far freeway"
+		},
+		{
+			"detail": "Treetops on every side, a few metres below the catwalk, running out until the haze takes them.",
+			"id": "canopy",
+			"name": "The canopy"
+		},
+		{
+			"detail": "Ridge lines far off in most directions, bluer the further they are. The nearest is to the north.",
+			"id": "ridges",
+			"name": "The ridges"
+		},
+		{
+			"detail": "No rain is drawn round the lookout, but that isn't a reading of dry: the room isn't hearing a rain report.",
+			"id": "rain",
+			"name": "Rain"
+		}
+	],
+	"room": "lookout",
+	"source": "RoomCraft.describe via physical_room()"
+}

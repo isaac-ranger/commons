@@ -1,0 +1,27 @@
+{
+  "about": "The stairs, written by hand. One frame at the first turn.",
+  "things": {
+    "stairs/noticing-line": {
+      "kind": "fixture",
+      "name": "The small frame on the half-landing",
+      "on": "stairs/turn-1",
+      "glance": "On the half-landing a small frame hangs at eye level, just where a climber stops looking at the stairs.",
+      "detail": "One line, set in type on cream paper:\n\n\"He was a man who used to notice such things.\"\nThomas Hardy, Afterwards, 1917\n\nIt hangs where the west flight ends and you turn, so that you read it standing still."
+    },
+    "stairs/slit-1": {
+      "keeps": {
+        "how": "set it on the deep sill at the foot of the slit window, in the daylight",
+        "shut": false,
+        "cap": 6,
+        "invitation": "Is there something you'd like to find here again? The slit window's sill is deep enough to hold a small thing, and you can say what it holds.",
+        "left": "You set it on the sill. The daylight from the slit falls across it, and the stairs go on without you.",
+        "example": {
+          "form": "a horse chestnut, polished dark by someone's pocket",
+          "words": "Halfway. It's lighter up here than it looks from the bottom.",
+          "rests": "on the sill, in the daylight"
+        },
+        "on": "On the sill under the slit window"
+      }
+    }
+  }
+}

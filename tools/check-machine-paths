@@ -1,0 +1,37 @@
+#!/usr/bin/env bun
+// check-machine-paths: nothing that ships points into one machine.
+//   tools/check-machine-paths TREE [SHIPLIST]
+// The word check finds a household's words. It cannot find a path into a shared folder under some home, which has no word
+// of the household in it and still only exists on one machine. This looks for the shapes instead: a home folder by absolute
+// path, a service's state folder, a mount, an address on a private network. A machine's own name is a household word: it
+// goes on the word list the word check reads, not here.
+// SHIPLIST, if given, is the release manifest: only files on it are read. Without it, every file git tracks in TREE.
+// exit 0 none found · 1 found (one line per place: path:line: what) · 2 could not run
+// The repo's own home/ folder, reached by a relative path, is not a hit. An example may use a made-up home: /home/me/,
+// /home/you/, /home/user/, /home/jo/, /home/ellis/ or /home/someone/. Any other absolute home folder is a hit.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+const [tree, shipList] = process.argv.slice(2);
+if (!tree) { console.error("usage: check-machine-paths TREE [SHIPLIST]"); process.exit(2); }
+let files: string[];
+try { files = shipList ? readFileSync(shipList, "utf8").split("\n").map(l => l.trim()).filter(l => l && !l.startsWith("#"))
+  : (() => { const r = Bun.spawnSync(["git", "-C", tree, "ls-files", "-z"]); if (r.exitCode !== 0) throw new Error("git could not list " + tree); return r.stdout.toString().split("\0").filter(Boolean); })(); }
+catch (e) { console.error("check-machine-paths: " + (e as Error).message); process.exit(2); }
+const shapes: [RegExp, string][] = [
+  [/(?<![\w.])\/home\/(?!(?:me|you|user|jo|ellis|someone)\/)[a-z][a-z0-9_-]*\//g, "a home folder"],
+  [/\/var\/lib\/commons[a-z0-9-]*/g, "a service's state folder"],
+  [/\/mnt\/[a-z0-9]/g, "a mount"],
+  [/\b(?:192\.168|10\.\d{1,3})\.\d{1,3}\.\d{1,3}\b/g, "a private network address"],
+];
+const binary = /\.(png|jpe?g|webp|gif|glb|bin|f32|ktx2|ttf|woff2?|db|sqlite|zip|gz|tar|pdf|ico)$/i;
+let found = 0, read = 0;
+for (const f of files) {
+  if (binary.test(f)) continue;
+  let text: string; try { text = readFileSync(join(tree, f), "utf8"); } catch { continue; }
+  read++;
+  const lines = text.split("\n");
+  for (let i = 0; i < lines.length; i++) for (const [re, what] of shapes) { re.lastIndex = 0; const m = re.exec(lines[i]);
+    if (m) { found++; console.log(`${f}:${i + 1}: ${what}: ${lines[i].slice(Math.max(0, m.index - 20), m.index + 60).trim()}`); } }
+}
+console.log(`check-machine-paths: ${read} files read · ${found} places point into one machine`);
+process.exit(found ? 1 : 0);

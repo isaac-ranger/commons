@@ -1,0 +1,57 @@
+{
+	"place": "observatory",
+	"room": {
+		"glance": "A round room under a copper dome, a quarter of it rolled back to the sky.",
+		"says": {
+			"dawn": "The slit is greying from its east edge, and the faint stars go out one at a time, smallest first.",
+			"day": "Daylight fills the slit, too bright for anything but the Moon if she's up. The brass is warm to the touch.",
+			"dusk": "The slit is going from blue to deep blue, and the first light out in it is usually a planet, not a star.",
+			"night": "Full dark in the slit. Your eyes take a while; that is what the red lamp is for."
+		}
+	},
+	"things": {
+		"observatory/observing-ledge": {
+			"keeps": {
+				"how": "set it at the back of the ledge, under the red lamp",
+				"at": ["ledge"],
+				"shut": false,
+				"cap": 12,
+				"invitation": "Did you see something tonight you'd like someone to find? Leave it on the ledge.",
+				"left": "You set it at the back of the ledge, under the hood of the red lamp, beside whatever the last watcher left.",
+				"example": {
+					"form": "the back of an envelope with a star chart drawn on it in pencil",
+					"tell": "an envelope lies at the back of it, under the lamp",
+					"words": "Drawn by red light, leaning on this ledge. A small knot of stars is circled, and beside the circle, in the same pencil: “six? seven?”",
+					"rests": "at the back of the ledge, tucked half under the water glass"
+				}
+			}
+		},
+		"observatory/telescope": {
+			"glance": "The brass telescope stands turned toward whatever the dome is open to.",
+			"detail": "A long brass telescope on a tripod, just short of the middle of the room, turned with the dome toward what it's looking at. Its eyepiece is at standing height. Engraved small round the end of the tube, where your hand comes to rest: A GOOD INSTRUMENT HEARS MORE THAN ITS MAKER DID."
+		},
+		"observatory/observing-book": {
+			"glance": "The observing book lies shut on the ledge under the red lamp.",
+			"detail": "A green cloth book, shut, on the ledge. Whoever comes up writes what they looked at and what made them stay, and what's written in it stays in it. On the first written page, in a hand that pressed hard: “From the hill at dusk we watched the island in the air come down onto the lake, by stages, until it rested on the water. Four of us. It rises again when the sun warms it.”"
+		},
+		"observatory/orrery": {
+			"glance": "Brass planets stand on their arms where a hand last left them."
+		},
+		"observatory/whitman-card": {
+			"kind": "card",
+			"name": "The card in the window frame",
+			"on": "observatory/west-window",
+			"floor": 2,
+			"at": [
+				2996.05,
+				-0.1
+			],
+			"y": 1.3,
+			"glance": "A card is tucked into the brass of the small west window.",
+			"detail": "A card tucked into the brass of the small west window, written in ink: the end of a poem from 1865 about a man who walked out of an astronomy lecture before it was over. “Till rising and gliding out I wander’d off by myself, / In the mystical moist night-air, and from time to time, / Look’d up in perfect silence at the stars.” (Walt Whitman, “When I Heard the Learn’d Astronomer”.)"
+		}
+	},
+	"wants": [
+		"the sky's part of the day (dawn, day, dusk, night) for the room; the house keeps the sky, so this may only need joining"
+	]
+}

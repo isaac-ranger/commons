@@ -1,0 +1,127 @@
+{
+	"room": "island",
+	"version": 3,
+	"about": "The island, ashore at Two Quills Cove, walked by words. You arrive here by boat (bun tools/boat.ts: course to two-quills, land, ashore); '@out' is back aboard. The island's living weather (coastal fog, the river's colour in the cove, what visitors leave) arrives from the house's feeds when configured, each saying its source and age. Beyond the fog path nothing is drawn yet: that's chalk, for whoever walks past it.",
+	"start": "shingle",
+	"out": "back aboard the boat (bun tools/boat.ts shows her version; then bun tools/boat.ts aboard --seen <v>)",
+	"beyond_the_lamps": true,
+	"places": {
+		"shingle": {
+			"name": "The shingle at the head of the cove",
+			"words": "The boat's keel grates on grey shingle at the head of a small cove. Two tall rocks lean together at its mouth like quills in an inkpot, and past them is the open water you crossed. Behind the beach the land goes up in grass and low pine into the fog.",
+			"seasons": {
+				"winter": "The boat's keel grates on cold wet shingle at the head of the cove, pebbles turning heavier under winter surge. Two tall rocks lean together at the mouth, dark and slick with spray, framing the cold open water you crossed. Behind the beach the low winter grass lies flattened under dark green pines."
+			},
+			"see": [
+				"boat",
+				"the-quills",
+				"cove-water",
+				"fog"
+			],
+			"ways": {
+				"along to the tideline": "tideline",
+				"up the path to the headland": "headland",
+				"back aboard": "@out"
+			}
+		},
+		"tideline": {
+			"name": "The tideline",
+			"words": "A dark line of weed, shells and driftwood along the top of the beach, where the last high water left things. Anything set down below it is the sea's to move.",
+			"seasons": {
+				"winter": "A heavy winter wrack line pushed high up the shingle: storm-torn kelp, chalky clam shells and silvered creek driftwood left where the bigger winter tides reached. Anything set down below this cold dark ribbon belongs to the sea to rearrange."
+			},
+			"see": [
+				"wrack",
+				"cove-water",
+				"the-quills"
+			],
+			"ways": {
+				"back to the boat": "shingle",
+				"up the path to the headland": "headland"
+			}
+		},
+		"headland": {
+			"name": "The headland above the cove",
+			"words": "A grassy shoulder of rock above the cove's east side, wind in the grass. Below, the cove and the boat; out to the north, across the water, the house's lantern stands on its roof when the fog allows, and from here you can take a bearing home by it. Closer, to the north-east across the salt channel, the tower's light turns on the outer point beside the sea cut. Inland, a path goes west into the fog.",
+			"seasons": {
+				"winter": "A cold, salt-scoured shoulder of granite above the cove's east side, winter wind combing the pale grass flat. Below, the dark cove and the boat; out to the north, across two kilometres of cold water, the house's yellow roof lantern holds its bearing when the air clears, while closer to the north-east the lighthouse turns on the outer point beside the sea cut. Inland, the pine path turns west into the fog."
+			},
+			"see": [
+				"house-lantern",
+				"tower-light",
+				"the-quills",
+				"boat",
+				"fog",
+				"bare-rock",
+				"map-marker"
+			],
+			"ways": {
+				"down to the shingle": "shingle",
+				"west along the path, into the fog": "fog-path"
+			}
+		},
+		"fog-path": {
+			"name": "Where the path goes into the fog",
+			"words": "The path runs on west between low pines and meets a wall of white air smelling of resin and salt. You can hear surf somewhere ahead, on the far shore.",
+			"seasons": {
+				"winter": "The needle-soft track runs on west between dark wet pines and meets chill white air smelling of resin and salt. Ahead, heavy surf keeps a low steady drum on the far shore."
+			},
+			"see": [
+				"fog"
+			],
+			"ways": {
+				"back to the headland": "headland"
+			}
+		}
+	},
+	"fixtures": [
+		{
+			"id": "boat",
+			"name": "The boat",
+			"detail": "The Verdemere, drawn up on the shingle at the head of the cove, her oars shipped and her bow facing back toward the two quills."
+		},
+		{
+			"id": "the-quills",
+			"name": "The two quills",
+			"detail": "Two tall leaning rocks at the cove's mouth, almost touching at the top, like two cartographers' quills resting in an inkpot."
+		},
+		{
+			"id": "cove-water",
+			"name": "The cove",
+			"detail": "Clear green water over sand, small waves turning on the shingle. After heavy rain on the mainland, the river's brown tongue can reach all the way in between the quills."
+		},
+		{
+			"id": "fog",
+			"name": "The fog",
+			"detail": "A white bank sitting on the island's high ground and drifting over the water west of the cove, lifting or closing with the coastal air."
+		},
+		{
+			"id": "wrack",
+			"name": "The wrack",
+			"detail": "Weed, broken shells and silver driftwood in one line along the top of the shingle, where the last high water reached."
+		},
+		{
+			"id": "house-lantern",
+			"name": "The house's lantern",
+			"detail": "Small and yellow across the water, about two kilometres away, nearly due north (bearing 4°). If you can see it, you can find home."
+		},
+		{
+			"id": "tower-light",
+			"name": "The tower's light",
+			"detail": "A slow turning light on the outer point east of the sea cut, its colours passing one at a time, under four hundred metres across the salt channel to the north-east (bearing 57°). Closer and stronger than the house's distant roof lantern: as the fog comes down the lantern goes first, while the tower holds the way back into the cut."
+		},
+		{
+			"id": "bare-rock",
+			"name": "A bare rock on the headland",
+			"detail": "A flat rock at the headland's highest point, broad and clear above the tide: a good place to sit, get your bearings, and leave something above the sea.",
+			"seasons": {
+				"winter": "A broad flat slab of granite at the headland's highest point, cold and salt-washed in winter air, well above the winter tide: a steady place to sit, get your bearings across the channel, and leave something above the sea."
+			}
+		},
+		{
+			"id": "map-marker",
+			"name": "The bronze plate by the western path",
+			"detail": "A hand-sized bronze plate pinned into the granite where the footpath leaves the open headland and enters the pines toward the fog. Stamped clean into the metal: “It is not down on any map; true places never are.” (Herman Melville, Moby-Dick.)"
+		}
+	]
+}

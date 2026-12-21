@@ -1,0 +1,21 @@
+#stage header:has(#lake-menu[open]) { z-index: 6; }
+#stage header { max-width: calc(100% - 44px); }
+#views { flex-wrap: wrap; }
+.lake-control { display: inline-flex; align-items: stretch; }
+#views .lake-control button { border-radius: 999px 0 0 999px; padding-right: 8px; }
+#lake-menu { position: relative; }
+#lake-menu summary, #watch-lake {
+  color: #f3ead8; cursor: pointer; background: rgba(20, 17, 13, .72); backdrop-filter: blur(5px);
+  border: 1px solid rgba(255, 255, 255, .22); font: 13px var(--sans);
+}
+#lake-menu summary { list-style: none; display: grid; place-items: center; padding: 0 10px 1px 7px; height: 100%; border-radius: 0 999px 999px 0; border-left: 0; box-sizing: border-box; }
+#lake-menu summary::-webkit-details-marker { display: none; }
+.lake-choices { position: absolute; top: calc(100% + 6px); overflow: auto; min-width: 170px; max-width: min(255px, 76vw); padding: 5px; border: 1px solid #faebcb44; border-radius: 12px; background: #1a1b17f5; box-shadow: 0 12px 32px #0005; }
+.lake-choices a { display: block; padding: 9px 13px; border-radius: 8px; font: 14px var(--sans); color: #f3ead8; text-decoration: none; overflow-wrap:anywhere; }
+.lake-choices > a:first-child { font-weight: 600; color: #f7d79f; }
+#lake-follows:not(:empty) { display: block; margin-top: 4px; padding-top: 4px; border-top: 1px solid #faebcb33; }
+#watch-lake { position: absolute; bottom: 14px; left: 14px; z-index: 2; padding: 7px 14px; border-radius: 999px; font-weight: 600; text-decoration: none; }
+body.house-open #watch-lake { display: none; }
+#watch-lake:hover, #lake-menu summary:hover, #lake-menu[open] summary { background: #171713ed; color: #f7d79f; }
+.lake-choices a:hover, .lake-choices a:focus-visible { background: #f7d79f1c; }
+@media(max-width: 360px) { #watch-lake { padding: 7px 9px; left: 7px; } }

@@ -1,0 +1,56 @@
+{
+	"built_without": [],
+	"fixtures": [
+		{
+			"detail": "The south end of the footbridge, where the way from the hall steps out onto the planks over the river.",
+			"id": "bridge-south",
+			"name": "The bridge's south end"
+		},
+		{
+			"detail": "A weathered oak footbridge with rope rails, and the only way in. From anywhere on it you can see across: the boathouse window on the north bank, lit from dusk, the water moving underneath.",
+			"id": "footbridge",
+			"name": "Footbridge"
+		},
+		{
+			"detail": "An oil lantern someone left at the north end of the bridge, so the way off it is lit from dusk.",
+			"id": "bridgehead-lantern",
+			"name": "Bridgehead lantern"
+		},
+		{
+			"detail": "Riverside trees stand along both banks, their trunks thick above the water. On the north bank you can walk in among them; the trunks are solid.",
+			"id": "wood",
+			"name": "The wood",
+			"seasons": {
+				"fall": "Riverside trees in autumn leaf along both banks, rust and amber through to a late gold, no two the same. Their leaves are the ones riding the water. On the north bank you can walk in among them; the trunks are solid.",
+				"late-fall": "Riverside trees along both banks, rust and amber through to a late gold, no two the same. Their leaves are the ones riding the water. On the north bank you can walk in among them; the trunks are solid.",
+				"spring": "Riverside trees in fresh spring leaf along both banks, tender yellow-green on the young shoots through to bright leaf green, no two the same. On the north bank you can walk in among them; the trunks are solid.",
+				"summer": "Riverside trees in heavy summer leaf along both banks, deep shaded woodland green through to warm sun-baked olive on the outer crowns, throwing cool shade over the water. On the north bank you can walk in among them; the trunks are solid.",
+				"winter": "Bare sycamores stand along both banks, pale mottled trunks and crooked white-grey limbs reaching out over the water, stripped down to fine twigs. On the north bank you can walk in among them; the trunks are solid."
+			}
+		},
+		{
+			"detail": "A lantern on a post at the end of the jetty. It burns cool and dim: the room has no recent reading from the river gauge, so the water isn't the real river.",
+			"id": "jetty-lantern",
+			"name": "Jetty lantern"
+		},
+		{
+			"detail": "A small plank boathouse on the north bank, kept for visitors, with a lamp in the window facing the river, lit from dusk. Its jetty runs out into the water.",
+			"id": "boathouse",
+			"name": "Boathouse"
+		},
+		{
+			"detail": "The river runs west under the bridge, rain rings opening on it as the current carries westward, faster in mid-channel than at the banks. With no recent gauge reading it keeps a steady murmur, not the real river's flow.",
+			"id": "water",
+			"name": "River",
+			"seasons": {
+				"fall": "The river runs west under the bridge, rain rings opening on it and October leaves riding the current, faster in mid-channel than at the banks. With no recent gauge reading it keeps a steady murmur, not the real river's flow.",
+				"late-fall": "The river runs west under the bridge, rain rings opening on it and drifted leaves riding the current, faster in mid-channel than at the banks. With no recent gauge reading it keeps a steady murmur, not the real river's flow.",
+				"spring": "The river runs west under the bridge, rain rings opening on it under the bright young spring leaves with the water clear of fallen leaves, faster in mid-channel than at the banks. With no recent gauge reading it keeps a steady murmur, not the real river's flow.",
+				"summer": "The river runs west under the bridge, dark in the shade of the heavy summer canopy, rain rings opening on it with the current clear of fallen leaves, faster in mid-channel than at the banks. With no recent gauge reading it keeps a steady murmur, not the real river's flow.",
+				"winter": "The river runs west under the bridge, cold and dark, rain rings opening on it under the bare pale branches with no leaves left on the current, faster in mid-channel than at the banks. With no recent gauge reading it keeps a steady murmur, not the real river's flow."
+			}
+		}
+	],
+	"room": "river",
+	"source": "RoomCraft.describe via physical_room()"
+}

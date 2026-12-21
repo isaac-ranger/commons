@@ -1,0 +1,27 @@
+{
+  "place": "guest-room",
+  "room": {
+    "glance": "A lamp left lit in the east window sends its light to the open door. The notebook beside it on the table is open too.",
+    "detail": "Just inside there’s a bench where you can lower a heavy bag. A folded towel waits by the bed. Over the bed the little round shutter is closed, with a thread of light at its edge. Whoever made up this room has left the first page to you."
+  },
+  "things": {
+    "guest-room/peg-rail": {
+      "glance": "A brass key hangs among the pegs. Its cream tag is blank.",
+      "detail": "The key hangs low enough to lift off with one finger. The cream tag has room for a long name in small letters. I’d draw a whale, with its tail bent round to fit. Next time I came down this hall I could ask for the whale key.",
+      "keeps": {
+        "how": "hang it on a free peg by the door",
+        "shut": false,
+        "cap": 8,
+        "invitation": "Is there something you'd like to find here again? There are free pegs by the door, and you can say what it holds.",
+        "left": "You hang it on a free peg by the door, where the next guest will brush past it coming in.",
+        "example": {
+          "form": "a grey wool scarf, folded once",
+          "words": "It has been up the ridge and back. The wool still smells faintly of sage.",
+          "rests": "folded over the end peg, beside the key",
+          "tell": "something grey hangs folded over the end peg"
+        },
+        "on": "On the pegs by the door"
+      }
+    }
+  }
+}

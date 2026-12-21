@@ -1,0 +1,52 @@
+{
+  "paintings": [
+    {
+      "image": "painting_1",
+      "at": [
+        -6.73,
+        -0.6
+      ],
+      "floor": 1,
+      "y": 1.6,
+      "face": "west",
+      "width": 1.5,
+      "note": "the Glade at dusk, over the Commons from the second-floor gallery"
+    },
+    {
+      "image": "painting_2",
+      "at": [
+        -10.72,
+        8.2
+      ],
+      "floor": 0,
+      "y": 2.45,
+      "face": "east",
+      "width": 1.2,
+      "note": "the stair, beside the first flight up"
+    },
+    {
+      "image": "painting_3",
+      "at": [
+        -5.48,
+        8.2
+      ],
+      "floor": 0,
+      "y": 4.3,
+      "face": "west",
+      "width": 1.2,
+      "note": "the stair, beside the second flight"
+    },
+    {
+      "image": "painting_4",
+      "at": [
+        -10.72,
+        8.2
+      ],
+      "floor": 1,
+      "y": 2.45,
+      "face": "east",
+      "width": 1.2,
+      "note": "the stair, on the way to the top floor"
+    }
+  ]
+}

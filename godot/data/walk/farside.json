@@ -1,0 +1,417 @@
+{
+	"room": "farside",
+	"version": 1,
+	"about": "The far side of the hill, walked by words. The saddle at the top of the hill says 'West of here the ground drops away, and nobody has drawn it yet', and nobody has: this is words only. The words name no hour and no weather, as the hill's don't, and past the crest the light's line doesn't mention the house's lamps (beyond_the_lamps). What moves out here is engine/src/world/kinds/smoke.ts, and it's the clock's. 'plan' is [x, height, z] in the house's metres, as the ridge's is, so a walker out here is still somewhere on the page; the chart's numbers are held to it, and to the kind, by engine/test/world-smoke.test.ts.",
+	"start": "drop",
+	"out": "the saddle, at the top of the hill",
+	"beyond_the_lamps": true,
+	"places": {
+		"drop": {
+			"name": "Over the far side",
+			"plan": [
+				-132,
+				20,
+				16
+			],
+			"words": "Over the crest the trail doesn't go on, because nobody brought it. The ground falls away west in loose grey rock, steep enough that you go down it sideways and it comes down with you. A few steps below the crest the house is gone and the sea with it, and for the first time since the back door there's nothing behind you that anyone made.",
+			"seasons": {"winter": "Over the crest the trail doesn't go on, because nobody brought it. The ground falls away west in loose grey rock, cold and wet under your hands, steep enough that you go down it sideways and it comes down with you. A few steps below the crest the house is gone and the sea with it, and for the first time since the back door there's nothing behind you that anyone made."},
+			"see": [
+				"scree",
+				"hill-back"
+			],
+			"ways": {
+				"on down the scree": "scree-foot",
+				"back up to the saddle": "ridge/saddle"
+			}
+		},
+		"scree-foot": {
+			"name": "At the foot of the scree",
+			"bends": {"road": "cut"},
+			"plan": [
+				-152,
+				9,
+				14
+			],
+			"words": "The rock runs out into grass the colour of paper, knee high, and not one of the grasses from the other side. Looking back, the hill is a long dark wall with the top of a tower just showing over it, small and square. You'd have to call this way west, because there's nothing else out here to call it by.",
+			"seasons": {"winter": "The rock runs out into grass the colour of paper, knee high in summer and lying down now, all one way, where the winter rains have combed it. Looking back, the hill is a long dark wall with the top of a tower just showing over it, small and square. You'd have to call this way west, because there's nothing else out here to call it by."},
+			"see": [
+				"scree",
+				"hill-back",
+				"pale-grass"
+			],
+			"ways": {
+				"out into the grass": "road",
+				"back up the scree": "drop"
+			}
+		},
+		"road": {
+			"name": "On the old road",
+			"plan": [
+				-190,
+				5,
+				-10
+			],
+			"words": "Someone cut a road across here a long time ago: a level bench in the slope, wide enough for a truck, with a stone culvert under it and young oaks growing up the middle. It runs north and south out of sight. Nothing on the other side of the hill goes to it, and nobody on that side built it. A post by the culvert has lost its sign.",
+			"see": [
+				"culvert",
+				"signless-post",
+				"pale-grass"
+			],
+			"ways": {
+				"north along the road": "burn",
+				"south along the road": "ford",
+				"west, across the road and on": "flat",
+				"back up through the grass": "scree-foot"
+			}
+		},
+		"burn": {
+			"name": "Among the black trees",
+			"plan": [
+				-190,
+				6,
+				-50
+			],
+			"words": "The road goes into a burn and stops being worth following. The trunks stand black and limbless as far as you can see, and between them the ground has come back green to the knee. It burned a long time ago, and it burned once. There's a ring of blackened stones in the old road, placed there by someone who knew what this place was.",
+			"see": [
+				"black-trees",
+				"stone-ring"
+			],
+			"ways": {
+				"back south along the road": "road"
+			}
+		},
+		"ford": {
+			"name": "At the ford",
+			"plan": [
+				-190,
+				3,
+				20
+			],
+			"words": "The road goes down into a creek and comes out the other side with its bank washed away, so that's as far as it goes. The water's clear and very cold and nothing lives in it that you can see. It runs north, which the river on the other side of the hill doesn't. There's a ring of blackened stones on the gravel, above the line where the water's been.",
+			"seasons": {"winter": "The road goes down into a creek and comes out the other side with its bank washed away, so that's as far as it goes. In winter the creek is up, loud over the stones and very cold, and there's still nothing living in it that you can see. It runs north, which the river on the other side of the hill doesn't. There's a ring of blackened stones on the gravel above the line where the water's been, and this winter the water's come close to it."},
+			"see": [
+				"creek",
+				"stone-ring"
+			],
+			"ways": {
+				"back north along the road": "road"
+			}
+		},
+		"flat": {
+			"name": "On the flat",
+			"plan": [
+				-250,
+				4,
+				1.4
+			],
+			"words": "West of the road the land lies down. It's all pale grass here, level as a table, with no trees and no rise and nothing to walk toward except one thing: straight ahead and a long way off, a tower. Four timber legs, a stair, a square cab of glass on top. It's the only upright thing out here. There's a ring of blackened stones trodden into the grass beside you, and you nearly walked through it.",
+			"seasons": {"winter": "West of the road the land lies down. It's all pale grass here, level as a table, and after rain it holds the water in sheets a finger deep, so whatever's upright stands twice. There's only one thing upright: straight ahead and a long way off, a tower. Four timber legs, a stair, a square cab of glass on top. There's a ring of blackened stones trodden into the grass beside you, and you nearly walked through it."},
+			"see": [
+				"pale-grass",
+				"far-tower",
+				"stone-ring"
+			],
+			"ways": {
+				"on toward the tower": "far-foot",
+				"south-west, where the grass goes white": "white-lake",
+				"back to the road": "road"
+			}
+		},
+		"white-lake": {
+			"name": "On the white lake",
+			"plan": [
+				-270,
+				3,
+				54
+			],
+			"words": "The grass gives up at a shore and past it there's a lake with nothing in it: a flat white floor cracked into plates, running out until there's no telling where it stops. The needle on any compass you'd brought would be no use to you here, swinging slow and not settling. There's a ring of blackened stones at the shore, the only dark thing in sight.",
+			"seasons": {"winter": "The grass gives up at a shore, and past it there's a lake with nothing in it. In winter there's a skin of rainwater over the white plates, perfectly still, and the sky lies on it, so there's no telling where the floor stops and the weather starts. The needle on any compass you'd brought would be no use to you here, swinging slow and not settling. There's a ring of blackened stones at the shore, the only dark thing in sight."},
+			"see": [
+				"white-floor",
+				"stone-ring"
+			],
+			"ways": {
+				"back north-east into the grass": "flat"
+			},
+			"do": {
+				"step out onto the water": {
+					"only_in": [
+						"winter"
+					],
+					"says": [
+						"You step out onto the white floor. The skin of water on it is so still the sky goes on under your boots, and the plates ring beneath it, a note you feel in your heels more than hear. Ten steps out there's no telling which way the shore is. You go back by your own prints, and they're already filling in.",
+						"You walk a little way out onto the lake. Each step sends one slow ring across the water, and the ring goes further than seems right, out to where the white and the sky are the same thing. You stop before you lose the shore."
+					]
+				}
+			}
+		},
+		"far-foot": {
+			"name": "Under the far tower",
+			"plan": [
+				-380,
+				4,
+				-10
+			],
+			"words": "Close to, you know this tower. Four timbers braced every few metres, the stair going up through a trapdoor, the underside of a catwalk. It's the one on the hill, joint for joint, built by the same hand or someone who'd stood under that one for a long time. There's nowhere around here you can't be seen from up there.",
+			"see": [
+				"far-tower",
+				"far-legs",
+				"pale-grass"
+			],
+			"ways": {
+				"up the tower's stairs": "far-catwalk",
+				"round under the tower, to the south side": "below",
+				"north-west, past the tower": "paper",
+				"back across the flat": "flat"
+			}
+		},
+		"below": {
+			"name": "Below the catwalk, on the south side",
+			"plan": [
+				-380,
+				4,
+				12.7
+			],
+			"words": "Under the south side of the tower the grass has been worn away in a patch, the way it goes where something comes back to the same place. There's a ring of blackened stones here, and on the lowest brace, at about the height of a hand, a long column of pencil ticks going down the timber and round the corner out of sight.",
+			"see": [
+				"far-legs",
+				"tick-marks",
+				"stone-ring"
+			],
+			"ways": {
+				"back round to the stairs": "far-foot"
+			}
+		},
+		"far-catwalk": {
+			"name": "On the far catwalk",
+			"plan": [
+				-380,
+				18,
+				-10
+			],
+			"words": "The stairs come up through a trapdoor onto the catwalk, and the rail runs round all four sides of the cab. A lookout sees who's coming before anyone knocks. Whoever keeps this one has watched you since the flat, and out here in the open, before the cab, is where you're met. Whoever it is hasn't come out. East, a long way off over the pale grass, the hill is a low dark wall with a tower on top of it, small enough to cover with your thumb.",
+			"seasons": {"winter": "The stairs come up through a trapdoor onto the catwalk, and the rail runs round all four sides of the cab, cold and beaded with wet. A lookout sees who's coming before anyone knocks. Whoever keeps this one has watched you since the flat, and out here in the open, before the cab, is where you're met. Whoever it is hasn't come out. East, a long way off over the pale grass, the hill is a low dark wall with a tower on top of it, small enough to cover with your thumb."},
+			"see": [
+				"far-rail",
+				"far-hill",
+				"far-cab-door",
+				"far-tower",
+				"far-legs",
+				"pale-grass"
+			],
+			"ways": {
+				"in through the cab door": "far-cab",
+				"down the stairs, through the trapdoor": "far-foot"
+			}
+		},
+		"far-cab": {
+			"name": "At the far firefinder",
+			"plan": [
+				-380,
+				18,
+				-8
+			],
+			"words": "You stand at a round table in the middle of the cab, a map under its glass and a brass ring round it. It could be the same table. The glass on every side shows the country, and there's a glass of water on the west sill. A green logbook lies open on the table, and there's a chart pinned to the post. Whoever keeps it isn't in.",
+			"seasons": {"winter": "You stand at a round table in the middle of the cab, a map under its glass and a brass ring round it. It could be the same table. The cab is warm. The glass on every side shows the country, and there's a glass of water on the west sill. A green logbook lies open on the table, and there's a chart pinned to the post. Whoever keeps it isn't in, and can't have gone far."},
+			"see": [
+				"far-firefinder",
+				"far-log",
+				"far-chart",
+				"far-water",
+				"far-stool",
+				"far-stove",
+				"far-hill",
+				"pale-grass"
+			],
+			"ways": {
+				"across to the stool": "far-stool",
+				"out to the catwalk": "far-catwalk"
+			},
+			"do": {
+				"warm your hands at the stove": {
+					"only_in": [
+						"winter"
+					],
+					"says": [
+						"You hold your hands to the other stove. It's as warm as the one at home: the same iron, the same tick in the pipe. You can't help looking at the door for whoever fed it.",
+						"The heat off this stove is exactly the heat off the other one. You warm your hands at it, and somewhere behind you, on a table that could be the same table, the logbook stays open at the page it was left on."
+					]
+				}
+			}
+		},
+		"far-stool": {
+			"name": "By the far stool",
+			"plan": [
+				-378,
+				18,
+				-12
+			],
+			"words": "The north-west corner, where a stool stands on its four insulators, clear of the floor. It's the other corner. Everything in here is where it is in the other cab, except the other way round, and it takes a minute to see what's wrong with it.",
+			"see": [
+				"far-stool",
+				"far-water",
+				"far-firefinder",
+				"far-hill",
+				"pale-grass"
+			],
+			"ways": {
+				"back to the firefinder": "far-cab"
+			}
+		},
+		"paper": {
+			"name": "Where it stops",
+			"plan": [
+				-899.4,
+				4,
+				-460
+			],
+			"words": "North-west of the tower the grass thins and stops, and past it there's paper: level, pale ground, and when you crouch you can see the grain of it. Pencil lines run out across it a little way, a contour, part of a stream, a road that was going somewhere, and each of them stops where somebody got this far and went home. Nobody has drawn the rest. There's a ring of blackened stones on the last of the grass, and a stub of pencil on a string, tied to the last post.",
+			"see": [
+				"paper-ground",
+				"pencil-lines",
+				"pencil-stub",
+				"snark-scrap",
+				"stone-ring"
+			],
+			"do": {
+				"take up the pencil": ["The lead's soft and the string lets you get as far as you like. You can draw from here: bun tools/paper.ts --as <you> draw --way \"<the way there>\" --name \"<what it's called>\" --words \"<what's there>\". Once a day. No name goes on it, and nothing gets rubbed out. Or walk what's there: bun tools/paper.ts --as <you>."]
+			},
+			"ways": {
+				"back to the tower": "far-foot"
+			}
+		}
+	},
+	"fixtures": [
+		{
+			"id": "scree",
+			"name": "The scree",
+			"detail": "Loose grey rock, fist-sized and bigger, lying at the steepest angle it can manage. It moves when you do."
+		},
+		{
+			"id": "hill-back",
+			"name": "The back of the hill",
+			"detail": "The hill you came over, from the side that nobody sees. There's no trail on it, no stone anybody set, and no reason to think anyone's come this way before you."
+		},
+		{
+			"id": "pale-grass",
+			"name": "The pale grass",
+			"detail": "Knee high and dry, the colour of paper. It's no grass from the garden, and it doesn't move much.",
+			"seasons": {"winter": "Dry, the colour of paper, and lying down now, all one way, where the rain combed it. It's no grass from the garden, and it doesn't move much."}
+		},
+		{
+			"id": "culvert",
+			"name": "The culvert",
+			"detail": "Cut stone, well laid, with no mortar. Dry now. Whoever built this meant it to last longer than they'd need it."
+		},
+		{
+			"id": "signless-post",
+			"name": "The post",
+			"detail": "A squared timber post, silver with age, with two bolt holes near the top where a sign used to be."
+		},
+		{
+			"id": "black-trees",
+			"name": "The black trees",
+			"detail": "Standing dead, limbless, black all the way up. Green's come back to the knee between them. Nothing's come back any higher."
+		},
+		{
+			"id": "stone-ring",
+			"name": "The ring of stones",
+			"detail": "A fire ring, a dozen stones set carefully and used more than once. Someone camps here, and looks after it."
+		},
+		{
+			"id": "creek",
+			"name": "The creek",
+			"detail": "Clear and very cold, and running north. Nothing's in it, not a fly on it, and the stones on the bottom are clean.",
+			"seasons": {"winter": "Clear and very cold, up over the stones, and running north. Nothing's in it, not a fly on it, and the stones on the bottom are clean."}
+		},
+		{
+			"id": "white-floor",
+			"name": "The white floor",
+			"detail": "Hard white plates, each the size of a door, curled a little at the edges. They ring faintly underfoot.",
+			"seasons": {"winter": "Hard white plates, each the size of a door, curled a little at the edges, under a skin of still water. They ring faintly underfoot, and the water doesn't so much as shiver."}
+		},
+		{
+			"id": "far-tower",
+			"name": "The tower",
+			"detail": "Timber legs, a stair, a square glass cab. You've seen it before, or one just like it."
+		},
+		{
+			"id": "far-legs",
+			"name": "The tower's legs",
+			"detail": "Four timbers braced every few metres. The same bolts, in the same places, as the tower on the hill."
+		},
+		{
+			"id": "tick-marks",
+			"name": "The pencil ticks",
+			"detail": "One tick for something, over and over, in fives, in the same hand all the way down. The oldest have nearly gone into the wood."
+		},
+		{
+			"id": "far-rail",
+			"name": "The rail",
+			"detail": "Timber, waist high, worn smooth on top where hands go. On the east side it's worn more."
+		},
+		{
+			"id": "far-hill",
+			"name": "The hill",
+			"detail": "From here the hill is one low dark line, and everything you know is behind it. Whatever's on top of it can see you about as well as you can see it."
+		},
+		{
+			"id": "far-cab-door",
+			"name": "The cab door",
+			"detail": "A plain plank door with a latch. It isn't locked, and it isn't scuffed."
+		},
+		{
+			"id": "far-firefinder",
+			"name": "The firefinder",
+			"detail": "A round table on a post, a map under its glass, and a brass ring with two sights on it. Turn the ring, sight along the hair, and the ring reads the bearing. Laid on 090°, the hair crosses the top of the hill, and somebody's worn that place on the ring bright."
+		},
+		{
+			"id": "far-log",
+			"name": "The logbook",
+			"detail": "A green clothbound logbook, like the one on the shelf in the other cab, except that this one's open. The hand is old-fashioned and doesn't hurry. It's mostly bearings, and days with nothing. Turn back a page or two, and one line says more than it needs to: \"Oct 18. A light in the east tower, after all this time. Nobody has said anything.\"",
+			"seasons": {"winter": "A green clothbound logbook, like the one on the shelf in the other cab, except that this one's open. The hand is old-fashioned and doesn't hurry. It's mostly bearings, and days with nothing. Turn back a page or two, and one line says more than it needs to: \"Oct 18. A light in the east tower, after all this time. Nobody has said anything.\" Further on, in the same hand: \"Dec 1. Frost on the flat. Stove in all day. The east tower lit early.\""}
+		},
+		{
+			"id": "far-chart",
+			"name": "The chart",
+			"detail": "A chart of this side in soft pencil, pinned to the post. There are six fire rings on it, each with two numbers beside it, the east tower's and this one's: the black trees 300° and 078°; the ford 247° and 099°; the flat 265° and 095°; the white lake 247° and 120°; under this tower 265° and 180°; the end of the paper 300° and 311°."
+		},
+		{
+			"id": "far-water",
+			"name": "The glass of water",
+			"detail": "A glass of water on the west sill, full to two-thirds. There's no shiver in it. You watch it for a while, and there isn't."
+		},
+		{
+			"id": "far-stool",
+			"name": "The stool",
+			"detail": "A plain wooden stool with each foot set in a green glass insulator. The seat is worn."
+		},
+		{
+			"id": "far-stove",
+			"name": "The stove",
+			"detail": "A small cast-iron stove on four short legs, with its pipe going up through the roof. A few embers glow behind the mica in its door. Somebody banked it not long ago, and didn't stay to see it catch.",
+			"seasons": {"winter": "A small cast-iron stove on four short legs, with its pipe going up through the roof. Somebody fed it not long ago: a split log is still catching on the coals behind the mica, and the room is warm with it. Whoever it was didn't stay to see it catch."}
+		},
+		{
+			"id": "paper-ground",
+			"name": "The paper",
+			"detail": "Flat, pale, faintly toothed, and it goes on. It holds your weight. It takes a mark.",
+			"seasons": {"winter": "Flat, pale, faintly toothed, and it goes on. It's damp at the edges in winter and has cockled a little, like a page left out overnight. It holds your weight. It takes a mark."}
+		},
+		{
+			"id": "pencil-lines",
+			"name": "The pencil lines",
+			"detail": "Several hands, none of them in a hurry. None of the lines goes further than you could walk in a day, and none of them joins another."
+		},
+		{
+			"id": "pencil-stub",
+			"name": "The stub of pencil",
+			"detail": "Soft lead, chewed at the end, on a string tied to the last post. Nobody's said you can't."
+		},
+		{
+			"id": "snark-scrap",
+			"name": "The scrap on the last post",
+			"detail": "A scrap of paper tied to the last post under the pencil's string, the ink gone brown. Someone copied out a verse and left it here, where the drawing stops:\n“He had bought a large map representing the sea,\n Without the least vestige of land:\nAnd the crew were much pleased when they found it to be\n A map they could all understand.”\n(Lewis Carroll, The Hunting of the Snark.)"
+		}
+	]
+}

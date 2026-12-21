@@ -1,0 +1,453 @@
+{
+	"room": "halls",
+	"version": 1,
+	"start": "g-north-east-arch",
+	"out": "the house",
+	"about": "The halls between the rooms, walked by words. One place per door or pair of facing doors, on the built house's own doorways (tests/hall_map.gd). Each place's \"at\" is where it stands, [x, z, floor] in the house's metres (north is -z), and tests/halls_words.gd holds the words to it: every doorway onto a hall is seen from a place within reach, each door's way leads into that room's own walk, and the room's way out comes back here. The doors, vault, lanterns, sconces and windows say themselves in house_builder.gd; the headset's hall panel names the door you're beside from the same doorways.",
+	"places": {
+		"g-north-west": {
+			"name": "The ground-floor north hall, west of the entry bay",
+			"bends": {"trailhead/gap": [[-15.75, -3.75], [-15.65, -3.25]]},
+			"at": [
+				-15.2,
+				-4.65,
+				0
+			],
+			"words": "The short west end of the ground-floor north hall, under a barrel vault of pale limewash on smoked-walnut ribs, cedar boards underfoot. On the south side, the Trailhead's door, in a plain walnut frame, with its name painted above it and a small round window over it; beside it, a candle sconce on the wall. On the north side, right beside you, a blind window: a timber frame like the others with limewash in its panes, where the West Wing's stone buttress stands against the wall outside; a few steps east, a tall window looks out over the front garden. The hall stops in a wall just west of you. East, the arch into the Commons' entry bay, its plate reading «The Commons (entry)».",
+			"see": [
+				"trailhead-door",
+				"entry-west-arch",
+				"sconces",
+				"vault",
+				"lanterns",
+				"windows",
+				"blind-windows"
+			],
+			"ways": {
+				"into the Trailhead": "trailhead/gap",
+				"east, through the arch into the entry bay": "commons/entry"
+			}
+		},
+		"g-north-east-arch": {
+			"name": "The ground-floor north hall, by the entry bay's east arch",
+			"at": [
+				-5.6,
+				-4.65,
+				0
+			],
+			"words": "Just out of the Commons' entry bay through its east arch, where the long run of the ground-floor north hall begins: rib after walnut rib down a limewash vault, brass lanterns hanging from it, doors on both sides, and far off at the end the Glade's lantern strings. A step east on the north side, a deep bay window of many panes with a cushioned seat under it; the living room's wide door is a few steps on, on the south side.",
+			"see": [
+				"entry-east-arch",
+				"vault",
+				"lanterns",
+				"windows"
+			],
+			"ways": {
+				"west, through the arch into the entry bay": "commons/entry",
+				"east along the hall, to the living room's door": "g-north-living"
+			}
+		},
+		"g-north-living": {
+			"name": "At the living room's north door",
+			"at": [
+				-0.6,
+				-4.65,
+				0
+			],
+			"words": "Halfway along the ground-floor north hall. On the south side, the living room's north door, the widest door on any hall at 2.4 m, its arch in smoked walnut; through it, the back of a river-stone chimney breast. Across the hall, two tall windows look north over the front garden: the brook with reeds along it, maples in red leaf, the dry-stone wall with a light on it, and low hills beyond. Just west, the bay window and its seat.",
+			"see": [
+				"living-north-door",
+				"vault",
+				"lanterns",
+				"windows"
+			],
+			"ways": {
+				"into the living room": "living/north-door",
+				"west, toward the entry bay": "g-north-east-arch",
+				"east along the hall, to the kitchen and After Rain": "g-north-after-rain-kitchen"
+			}
+		},
+		"g-north-after-rain-kitchen": {
+			"name": "Between the doors to After Rain and the kitchen",
+			"at": [
+				7.65,
+				-4.65,
+				0
+			],
+			"words": "Two doors face each other across the hall here. On the north side, the door to After Rain, in a plain walnut frame; on the south side, a step further east, the kitchen's north door under its walnut arch. With rooms on both sides there are no windows here: a brass lantern hangs overhead, and a candle sconce burns on the north wall a little further on.",
+			"see": [
+				"after-rain-door",
+				"kitchen-north-door",
+				"sconces",
+				"lanterns",
+				"vault"
+			],
+			"ways": {
+				"into After Rain": "after-rain/threshold",
+				"into the kitchen": "kitchen/north-door",
+				"west along the hall, to the living room's door": "g-north-living",
+				"east, to the hall's end": "g-north-east-end"
+			}
+		},
+		"g-north-east-end": {
+			"name": "The east end of the ground-floor north hall",
+			"at": [
+				16.0,
+				-4.65,
+				0
+			],
+			"words": "The hall's last stretch past the kitchen, two tall windows on the north side. Ahead the vault ends, and the hall runs on a few steps under a flat cedar ceiling, then opens with no door: a little walnut footbridge with rails goes out over the courtyard's rill into the Glade, where lantern strings hang between a dark conifer and a red maple and the fire glows low. A few leaves have blown in onto the boards.",
+			"see": [
+				"vault",
+				"lanterns",
+				"windows"
+			],
+			"ways": {
+				"east, out onto the Glade's path": "glade/path",
+				"back west along the hall": "g-north-after-rain-kitchen"
+			}
+		},
+		"g-south-west": {
+			"name": "The ground-floor south hall, at the River's door",
+			"at": [
+				-15.3,
+				4.05,
+				0
+			],
+			"words": "The west end of the ground-floor south hall, under the same ribbed vault. On the south side, the River's door, in a plain walnut frame, a candle sconce beside it. On the north side, two blind windows: walnut frames like the hall's others, the panes filled with the same limewash as the walls, since behind them there is only the Trailhead's wall a step away and a narrow dark gap. East, the long hall runs on to the Stair, lanterns hanging all down it.",
+			"see": [
+				"river-door",
+				"sconces",
+				"vault",
+				"lanterns",
+				"blind-windows"
+			],
+			"ways": {
+				"through the River's door": "river/south-end",
+				"east along the hall, to the Stair": "g-south-stair"
+			}
+		},
+		"g-south-stair": {
+			"name": "At the Stair's door and the Commons' south arch",
+			"at": [
+				-8.85,
+				4.05,
+				0
+			],
+			"words": "On the south side, the Stair's arched doorway, a brass leaf plaque just inside it: the flights to every floor start here. On the north side, a few steps west, the Commons' south arch, the short way back into the big room; east of it, a blind window, its panes filled with limewash, where the Commons' wall stands a step behind.",
+			"see": [
+				"stairs-ground-door",
+				"commons-ground-door",
+				"vault",
+				"lanterns",
+				"blind-windows"
+			],
+			"ways": {
+				"into the Stair": "stairs/ground",
+				"north, through the arch into the Commons": "commons/benches",
+				"west along the hall, to the River's door": "g-south-west",
+				"east along the hall, to the Nook's door": "g-south-nook"
+			}
+		},
+		"g-south-nook": {
+			"name": "At the Nook's closed door",
+			"at": [
+				-3.75,
+				4.05,
+				0
+			],
+			"words": "On the south side, the Nook's door, low under the stair and shorter than any other door on the hall: walnut planks, iron strap hinges, a brass ring plate. It stays shut. Across the hall, the living room's plain wall.",
+			"see": [
+				"nook-door",
+				"vault",
+				"lanterns"
+			],
+			"ways": {
+				"under the stair, into the Nook": "nook/under-stair",
+				"west, back to the Stair": "g-south-stair",
+				"east, to the living room's and the garage's doors": "g-south-living-garage"
+			}
+		},
+		"g-south-living-garage": {
+			"name": "Between the living room's south door and the garage's",
+			"at": [
+				-0.15,
+				4.05,
+				0
+			],
+			"words": "Two doors nearly face each other here: on the north side, the living room's south door; on the south side, a step east, the garage's.",
+			"see": [
+				"living-south-door",
+				"garage-door",
+				"vault",
+				"lanterns"
+			],
+			"ways": {
+				"into the living room": "living/south-door",
+				"into the garage": "garage/door",
+				"west, to the Nook's door": "g-south-nook",
+				"east along the hall, to the kitchen's door": "g-south-kitchen"
+			}
+		},
+		"g-south-kitchen": {
+			"name": "At the kitchen's south door",
+			"at": [
+				8.1,
+				4.05,
+				0
+			],
+			"words": "On the north side, the kitchen's south door, set back a short step from the hall. Across from it, two windows look out behind the house, onto timber framing and a lit window across the way. A few steps east on the north side, a blind window, limewash in its panes, where the kitchen's own wall stands a step behind.",
+			"see": [
+				"kitchen-south-door",
+				"vault",
+				"lanterns",
+				"windows",
+				"blind-windows"
+			],
+			"ways": {
+				"into the kitchen": "kitchen/south-door",
+				"west, to the living room's and the garage's doors": "g-south-living-garage",
+				"east, to the Guest Room's door": "g-south-guest"
+			}
+		},
+		"g-south-guest": {
+			"name": "At the Guest Room's door",
+			"at": [
+				12.9,
+				4.05,
+				0
+			],
+			"words": "On the south side, the Guest Room's door, kept for a guest. On the north side, a window looks into the dim courtyard behind the kitchen, and a few steps west of it a blind window, where the kitchen's wall stands a step behind. East, the hall narrows toward the Glade's door.",
+			"see": [
+				"guest-room-door",
+				"vault",
+				"lanterns",
+				"windows",
+				"blind-windows"
+			],
+			"ways": {
+				"into the Guest Room": "guest-room/door",
+				"west, to the kitchen's door": "g-south-kitchen",
+				"east, to the Glade's door": "g-south-east-end"
+			}
+		},
+		"g-south-east-end": {
+			"name": "At the Glade's door, the east end of the south hall",
+			"at": [
+				21.5,
+				4.05,
+				0
+			],
+			"words": "The narrow east end of the ground-floor south hall, pale limewash under a flat cedar ceiling, with windows on both sides onto the garden: dark conifers and a red maple. Leaves have blown in across the boards from the end, where on the north side an opening with no door in it, a moth lantern on its post, lets out onto cobbles and into the Glade: the fire in its ring of stones, the picnic table close by, lantern strings in the trees.",
+			"see": [
+				"windows"
+			],
+			"ways": {
+				"through the doorway into the Glade": "glade/table",
+				"back west along the hall": "g-south-guest"
+			}
+		},
+		"s-north-west": {
+			"name": "The second-floor north hall, at the Arcade's door",
+			"at": [
+				-15.9,
+				-4.65,
+				1
+			],
+			"words": "The west end of the second-floor north hall, the same ribbed vault and lanterns as below. On the south side, the Arcade's door, a teal glow inside it, a candle sconce a step along the wall from it. Tall windows run along the north side. East, the arch onto the Commons' gallery.",
+			"see": [
+				"arcade-door",
+				"sconces",
+				"vault",
+				"lanterns",
+				"windows"
+			],
+			"ways": {
+				"into the Arcade": "arcade/door",
+				"east, to the Commons' gallery arch": "s-north-gallery"
+			}
+		},
+		"s-north-gallery": {
+			"name": "At the Commons' north arch, second floor",
+			"at": [
+				-9.6,
+				-4.65,
+				1
+			],
+			"words": "On the south side, the arch onto the Commons' second-floor gallery: through it the rail, the candle ring hanging in the air, and the big room's floor below. Tall windows on the north side.",
+			"see": [
+				"commons-north-second-door",
+				"vault",
+				"lanterns",
+				"windows"
+			],
+			"ways": {
+				"through the arch onto the gallery": "commons/gallery1",
+				"west, to the Arcade's door": "s-north-west",
+				"east, to the library's door": "s-north-library"
+			}
+		},
+		"s-north-library": {
+			"name": "At the library's north door",
+			"at": [
+				-3.6,
+				-4.65,
+				1
+			],
+			"words": "On the south side, the library's north door. Across from it, the upper half of the bay window that rises from the floor below, with its own cushioned seat: from up here, many panes under a brass arch look down over the front garden, its maples in red leaf, a dark conifer, and low hills.",
+			"see": [
+				"library-north-door",
+				"book-oriel",
+				"vault",
+				"lanterns",
+				"windows"
+			],
+			"ways": {
+				"into the library": "library/north-door",
+				"west, to the Commons' gallery arch": "s-north-gallery",
+				"east, to the workshop's door": "s-north-workshop"
+			}
+		},
+		"s-north-workshop": {
+			"name": "At the workshop's door",
+			"bends": {"workshop/under-beam": [[7.55, -2.65], [7.05, -2.35]]},
+			"at": [
+				8.1,
+				-4.65,
+				1
+			],
+			"words": "On the south side, the workshop's door. Tall windows run along the north side, and one on the south side just west, where there's no room behind the wall. The hall ends a few steps east.",
+			"see": [
+				"workshop-door",
+				"vault",
+				"lanterns",
+				"windows"
+			],
+			"ways": {
+				"into the workshop": "workshop/door",
+				"west, to the library's door": "s-north-library"
+			}
+		},
+		"s-south-stair": {
+			"name": "At the Stair's door and the Commons' south arch, second floor",
+			"at": [
+				-8.85,
+				4.05,
+				1
+			],
+			"words": "On the south side, the Stair's doorway, a plaque with two brass leaf pairs inside it; on the north side, a few steps west, the arch onto the Commons' second-floor gallery, and east of it a blind window, its panes filled with limewash, where the Commons' wall stands a step behind.",
+			"see": [
+				"stairs-second-door",
+				"commons-south-second-door",
+				"vault",
+				"lanterns",
+				"blind-windows"
+			],
+			"ways": {
+				"into the Stair": "stairs/second",
+				"through the arch onto the gallery": "commons/gallery1-south",
+				"east along the hall, to the library's and the Scaffold's doors": "s-south-library-scaffold"
+			}
+		},
+		"s-south-library-scaffold": {
+			"name": "Between the library's south door and the Scaffold's",
+			"bends": {"scaffold/doors": [[-0.35, 4.75], [-0.15, 4.95], [-0.25, 5.35]]},
+			"at": [
+				-1.8,
+				4.05,
+				1
+			],
+			"words": "On the north side, the library's south door; on the south side, a step east, the Scaffold's saloon doors. On the north side, blind windows, walnut frames with limewash in the panes, the library's wall a step behind them. The hall ends a few steps on.",
+			"see": [
+				"library-south-door",
+				"scaffold-door",
+				"vault",
+				"lanterns",
+				"blind-windows"
+			],
+			"ways": {
+				"into the library": "library/south-door",
+				"through the saloon doors into the Scaffold": "scaffold/doors",
+				"west, to the Stair's door": "s-south-stair"
+			}
+		},
+		"t-north-west": {
+			"name": "The top-floor north hall, at the Observatory's door",
+			"at": [
+				-15.6,
+				-4.65,
+				2
+			],
+			"words": "The west end of the top-floor north hall, under the house's roof. On the south side, the Observatory's door. Two tall windows on the north side. East, the arch onto the Commons' top gallery, and past it the hall's north wall turns to glass.",
+			"see": [
+				"observatory-door",
+				"vault",
+				"lanterns",
+				"windows"
+			],
+			"ways": {
+				"into the Observatory": "observatory/hatch",
+				"east, to the Commons' gallery arch": "t-north-gallery"
+			}
+		},
+		"t-north-gallery": {
+			"name": "At the Commons' north arch, top floor",
+			"at": [
+				-9.6,
+				-4.65,
+				2
+			],
+			"words": "On the south side, the arch onto the Commons' top gallery, the coffered ceiling close above it. East of here the north wall is glass: the conservatory runs along the hall from just past this arch, walnut posts and brass between tall panes, and through it the whole front garden lies below, red maples and a dark conifer, paths, the low wall, the hills.",
+			"see": [
+				"commons-north-top-door",
+				"conservatory",
+				"vault",
+				"lanterns"
+			],
+			"ways": {
+				"through the arch onto the gallery": "commons/gallery2",
+				"west, to the Observatory's door": "t-north-west",
+				"east along the hall, to the Lookout's door": "t-north-lookout"
+			}
+		},
+		"t-north-lookout": {
+			"name": "At the Lookout's door",
+			"at": [
+				8.4,
+				-4.65,
+				2
+			],
+			"words": "On the south side, the Lookout's door, in a plain walnut frame, the end of the long glass run on the north side. Two tall windows on the north side past it.",
+			"see": [
+				"lookout-door",
+				"vault",
+				"lanterns",
+				"windows"
+			],
+			"ways": {
+				"into the Lookout": "lookout/landing",
+				"west along the hall, to the Commons' gallery arch": "t-north-gallery"
+			}
+		},
+		"t-landing": {
+			"name": "The top-floor stair landing",
+			"at": [
+				-8.85,
+				4.05,
+				2
+			],
+			"words": "A short landing hall at the top of the house. On the south side, the Stair's doorway, where the flights arrive; on the north side, the arch onto the Commons' top gallery. On the north side, east of the arch, a blind window, its panes filled with limewash, where the Commons' wall stands a step behind. That's all there is up here: the top-floor north hall is reached across the gallery.",
+			"see": [
+				"stairs-top-door",
+				"commons-south-top-door",
+				"vault",
+				"lanterns",
+				"blind-windows"
+			],
+			"ways": {
+				"into the Stair": "stairs/top",
+				"through the arch onto the gallery": "commons/gallery2-south"
+			}
+		}
+	}
+}

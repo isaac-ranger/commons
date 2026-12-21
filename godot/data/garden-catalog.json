@@ -1,0 +1,290 @@
+{
+  "schema": 1,
+  "about": "An authored miniature ecosystem. One real day is one garden day. Shared by the engine and browser; Godot geometry is a later version.",
+  "patches": [
+    {
+      "id": "spring-bed",
+      "name": "The spring bed",
+      "bounds": [
+        [
+          -3,
+          -12
+        ],
+        [
+          2,
+          -10
+        ]
+      ],
+      "moisture": 0.82,
+      "shade": 0.18,
+      "mulch": 0.16,
+      "edging": "river-stone",
+      "tendFrom": [
+        "spring"
+      ],
+      "seeFrom": [
+        "spring",
+        "spring-stone"
+      ],
+      "feel": "dark runoff soil beside the spring",
+      "initial": [
+        [
+          "water-mint",
+          8
+        ],
+        [
+          "water-mint",
+          5
+        ],
+        [
+          "water-mint",
+          10.5
+        ],
+        [
+          "water-mint",
+          3
+        ],
+        [
+          "wood-sorrel",
+          6
+        ],
+        [
+          "wild-strawberry",
+          10.5
+        ],
+        [
+          "wild-strawberry",
+          7
+        ],
+        [
+          "water-mint",
+          4
+        ],
+        [
+          "water-mint",
+          6.4
+        ],
+        [
+          "water-mint",
+          8.5
+        ],
+        [
+          "water-mint",
+          1
+        ],
+        [
+          "water-mint",
+          9
+        ],
+        [
+          "water-mint",
+          7.3
+        ],
+        [
+          "wood-sorrel",
+          4
+        ],
+        [
+          "wood-sorrel",
+          8.2
+        ],
+        [
+          "wild-strawberry",
+          6
+        ],
+        [
+          "wild-strawberry",
+          8.7
+        ],
+        [
+          "wild-strawberry",
+          5
+        ]
+      ]
+    },
+    {
+      "id": "lawn-bed",
+      "name": "The south lawn bed",
+      "bounds": [
+        [
+          -5,
+          9
+        ],
+        [
+          -3,
+          10.7
+        ]
+      ],
+      "moisture": 0.34,
+      "shade": 0.05,
+      "mulch": 0.08,
+      "edging": "weathered-timber",
+      "tendFrom": [
+        "landing",
+        "south-stone"
+      ],
+      "seeFrom": [
+        "landing",
+        "south-stone"
+      ],
+      "feel": "sheltered soil between the Stair and Garage, open south to the river and noon sun",
+      "initial": [
+        [
+          "yarrow",
+          7
+        ],
+        [
+          "yarrow",
+          10.5
+        ],
+        [
+          "yarrow",
+          5
+        ],
+        [
+          "wild-strawberry",
+          8
+        ],
+        [
+          "wild-strawberry",
+          3
+        ],
+        [
+          "yarrow",
+          8
+        ],
+        [
+          "yarrow",
+          2.6
+        ],
+        [
+          "yarrow",
+          11
+        ],
+        [
+          "wild-strawberry",
+          6
+        ]
+      ]
+    },
+    {
+      "id": "treeline-patch",
+      "name": "The treeline patch",
+      "bounds": [
+        [
+          -20,
+          -5
+        ],
+        [
+          -19,
+          -2
+        ]
+      ],
+      "moisture": 0.53,
+      "shade": 0.82,
+      "mulch": 0.52,
+      "edging": "needle-litter",
+      "tendFrom": [
+        "nw-stone",
+        "west-bridge"
+      ],
+      "seeFrom": [
+        "nw-stone",
+        "west-bridge"
+      ],
+      "feel": "needle litter against the Trailhead wall, in the wall’s morning shade and the conifers’ afternoon shadow",
+      "initial": [
+        [
+          "wood-sorrel",
+          7
+        ],
+        [
+          "wood-sorrel",
+          4
+        ],
+        [
+          "wood-sorrel",
+          10.5
+        ],
+        [
+          "wild-strawberry",
+          8
+        ],
+        [
+          "wild-strawberry",
+          10.5
+        ],
+        [
+          "wood-sorrel",
+          6
+        ],
+        [
+          "wood-sorrel",
+          2.8
+        ],
+        [
+          "wood-sorrel",
+          8.3
+        ]
+      ]
+    }
+  ],
+  "species": {
+    "yarrow": {
+      "name": "yarrow",
+      "height": 0.46,
+      "moisture": 0.34,
+      "shade": 0.08,
+      "waterTolerance": 0.53,
+      "shadeTolerance": 0.8,
+      "carrier": "wind",
+      "leaf": "feather",
+      "flower": "cream umbel"
+    },
+    "water-mint": {
+      "name": "water mint",
+      "height": 0.39,
+      "moisture": 0.84,
+      "shade": 0.26,
+      "waterTolerance": 0.48,
+      "shadeTolerance": 0.85,
+      "carrier": "wind",
+      "leaf": "opposite oval",
+      "flower": "lilac whorl"
+    },
+    "wood-sorrel": {
+      "name": "wood sorrel",
+      "height": 0.14,
+      "moisture": 0.55,
+      "shade": 0.8,
+      "waterTolerance": 0.51,
+      "shadeTolerance": 0.85,
+      "carrier": "wind",
+      "leaf": "three hearts",
+      "flower": "pale pink star"
+    },
+    "wild-strawberry": {
+      "name": "wild strawberry",
+      "height": 0.2,
+      "moisture": 0.57,
+      "shade": 0.38,
+      "waterTolerance": 0.57,
+      "shadeTolerance": 0.95,
+      "carrier": "animal",
+      "leaf": "three toothed leaflets",
+      "flower": "white five-petal"
+    },
+    "sweet-violet": {
+      "name": "sweet violet",
+      "height": 0.12,
+      "moisture": 0.55,
+      "shade": 0.62,
+      "waterTolerance": 0.5,
+      "shadeTolerance": 0.8,
+      "carrier": "pod",
+      "leaf": "single heart",
+      "flower": "violet five-petal, pale throat",
+      "scent": "The violets' sweet scent comes and goes."
+    }
+  }
+}

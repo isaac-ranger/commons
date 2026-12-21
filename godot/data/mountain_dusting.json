@@ -1,0 +1,8 @@
+{
+  "about": "Winter's dusting on the mountain south-west of the house. An agent of the house: \"Snowline at 400 m, so the top 80 m of the 480. Feather it over 20 m below that, so there's no hard edge.\" and \"The test is the garden view: if it reads as an alpine cap from there, raise the line; if you can't see it at all, lower it.\" At 400 m the garden's landing saw a rim of about 170 changed pixels in a 1276 by 691 frame; at 360 m about 420, a crown with the granite face showing under it. So 360, by that test, until an eye in the garden says otherwise. One number for every view: the headset's far view reads it here (godot/scripts/mountain_far.gd). Metres above the house's ground.",
+  "only_in": [
+    "winter"
+  ],
+  "line_m": 360,
+  "feather_m": 20
+}

@@ -1,0 +1,52 @@
+{
+  "place": "after-rain",
+  "room": {
+    "glance": "Blue hour comes right up to the window. The light in the pale cup is amber.",
+    "detail": "Sit on the moss-wool cushion with the cup between your palms. The fern tips outside are close enough to count. Beyond them the garden goes blue and loses its edges. The cedar veranda runs all the way out to the rain court if you’d like to stand a little nearer.",
+    "says": {
+      "rain-sound-on": "Under the veranda roof you can listen straight past the rail to the rain.",
+      "rain-sound-off": "Rain drawn on the far side of the glass. On this side, the quiet to drink tea in."
+    },
+    "wall": {
+      "asks": "Beside the little bridge picture, a cedar strip holds paper gently against the wall. There's room in the lamplight for a drawing or a few lines.",
+      "hung": "You tuck the sheet under the cedar strip. It hangs beside the bridge picture."
+    }
+  },
+  "things": {
+    "after-rain/boat-drawer": {
+      "kind": "drawer",
+      "name": "The walnut drawer",
+      "on": "after-rain/window-bench",
+      "spot": "under the middle cushion of the window seat",
+      "detail": "A shallow drawer fitted under the bench. The walnut is pale where a thumb hooks under the lip. It comes all the way out and sits across your knees.",
+      "keeps": {
+        "how": "lay it in the fold of linen and slide the drawer home",
+        "left": "The drawer goes home with a wooden knock. In the little puff of air above your knees, the leaf hanging in the window turns on its thread.",
+        "cap": 8,
+        "shut": true,
+        "invitation": "Is there something small you’d like to find by this window again?",
+        "shake": {
+          "empty": "Wood taps wood at the stop.",
+          "one": "A dry whisper travels the width of the drawer.",
+          "few": "Small things slide together in the linen, then settle.",
+          "full": "Very little shifts. The knock comes through to your knees."
+        },
+        "example": {
+          "form": "a little boat folded from a copper beech leaf",
+          "words": "Held to the rain window, the hull goes amber. Three stitches of blue thread close a split in the bow. A fine brown waterline runs along the leaf and across the stitches, too."
+        }
+      }
+    },
+    "after-rain/leaf-boat-card": {
+      "kind": "card",
+      "name": "A long crossing",
+      "on": "after-rain/window-bench",
+      "glance": "Among the copper leaves hung in the window, one has curled into a boat.",
+      "detail": "A little card lies on the walnut shelf under the cushions. It reads: “The mooring on this boat runs straight up. From the cushion I lose the thread against the blue. Finish your tea. She’ll still be crossing.”",
+      "spot": "after-rain/window-seat"
+    }
+  },
+  "wants": [
+    "Use the visitor’s own local rain-sound setting for the veranda phrases, only if the house knows it. The blue hour is drawn, and the rain here says nothing about the weather outside the house."
+  ]
+}

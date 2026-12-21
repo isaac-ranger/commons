@@ -1,0 +1,82 @@
+{
+	"built_without": [],
+	"fixtures": [
+		{
+			"detail": "Scratched into the earth just south of the fire: a crescent moon, ripples spreading out from it to either side, and a line of five small dots below. Nobody says who drew it.",
+			"id": "ground-pattern",
+			"name": "The crescent mark"
+		},
+		{
+			"detail": "A low fire in a ring of stones toward the north side of the clearing, already lit: it flickers, throws sparks up into the air and crackles. Its light reaches the log benches round it and the near trees, and not much further.",
+			"id": "fire",
+			"name": "The fire"
+		},
+		{
+			"detail": "Three peeled poles lashed together over the fire ring, and an old iron kettle hanging from the lashing on a short chain, a hand above the flames. It ticks as it warms.",
+			"id": "kettle",
+			"name": "The kettle over the fire",
+			"only_in": [
+				"winter"
+			]
+		},
+		{
+			"detail": "Three logs laid round the fire, each turned so whoever sits on it faces the flames: one to the north-west of the fire, one to its east gone soft with moss, and one further out to the south-west for whoever wants to sit back from the heat.",
+			"id": "log-benches",
+			"name": "The log benches"
+		},
+		{
+			"detail": "A weathered wooden picnic table off to the south-east of the clearing, out of the fire's heat, with room along both benches for whatever you brought to celebrate.",
+			"id": "picnic-table",
+			"name": "The picnic table"
+		},
+		{
+			"detail": "A short cobbled path from the east end of the house's north hall, over a little footbridge across the courtyard rill, and into the clearing from its north-west side.",
+			"id": "path",
+			"name": "The cobbled path"
+		},
+		{
+			"detail": "Four low heaps of mossy rock near the rim, with a flat mossy slab to the south, and small clusters of mushrooms growing between them.",
+			"id": "rocks",
+			"name": "Mossy rocks"
+		},
+		{
+			"detail": "Six wooden posts round the rim of the clearing, strung post to post with sagging lines of small warm bulbs, and a moth lantern hanging from each. The strings run from the north-west round by the north, east and south to the south-west; the side toward the house is left open.",
+			"id": "lanterns",
+			"name": "The lantern posts"
+		},
+		{
+			"detail": "Maples and dark conifers stand all round the clearing. Between their trunks the wood is too close to walk into: the clearing stops at its rim, except where the path comes in from the house, the south-east hall door's threshold, and the footbridge going east to the stream.",
+			"id": "treeline",
+			"name": "The trees round the clearing",
+			"seasons": {
+				"fall": "Autumn maples and dark conifers stand all round the clearing. Between their trunks the wood is too close to walk into: the clearing stops at its rim, except where the path comes in from the house, the south-east hall door's threshold, and the footbridge going east to the stream.",
+				"late-fall": "Autumn maples and dark conifers stand all round the clearing. Between their trunks the wood is too close to walk into: the clearing stops at its rim, except where the path comes in from the house, the south-east hall door's threshold, and the footbridge going east to the stream.",
+				"spring": "Maples just coming into leaf and dark conifers stand all round the clearing: small pale-green leaves open along the maples' red twigs, and you can still see the limbs through them. Between their trunks the wood is too close to walk into: the clearing stops at its rim, except where the path comes in from the house, the south-east hall door's threshold, and the footbridge going east to the stream.",
+				"summer": "Maples in full green leaf and dark conifers stand all round the clearing, the maples' crowns filled in and shading the rim. Between their trunks the wood is too close to walk into: the clearing stops at its rim, except where the path comes in from the house, the south-east hall door's threshold, and the footbridge going east to the stream.",
+				"winter": "Bare maples and dark conifers stand all round the clearing, the maples' grey limbs climbing to fine red twigs. Between their trunks the wood is too close to walk into: the clearing stops at its rim, except where the path comes in from the house, the south-east hall door's threshold, and the footbridge going east to the stream."
+			}
+		},
+		{
+			"detail": "Under the trees the ground is leaf litter and moss, swept clear right round the fire. The moss grows in soft patches, greener near the trees.",
+			"id": "leaves",
+			"name": "The leaf litter",
+			"seasons": {
+				"fall": "Copper, rust and amber maple leaves lie across the clearing, thicker toward the rim and swept clear right round the fire. Moss grows in soft patches under them, greener near the trees.",
+				"late-fall": "Copper, rust and amber maple leaves lie across the clearing, thicker toward the rim and swept clear right round the fire. Moss grows in soft patches under them, greener near the trees.",
+				"spring": "Last year's maple leaves lie thin and pale across the clearing, weathered to tan and grey, swept clear right round the fire. The moss is coming green again through them in soft patches, greener near the trees.",
+				"summer": "A dry brown duff of old leaves lies across the clearing, with here and there a green leaf the wind brought down, swept clear right round the fire. Moss grows thick and green in soft patches under the trees.",
+				"winter": "The maple leaves are down and gone dark: a wet brown litter across the clearing, thicker toward the rim and swept clear right round the fire. Moss shows green through it in soft patches, greener near the trees."
+			}
+		},
+		{
+			"detail": "Two carved pumpkins, a big one and a small one, sitting together at the north-east edge of the clearing and grinning at the fire.",
+			"id": "jack-o-lanterns",
+			"name": "The jack-o'-lanterns",
+			"only_in": [
+				"fall"
+			]
+		}
+	],
+	"room": "glade",
+	"source": "RoomCraft.describe via physical_room()"
+}

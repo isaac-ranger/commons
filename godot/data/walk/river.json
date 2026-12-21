@@ -1,0 +1,89 @@
+{
+	"room": "river",
+	"anchor": {"beside": "bridge-south", "name": "the south end of the bridge"},
+	"version": 1,
+	"outside": true,
+	"about": "The river room, walked by words. Places, what can be seen from each, and the named ways between them. Fixture words come from river.gd (river.fixtures.json), except the jetty lantern's and the water's, which are kept here (fixtures, at the end): the export runs offline, so these words say how the lantern speaks and leave what it says now to the engine's river kind. This file adds only where you stand and how you move. It holds to what the scene lets a visitor do, the bridge and the north bank, with one exception: the way upstream goes on in words only (upriver.json), and the scene has no path there yet. The jetty and the boathouse are seen, not entered.",
+	"start": "south-end",
+	"out": "the hall",
+	"places": {
+		"south-end": {
+			"name": "The bridge's south end",
+			"beside": "bridge-south",
+			"pocket_at": [4000, 5.9, 0],
+			"words": "You've come in on the south end of a footbridge. It runs north over the water to a wooded bank, and on the far side stands the boathouse, its window lit from dusk. Rain is falling on the river under you, as it always does here: the rain is the room's own, whatever the sky outside is doing.",
+			"seasons": {
+				"winter": "You've come in on the south end of a footbridge crossing north over cold moving water. Bare pale sycamores open the far bank so the boathouse stands plainer across the channel, its window turned toward the river. Rain falls straight through the leafless limbs onto the water under you: the rain is the room's own, whatever the sky outside is doing."
+			},
+			"see": ["footbridge", "water", "boathouse"],
+			"unseen": ["bearing-card", "headwaters-photo", "indigo-lamp", "star-chart", "boat-plaque"],
+			"do": {
+				"lean on the rope rail": [
+					"The braided hemp is damp and heavy with rain. Below the planks, rain rings open and drift west before they can finish widening.",
+					"You rest both palms on the wet rail and watch the centre seam pull clear past the jetty piles. Nothing on the bridge hurries, and nothing underneath it stops.",
+					"Cool air rises off the moving channel between the planks, and you can read the current's bend toward the western trees from the rain rings alone."
+				]
+			},
+			"ways": {"across the bridge": "mid-bridge", "back off the bridge": "halls/g-south-west"}
+		},
+		"mid-bridge": {
+			"name": "Over the water",
+			"beside": "footbridge",
+			"pocket_at": [4000, 0, 0],
+			"words": "The middle of the bridge, a rope rail at each hand. The river runs west beneath you and goes on both ways out of sight under the trees. Off to the right, a lantern stands on a post at the end of the boathouse jetty.",
+			"seasons": {
+				"spring": "The middle of the bridge, a rope rail at each hand. The river runs west beneath you, clear of fallen leaves, under bright young spring green lining both banks. Off to the right, a lantern stands on a post at the end of the boathouse jetty.",
+				"summer": "The middle of the bridge, a rope rail at each hand. The river runs west beneath you in deep shade under a heavy summer green canopy overhanging both banks. Off to the right, a lantern stands on a post at the end of the boathouse jetty.",
+				"fall": "The middle of the bridge, a rope rail at each hand. The river runs west beneath you, leaves turning on it, and goes on both ways out of sight under the autumn trees. Off to the right, a lantern stands on a post at the end of the boathouse jetty.",
+				"late-fall": "The middle of the bridge, a rope rail at each hand. The river runs west beneath you, leaves turning on it, and goes on both ways out of sight under the trees. Off to the right, a lantern stands on a post at the end of the boathouse jetty.",
+				"winter": "The middle of the bridge, a rope rail at each hand. The river runs west beneath you, cold and clear of leaves, under pale bare branches reaching out from both banks. Off to the right, a lantern stands on a post at the end of the boathouse jetty."
+			},
+			"see": ["footbridge", "water", "jetty-lantern", "boathouse"],
+			"unseen": ["bearing-card", "headwaters-photo", "indigo-lamp", "star-chart", "boat-plaque"],
+			"ways": {"on to the north end": "north-end", "back to the south end": "south-end"}
+		},
+		"north-end": {
+			"name": "The bridge's north end",
+			"beside": "bridgehead-lantern",
+			"pocket_at": [3999.55, -6.75, 0],
+			"words": "The bridge steps down onto the bank by two stone steps, with an oil lantern set beside them. Behind you, the way you came runs back all the way across.",
+			"seasons": {
+				"winter": "The bridge steps down onto the cold bank by two wet stone steps, with the brass oil lantern set beside them on its flat stone. Through the bare limbs along the water you can see further up and down the channel than in leaf. Behind you, the dark oak planks run back across the river."
+			},
+			"see": ["bridgehead-lantern", "footbridge", "water"],
+			"unseen": ["headwaters-photo", "indigo-lamp", "star-chart", "boat-plaque"],
+			"ways": {"down onto the bank": "bank", "back over the bridge": "mid-bridge"}
+		},
+		"bank": {
+			"name": "The north bank, by the boathouse",
+			"beside": "boathouse",
+			"pocket_at": [4017, -7.62, 0],
+			"words": "Soft ground at the water's edge, trees close behind. The boathouse stands along the bank with its window toward the river, lit from dusk, and its jetty runs out over the water to the lantern on its post. Downstream the water's edge is as far as the bank goes. Upstream a path goes on along the water, east.",
+			"seasons": {
+				"spring": "Soft, mossy ground at the water's edge, riverside trees in fresh yellow-green spring leaf close behind. The boathouse stands along the bank with its window toward the river, lit from dusk, and its jetty runs out over the water to the lantern on its post. Downstream the water's edge is as far as the bank goes. Upstream a path goes on along the water, east.",
+				"summer": "Warm earth and shaded ground at the water's edge, dense dark-green summer trees close behind. The boathouse stands along the bank with its window toward the river, lit from dusk, and its jetty runs out over the water to the lantern on its post. Downstream the water's edge is as far as the bank goes. Upstream a path goes on along the water, east.",
+				"winter": "Soft ground at the water's edge, pale bare sycamores close behind with crooked limbs reaching over the river. The boathouse stands along the bank with its window toward the river, lit from dusk, and its jetty runs out over the water to the lantern on its post. Downstream the water's edge is as far as the bank goes. Upstream a path goes on along the water, east."
+			},
+			"see": ["boathouse", "jetty-lantern", "water", "wood"],
+			"unseen": ["bearing-card"],
+			"ways": {"back up onto the bridge": "north-end",
+				"upstream along the water": "upriver/creek-mouth",
+"down under the jetty, to the dory": "dory/jetty"}
+		}
+	},
+	"fixtures": [
+		{
+			"id": "water",
+			"name": "River",
+			"detail": "The river runs west under the bridge, rain rings opening on it as the current carries westward, faster in mid-channel than at the banks. How fast and how loud it runs follows the real river when the room is reading its gauge; the jetty lantern says whether it is.",
+			"seasons": {
+				"spring": "The river runs west under the bridge, rain rings opening on it under the bright young spring leaves with the water clear of fallen leaves, faster in mid-channel than at the banks. How fast and how loud it runs follows the real river when the room is reading its gauge; the jetty lantern says whether it is.",
+				"summer": "The river runs west under the bridge, dark in the shade of the heavy summer canopy, rain rings opening on it with the current clear of fallen leaves, faster in mid-channel than at the banks. How fast and how loud it runs follows the real river when the room is reading its gauge; the jetty lantern says whether it is.",
+				"fall": "The river runs west under the bridge, rain rings opening on it and October leaves riding the current, faster in mid-channel than at the banks. How fast and how loud it runs follows the real river when the room is reading its gauge; the jetty lantern says whether it is.",
+				"late-fall": "The river runs west under the bridge, rain rings opening on it and drifted leaves riding the current, faster in mid-channel than at the banks. How fast and how loud it runs follows the real river when the room is reading its gauge; the jetty lantern says whether it is.",
+				"winter": "The river runs west under the bridge, cold and dark, rain rings opening on it under the bare pale branches with no leaves left on the current, faster in mid-channel than at the banks. How fast and how loud it runs follows the real river when the room is reading its gauge; the jetty lantern says whether it is."
+			}
+		},
+		{"id": "jetty-lantern", "name": "Jetty lantern", "detail": "A lantern on a post at the end of the jetty. It burns warm when the water under the bridge is reading the household's river gauge, and cool and dim when the room has no recent reading. Which it is now is said where you stand, with the flow and the reading's age."}
+	]
+}

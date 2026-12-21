@@ -1,0 +1,651 @@
+{
+	"version": 1,
+	"about": "The water on the way. Each open leg's three stretches, in the chart's four fog bands and a night line, said in a look under way by the engine's sea-way kind, with a line for the wind she cast off on and one for a low sun. The chart (chart.json) keeps the legs, bearings and cast-off words.",
+	"stretches": {
+		"out-to-sea": [
+			{
+				"at": "leaving",
+				"words": {
+					"clear": "The bar's swell is behind her now, long and slow under the keel. The island ahead doesn't seem to come any nearer; it only gets more detailed.",
+					"haze": "The swell settles out behind the bar. Ahead the haze has a colour and no edge, and the island is a darker part of it.",
+					"fog": "The bar's noise is still behind her, the one bearing besides the compass. The fog ahead keeps close and quiet, and moves with her.",
+					"thick": "The bar is a sound astern and nothing else. The fog is wet on everything: the rail, the sheets, your hands."
+				},
+				"night": "The bar's swell is behind her in the dark. Ahead the island is the one place in the sky with no stars."
+			},
+			{
+				"at": "middle",
+				"words": {
+					"clear": "Open water, the deepest of the crossing. Nothing is near: the house small astern under its trees, the island a shape ahead, and the water between belongs to no one.",
+					"haze": "Halfway. The house behind and the island ahead have both gone soft, and for a while the boat is the sharpest thing there is.",
+					"fog": "Halfway, and nothing says so but the log. The water slides past grey, and the fog keeps the same few boat-lengths off on every side.",
+					"thick": "Halfway by the chart. White, the water at the hull, someone at the bow listening. Nobody talks much."
+				},
+				"night": "Open water at night: stars down to the sea on every side but one, where the island is."
+			},
+			{
+				"at": "coming up",
+				"words": {
+					"clear": "The island fills the view ahead now, its cliffs and the cove's two quills plain, the fog drawn back to its crown.",
+					"haze": "The haze thickens ahead into a bank, and the air turns cool. That's the fog's edge, where the passage to the cove begins.",
+					"fog": "The fog turns colder and the swell changes, shorter, coming back off land you can't see. The fog's edge is close.",
+					"thick": "The swell changes under her, shorter, off rock somewhere ahead. The log says the fog's edge. Listen for surf before you turn."
+				},
+				"night": "Ahead the fog bank is a pale wall under the stars, and the island's dark goes up into it."
+			}
+		],
+		"home-to-the-bar": [
+			{
+				"at": "leaving",
+				"words": {
+					"clear": "The island drops astern, its fog sitting on its crown, and the tower stands up ahead on its point.",
+					"haze": "Out of the bank's cold into softer air. The tower's light comes and goes ahead, then stays.",
+					"fog": "The fog's edge falls behind, and the fog comes too. The tower's light is the one fixed thing ahead.",
+					"thick": "The island's short swell drops astern. Nothing ahead yet. Forty-nine degrees, and the sound of the water."
+				},
+				"night": "The fog's edge is pale behind her. Ahead the tower's light turns, and the house's lantern burns to the left of it."
+			},
+			{
+				"at": "middle",
+				"words": {
+					"clear": "Halfway across the salt channel. The house's windows have come apart from the tower's light, and the garden's dark trees from the hill behind them.",
+					"haze": "Halfway across the salt channel. The house is a smudge of warm light left of the tower, and it's getting less of a smudge.",
+					"fog": "Halfway across the salt channel on the tower's light. It goes faint, and each time it comes back a little stronger.",
+					"thick": "Halfway across the salt channel by the chart, and still nothing ahead. Somebody counts the seconds between swells, for something to count."
+				},
+				"night": "Halfway across the salt channel in the dark, and the house's windows are coming apart into rooms."
+			},
+			{
+				"at": "coming up",
+				"words": {
+					"clear": "The bar's swell lifts her again, the lighthouse close and white on its rock to starboard, and past the bar the sea cut opens toward the lake: home water.",
+					"haze": "The swell over the bar ahead, and the tower close enough on the point to see its door. The barrier headlands rise close on either side of the cut.",
+					"fog": "The bar's swell starts to lift her, and the tower's beam sweeps close off to starboard. Ahead the headlands frame the mouth of the cut.",
+					"thick": "Swell breaking on the bar, close. Then the tower's light sweeping just off to starboard, and the calmer echo of the cut ahead."
+				},
+				"night": "The bar's swell in the dark, the tower's beam going over you close off the point, and the dark notch of the sea cut opening ahead."
+			}
+		],
+		"into-the-cove": [
+			{
+				"at": "leaving",
+				"words": {
+					"clear": "Away from the fog's edge and into the island's lee. The water goes flatter behind her.",
+					"haze": "Into the island's lee. The haze is warmer here, and smells of the island: wet stone, something green.",
+					"fog": "Into the lee of land she can't see. The swell eases, and the fog smells of wet stone.",
+					"thick": "The swell eases, so there's land close ahead. Wet stone on the air. The bow listens."
+				},
+				"night": "Into the island's lee in the dark. The water goes flat and black."
+			},
+			{
+				"at": "middle",
+				"words": {
+					"clear": "The quills ahead, getting taller, gulls standing on the leaning one. The water under her goes from blue to green.",
+					"haze": "The quills come out of the haze and go back in. The water under her has gone green.",
+					"fog": "Surf on both hands, not seen. The bow calls where it's loudest, and the helm keeps between.",
+					"thick": "Surf on both sides. The bow calls the gap, again and again, and nobody else speaks."
+				},
+				"night": "The quills are two darknesses against the stars, growing."
+			},
+			{
+				"at": "coming up",
+				"words": {
+					"clear": "Between the quills now, close enough to see the barnacles. At the cove's head the shingle clicks in the backwash.",
+					"haze": "Between the quills, close. The shingle ahead hisses in the backwash.",
+					"fog": "Two rocks lean out of the fog, one each side. Ahead, the hiss of shingle: the cove.",
+					"thick": "Rock close on both sides, felt more than seen. Then the hiss of shingle ahead."
+				},
+				"night": "Between the quills, black rock close on both sides, and the shingle hissing ahead."
+			}
+		],
+		"out-of-the-cove": [
+			{
+				"at": "leaving",
+				"words": {
+					"clear": "Out from the shingle, the quills slide by on both sides, and the open water opens ahead with the tower on the far side of it.",
+					"haze": "Out past the quills, and the haze lifting off the water ahead.",
+					"fog": "Out past the quills by the sound of the surf. Then the surf's behind, and there's only fog.",
+					"thick": "Surf on both sides, then behind. Then just the boat, in white."
+				},
+				"night": "Out between the quills in the dark, two black shapes sliding by."
+			},
+			{
+				"at": "middle",
+				"words": {
+					"clear": "The island's lee falls away. The long swell finds her again. Ahead and a little to starboard stands the white lighthouse on its rock.",
+					"haze": "Out of the lee, back in the swell. The tower's light ahead, a little to starboard.",
+					"fog": "The swell returns as the lee falls away. Ahead, a little to starboard, the tower's light comes and goes.",
+					"thick": "The quills are a sound astern. Thirty-five degrees, and nothing to see yet."
+				},
+				"night": "Out of the lee, back in the swell, and the tower's beam ahead, a little to starboard."
+			},
+			{
+				"at": "coming up",
+				"words": {
+					"clear": "Open water, and the fog's edge only a name on the chart today. Past it, the salt channel back to the bar and the sea cut.",
+					"haze": "The fog's edge: the haze mostly ends here. Past it, the bar and the cut home.",
+					"fog": "The fog's edge by the log. The swell is longer here: open sea again.",
+					"thick": "The swell lengthens: open sea. The log says the fog's edge. Forty-nine degrees from here."
+				},
+				"night": "The fog's edge is a paleness behind her. Ahead, the short dark salt crossing to the outer point's light."
+			}
+		],
+		"down-the-reach": [
+			{
+				"at": "leaving",
+				"words": {
+					"clear": "Out of the pool and into the reach, the oars finding their stroke. The garden wall goes by on the left, a sandy path along its foot and the tops of the house's trees over it. On the right the foot of the southern peaks comes down to the water.",
+					"haze": "Out of the pool and into the reach. The garden wall is a grey line on the left, the trees above it soft.",
+					"fog": "Out of the pool into the reach. The garden wall is a darker grey on the left, and then not even that.",
+					"thick": "The pool's open water closes in to a river: the oars, the drip off the blades, and a bank you can hear but not see."
+				},
+				"night": "Out of the pool into the reach in the dark, the house's windows lit over the garden wall behind you, and the bank path's lanterns starting along the left bank, one every forty metres."
+			},
+			{
+				"at": "middle",
+				"words": {
+					"clear": "The wall falls behind. The left bank is sand and short turf with a path along its top, and about halfway a bench, a plank on two stones, looking at the water. The river is wide and slow here.",
+					"haze": "A bench on the left bank, a plank on two stones with nobody on it, soft in the haze. The river widens.",
+					"fog": "Something low on the left bank, a bench maybe, and then it's behind. The river has widened: the banks are only the sound of the water against them.",
+					"thick": "Nothing on either bank you can see. The drip off the blades, and the water wider than it was."
+				},
+				"night": "Lanterns on posts go by on the left bank one at a time, each laying a little light on the sand and a broken line of it on the water, and in one of them a bench's plank on its two stones. The river is wide and quiet."
+			},
+			{
+				"at": "coming up",
+				"words": {
+					"clear": "The banks open out wide and the river's current eases into the broad freshwater lake ahead.",
+					"haze": "The river's banks fall back into haze as the wider freshwater of the lake opens ahead.",
+					"fog": "The narrow banks drop away on both hands; flat lake water opens out into the fog ahead.",
+					"thick": "The drip off the blades echoes wider now — the river has opened onto the lake's inflow."
+				},
+				"night": "The river's banks open onto the wide dark mirror of the lake, the last bank lantern falling behind."
+			}
+		],
+		"across-the-lake": [
+			{
+				"at": "leaving",
+				"words": {
+					"clear": "Out of the river's inflow and onto the broad freshwater lake. The house's trees shrink astern and the low southern barrier lies a kilometre ahead.",
+					"haze": "Leaving the inflow's reeds behind as the lake widens into pale coastal haze.",
+					"fog": "The inflow's banks fade astern and flat grey lake water runs ahead under 192°.",
+					"thick": "No reeds, no shore — flat freshwater sliding quietly along the hull in white air."
+				},
+				"night": "Out onto the dark lake, stars doubled on freshwater all round the hull."
+			},
+			{
+				"at": "middle",
+				"words": {
+					"clear": "Mid-lake: wide freshwater, mountain ridge dark to the west, and the notch of the south-west sea gate beginning to show in the barrier ahead.",
+					"haze": "Halfway across the lake, the western mountain a quiet grey wall through the haze.",
+					"fog": "Middle of the lake by the log, freshwater chuckling quietly at the stem.",
+					"thick": "Halfway across the lake in white air. Only the quiet of freshwater and a compass to steer by."
+				},
+				"night": "Middle of the lake in the dark; the house's distant windows glow small far to the north."
+			},
+			{
+				"at": "coming up",
+				"words": {
+					"clear": "The southern barrier rises low and grassy ahead, split cleanly by the mouth of the south-west sea gate. Salt air reaches across the water.",
+					"haze": "The barrier's green flank firms out of the haze with the sea gate's opening ahead, salt crisp in the air.",
+					"fog": "A low rumble of surf carries through the mist ahead and the air turns sharp with salt: the sea gate.",
+					"thick": "Cold salt air and the first faint tug of tidal draw through the gap ahead: the sea gate."
+				},
+				"night": "The barrier's dark silhouette parts ahead where the sea gate draws toward open water."
+			}
+		],
+		"up-the-lake": [
+			{
+				"at": "leaving",
+				"words": {
+					"clear": "Out of the sea gate onto calm freshwater; the ocean swell drops away astern and the wide lake opens north toward the house.",
+					"haze": "Freshwater flattens under the keel as the sea gate recedes into haze behind her.",
+					"fog": "The surf noise drops behind the barrier; quiet freshwater leads north-north-east on 12°.",
+					"thick": "The tidal tug eases and the water goes smooth and sweet: back on the lake, holding 12°."
+				},
+				"night": "Out of the sea gate onto the quiet dark lake, the house's roof lantern tiny and steady far ahead."
+			},
+			{
+				"at": "middle",
+				"words": {
+					"clear": "Mid-lake heading home, the garden's trees and the ridge above the house rising clear on the northern shore.",
+					"haze": "Halfway back across the lake, warm light from the house softening the northern haze.",
+					"fog": "Halfway up the lake in quiet fog, the stem parting the water on 12°.",
+					"thick": "Mid-lake by the log, white on every side and smooth freshwater along the planks."
+				},
+				"night": "Halfway across the dark lake, the house's lit windows coming clear one by one."
+			},
+			{
+				"at": "coming up",
+				"words": {
+					"clear": "The northern shore closes in and the river's inflow opens among reeds and sandbanks ahead.",
+					"haze": "Reeds and low sandbanks show ahead through the haze where the river enters the lake.",
+					"fog": "The water shoals slightly and reed beds whisper ahead: the river's inflow.",
+					"thick": "The hush of reeds ahead in the white air — the lake's inflow, ready for the first stroke upriver."
+				},
+				"night": "The river's inflow opens ahead beneath the first lanterns along the bank."
+			}
+		],
+		"through-the-cut": [
+			{
+				"at": "leaving",
+				"words": {
+					"clear": "Into the sea cut between the barrier's dark stone headlands. The water turns deep green and briny, the white lighthouse above the east point and Verdemere beyond the bar.",
+					"haze": "Between the cut's grassy headlands, salt air sharp and the tide drawing cleanly south-west.",
+					"fog": "Dark shoulders of the cut rise close on both sides as the water turns salt.",
+					"thick": "Echoes off unseen stone walls on either beam; salt spray cool on the rail."
+				},
+				"night": "Between the dark headlands of the sea cut, the tide running brisk beneath the keel."
+			},
+			{
+				"at": "middle",
+				"words": {
+					"clear": "Mid-cut: rock banks sliding past on both hands, and straight ahead between them the first long lift of ocean swell and Verdemere's silhouette.",
+					"haze": "Halfway through the sea cut, the outer surf sounding louder ahead through the haze.",
+					"fog": "Halfway down the cut on 213°, salt swell beginning to reach in from the outer bar.",
+					"thick": "Mid-cut by the log, ocean swell lifting the bow steadily against 213°."
+				},
+				"night": "Mid-cut in the dark; ahead the open sea catches a low pale band of starlight."
+			},
+			{
+				"at": "coming up",
+				"words": {
+					"clear": "The headlands open wide at the outer point and the bar's swell lifts her out onto open salt water.",
+					"haze": "Clearing the outer point into coastal haze, the bar rolling clean under the keel.",
+					"fog": "The walls fall away on both sides and full sea swell lifts her across the outer bar.",
+					"thick": "The echoes vanish and open ocean swell takes the hull: clear of the cut, over the outer bar."
+				},
+				"night": "Past the outer point onto open dark water, the swell lifting cleanly over the bar."
+			}
+		],
+		"in-through-the-cut": [
+			{
+				"at": "leaving",
+				"words": {
+					"clear": "In past the outer point from open sea; the barrier headlands close in on both sides and break the ocean swell.",
+					"haze": "Clearing the outer bar into the sea cut, the swell easing between misty headlands.",
+					"fog": "Turning off the outer bar on 33° into the shelter of the sea cut.",
+					"thick": "Surf breaking astern over the outer bar as the cut's stone walls quiet the sea."
+				},
+				"night": "In off the dark sea past the outer point, the swell softening between the cut's walls."
+			},
+			{
+				"at": "middle",
+				"words": {
+					"clear": "Mid-cut heading home, green barrier slopes rising either side and the glint of the freshwater lake opening ahead.",
+					"haze": "Halfway up the cut, salt air softening as the sheltered lake lies ahead.",
+					"fog": "Mid-cut on 33°, the bar's thunder dropping behind her.",
+					"thick": "Halfway back through the cut in white air, water quieter with every boat-length."
+				},
+				"night": "Mid-cut under the stars, dark banks sliding past toward the lake."
+			},
+			{
+				"at": "coming up",
+				"words": {
+					"clear": "The cut widens at the sea gate and the broad lake spreads out calm ahead.",
+					"haze": "The headlands fall away at the sea gate, opening onto hazy freshwater.",
+					"fog": "The channel widens and flattens: back at the sea gate on the lake's southern edge.",
+					"thick": "The walls open out and the swell stops altogether: the sea gate."
+				},
+				"night": "Out of the cut at the sea gate, the dark lake stretching wide and still ahead."
+			}
+		],
+		"up-the-reach": [
+			{
+				"at": "leaving",
+				"words": {
+					"clear": "In off the lake and into the river's mouth. The broad freshwater narrows gently between grassy banks, the old footing stones sitting quiet on the mound to starboard.",
+					"haze": "In off the lake's inflow, the open water drawing in between reeds and low banks into haze.",
+					"fog": "Leaving the open lake behind; the banks close in on either hand as the river's quiet current meets the bow.",
+					"thick": "The broad lake closes in to river banks you can hear on both sides; the oars find their steady pull."
+				},
+				"night": "In off the dark lake past the old footing stones, and ahead the bank's lanterns, a line of small lights going off along the right bank."
+			},
+			{
+				"at": "middle",
+				"words": {
+					"clear": "The bench goes by on the right bank, a plank on two stones looking at the water, the sandy path along the top. Ahead, the house's roof over the garden wall.",
+					"haze": "A bench on the right bank, soft, with nobody on it. The house is ahead somewhere in the haze.",
+					"fog": "Something low on the right bank, a bench maybe. The banks come in a little as the river narrows.",
+					"thick": "Nothing on either bank you can see; the river's narrowing, and the oars come nearer the sides."
+				},
+				"night": "Lanterns go by on the right bank one at a time, the bench a shape in one of them, and ahead, over the garden wall, the house's windows."
+			},
+			{
+				"at": "coming up",
+				"words": {
+					"clear": "The garden wall on the right, and then the wide water of the pool, the footbridge across it and the boathouse beyond: home.",
+					"haze": "The pool opens ahead, the footbridge across it, and the boathouse behind that, soft.",
+					"fog": "The water widens: the pool. The footbridge comes out of the fog as a line over the water, and the boathouse under it.",
+					"thick": "The water widens; you feel it more than see it. Then the footbridge, close, and the boathouse under it."
+				},
+				"night": "The pool, and the house's windows doubled in it, the footbridge a dark line across them."
+			}
+		]
+	},
+	"strokes": {
+		"out-to-the-pool": ["The knock of the rowlocks comes back once from the underside of the bridge."],
+		"home-to-the-berth": ["The slipway sends the wash back under the stern."],
+		"harbour-circuit": [
+			"The jetty gives the first knock of the oars back twice.",
+			"The echo falls away as the pool opens.",
+			"A little cross ripple finds the blade on the inside of the turn.",
+			"The last of the wake catches up with the jetty."
+		],
+		"down-the-reach": [
+			"The first drops off the blades patter back in the pool.",
+			"The wall throws the creak of the thole pins back at us.",
+			"Sand rasps where the wash reaches the low bank.",
+			"One loose reed comes level with the blade and falls behind.",
+			"The current slackens. The blades come out a little heavier.",
+			"The last eddy opens wide enough to lose itself in the lake."
+		],
+		"up-the-reach": [
+			"The river catches the backs of the blades at the mouth.",
+			"The current draws the little whirlpools out long behind us.",
+			"A broken reed keeps pace for half a pull.",
+			"The wash runs up the sand and rattles back.",
+			"The knock of an oar comes back from the garden wall.",
+			"The pool takes the pressure off the blades."
+		]
+	},
+	"wind": {
+		"calm": "The sail barely fills. She ghosts along, and the water's skin is glassy at the hull.",
+		"breeze": "A steady pull in the sail, and the water talking along the hull.",
+		"fresh": "She heels to it and throws spray back from the bow."
+	},
+	"light": {
+		"low": "The sun's low, and the water toward it has gone the colour of copper."
+	},
+	"acts": {
+		"trail a hand": {
+			"calm": "The water's sharp and cold, and it barely pulls at your fingers.",
+			"breeze": "The water's sharp and cold, and it pulls at your fingers with her speed.",
+			"fresh": "The water's cold and it tugs hard; spray comes up your sleeve, and you take your hand back.",
+			"rowed": "The water's sharp and cold, and it eddies round your fingers with each stroke.",
+			"along": {
+				"out-to-sea": [
+					"Near the bar the water's a little less cold: the river's in it.",
+					"Out here it's the sea's own cold, deep water.",
+					"Colder again as the island comes near."
+				],
+				"home-to-the-bar": [
+					"Cold, out here off the island.",
+					"The sea's own cold, deep water.",
+					"Near the bar the river's in it, a little less cold."
+				],
+				"into-the-cove": [
+					"",
+					"A strand of weed catches on your fingers and lets go.",
+					"In the quills' shadow the water's colder."
+				],
+				"out-of-the-cove": [
+					"The cove's still water, colder in the rock's shadow.",
+					"",
+					"Open sea again, and the swell lifting your hand with it."
+				],
+				"down-the-reach": [
+					"",
+					"Wide and slow out here, and warm off the sand.",
+					"The banks open wide: freshwater of the lake ahead."
+				],
+				"up-the-reach": [
+					"Still wide and cool off the lake's inflow.",
+					"Wide and slow out here, and warm off the sand.",
+					""
+				],
+				"across-the-lake": [
+					"Sweet cold freshwater, deep past the inflow's reeds.",
+					"Deep lake water sliding smooth and clear past your fingers.",
+					"A cool draw pulls ahead toward the sea gate."
+				],
+				"up-the-lake": [
+					"Sweet freshwater again once clear of the sea gate.",
+					"Deep lake water sliding smooth and clear past your fingers.",
+					"Shoaling a little off the reeds of the river's inflow."
+				],
+				"through-the-cut": [
+					"Brackish and sharp as the sea gate drops astern.",
+					"Cold salt water running brisk between the headlands.",
+					"Full sea salt now, lifting with the outer bar's swell."
+				],
+				"in-through-the-cut": [
+					"Salt swell off the outer bar easing between the headlands.",
+					"Cold tidal water running quiet up the cut.",
+					"Sweetening as the freshwater lake opens ahead."
+				]
+			}
+		},
+		"watch the wake": {
+			"calm": "Barely a wake: a crease in the glass that closes behind her.",
+			"breeze": "A clean wake running back the way she came, two lines spreading.",
+			"fresh": "A white road behind her, hissing.",
+			"rowed": "Two rows of little whirlpools from the oars, going back into the water one by one.",
+			"night": "Watch the wake long enough on a night like this and sometimes it sparks green. Tonight you watch.",
+			"along": {
+				"out-to-sea": [
+					"It runs back toward the bar.",
+					"It runs back over open water and fades.",
+					"It's the only line on the water out here."
+				],
+				"home-to-the-bar": [
+					"It runs back toward the island.",
+					"It runs back over open water and fades.",
+					"The bar's swell takes it and breaks it up."
+				],
+				"into-the-cove": [
+					"It runs back toward open water.",
+					"The cove's flat water holds it a long time.",
+					"It runs back between the quills."
+				],
+				"out-of-the-cove": [
+					"It runs back between the quills.",
+					"It runs back toward the cove and fades.",
+					"The open swell takes it and breaks it up."
+				],
+				"down-the-reach": [
+					"It spreads to both banks.",
+					"It runs up the sand under the bench.",
+					"It spreads out into the broad water of the lake."
+				],
+				"up-the-reach": [
+					"It runs back toward the lake's inflow.",
+					"It runs up the sand under the bench.",
+					"It spreads out across the pool."
+				],
+				"across-the-lake": [
+					"It runs straight back to the river's inflow.",
+					"Two long lines spreading wide across the freshwater.",
+					"It curves gently into the draw of the sea gate."
+				],
+				"up-the-lake": [
+					"It runs back to the dark notch of the sea gate.",
+					"Two long lines spreading wide across the freshwater.",
+					"It closes gently among the inflow's reeds."
+				],
+				"through-the-cut": [
+					"It rebounds softly off the dark stone headlands.",
+					"It runs straight down the centre of the cut.",
+					"The outer bar's swell takes it and breaks it up."
+				],
+				"in-through-the-cut": [
+					"It runs back out over the bar toward the island.",
+					"It rebounds softly off the cut's stone walls.",
+					"It smooths out wide onto the sheltered lake."
+				]
+			}
+		},
+		"over the side": {
+			"calm": "Still enough to see down. The water's clear for a long way, and then green.",
+			"breeze": "The surface is broken into small bright pieces, and you can't see down through it.",
+			"fresh": "Nothing but moving water and foam.",
+			"night": "Black water, and nothing in it but the lamp's beam when it comes round.",
+			"river": "Near the bar the water has the river in it: browner along the edges, and things it brought down riding in it.",
+			"on the river": {
+				"low": "River water, clear enough to see the weeds lying downstream along the bottom.",
+				"risen": "River water, brown-green, and the bottom gone.",
+				"flood": "Fast brown water carrying sticks and leaves. You keep your hand in the boat.",
+				"unread": "River water. How high it's running, the gauge hasn't said."
+			}
+		},
+		"look back": {
+			"toward the island": {
+				"clear": "Astern, the tower's light on its point, and the house to the left of it.",
+				"haze": "Astern, the tower's light and the house's lantern, softened.",
+				"fog": "Astern, the tower's light, coming and going. The house's lantern has gone.",
+				"thick": "Astern there's nothing. The tower is back there somewhere."
+			},
+			"toward home": {
+				"clear": "Astern, the island dark and whole on the water, the fog lying on its heights.",
+				"haze": "Astern, the island is a darker place in the haze.",
+				"fog": "Astern, only fog. The island's in it somewhere.",
+				"thick": "Astern, white. You came from there; that's all you know."
+			},
+			"on the river": {
+				"clear": "Astern, the river you've come along.",
+				"haze": "Astern, the river, going soft.",
+				"fog": "Astern, only the river and the fog.",
+				"thick": "Astern, white. The river's back there."
+			},
+			"along": {
+				"out-to-sea": [
+					"Close enough still to make out the lighthouse door on the outer point.",
+					"The white tower stands sharp on the outer point behind her, the sea cut dark beside it.",
+					"Astern across the salt channel, the lighthouse turns steady on its rock."
+				],
+				"into-the-cove": [
+					"Across the salt channel astern, the white lighthouse turns plain on the outer point.",
+					"The white tower stands clear on the outer point across the water.",
+					"Framed between the quills, the lighthouse turns steady on the sea point."
+				],
+				"home-to-the-bar": [
+					"The island close astern, every cliff plain.",
+					"Verdemere holds dark and clear across the salt channel behind her.",
+					"Astern, the two quills stand clear against Verdemere's green shore."
+				],
+				"out-of-the-cove": [
+					"The quills close astern, leaning together.",
+					"The cove's closed up behind her: the quills are one rock from here.",
+					"Astern, the island's a dark shape again, the fog on its crown."
+				],
+				"down-the-reach": [
+					"The footbridge and the boathouse, close behind.",
+					"The house's roof over the garden wall.",
+					"The river bends away toward the house, out of sight."
+				],
+				"up-the-reach": [
+					"The old footing stones on the mound, and the wide lake opening south.",
+					"The river widens behind toward the lake, the distant lighthouse small far to the south.",
+					"The reach bends away toward the lake."
+				],
+				"across-the-lake": [
+					"The river's inflow and the old footing mound dropping astern.",
+					"The house's trees and roof small along the northern shore.",
+					"A kilometre of open lake between her and the garden wall."
+				],
+				"up-the-lake": [
+					"The dark notch of the sea gate closing in the barrier behind her.",
+					"The southern barrier low astern, the white tower's top still showing past it.",
+					"The lake stretching wide south behind her."
+				],
+				"through-the-cut": [
+					"The flat lake narrowing behind the sea gate.",
+					"The barrier's headlands closing out the lake behind her.",
+					"The stone throat of the cut astern as the outer point opens."
+				],
+				"in-through-the-cut": [
+					"Verdemere and the outer bar framed astern between the headlands.",
+					"The white lighthouse slipping past to starboard as the cut shelters her.",
+					"Only the cut's green slopes behind her now."
+				]
+			}
+		}
+	},
+	"somethings": {
+		"about": "Now and then, something (on the open sea only, unless an entry names its legs; at most one a crossing, picked from when she cast off; most crossings have none). It's there only in its stretch, so a look then sees it and a look later doesn't. Nothing here changes her course or speed.",
+		"chance": 0.3,
+		"list": [
+			{
+				"id": "seal",
+				"light": [
+					"day"
+				],
+				"bands": [
+					"clear",
+					"haze",
+					"fog"
+				],
+				"words": "A seal comes up off the bow and looks at the boat for a long moment, then goes down again without a ripple."
+			},
+			{
+				"id": "gull",
+				"light": [
+					"day"
+				],
+				"bands": [
+					"clear",
+					"haze"
+				],
+				"words": "A gull has landed on the masthead. It rides along facing into the wind, as if the boat were its idea."
+			},
+			{
+				"id": "kelp",
+				"light": [
+					"day"
+				],
+				"bands": [
+					"clear",
+					"haze"
+				],
+				"legs": [
+					"into-the-cove",
+					"out-of-the-cove"
+				],
+				"words": "A raft of kelp slides under her, gold and brown, and away astern."
+			},
+			{
+				"id": "dolphins",
+				"light": [
+					"day"
+				],
+				"bands": [
+					"clear",
+					"haze"
+				],
+				"legs": [
+					"out-to-sea",
+					"home-to-the-bar"
+				],
+				"words": "Dolphins cross ahead of her, three, then four, and don't stop for anyone."
+			},
+			{
+				"id": "breath",
+				"light": [
+					"day",
+					"night"
+				],
+				"bands": [
+					"fog",
+					"thick"
+				],
+				"words": "Something large breathes out, once, somewhere off to port. It doesn't come again."
+			},
+			{
+				"id": "far-horn",
+				"light": [
+					"day",
+					"night"
+				],
+				"bands": [
+					"fog",
+					"thick"
+				],
+				"legs": [
+					"out-to-sea",
+					"home-to-the-bar"
+				],
+				"words": "A foghorn, far off and not the tower's, somewhere out to sea: a ship you'll never see."
+			}
+		]
+	}
+}

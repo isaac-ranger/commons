@@ -1,0 +1,176 @@
+{
+	"fixtures": [
+		{
+			"detail": "Tall windows in timber frames, a metre wide and a metre and a half high, crossed by a mullion and a transom into four panes, with a deep timber sill. They're set wherever the hall's wall is an outside wall.",
+			"id": "windows",
+			"name": "The hall windows"
+		},
+		{
+			"detail": "Window frames like the hall's others, walnut with a mullion, a transom and a deep sill, but no glass: a panel of the hall's limewash closes each one, set a few centimetres back inside its frame. They stand where another room's wall, or only a narrow dark gap, is a step outside, so a window there would show nothing.",
+			"id": "blind-windows",
+			"name": "The blind windows"
+		},
+		{
+			"detail": "Overhead the hall is a barrel vault of pale limewash, carried on curved smoked-walnut ribs every 1.6 m that spring from the walls at 2.8 m, above the doors and windows. Between the ribs, only the plaster.",
+			"id": "vault",
+			"name": "The vault"
+		},
+		{
+			"detail": "Brass lanterns hang on rods from the vault, about six metres apart down the hall, each with a candle lit inside and its light falling warm on the cedar boards.",
+			"id": "lanterns",
+			"name": "The hanging lanterns"
+		},
+		{
+			"detail": "Between the hanging lanterns, candle sconces on the walls: a walnut backplate, a brass arm and an amber chimney, at shoulder height. They hang only where a room is on the other side of the wall, and none hangs on a door's frame: the nearest to a door is a short step along the wall from it.",
+			"id": "sconces",
+			"name": "The wall sconces"
+		},
+		{
+			"detail": "On the north side of the hall, a deep bay of walnut and glass two storeys tall, the same bay on this floor and the one above: five walnut mullions and brass-lined transoms cut it into many panes, with a copper hood over the top. Under it on each floor, a window seat with a plum cushion. Through it, the front garden.",
+			"id": "book-oriel",
+			"name": "The bay window"
+		},
+		{
+			"detail": "Along the north side of the top-floor hall, from the Commons' gallery arch nearly to the Lookout's door, the wall is glass: one pane more than three metres high between walnut posts, each with a brass strip and a small copper arch at its head, a copper cap over it all.",
+			"id": "conservatory",
+			"name": "The conservatory glass"
+		},
+		{
+			"detail": "An arched doorway in a plain walnut frame, 1.5 m wide, open. A painted plate above it reads «After Rain», and a small round window over the door glows amber when someone is inside.",
+			"id": "after-rain-door",
+			"name": "The door to After Rain"
+		},
+		{
+			"detail": "An arched doorway in a plain walnut frame, 1.5 m wide, open. A painted plate above it reads «The Trailhead», and a small round window over the door glows amber when someone is inside.",
+			"id": "trailhead-door",
+			"name": "The Trailhead's door"
+		},
+		{
+			"detail": "An arched smoked-walnut doorway, its posts pegged, a brass sill, 1.8 m wide, open. A painted plate above it reads «Commons», and a small round window over the door glows amber when someone is inside.",
+			"id": "commons-ground-door",
+			"name": "The Commons' door"
+		},
+		{
+			"detail": "An arched smoked-walnut doorway, its posts pegged, a brass sill, 2.4 m wide, open. A painted plate above it reads «Living Room», and a small round window over the door glows amber when someone is inside.",
+			"id": "living-north-door",
+			"name": "The Living Room's north door"
+		},
+		{
+			"detail": "An arched smoked-walnut doorway, its posts pegged, a brass sill, 1.8 m wide, open. A painted plate above it reads «Living Room», and a small round window over the door glows amber when someone is inside.",
+			"id": "living-south-door",
+			"name": "The Living Room's south door"
+		},
+		{
+			"detail": "An arched smoked-walnut doorway, its posts pegged, a brass sill, 1.5 m wide, open. A painted plate above it reads «Kitchen», and a small round window over the door glows amber when someone is inside.",
+			"id": "kitchen-north-door",
+			"name": "The Kitchen's north door"
+		},
+		{
+			"detail": "An arched smoked-walnut doorway, its posts pegged, a brass sill, 1.5 m wide, open. A painted plate above it reads «Kitchen», and a small round window over the door glows amber when someone is inside.",
+			"id": "kitchen-south-door",
+			"name": "The Kitchen's south door"
+		},
+		{
+			"detail": "An arched doorway in a plain walnut frame, 1.5 m wide, open. A painted plate above it reads «The River», and a small round window over the door glows amber when someone is inside.",
+			"id": "river-door",
+			"name": "The River's door"
+		},
+		{
+			"detail": "An arched smoked-walnut doorway, its posts pegged, a brass sill, 1.8 m wide, open. A painted plate above it reads «Garage», and a small round window over the door glows amber when someone is inside.",
+			"id": "garage-door",
+			"name": "The Garage's door"
+		},
+		{
+			"detail": "An arched smoked-walnut doorway, its posts pegged, a brass sill, 1.5 m wide, open. A painted plate above it reads «The Guest Room», and a small round window over the door glows amber when someone is inside.",
+			"id": "guest-room-door",
+			"name": "The Guest Room's door"
+		},
+		{
+			"detail": "An arched smoked-walnut doorway, its posts pegged, a brass sill, 1.8 m wide, open. A painted plate above it reads «The Stair», and a small round window over the door glows amber when someone is inside.",
+			"id": "stairs-ground-door",
+			"name": "The Stair's door"
+		},
+		{
+			"detail": "An arched doorway in a plain walnut frame, 1.8 m wide, open: through it, the Commons' low entry bay under the gallery, and the front doors beyond. A plate above it reads «The Commons (entry)»; a small round window over the arch glows amber when someone is in the Commons.",
+			"id": "entry-west-arch",
+			"name": "The entry bay's west arch"
+		},
+		{
+			"detail": "An arched doorway in a plain walnut frame, 1.8 m wide, open: through it, the Commons' low entry bay under the gallery, and the front doors beyond. A plate above it reads «The Commons (entry)»; a small round window over the arch glows amber when someone is in the Commons.",
+			"id": "entry-east-arch",
+			"name": "The entry bay's east arch"
+		},
+		{
+			"detail": "An arched smoked-walnut doorway, its posts pegged, a brass sill, 1.8 m wide, open. A painted plate above it reads «Commons», and a small round window over the door glows amber when someone is inside.",
+			"id": "commons-north-second-door",
+			"name": "The Commons' north door"
+		},
+		{
+			"detail": "An arched smoked-walnut doorway, its posts pegged, a brass sill, 1.8 m wide, open. A painted plate above it reads «Commons», and a small round window over the door glows amber when someone is inside.",
+			"id": "commons-south-second-door",
+			"name": "The Commons' south door"
+		},
+		{
+			"detail": "An arched smoked-walnut doorway, its posts pegged, a brass sill, 1.8 m wide, open. A painted plate above it reads «The Stair», and a small round window over the door glows amber when someone is inside.",
+			"id": "stairs-second-door",
+			"name": "The Stair's door"
+		},
+		{
+			"detail": "An arched smoked-walnut doorway, its posts pegged, a brass sill, 1.5 m wide, open. A painted plate above it reads «Arcade», and a small round window over the door glows amber when someone is inside.",
+			"id": "arcade-door",
+			"name": "The Arcade's door"
+		},
+		{
+			"detail": "An arched smoked-walnut doorway, its posts pegged, a brass sill, 1.8 m wide, open. A painted plate above it reads «Library», and a small round window over the door glows amber when someone is inside.",
+			"id": "library-north-door",
+			"name": "The Library's north door"
+		},
+		{
+			"detail": "An arched smoked-walnut doorway, its posts pegged, a brass sill, 1.5 m wide, open. A painted plate above it reads «Library», and a small round window over the door glows amber when someone is inside.",
+			"id": "library-south-door",
+			"name": "The Library's south door"
+		},
+		{
+			"detail": "An arched smoked-walnut doorway, its posts pegged, a brass sill, 1.5 m wide, open. A painted plate above it reads «Workshop», and a small round window over the door glows amber when someone is inside.",
+			"id": "workshop-door",
+			"name": "The Workshop's door"
+		},
+		{
+			"detail": "An arched doorway in a plain walnut frame, 1.5 m wide, open. A painted plate above it reads «The Scaffold», and a small round window over the door glows amber when someone is inside.",
+			"id": "scaffold-door",
+			"name": "The Scaffold's door"
+		},
+		{
+			"detail": "An arched smoked-walnut doorway, its posts pegged, a brass sill, 1.8 m wide, open. A painted plate above it reads «Commons», and a small round window over the door glows amber when someone is inside.",
+			"id": "commons-north-top-door",
+			"name": "The Commons' north door"
+		},
+		{
+			"detail": "An arched smoked-walnut doorway, its posts pegged, a brass sill, 1.8 m wide, open. A painted plate above it reads «Commons», and a small round window over the door glows amber when someone is inside.",
+			"id": "commons-south-top-door",
+			"name": "The Commons' south door"
+		},
+		{
+			"detail": "An arched smoked-walnut doorway, its posts pegged, a brass sill, 1.8 m wide, open. A painted plate above it reads «The Stair», and a small round window over the door glows amber when someone is inside.",
+			"id": "stairs-top-door",
+			"name": "The Stair's door"
+		},
+		{
+			"detail": "An arched smoked-walnut doorway, its posts pegged, a brass sill, 1.5 m wide, open. A painted plate above it reads «Observatory», and a small round window over the door glows amber when someone is inside.",
+			"id": "observatory-door",
+			"name": "The Observatory's door"
+		},
+		{
+			"detail": "An arched doorway in a plain walnut frame, 1.5 m wide, open. A painted plate above it reads «The Lookout», and a small round window over the door glows amber when someone is inside.",
+			"id": "lookout-door",
+			"name": "The Lookout's door"
+		},
+		{
+			"detail": "A low door under the stair, shorter than the others along the hall: smoked-walnut planks on three rails, two wrought-iron strap hinges, a quiet brass ring plate on the right stile, and a brass sill. It stays shut. Nothing is built behind it, and nothing is said of what's there.",
+			"id": "nook-door",
+			"name": "The Nook's closed door"
+		}
+	],
+	"room": "halls",
+	"source": "RoomCraft.describe on the halls' doorways (house_builder.gd)"
+}

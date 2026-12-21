@@ -1,0 +1,122 @@
+#!/usr/bin/env bun
+// The "nothing of ours" check: run before every push of the public kit.
+//
+//   tools/public-check TREE WORDLIST
+//
+// exit 0  the tree is clean
+// exit 1  a household word was found: one line per hit on stdout, "path: what matched (where)", for every line it is on
+// exit 2  the check could not be trusted to run: bad arguments, an empty or unreadable list, or a list kept inside the
+//         tree it is checking (the household's word list is private; it never ships with the kit)
+//
+// WORDLIST is one word or phrase per line; blank lines and lines starting with # are skipped. A line starting with =
+// is matched in that exact case, for a name that is also an ordinary word: "=Robin" finds Robin and not a robin.
+// A line "sha256:<64 hex>  <why>" lets exactly a file with those bytes through (contents only; its path is still
+// checked, other bytes at the same path are checked, and every allowed file is named on stderr every run).
+// What counts as a hit: the word as a whole word, in any case, in a file's PATH or in its CONTENTS. "wren" is found in
+// "Wren hung this", "wren-poster.txt", "wren_room" and "wrenPoster", and not in "wrenches". A phrase matches across
+// spaces, hyphens, underscores and dots ("the blue kettle" finds "the-blue-kettle.png"), and across a line break when
+// only those lie between its parts ("the blue" ending one line and "kettle" starting the next): it is said for the line
+// it starts on. A phrase broken by anything else (a quote mark or a comment sign opening the next line) is not found.
+// What it looks at: every file git would push (tracked, or untracked and not ignored) when TREE is a git checkout;
+// otherwise every file under TREE except .git. Contents are searched as bytes, so plain words inside a model or image
+// file (glTF JSON, an EXIF or XMP note, including 16-bit text) are found.
+// WHAT IT CANNOT SEE, said on stderr every run: words inside compressed data (zip-like files, compressed PNG text,
+// most PDFs), and anything drawn or modelled rather than written. Those need eyes.
+import { createHash } from "node:crypto";
+import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync } from "node:fs";
+import { join, relative, resolve, sep } from "node:path";
+
+const fail = (msg: string): never => { console.error("public-check: " + msg); process.exit(2); };
+const [treeArg, listArg] = process.argv.slice(2);
+if (!treeArg || !listArg || process.argv.length !== 4) fail("usage: public-check TREE WORDLIST");
+if (!existsSync(treeArg) || !lstatSync(treeArg).isDirectory()) fail("TREE is not a directory: " + treeArg);
+if (!existsSync(listArg) || !lstatSync(resolve(listArg)).isFile()) fail("WORDLIST is not a file: " + listArg);
+const tree = realpathSync(treeArg), list = realpathSync(listArg);
+if (list === tree || list.startsWith(tree + sep)) fail("the word list is inside the tree it checks; keep it with the household, outside the kit");
+
+const rawLines = readFileSync(list, "utf8").split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith("#"));
+if (!rawLines.length) fail("the word list is empty: an empty list would pass anything");
+
+const allows = new Map<string, string>();
+const words: string[] = [];
+for (const line of rawLines) {
+  if (/^sha256:/i.test(line)) {
+    const m = /^sha256:([0-9a-fA-F]{64})\s+(\S.*)$/.exec(line);
+    if (!m) fail("malformed sha256 allow line (expected 'sha256:<64 hex>  <why>'): " + line);
+    allows.set(m[1].toLowerCase(), m[2].trim());
+  } else {
+    words.push(line);
+  }
+}
+if (!words.length) fail("the word list is empty: an empty list would pass anything");
+
+// A letter or digit on either side means the word is inside a longer one. Between the parts of a phrase, any run of
+// spaces or joining marks will do.
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const patterns = words.map(line => { const exact = line.startsWith("="), w = exact ? line.slice(1).trim() : line;
+  return { word: w, same: w.split(/[\s_.-]+/).filter(Boolean).join(" ").toLowerCase(), parts: w.split(/[\s_.-]+/).filter(Boolean).length, re: new RegExp("(?<![\\p{L}\\p{N}])" + w.split(/[\s_.-]+/).filter(Boolean).map(esc).join("[\\s_.\\-]+") + "(?![\\p{L}\\p{N}])", exact ? "u" : "iu") }; }).filter(p => p.word);
+if (!patterns.length) fail("the word list is empty: an empty list would pass anything");
+// camelCase and PascalCase are word joins too: "wrenPoster" is read as "wren Poster".
+const unjoin = (s: string) => s.replace(/([\p{Ll}\p{N}])(\p{Lu})/gu, "$1 $2").replace(/(\p{Lu})(\p{Lu}\p{Ll})/gu, "$1 $2");
+// One word is said once for one place, however many lines of the list find it there (a repeat, another case, an "="
+// twin, the same phrase joined another way); it is named as the list first spells it.
+const found = (text: string) => { const t = unjoin(text), said = new Set<string>();
+  return patterns.filter(p => p.re.test(t) && !said.has(p.same) && !!said.add(p.same)); };
+const hitsIn = (text: string) => found(text).map(p => p.word);
+const phrases = patterns.filter(p => p.parts > 1).map(p => ({ ...p, all: new RegExp(p.re.source, p.re.flags + "g") }));
+
+function files(): string[] {
+  if (existsSync(join(tree, ".git"))) {
+    const r = Bun.spawnSync(["git", "-C", tree, "ls-files", "-co", "--exclude-standard", "-z"]);
+    if (r.exitCode === 0) return r.stdout.toString().split("\0").filter(Boolean);
+    fail("TREE looks like a git checkout but git could not list it: " + r.stderr.toString().trim());
+  }
+  const out: string[] = [];
+  const walk = (dir: string) => { for (const e of readdirSync(dir, { withFileTypes: true })) {
+    if (e.name === ".git") continue;
+    const p = join(dir, e.name);
+    if (e.isDirectory()) walk(p); else out.push(relative(tree, p));
+  } };
+  walk(tree);
+  return out.sort();
+}
+
+const SQUEEZED = /\.(zip|gz|tgz|bz2|xz|zst|7z|rar|jar|docx|xlsx|pptx|odt|pdf|png|webp|glb|ktx2|basis|drc)$/i;
+const out: string[] = [], unseen: string[] = [], allowed: { path: string; hash: string; why: string }[] = [];
+for (const rel of files()) {
+  const shown = rel.split(sep).join("/");
+  for (const w of hitsIn(shown)) out.push(`${shown}: "${w}" (in the path)`);
+  const full = join(tree, rel);
+  let st; try { st = lstatSync(full); } catch { continue; }
+  if (st.isSymbolicLink() || !st.isFile()) continue;      // a link's name was checked above; its target is not ours to read
+  const bytes = readFileSync(full);
+  if (SQUEEZED.test(rel)) unseen.push(shown);
+  if (allows.size > 0) {
+    const hash = createHash("sha256").update(bytes).digest("hex");
+    const why = allows.get(hash);
+    if (why !== undefined) {
+      allowed.push({ path: shown, hash, why });
+      continue;
+    }
+  }
+  // Bytes as text: one pass as they are, one with the zero bytes taken out (16-bit text in image and document metadata).
+  const plain = bytes.toString("utf8"), wide = bytes.includes(0) ? bytes.filter(b => b !== 0).toString("latin1") : "";
+  const lines = plain.split("\n");
+  // Every line a word is on, so whoever rewords the file has the whole list; a word only in 16-bit text is said once.
+  const inLines = new Set<string>(), saidAt = new Set<string>();
+  const say = (p: { word: string; same: string }, line: number) => { const k = line + " " + p.same; if (saidAt.has(k)) return;
+    saidAt.add(k); inLines.add(p.word); out.push(`${shown}: "${p.word}" (line ${line})`); };
+  for (let i = 0; i < lines.length; i++) for (const p of found(lines[i])) say(p, i + 1);
+  // A phrase can be wrapped, its parts on two lines: looked for in the whole text and said for the line it starts on.
+  if (phrases.length && lines.length > 1) { const whole = unjoin(plain);
+    // Every place it starts, also inside an earlier find ("quiet lake quiet" twice over three lines), so the search
+    // goes on from one character past each start, not from its end.
+    for (const p of phrases) { p.all.lastIndex = 0;
+      for (let m; (m = p.all.exec(whole)); p.all.lastIndex = m.index + (whole.codePointAt(m.index)! > 0xffff ? 2 : 1))
+        if (m[0].includes("\n")) say(p, whole.slice(0, m.index).split("\n").length); } }
+  for (const w of wide ? hitsIn(wide) : []) if (!inLines.has(w)) out.push(`${shown}: "${w}" (in 16-bit text)`);
+}
+for (const a of allowed) console.error(`public-check: allowed by sha256:${a.hash.slice(0, 12)} (${a.why}): ${a.path}`);
+if (unseen.length) console.error(`public-check: ${unseen.length} file(s) hold compressed data this check cannot read inside; look at them by eye: ${unseen.slice(0, 12).join(", ")}${unseen.length > 12 ? ", ..." : ""}`);
+if (out.length) { console.log(out.join("\n")); process.exit(1); }
+process.exit(0);

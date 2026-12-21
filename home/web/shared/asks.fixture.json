@@ -1,0 +1,6 @@
+{
+ "ok": true,
+ "fixture": "the sample house has no open asks; the live page asks /api/asks. Answered asks are never drawn, so none are kept here",
+ "open": [],
+ "answered": []
+}

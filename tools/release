@@ -1,0 +1,675 @@
+#!/usr/bin/env bun
+// Public kit release builder: assembles a fresh, no-history tree from an explicit file manifest
+// and refuses to publish unless sibling tools/public-check proves it can fail (seeded self-check)
+// and then passes clean on the staged release tree (and sibling tools/public-check-gate when --git is used).
+// Sibling tools/check-machine-paths is held to the same: it proves it can fail on a seeded tree, then must find no path
+// into one machine (a home folder, a service's state folder, a mount, a private address) in the staged tree.
+//
+// Exclude list format (`--exclude` or `<source>/tools/release-exclude.txt`):
+//   <repository-relative path>  <reason>   (separated by two or more spaces, or a tab; single spaces inside paths are allowed)
+//
+// Usage:
+//   tools/release --out OUT --words WORDLIST [--manifest MANIFEST] [--exclude EXCLUDE] [--source DIR] [--git]
+//
+// Exit codes:
+//   0  release tree built cleanly at OUT
+//   1  refused because tools/public-check or tools/public-check-gate found household word(s), or tools/check-machine-paths
+//      found a path into one machine (OUT untouched/absent)
+//   2  refused because arguments, manifest, wordlist, OUT, git verification, or self-proof failed (OUT untouched/absent)
+import {
+  chmodSync,
+  copyFileSync,
+  existsSync,
+  lstatSync,
+  mkdtempSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  renameSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, isAbsolute, join, resolve, sep } from "node:path";
+
+const here = dirname(Bun.fileURLToPath(import.meta.url));
+const CHECK = join(here, "public-check");
+const GATE = join(here, "public-check-gate");
+const MACHINE = join(here, "check-machine-paths");
+const NEUTRAL_NAME = "Commons Kit";
+const NEUTRAL_EMAIL = "kit@example.invalid";
+
+const tempRoots = new Set<string>();
+const CHILD_REAP_MS = 1500;
+let activeChild: ReturnType<typeof Bun.spawn> | null = null;
+let cancelledCode: number | null = null;
+let shuttingDown: Promise<never> | null = null;
+
+function cleanTempRoots(): void {
+  for (const dir of [...tempRoots]) {
+    try {
+      rmSync(dir, { recursive: true, force: true });
+    } catch {
+      // Best-effort cleanup on process exit; an uncatchable SIGKILL cannot run cleanup.
+    }
+    tempRoots.delete(dir);
+  }
+}
+
+function cancelAndExit(sig: "SIGINT" | "SIGTERM" | "SIGHUP", code: number): Promise<never> {
+  if (shuttingDown) return shuttingDown;
+  cancelledCode = code;
+  shuttingDown = (async () => {
+    const child = activeChild;
+    if (child) {
+      try {
+        child.kill(sig);
+      } catch {}
+      const reaped = await Promise.race([
+        child.exited.then(() => true),
+        new Promise<boolean>((r) => setTimeout(() => r(false), CHILD_REAP_MS)),
+      ]);
+      if (!reaped) {
+        try {
+          child.kill("SIGKILL");
+        } catch {}
+        await Promise.race([
+          child.exited,
+          new Promise<void>((r) => setTimeout(r, 500)),
+        ]);
+      }
+    }
+    cleanTempRoots();
+    process.exit(code);
+  })();
+  return shuttingDown;
+}
+
+process.on("exit", cleanTempRoots);
+for (const [sig, code] of [
+  ["SIGINT", 130],
+  ["SIGTERM", 143],
+  ["SIGHUP", 129],
+] as const) {
+  process.on(sig, () => {
+    void cancelAndExit(sig, code);
+  });
+}
+
+async function runChild(
+  cmd: string[],
+  opts: { cwd?: string; env?: Record<string, string>; stdin?: Uint8Array } = {},
+): Promise<{ exitCode: number; stdout: Buffer; stderr: Buffer }> {
+  if (shuttingDown) return await shuttingDown;
+  if (cancelledCode !== null) process.exit(cancelledCode);
+  const proc = Bun.spawn(cmd, {
+    cwd: opts.cwd,
+    env: opts.env,
+    stdin: opts.stdin,
+    stdout: "pipe",
+    stderr: "pipe",
+  });
+  activeChild = proc;
+  try {
+    const [outAb, errAb, exitCode] = await Promise.all([
+      new Response(proc.stdout).arrayBuffer(),
+      new Response(proc.stderr).arrayBuffer(),
+      proc.exited,
+    ]);
+    if (shuttingDown) return await shuttingDown;
+    if (cancelledCode !== null) process.exit(cancelledCode);
+    return {
+      exitCode,
+      stdout: Buffer.from(outAb),
+      stderr: Buffer.from(errAb),
+    };
+  } finally {
+    if (activeChild === proc) activeChild = null;
+  }
+}
+
+class ReleaseError extends Error {
+  readonly code: 1 | 2;
+  constructor(code: 1 | 2, message: string) {
+    super(message);
+    this.code = code;
+  }
+}
+
+function stop(code: 1 | 2, msg: string): never {
+  throw new ReleaseError(code, msg);
+}
+
+function isInside(child: string, parent: string): boolean {
+  return child === parent || child.startsWith(parent + sep);
+}
+
+function resolveWithExistingAncestor(target: string): string {
+  const abs = resolve(target);
+  const tail: string[] = [];
+  let cur = abs;
+  while (!existsSync(cur)) {
+    const parent = dirname(cur);
+    if (parent === cur) break;
+    tail.unshift(cur.slice(parent.length + (parent.endsWith(sep) ? 0 : 1)));
+    cur = parent;
+  }
+  const base = existsSync(cur) ? realpathSync(cur) : cur;
+  return tail.length ? join(base, ...tail) : base;
+}
+
+type Args = {
+  out?: string;
+  words?: string;
+  manifest?: string;
+  exclude?: string;
+  source?: string;
+  git: boolean;
+};
+
+function parseArgs(argv: string[]): Args {
+  const out: Args = { git: false };
+  const positional: string[] = [];
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === "--git") {
+      out.git = true;
+    } else if (a === "--out" || a === "--words" || a === "--manifest" || a === "--exclude" || a === "--source") {
+      const val = argv[++i];
+      if (!val || val.startsWith("--")) stop(2, `${a} requires a value`);
+      if (a === "--out") out.out = val;
+      else if (a === "--words") out.words = val;
+      else if (a === "--manifest") out.manifest = val;
+      else if (a === "--exclude") out.exclude = val;
+      else out.source = val;
+    } else if (a.startsWith("-")) {
+      stop(2, `unknown option: ${a}`);
+    } else {
+      positional.push(a);
+    }
+  }
+  if (!out.out && positional[0]) out.out = positional[0];
+  if (!out.words && positional[1]) out.words = positional[1];
+  if (!out.manifest && positional[2]) out.manifest = positional[2];
+  if (positional.length > 3) stop(2, "too many positional arguments");
+  return out;
+}
+
+function makeIsolatedEnv(scratchTmp: string): Record<string, string> {
+  const env: Record<string, string> = {};
+  for (const [k, v] of Object.entries(process.env)) {
+    if (v === undefined) continue;
+    if (k.startsWith("GIT_") || k === "EMAIL") continue;
+    env[k] = v;
+  }
+  env.TMPDIR = scratchTmp;
+  env.TZ = "UTC0";
+  env.GIT_CONFIG_NOSYSTEM = "1";
+  env.GIT_CONFIG_GLOBAL = "/dev/null";
+  env.GIT_LITERAL_PATHSPECS = "1";
+  env.GIT_AUTHOR_NAME = NEUTRAL_NAME;
+  env.GIT_AUTHOR_EMAIL = NEUTRAL_EMAIL;
+  env.GIT_COMMITTER_NAME = NEUTRAL_NAME;
+  env.GIT_COMMITTER_EMAIL = NEUTRAL_EMAIL;
+  return env;
+}
+
+async function verifySiblingCheck(tmpRoot: string, childEnv: Record<string, string>): Promise<void> {
+  if (!existsSync(CHECK) || !lstatSync(CHECK).isFile()) {
+    stop(2, `sibling public-check not found at ${CHECK}`);
+  }
+  const seed = "zzrelseed" + Math.random().toString(36).slice(2, 9);
+  const seedDir = join(tmpRoot, "seeded");
+  const seedList = join(tmpRoot, "seed-words.txt");
+  const plantedFiles: Record<string, string> = {
+    "src/ok.ts": "// clean file\nexport const ok = 1;\n",
+    "src/comment.ts": `// ${seed} left this note\nexport const a = 1;\n`,
+    [`assets/${seed}-card.txt`]: "ordinary text\n",
+    "assets/model.gltf": JSON.stringify({ asset: { version: "2.0", extras: { note: `built for ${seed}` } } }),
+  };
+  for (const [rel, body] of Object.entries(plantedFiles)) {
+    const full = join(seedDir, rel);
+    mkdirSync(dirname(full), { recursive: true });
+    writeFileSync(full, body);
+  }
+  writeFileSync(seedList, seed + "\n");
+
+  const proof = await runChild([CHECK, seedDir, seedList], { env: childEnv });
+  const said = proof.stdout.toString();
+  const planted = ["src/comment.ts", `assets/${seed}-card.txt`, "assets/model.gltf"];
+  const missed = planted.filter((p) => !said.includes(p));
+  if (proof.exitCode !== 1 || missed.length > 0 || said.includes("src/ok.ts")) {
+    stop(2, `public-check did not prove itself on the seeded tree (exit ${proof.exitCode}; missed: ${missed.join(", ") || "none"})`);
+  }
+}
+
+async function verifyMachineCheck(tmpRoot: string, childEnv: Record<string, string>): Promise<void> {
+  if (!existsSync(MACHINE) || !lstatSync(MACHINE).isFile()) {
+    stop(2, `sibling check-machine-paths not found at ${MACHINE}`);
+  }
+  const seed = "zzrelseed" + Math.random().toString(36).slice(2, 9);
+  const seedDir = join(tmpRoot, "seeded-paths");
+  const seedList = join(tmpRoot, "seed-paths.txt");
+  // The planted paths are put together here, so this file holds none of the shapes it plants.
+  const path = (...parts: string[]) => "/" + parts.join("/");
+  const plantedFiles: Record<string, string> = {
+    "src/ok.ts": `// an example home is not a hit: ${path("home", "me", "kit")}\nexport const ok = 1;\n`,
+    "src/store.ts": `export const store = "${path("home", seed, "state", "kit.db")}";\n`,
+    "docs/run.md": `It keeps its state in ${path("var", "lib", "commons-" + seed, "state")}.\n`,
+  };
+  for (const [rel, body] of Object.entries(plantedFiles)) {
+    const full = join(seedDir, rel);
+    mkdirSync(dirname(full), { recursive: true });
+    writeFileSync(full, body);
+  }
+  writeFileSync(seedList, Object.keys(plantedFiles).join("\n") + "\n");
+
+  const proof = await runChild([MACHINE, seedDir, seedList], { env: childEnv });
+  const said = proof.stdout.toString();
+  const planted = ["src/store.ts", "docs/run.md"];
+  const missed = planted.filter((p) => !said.includes(p));
+  if (proof.exitCode !== 1 || missed.length > 0 || said.includes("src/ok.ts")) {
+    stop(2, `check-machine-paths did not prove itself on the seeded tree (exit ${proof.exitCode}; missed: ${missed.join(", ") || "none"})`);
+  }
+}
+
+function validateRelativeSourcePath(entry: string, sourceReal: string, kind: "manifest" | "exclude"): string {
+  if (entry.includes("\0") || entry.includes("\\") || isAbsolute(entry) || entry.startsWith("/")) {
+    stop(2, `unsafe ${kind} path: ${entry}`);
+  }
+  const segs = entry.split("/");
+  if (segs.some((s) => s === "" || s === "." || s === ".." || s === ".git")) {
+    stop(2, `unsafe ${kind} path: ${entry}`);
+  }
+  const norm = segs.join("/");
+
+  // Walk every path prefix from sourceReal so neither the target nor any parent directory may be a symlink.
+  let cur = sourceReal;
+  for (let i = 0; i < segs.length; i++) {
+    cur = join(cur, segs[i]);
+    let st;
+    try {
+      st = lstatSync(cur);
+    } catch {
+      stop(2, `${kind} file missing in source: ${norm}`);
+    }
+    if (st.isSymbolicLink()) {
+      stop(2, `${kind} path crosses a symlink: ${norm}`);
+    }
+    if (i < segs.length - 1) {
+      if (!st.isDirectory()) stop(2, `${kind} parent is not a directory: ${norm}`);
+    } else {
+      if (!st.isFile()) stop(2, `${kind} entry is not a regular file: ${norm}`);
+    }
+  }
+
+  const realTarget = realpathSync(cur);
+  if (!isInside(realTarget, sourceReal)) {
+    stop(2, `${kind} path resolves outside source: ${norm}`);
+  }
+  return norm;
+}
+
+function loadAndValidateManifest(manifestPath: string, sourceReal: string): string[] {
+  if (!existsSync(manifestPath)) stop(2, `manifest not found: ${manifestPath}`);
+  let mStat;
+  try {
+    mStat = statSync(manifestPath);
+  } catch {
+    stop(2, `manifest unreadable: ${manifestPath}`);
+  }
+  if (!mStat.isFile()) stop(2, `manifest is not a regular file: ${manifestPath}`);
+
+  const lines = readFileSync(manifestPath, "utf8")
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l.length > 0 && !l.startsWith("#"));
+
+  if (lines.length === 0) stop(2, "manifest is empty");
+
+  const seen = new Set<string>();
+  const entries: string[] = [];
+
+  for (const entry of lines) {
+    const norm = validateRelativeSourcePath(entry, sourceReal, "manifest");
+    if (seen.has(norm)) stop(2, `duplicate manifest entry: ${norm}`);
+    seen.add(norm);
+    entries.push(norm);
+  }
+
+  return entries;
+}
+
+function loadAndValidateExclude(excludePath: string, sourceReal: string): Map<string, string> {
+  if (!existsSync(excludePath)) stop(2, `exclude list not found: ${excludePath}`);
+  let eStat;
+  try {
+    eStat = statSync(excludePath);
+  } catch {
+    stop(2, `exclude list unreadable: ${excludePath}`);
+  }
+  if (!eStat.isFile()) stop(2, `exclude list is not a regular file: ${excludePath}`);
+
+  const lines = readFileSync(excludePath, "utf8")
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l.length > 0 && !l.startsWith("#"));
+
+  const excludes = new Map<string, string>();
+  for (const line of lines) {
+    // Two or more spaces (or a tab) separate path from reason, so ordinary internal spaces in paths are preserved.
+    const m = /^(\S(?:.*?\S)?)(?:\t| {2,})(\S.*)$/.exec(line);
+    if (!m) stop(2, `exclude entry must separate path and reason with two spaces or a tab: ${line}`);
+    const norm = validateRelativeSourcePath(m[1], sourceReal, "exclude");
+    const reason = m[2].trim();
+    if (!reason) stop(2, `exclude entry requires a non-empty reason: ${norm}`);
+    if (excludes.has(norm)) stop(2, `duplicate exclude entry: ${norm}`);
+    excludes.set(norm, reason);
+  }
+  return excludes;
+}
+
+function verifyTrackedCoverage(sourceReal: string, entries: string[], excludes: Map<string, string>): void {
+  const overlap = entries.filter((p) => excludes.has(p));
+  if (overlap.length > 0) {
+    stop(2, `file(s) listed on both manifest and exclude list: ${overlap.join(", ")}`);
+  }
+
+  if (!existsSync(join(sourceReal, ".git"))) return;
+
+  const cleanEnv: Record<string, string> = {};
+  for (const [k, v] of Object.entries(process.env)) {
+    if (v === undefined || k.startsWith("GIT_")) continue;
+    cleanEnv[k] = v;
+  }
+  const ls = Bun.spawnSync(["git", "-C", sourceReal, "ls-files", "-z"], { env: cleanEnv });
+  if (ls.exitCode !== 0) {
+    stop(2, `could not list tracked files in git source: ${ls.stderr.toString().trim()}`);
+  }
+  const tracked = ls.stdout.toString().split("\0").filter(Boolean).sort();
+  const trackedSet = new Set(tracked);
+  const manifestSet = new Set(entries);
+
+  const unclassified = tracked.filter((p) => !manifestSet.has(p) && !excludes.has(p));
+  if (unclassified.length > 0) {
+    stop(2, `unclassified tracked file(s) (add to manifest or exclude list with a reason): ${unclassified.join(", ")}`);
+  }
+
+  const untrackedManifest = entries.filter((p) => !trackedSet.has(p));
+  if (untrackedManifest.length > 0) {
+    stop(2, `manifest entry is not tracked in git: ${untrackedManifest.join(", ")}`);
+  }
+
+  const untrackedExclude = [...excludes.keys()].filter((p) => !trackedSet.has(p));
+  if (untrackedExclude.length > 0) {
+    stop(2, `exclude entry is not tracked in git: ${untrackedExclude.join(", ")}`);
+  }
+}
+
+function copyTree(srcDir: string, dstDir: string): void {
+  mkdirSync(dstDir, { recursive: true });
+  for (const entry of readdirSync(srcDir, { withFileTypes: true })) {
+    const s = join(srcDir, entry.name);
+    const d = join(dstDir, entry.name);
+    if (entry.isDirectory()) {
+      copyTree(s, d);
+    } else if (entry.isFile()) {
+      const mode = lstatSync(s).mode & 0o777;
+      copyFileSync(s, d);
+      chmodSync(d, mode);
+    }
+  }
+}
+
+// Atomically promote stageDir into outPath without EVER recursively deleting outPath.
+// On POSIX, rename(dir, target) atomically replaces target ONLY if target is absent or still an empty directory;
+// if target gained any file during the scan (or became a non-directory), rename fails with ENOTEMPTY/EEXIST/ENOTDIR
+// and leaves target's contents completely untouched.
+function publishStagedTree(stageDir: string, outPath: string): void {
+  const parent = dirname(outPath);
+  mkdirSync(parent, { recursive: true });
+  try {
+    renameSync(stageDir, outPath);
+    return;
+  } catch (err: any) {
+    if (err?.code === "ENOTEMPTY" || err?.code === "EEXIST" || err?.code === "ENOTDIR") {
+      stop(2, `output path changed during release and is no longer empty: ${outPath}`);
+    }
+    if (err?.code !== "EXDEV") {
+      stop(2, `could not promote release to ${outPath}: ${err?.message ?? String(err)}`);
+    }
+  }
+
+  const siblingTmp = mkdtempSync(join(parent, ".release-publish-"));
+  tempRoots.add(siblingTmp);
+  try {
+    copyTree(stageDir, siblingTmp);
+    renameSync(siblingTmp, outPath);
+    tempRoots.delete(siblingTmp);
+  } catch (err: any) {
+    rmSync(siblingTmp, { recursive: true, force: true });
+    tempRoots.delete(siblingTmp);
+    if (err?.code === "ENOTEMPTY" || err?.code === "EEXIST" || err?.code === "ENOTDIR") {
+      stop(2, `output path changed during release and is no longer empty: ${outPath}`);
+    }
+    stop(2, `could not promote release to ${outPath}: ${err?.message ?? String(err)}`);
+  }
+}
+
+async function main(): Promise<void> {
+  const args = parseArgs(process.argv.slice(2));
+  if (!args.out) stop(2, "usage: tools/release --out OUT --words WORDLIST [--manifest MANIFEST] [--source DIR] [--git]");
+
+  const sourceArg = args.source ?? resolve(here, "..");
+  if (!existsSync(sourceArg) || !lstatSync(sourceArg).isDirectory()) {
+    stop(2, `source is not a directory: ${sourceArg}`);
+  }
+  const sourceReal = realpathSync(sourceArg);
+
+  const outResolved = resolveWithExistingAncestor(args.out);
+  if (isInside(outResolved, sourceReal)) {
+    stop(2, `output directory may not be inside source: ${args.out}`);
+  }
+
+  try {
+    const st = lstatSync(args.out);
+    if (st.isSymbolicLink() || !st.isDirectory()) {
+      stop(2, `output path already exists and is not an empty directory: ${args.out}`);
+    }
+    if (readdirSync(args.out).length > 0) {
+      stop(2, `output directory already exists and is not empty: ${args.out}`);
+    }
+  } catch (err: any) {
+    if (err instanceof ReleaseError) throw err;
+    if (err?.code !== "ENOENT") {
+      stop(2, `cannot inspect output path ${args.out}: ${err?.message ?? String(err)}`);
+    }
+  }
+
+  const wordsArg = args.words || process.env.COMMONS_HOUSEHOLD_WORDS || "";
+  if (!wordsArg) {
+    stop(2, "no word list supplied (pass --words WORDLIST or set COMMONS_HOUSEHOLD_WORDS)");
+  }
+  if (!existsSync(wordsArg)) {
+    stop(2, `word list not found: ${wordsArg}`);
+  }
+  let wordsReal: string;
+  try {
+    wordsReal = realpathSync(wordsArg);
+    if (!lstatSync(wordsReal).isFile()) stop(2, `word list is not a regular file: ${wordsArg}`);
+  } catch (err) {
+    if (err instanceof ReleaseError) throw err;
+    stop(2, `word list is not readable: ${wordsArg}`);
+  }
+  if (isInside(wordsReal, outResolved)) {
+    stop(2, "word list may not live inside the output directory");
+  }
+  if (isInside(wordsReal, sourceReal)) {
+    stop(2, "word list may not live inside the source directory; keep it outside the kit");
+  }
+
+  if (args.git && (!existsSync(GATE) || !lstatSync(GATE).isFile())) {
+    stop(2, `sibling public-check-gate is required for --git but not found at ${GATE}`);
+  }
+
+  const manifestPath = args.manifest ? resolve(args.manifest) : join(sourceReal, "tools", "release-files.txt");
+  const entries = loadAndValidateManifest(manifestPath, sourceReal);
+
+  const defaultExcludePath = join(sourceReal, "tools", "release-exclude.txt");
+  const excludes = args.exclude
+    ? loadAndValidateExclude(resolve(args.exclude), sourceReal)
+    : existsSync(defaultExcludePath)
+      ? loadAndValidateExclude(defaultExcludePath, sourceReal)
+      : new Map<string, string>();
+  verifyTrackedCoverage(sourceReal, entries, excludes);
+
+  const workTmp = mkdtempSync(join(tmpdir(), "commons-release-"));
+  tempRoots.add(workTmp);
+  const childTmp = join(workTmp, "child-tmp");
+  const stageDir = join(workTmp, "tree");
+  try {
+    mkdirSync(childTmp, { recursive: true });
+    const childEnv = makeIsolatedEnv(childTmp);
+
+    // 1. Prove sibling public-check can fail on planted words before trusting it.
+    await verifySiblingCheck(workTmp, childEnv);
+    await verifyMachineCheck(workTmp, childEnv);
+
+    // 2. Stage only the explicit manifest files into a fresh tree with preserved executable bits.
+    mkdirSync(stageDir, { recursive: true });
+    for (const rel of entries) {
+      const srcFile = join(sourceReal, rel);
+      const dstFile = join(stageDir, rel);
+      mkdirSync(dirname(dstFile), { recursive: true });
+      const mode = lstatSync(srcFile).mode & 0o777;
+      copyFileSync(srcFile, dstFile);
+      chmodSync(dstFile, mode);
+    }
+
+    // 3. Run public-check over the staged tree before anything touches OUT.
+    const checkRes = await runChild([CHECK, stageDir, wordsReal], { env: childEnv });
+    if (checkRes.stderr.length) process.stderr.write(checkRes.stderr);
+    if (checkRes.exitCode === 1) {
+      if (checkRes.stdout.length) process.stdout.write(checkRes.stdout);
+      stop(1, "public-check found household words in the release tree; nothing was written to OUT");
+    }
+    if (checkRes.exitCode !== 0) {
+      stop(2, `public-check refused to run (exit ${checkRes.exitCode}); nothing was written to OUT`);
+    }
+
+    // 3b. And check-machine-paths over the same staged files: nothing that ships points into one machine.
+    const shipList = join(workTmp, "ship-list.txt");
+    writeFileSync(shipList, entries.join("\n") + "\n");
+    const pathRes = await runChild([MACHINE, stageDir, shipList], { env: childEnv });
+    if (pathRes.stderr.length) process.stderr.write(pathRes.stderr);
+    if (pathRes.exitCode === 1) {
+      if (pathRes.stdout.length) process.stdout.write(pathRes.stdout);
+      stop(1, "check-machine-paths found paths into one machine in the release tree; nothing was written to OUT");
+    }
+    if (pathRes.exitCode !== 0) {
+      stop(2, `check-machine-paths refused to run (exit ${pathRes.exitCode}); nothing was written to OUT`);
+    }
+
+    // 4. Optional --git: initialize a fresh single-root-commit repo with isolated neutral metadata,
+    //    force-add the exact manifest entries (so a manifest .gitignore never silently drops a file),
+    //    verify exact paths, bytes, and author/committer identity, and require public-check-gate to pass.
+    if (args.git) {
+      const runGit = async (gitArgs: string[], stdin?: Uint8Array) => {
+        const r = await runChild(
+          [
+            "git",
+            "-C",
+            stageDir,
+            "-c",
+            `user.name=${NEUTRAL_NAME}`,
+            "-c",
+            `user.email=${NEUTRAL_EMAIL}`,
+            "-c",
+            "commit.gpgsign=false",
+            "-c",
+            "init.templateDir=",
+            "-c",
+            "core.autocrlf=false",
+            ...gitArgs,
+          ],
+          { env: childEnv, stdin },
+        );
+        if (r.exitCode !== 0) stop(2, `git ${gitArgs.join(" ")} failed: ${r.stderr.toString().trim()}`);
+        return r.stdout;
+      };
+
+      await runGit(["init", "-q", "-b", "main"]);
+      const pathspec = new TextEncoder().encode(entries.join("\0") + "\0");
+      await runGit(["add", "-f", "--pathspec-from-file=-", "--pathspec-file-nul"], pathspec);
+      await runGit(["commit", "-q", "-m", "Initial public kit release"]);
+
+      const count = (await runGit(["rev-list", "--count", "HEAD"])).toString().trim();
+      if (count !== "1") stop(2, `expected single root commit, got ${count}`);
+      if ((await runGit(["remote"])).toString().trim().length > 0) stop(2, "fresh release repo unexpectedly has a remote");
+
+      const ident = (await runGit(["log", "-1", "--format=%an%n%ae%n%cn%n%ce"])).toString().trim().split("\n");
+      if (
+        ident.length !== 4 ||
+        ident[0] !== NEUTRAL_NAME ||
+        ident[1] !== NEUTRAL_EMAIL ||
+        ident[2] !== NEUTRAL_NAME ||
+        ident[3] !== NEUTRAL_EMAIL
+      ) {
+        stop(2, `unexpected commit identity in fresh release: ${ident.join(" / ")}`);
+      }
+
+      const rawDates = (await runGit(["log", "-1", "--format=%ad|%cd", "--date=raw"])).toString().trim();
+      if (!/^\d+ \+0000\|\d+ \+0000$/.test(rawDates)) {
+        stop(2, `unexpected non-UTC commit timestamp in fresh release: ${rawDates}`);
+      }
+
+      const tracked = (await runGit(["ls-tree", "-r", "-z", "--name-only", "HEAD"]))
+        .toString()
+        .split("\0")
+        .filter(Boolean)
+        .sort();
+      const expectedSorted = [...entries].sort();
+      if (tracked.length !== expectedSorted.length || tracked.some((p, i) => p !== expectedSorted[i])) {
+        stop(2, "committed tree does not match the explicit manifest");
+      }
+
+      for (const rel of expectedSorted) {
+        const stagedBytes = readFileSync(join(stageDir, rel));
+        const committedBytes = Buffer.from(await runGit(["cat-file", "blob", `HEAD:${rel}`]));
+        if (Buffer.compare(stagedBytes, committedBytes) !== 0) {
+          stop(2, `committed bytes differ from staged file for ${rel}`);
+        }
+      }
+
+      const gateRes = await runChild([GATE, wordsReal], { cwd: stageDir, env: childEnv });
+      if (gateRes.stderr.length) process.stderr.write(gateRes.stderr);
+      if (gateRes.exitCode !== 0) {
+        stop(1, "public-check-gate refused the fresh release commit; nothing was written to OUT");
+      }
+    }
+
+    if (shuttingDown) await shuttingDown;
+    if (cancelledCode !== null) process.exit(cancelledCode);
+
+    // 5. All checks passed: atomically promote staged release into OUT without deleting non-empty targets.
+    publishStagedTree(stageDir, resolve(args.out));
+    console.error(`release: wrote ${entries.length} file(s) cleanly to ${args.out}${args.git ? " (fresh root commit)" : ""}`);
+  } finally {
+    rmSync(workTmp, { recursive: true, force: true });
+    tempRoots.delete(workTmp);
+  }
+}
+
+try {
+  await main();
+} catch (err) {
+  cleanTempRoots();
+  if (err instanceof ReleaseError) {
+    console.error("release: " + err.message);
+    process.exit(err.code);
+  }
+  console.error("release: " + (err instanceof Error ? err.message : String(err)));
+  process.exit(2);
+}

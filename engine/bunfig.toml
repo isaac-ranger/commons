@@ -1,0 +1,4 @@
+# The same preloads as the repo root's bunfig.toml, for a run from this folder (`bun run test`, `bun test test/x.ts`):
+# bun reads bunfig.toml only from where it runs; interaction/test/preload-match.test.ts holds all three lists to the same files.
+[test]
+preload = ["../interaction/test/resident.ts", "../tools/test-tmp.ts", "../tools/test-world.ts"]

@@ -1,0 +1,1 @@
+{"ok":true,"fixture":"the sample house's living room, its hearth cold; the live page asks /api/things","things":[{"id":"living-fire","kind":"fire","at":{"room":"living","place":null},"state":{"phase":"cold","logs":0,"fuel":0,"ember":0},"words":"The hearth is cold; split oak in the basket beside it.","acts":["lay"]}]}

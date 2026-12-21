@@ -1,0 +1,72 @@
+{
+	"built_without": [],
+	"fixtures": [
+		{
+			"detail": "Copper gone green, ribbed with brass, low over a round room. A whole quarter of it is rolled back, so the sky isn't a peephole here: it stands in the room with you. The dome turns to bring that opening round to whatever the telescope is looking at, and rests open to the north when there's nothing to look at.",
+			"id": "dome",
+			"name": "The dome"
+		},
+		{
+			"detail": "The sky stands in the open quarter of the dome. The faint field of stars is drawn by a fixed hand, not from the real sky. The Moon and planets are drawn where the far eye last saw them, and the sky's own line says what's up and how old that look is; when the far eye's look is missing or too old, only the made sky is there, with a painted crescent, and the plate on the floor says so.",
+			"id": "sky",
+			"name": "The sky through the slit"
+		},
+		{
+			"detail": "A small brass plate set into the floor in front of the telescope. It says what time the sky over the slit belongs to and what the telescope is turned to, or, when the far eye's look is missing or too old, that the sky up there is drawn.",
+			"id": "sky-plate",
+			"name": "The brass plate before the telescope"
+		},
+		{
+			"detail": "A long brass telescope on a tripod, just short of the middle of the room, turned with the dome toward what it's looking at. Its eyepiece is at standing height. It's the far eye's telescope: what it sees is in the eyepiece's own line, with how long ago it looked.",
+			"id": "telescope",
+			"name": "The brass telescope"
+		},
+		{
+			"detail": "Brass planets on their arms, on a round walnut table. It's a model, not a clock: its planets stand where a hand last left them, not where the real ones are now.",
+			"id": "orrery",
+			"name": "The orrery"
+		},
+		{
+			"detail": "An oak ledge standing on the east side of the room, a step out from the wall, at the height you'd write standing up. The observing book and a glass of water are on it, under a hooded red lamp.",
+			"id": "observing-ledge",
+			"name": "The observing ledge"
+		},
+		{
+			"detail": "A green cloth book, shut, on the ledge. Whoever comes up writes what they looked at and what made them stay. What's written in it stays in it.",
+			"id": "observing-book",
+			"name": "The observing book"
+		},
+		{
+			"detail": "A plain glass of water on the ledge beside the book, for a long look.",
+			"id": "water-glass",
+			"name": "A glass of water"
+		},
+		{
+			"detail": "A hooded lamp over the ledge that throws only red, so your eyes stay used to the dark. The one warm light in the room is the lantern by the hatch, and that's the way home.",
+			"id": "red-lamp",
+			"name": "The red lamp"
+		},
+		{
+			"detail": "A long oak bench with a grey-green wool cushion on the west side of the room, a step out from the wall, with the small window behind it and room for three. It's for whoever came up for the company rather than the stars. From it the whole room is in front of you, and nobody has to look at anything.",
+			"id": "bench",
+			"name": "The bench"
+		},
+		{
+			"detail": "A square of dark floor edged in brass and lettered THE HOUSE BELOW, with a small warm lantern beside it. Step onto it and you're back in the top-floor hall.",
+			"id": "return-hatch",
+			"name": "The hatch"
+		},
+		{
+			"detail": "Eight thin brass lines are set into the walnut floor, running in from the wall like the points of a compass. The one that runs out under the open slit points north.",
+			"id": "floor-compass",
+			"name": "Brass compass in the floor"
+		},
+		{
+			"detail": "A small window in the west wall behind the bench, crossed with brass. It shows only dark glass: the dome is a place of its own, and this window doesn't open onto the house's roof.",
+			"id": "west-window",
+			"name": "The small west window"
+		}
+	],
+	"room": "observatory",
+	"source": "RoomCraft.describe via physical_room()"
+}

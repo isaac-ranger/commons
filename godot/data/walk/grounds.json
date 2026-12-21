@@ -1,0 +1,698 @@
+{
+	"room": "grounds",
+	"version": 1,
+	"about": "The gardens, walked by words: the Commons grounds inside their dry-stone wall, from the North Arrival Lychgate over the footbridge to the foot of the porch, where the Commons' own walk takes over, and round the circuit path by the four stones, the treeline bridge, the Bow Walk, the landing, the spring, the confluence and the Glade's streamside bridge. The words follow watercourse.gd; each place carries the built position it stands on and the landmark the house answers there, and tests/grounds_words.gd holds them together. The Glade is another room, and the walk stops at its bridge. The berth and boathouse are another's, and the Bow Walk goes round the outside.",
+	"start": "north-gate",
+	"out": "the house or the Glade, by the named ways",
+	"places": {
+		"crossing": {
+			"usePlanHeight": true,
+			"name": "On the cedar footway across the outlet",
+			"bends": {"south-gate": "cut"},
+			"words": "The footway is cedar, just wide enough for two people to turn sideways and pass. A walnut kerb capped in brass separates it from the carriageway on the east. On the west side the sailing pool narrows and runs under the boards. Beyond it the pines stand on rising ground.",
+			"ways": {
+				"over to the south apron": "south-apron",
+				"back along the bank to the belvedere gate": "south-gate"
+			},
+			"see": [
+				"guard-kerb",
+				"tower-flag"
+			],
+			"outdoors": true,
+			"position": [
+				2.94,
+				0.74,
+				30.33
+			],
+			"expect": "grounds"
+		},
+		"south-apron": {
+			"usePlanHeight": true,
+			"name": "At the south apron of the cedar footway",
+			"bends": {"hammock/path": [[3.76, 36.23], [3.33, 36.62], [2.79, 37.11], [2.12, 37.71], [1.89, 37.92], [1.63, 38.15], [1.3, 38.05], [0.41, 38.02], [-3.81, 37.91], [-5.77, 37.85], [-6.6, 38.25], [-8.49, 38.49], [-10.28, 38.71], [-11.87, 38.1]]},
+			"words": "The last board of the lifting span has a little play against the south apron. Here the cobbled road bears southeast and climbs toward the mountain. The footpath follows the pool west, where pine roots stand clear of the dirt. The whole tower drops behind the trees.",
+			"ways": {
+				"west on the footpath toward the pines": "hammock/path",
+				"back across the cedar footway": "crossing"
+			},
+			"see": [
+				"south-winch"
+			],
+			"outdoors": true,
+			"position": [
+				4.18,
+				0.71,
+				35.85
+			],
+			"expect": "grounds"
+		},
+		"north-gate": {
+			"name": "At the North Arrival Lychgate",
+			"bends": {"spring-stone": [[8.45, -15.85], [9.65, -15.35]]},
+			"position": [
+				-9.6,
+				0.0,
+				-17.6
+			],
+			"expect": "north_arrival_lychgate",
+			"words": "Under the lychgate in the north wall: granite piers, bent walnut arches, slate eaves, a brass ring hung in the arch above you, an amber light held in its middle. South, straight ahead, the cobbled front path runs to a footbridge and on to the house and its porch lamps. The flagstone circuit path leaves the front path just inside the gate, west and east along the wall.",
+			"see": [
+				"north-gate",
+				"dry-stone-wall",
+				"front-path",
+				"front-footbridge",
+				"circuit-path"
+			],
+			"ways": {
+				"down the path to the footbridge": "front-footbridge",
+				"west along the wall": "nw-stone",
+				"east toward the spring": "spring-stone"
+			}
+		},
+		"front-footbridge": {
+			"name": "On the front footbridge",
+			"outdoors": true,
+			"beside": "front-footbridge",
+			"at": [-9.6, -13, 0],
+			"position": [
+				-9.6,
+				0.0,
+				-13.0
+			],
+			"expect": "front_footbridge",
+			"words": "The front path crosses the north brook on a footbridge of paired bent walnut ribs sprung from granite abutments, pegged posts, open rails, a level cedar deck. An oil lantern at the bridgehead lays its light on the water from dusk. A few steps on to the south the path reaches the stone porch and the open front door; the gate is behind you.",
+			"see": [
+				"front-footbridge",
+				"front-bridge-lantern",
+				"brook",
+				"front-path",
+				"porch"
+			],
+			"ways": {
+				"on to the porch and the door": "commons/porch",
+				"back to the gate": "north-gate"
+			}
+		},
+		"nw-stone": {
+			"name": "By the stone at the northwest treeline",
+			"bends": {"west-bridge": "cut"},
+			"position": [
+				-19.2,
+				0.0,
+				-13.6
+			],
+			"expect": "northwest_harmonic_cairn",
+			"words": "The circuit path bends here at the garden's northwest corner. Beside it a waist-high post of dark basalt on a round plinth, three walnut fins, three brass rings, an amber light in its core; it makes no sound. The treeline of dark conifers stands to the west; the path goes on south beside the brook to the treeline bridge. Down that path, near the bridge, a slender strip east of the path is cleared to needles in the conifers’ shadow: the treeline patch.",
+			"see": [
+				"nw-stone",
+				"circuit-path",
+				"dry-stone-wall",
+				"treeline",
+				"treeline-patch"
+			],
+			"ways": {
+				"south along the treeline": "west-bridge",
+				"back to the north gate": "north-gate"
+			}
+		},
+		"west-bridge": {
+			"name": "On the treeline footbridge",
+			"outdoors": true,
+			"beside": "west-bridge",
+			"at": [-23.28, -0.6, 0],
+			"position": [
+				-23.28,
+				0.0,
+				-0.6
+			],
+			"expect": "west_trail_footbridge",
+			"words": "A low bridge over the brook's westward bend: split cedar planks on chamfered walnut stringers, granite stones at the banks, an oil lantern at its head, a small cairn of flat stones beside the water. West, a few steps, is the way-gate in the wall and the conifers beyond; south the promenade runs down toward the river. Back north along the path, against the Trailhead wall, in the conifers’ shade, lies the treeline patch.",
+			"see": [
+				"west-bridge",
+				"west-bridge-lantern",
+				"brook",
+				"west-gate",
+				"treeline",
+				"treeline-patch"
+			],
+			"ways": {
+				"out through the way-gate": "west-gate",
+				"south to the Bow Walk": "bow-walk",
+				"back north to the stone": "nw-stone"
+			}
+		},
+		"west-gate": {
+			"name": "At the West Trailhead Way-Gate",
+			"position": [
+				-26.0,
+				0.0,
+				-0.6
+			],
+			"expect": "west_trailhead_lychgate",
+			"words": "The narrower lychgate in the west wall, granite and bent walnut, a brass ring in the arch with an amber light in it. Beyond it the ground rises into dark conifers: the trailhead, outside the wall. A plain footpath skirts its edge to where the ridge trail goes in under the trees, so the way up doesn't need his door. Behind you the bridge and the garden.",
+			"see": [
+				"west-gate",
+				"dry-stone-wall",
+				"treeline",
+				"west-bridge"
+			],
+			"ways": {
+				"back in over the bridge": "west-bridge",
+				"round the trailhead's edge, onto the ridge trail": "ridge/under-conifers",
+				"out through the gate, up into the conifers": "trailhead/trees"
+			}
+		},
+		"bow-walk": {
+			"name": "On the Southern Bow Walk",
+			"bends": {"landing": [[-7.51, 18.37], [-7.3, 18.23], [-7.02, 17.88], [-7.02, 15.86], [-7.02, 14.24], [-7.09, 13.89]], "west-bridge": [[-18.03, 18.35], [-18.59, 18.07], [-19.08, 17.58], [-19.71, 16.53], [-20.2, 15.34], [-20.25, 14.35], [-20.27, 13.89], [-20.29, 13.45], [-20.4, 11.22], [-20.52, 8.69], [-20.64, 6.42], [-20.9, 1.06], [-21.1, 0.45], [-21.29, -0.12], [-21.74, -0.23], [-22.37, -0.38]], "south-gate": [[-8.77, 19.2], [-8.42, 19.48]]},
+			"usePlanHeight": true,
+			"position": [
+				-14.0,
+				0.28,
+				18.8
+			],
+			"expect": "southern_garden_walk",
+			"words": "A timber walk on a low sitting wall, curving round the outside of the berth and boathouse with the wide river on your other hand. It runs east to the riverbank landing and south to the belvedere gate; the promenade came down to it from the west.",
+			"see": [
+				"bow-walk",
+				"river",
+				"south-gate",
+				"landing"
+			],
+			"ways": {
+				"round to the landing": "landing",
+				"out to the belvedere gate": "south-gate",
+				"back up to the treeline bridge": "west-bridge"
+			}
+		},
+		"south-gate": {
+			"name": "At the South River Belvedere Gate",
+			"bends": {"lighthouse/bank-path": "cut"},
+			"position": [
+				-8.0,
+				0.0,
+				20.6
+			],
+			"expect": "south_river_belvedere",
+			"words": "The widest of the four lychgates, in the south wall where the river leaves the garden: granite piers, paired walnut arches, slate eaves, a brass ring with an amber light in it. From here you look back north across the water at the house. Outside, a path goes along the bank to the footway across the outlet and on into the pines, a sandy one east along the foot of the wall, and a third west round the outside of the boathouse trees, up the river to where a creek comes in.",
+			"see": [
+				"south-gate",
+				"dry-stone-wall",
+				"river",
+				"bow-walk"
+			],
+			"ways": {
+				"along the bank to the outlet footway": "crossing",
+				"east along the foot of the wall, to the point": "lighthouse/bank-path",
+				"back to the Bow Walk": "bow-walk",
+				"along to the landing": "landing",
+				"west round the boathouse trees, up the river": "upriver/creek-mouth"
+			}
+		},
+		"landing": {
+			"name": "On the riverbank landing",
+			"bends": {"south-stone": [[-7.0, 13.6], [-7.0, 12.2], [-7.0, 11.75], [-4.2, 11.75]], "grounds/south-gate": [[-7.11, 13.89], [-7.04, 14.24], [-7.04, 15.89], [-7.04, 17.95], [-7.6, 19.49]]},
+			"outdoors": true,
+			"beside": "landing",
+			"at": [-7.5, 13.7, 0],
+			"position": [-7.5, 0.0, 13.7],
+			"expect": "river_landing",
+			"words": "A pegged walnut-and-granite landing stage at the water's edge over a wide bed of shingle, an oak bench on it, a lantern post at its southeast corner with a moth lantern, lit from dusk. A cobbled path comes down to it from the south lawn; the Bow Walk returns to it from the west. East along the bank stands the stone by the south river. Up the bank, a few steps east of the cobbled path, a small plank-edged bed lies open to the sun on the south lawn. A dory lies tied at one of the stage's posts, below the deck.",
+			"see": [
+				"landing",
+				"landing-bench",
+				"landing-lantern",
+				"river",
+				"bow-walk",
+				"lawn-bed"
+			],
+			"ways": {
+				"east to the stone by the river": "south-stone",
+				"back along the Bow Walk": "bow-walk",
+				"down into the dory tied at the stage": "dory/stage"
+			}
+		},
+		"south-stone": {
+			"name": "By the stone by the south river",
+			"position": [
+				-2.8,
+				0.0,
+				12.2
+			],
+			"expect": "south_river_harmonic_cairn",
+			"words": "The third stone, by the wide south reach: basalt post, walnut fins, three brass rings, the amber core. Leaves drift past on the water. The landing is back to the west. Behind the stone, up on the lawn, is the sun bed.",
+			"see": [
+				"south-stone",
+				"river",
+				"landing",
+				"lawn-bed"
+			],
+			"ways": {
+				"back to the landing": "landing"
+			}
+		},
+		"spring-stone": {
+			"name": "By the stone by the spring",
+			"position": [
+				10.4,
+				0.0,
+				-14.8
+			],
+			"expect": "source_harmonic_cairn",
+			"words": "The circuit path's northeast run, with the second stone beside it: basalt, walnut fins, brass rings, the amber core, no sound. Just below it to the west the spring basin where the brook begins; the path goes on east to the confluence. Beside the basin, west along the wet ground, lies the low spring bed.",
+			"see": [
+				"spring-stone",
+				"spring",
+				"circuit-path",
+				"spring-bed"
+			],
+			"ways": {
+				"down to the spring": "spring",
+				"on east to the confluence": "confluence-stone",
+				"back west to the north gate": "north-gate"
+			}
+		},
+		"spring": {
+			"name": "At the spring basin",
+			"bends": {"spring-stone": [[8.6, -15.9], [9.65, -15.35]]},
+			"position": [
+				7.4,
+				0.0,
+				-16.0
+			],
+			"expect": "source_spring",
+			"words": "A low basalt basin against the north wall where roof rain and garden runoff gather, wet stones and fern at its rim, three stepped weir slabs letting the water down into the north brook in small audible drops. After Rain is sealed behind the wall; only the water comes out. West of the basin, on the ground the runoff keeps dark, a low bed lies between the fern and the front path: the spring bed. Whatever grows there drinks from the same water you can hear.",
+			"see": [
+				"spring",
+				"weir",
+				"brook",
+				"spring-bed"
+			],
+			"ways": {
+				"back up to the stone": "spring-stone"
+			}
+		},
+		"confluence-stone": {
+			"name": "By the stone at the confluence",
+			"bends": {"glade-bridge": "cut"},
+			"position": [
+				24.6,
+				0.0,
+				-9.4
+			],
+			"expect": "confluence_harmonic_cairn",
+			"words": "The fourth stone, where the courtyard rill meets the main stream east of the house: basalt and walnut, brass rings, amber core. The path turns south here toward the Glade's streamside bridge and the woods-gate.",
+			"see": [
+				"confluence-stone",
+				"circuit-path",
+				"glade-bridge"
+			],
+			"ways": {
+				"on to the Glade's bridge": "glade-bridge",
+				"back to the spring stone": "spring-stone"
+			}
+		},
+		"glade-bridge": {
+			"name": "On the Glade's streamside bridge",
+			"outdoors": true,
+			"beside": "glade-bridge",
+			"at": [28.2, -1.2, 0],
+			"position": [
+				28.2,
+				0.0,
+				-1.2
+			],
+			"expect": "glade_east_footbridge",
+			"words": "An arched walnut-and-stone footbridge over the stream at the Glade's eastern edge, pegged rails, a moth lantern at its head. West over it is the clearing and its fire; east, off the bridge's end, a flagstone outlook with a bench, and a few steps past it the woods-gate in the wall.",
+			"see": [
+				"glade-bridge",
+				"glade-bridge-lantern",
+				"outlook-bench",
+				"east-gate",
+				"east-stream"
+			],
+			"ways": {
+				"into the Glade": "glade/table",
+				"east, to the outlook": "outlook",
+				"out through the woods-gate": "east-gate",
+				"back north to the confluence": "confluence-stone"
+			}
+		},
+		"outlook": {
+			"name": "On the streamside outlook",
+			"position": [
+				31.0,
+				0.0,
+				-1.2
+			],
+			"expect": "east_glade_woods_gate",
+			"words": "A round terrace of mossy flagstones on the stream's east bank, a few steps off the bridge's end, and on it a walnut bench on two stone blocks, facing west: over the water to the Glade, its fire a warm light through the maples. The woods-gate is close behind you to the east. Nobody needs you here; the bench is for looking.",
+			"see": [
+				"outlook-bench",
+				"glade-bridge",
+				"glade-bridge-lantern",
+				"east-stream",
+				"east-gate"
+			],
+			"ways": {
+				"back onto the bridge": "glade-bridge",
+				"on to the woods-gate": "east-gate",
+				"over the bridge, into the Glade": "glade/table"
+			}
+		},
+		"east-gate": {
+			"name": "At the East Glade Woods-Gate",
+			"bends": {"glade-bridge": [[31.75, -0.15], [31.65, -0.05], [31.35, -0.15], [30.55, -1.15]], "outlook": [[31.75, -0.15], [31.65, -0.05], [31.35, -0.15], [31.05, -0.65]]},
+			"position": [
+				32.4,
+				0.0,
+				-1.2
+			],
+			"expect": "east_glade_woods_gate",
+			"words": "The lychgate in the east wall, granite and bent walnut with a brass ring and its amber light, the woods close behind it. The outlook's bench and the Glade's bridge are a few steps back to the west.",
+			"see": [
+				"east-gate",
+				"dry-stone-wall",
+				"glade-bridge",
+				"outlook-bench"
+			],
+			"ways": {
+				"out through the woods-gate into the trees": "field/woods-path",
+				"back to the outlook": "outlook",
+				"back over the bridge": "glade-bridge"
+			}
+		}
+	},
+	"fixtures": [
+		{"id": "guard-kerb", "at": [3.62, 0.85, 30.18], "name": "The brass-capped kerb", "detail": "A narrow brass strip runs along the walnut between the cedar footway and the wheel tracks. A brass wheel and a half-arm gate stand at each approach. Both ways across use the same lifting span."},
+		{"id": "tower-flag", "at": [-49.98, 19.25, 44.52], "name": "The theatre flag", "detail": "The fly tower stands beyond the pool. Its flag is red cloth edged in gold. From this distance the colour shows in daylight; the booth itself sits too low to see."},
+		{"id": "south-winch", "name": "The south winch", "at": [3.65, 1.68, 34.93], "detail": "A brass wheel stands beside a half-arm gate. From this bank you can follow the line of the cedar footway back to the pivot at the north end."},
+		{
+			"id": "north-gate",
+			"name": "The North Arrival Lychgate",
+			"node": "NorthArrivalLychgate",
+			"at": [
+				-9.6,
+				0.0,
+				-18.6
+			],
+			"detail": "The way in: stepped granite piers, paired bent smoked-walnut arches, catenary slate eaves, a brass ring hung from the finial in the arch, a small amber light held in its middle: the skeleton's wind-harp, no strings to be seen, silent; not a bell, and there is no door to knock on. 2.5 m wide, the widest of the four lychgates but the south one."
+		},
+		{
+			"id": "west-gate",
+			"name": "The West Trailhead Way-Gate",
+			"node": "WestTrailheadLychgate",
+			"at": [
+				-26.8,
+				0.0,
+				-0.6
+			],
+			"detail": "The narrowest lychgate, 2.2 m, in the west wall by the treeline bridge; the conifers of the trailhead rise outside it. The same brass ring and amber light hang in its arch as in the north gate's."
+		},
+		{
+			"id": "south-gate",
+			"name": "The South River Belvedere Gate",
+			"node": "SouthRiverBelvedere",
+			"at": [
+				-8.0,
+				0.0,
+				21.1
+			],
+			"detail": "The widest lychgate, 2.8 m, in the south wall where the river leaves the garden, reached off the Southern Bow Walk. The same brass ring and amber light hang in its arch as in the north gate's."
+		},
+		{
+			"id": "east-gate",
+			"name": "The East Glade Woods-Gate",
+			"node": "EastGladeWoodsGate",
+			"at": [
+				33.2,
+				0.0,
+				-1.2
+			],
+			"detail": "The east lychgate, 2.3 m, a few steps past the Glade's streamside bridge. The same brass ring and amber light hang in its arch as in the north gate's."
+		},
+		{
+			"id": "dry-stone-wall",
+			"name": "The dry-stone wall",
+			"node": "SanctuaryPerimeter",
+			"along": true,
+			"detail": "A low dry-stone granite wall round the whole garden, broken by the four lychgates and a stone water-arch where the brook leaves. Woods all round outside it."
+		},
+		{
+			"id": "front-path",
+			"name": "The front path",
+			"along": true,
+			"detail": "Cobbles from the north gate straight south over the footbridge to the porch and the open front door."
+		},
+		{
+			"id": "circuit-path",
+			"name": "The circuit path",
+			"along": true,
+			"detail": "Flagstone and cobble, tracing the garden inside the wall: west from the north path by the northwest stone to the treeline bridge and down to the Bow Walk; east by the spring stone to the confluence and the Glade's bridge. It keeps clear of the stream beds."
+		},
+		{
+			"id": "front-footbridge",
+			"name": "The front path footbridge",
+			"node": "FrontFootbridge",
+			"at": [
+				-9.6,
+				0.0,
+				-13.0
+			],
+			"detail": "Paired bent smoked-walnut ribs on granite abutments, pegged spring blocks and flush brass sill bars, the same joinery as the house's thresholds; a level cedar deck with a gentle camber onto the cobbles."
+		},
+		{
+			"id": "west-bridge",
+			"name": "The treeline footbridge",
+			"node": "WestTrailFootbridge",
+			"at": [
+				-23.4,
+				0.0,
+				-0.6
+			],
+			"detail": "Split-cedar deck planks on chamfered walnut stringers and granite bank stones, scaled for a woodland path, over the brook's westward bend."
+		},
+		{
+			"id": "glade-bridge",
+			"name": "The Glade streamside bridge",
+			"node": "GladeEastFootbridge",
+			"at": [
+				28.2,
+				0.0,
+				-1.2
+			],
+			"detail": "An arched walnut-and-stone footbridge with pegged rails at the Glade's eastern edge, the house's bent arches at garden scale."
+		},
+		{
+			"id": "west-bridge-lantern",
+			"name": "The bridgehead lantern",
+			"at": [-24.52, 1.06, -1.28],
+			"detail": "An oil lantern on a short walnut post at the bridge's west head, on its north rail. It burns from dusk and lays a broken amber reflection on the brook."
+		},
+		{
+			"id": "glade-bridge-lantern",
+			"name": "The bridgehead lantern",
+			"at": [27.05, 1.06, -1.93],
+			"detail": "A moth lantern on a short walnut post at the bridge's west head, the Glade's end, on its north rail. It burns from dusk and lays a broken amber reflection on the stream."
+		},
+		{
+			"id": "front-bridge-lantern",
+			"name": "The bridgehead lantern",
+			"at": [-8.68, 1.06, -14.19],
+			"detail": "An oil lantern on a short walnut post at the bridge's north head, on its east rail. It burns from dusk and lays a broken amber reflection on the water."
+		},
+		{
+			"id": "landing",
+			"name": "The riverbank landing",
+			"node": "RiverbankLanding",
+			"at": [
+				-7.5,
+				0.0,
+				13.3
+			],
+			"detail": "Chamfered walnut beams cantilevered a little over a granite bank wall, pegged posts, a continuous deck at the water's edge where the river runs wide and slow."
+		},
+		{
+			"id": "landing-bench",
+			"name": "The landing's bench",
+			"at": [-8.22, 0.44, 13.15],
+			"detail": "An oak bench on the landing deck, facing the water. One more seat than anyone needs."
+		},
+		{
+			"id": "outlook-bench",
+			"name": "The outlook bench",
+			"at": [31.55, 0.42, -1.2],
+			"detail": "A walnut plank on two squared stone blocks at the east edge of a round flagstone terrace on the stream's east bank, set to face the bridge, the water and the Glade's fire. Where the Glade's door sends you for a quiet seat across the stream."
+		},
+		{
+			"id": "landing-lantern",
+			"name": "The landing's lantern post",
+			"at": [-5.88, 1.04, 14.28],
+			"detail": "A walnut post at the landing's southeast corner with a brass arm and a moth lantern hung from it, lit from dusk."
+		},
+		{
+			"id": "bow-walk",
+			"name": "The Southern Bow Walk",
+			"along": true,
+			"detail": "A timber walk on a low sitting wall curving round the outside of the berth, from the western promenade to the river landing, with a spur to the belvedere gate. The walk goes round the berth and boathouse; it doesn't go in."
+		},
+		{
+			"id": "nw-stone",
+			"name": "The stone at the northwest treeline",
+			"node": "NorthwestHarmonicCairn",
+			"at": [
+				-19.2,
+				0.0,
+				-12.6
+			],
+			"detail": "A waist-high post of cut basalt on a round plinth, three walnut fins pegged into it, three plain brass rings, a brass cap, an amber light in its core. It makes no sound and nothing depends on it. Whoever made the other three made this one."
+		},
+		{
+			"id": "spring-stone",
+			"name": "The stone by the spring",
+			"node": "SourceHarmonicCairn",
+			"at": [
+				9.4,
+				0.0,
+				-14.8
+			],
+			"detail": "The second of the four stones, the same hand: basalt, walnut fins, brass rings, amber core; beside the circuit path above the spring basin."
+		},
+		{
+			"id": "south-stone",
+			"name": "The stone by the south river",
+			"node": "SouthRiverHarmonicCairn",
+			"at": [
+				-1.8,
+				0.0,
+				12.2
+			],
+			"detail": "The third stone, by the wide south reach east of the landing. Basalt, walnut, brass, amber; silent."
+		},
+		{
+			"id": "confluence-stone",
+			"name": "The stone at the confluence",
+			"node": "ConfluenceHarmonicCairn",
+			"at": [
+				24.6,
+				0.0,
+				-8.4
+			],
+			"detail": "The fourth stone, where the courtyard rill joins the main stream east of the house, at the path's turn toward the Glade."
+		},
+		{
+			"id": "spring",
+			"name": "The spring basin",
+			"node": "SourceSpringBasin",
+			"at": [7.2, 0.0, -14.0],
+			"detail": "A low basalt basin against the north wall, north of After Rain, where roof rain and garden runoff gather: wet river stones, mossy boulders and fern at the rim, flat stones to stand on."
+		},
+		{
+			"id": "weir",
+			"name": "The weir stones",
+			"at": [5.48, -0.1, -13.96],
+			"detail": "Three stepped basalt slabs drop the water from the basin into the north brook in small audible stages, so the fall is seen as well as heard."
+		},
+		{
+			"id": "brook",
+			"name": "The north brook",
+			"along": true,
+			"detail": "The stream's first run, from the spring west along the north wall, under the front footbridge, round the west bend and south past the treeline toward the river."
+		},
+		{
+			"id": "east-stream",
+			"name": "The east stream",
+			"along": true,
+			"detail": "The main stream east of the house, two metres wide and a hand lower than the lawns, running north past the Glade's rim to the confluence, where the courtyard rill joins it. The Glade's streamside bridge crosses it and the outlook's terrace stands on its east bank."
+		},
+		{
+			"id": "river",
+			"name": "The south river",
+			"along": true,
+			"detail": "South of the house the brook widens to four and a half metres over river-rock shingle and slows, so lamplight and sky lie clean on it; a few leaves drift down it toward the south gate.",
+			"seasons": {"fall":"South of the house the brook widens to four and a half metres over river-rock shingle and slows, so lamplight and sky lie clean on it; October leaves drift down it toward the south gate.","late-fall":"South of the house the brook widens to four and a half metres over river-rock shingle and slows, so lamplight and sky lie clean on it; the last of the fall's leaves drift down it, bronze and slow, toward the south gate."}
+		},
+		{
+			"id": "treeline",
+			"name": "The west treeline",
+			"along": true,
+			"detail": "Dark conifers with open whorls and a dry-stone shoulder along the garden's west side, the same trees as the trailhead's beyond the wall."
+		},
+		{
+			"id": "porch",
+			"thing": "commons/porch",
+			"name": "The front porch",
+			"detail": "A cobbled stone porch a step up from the path, under a small slate gable on four oak posts, two carriage lamps, the green doors open on the Commons.",
+			"seasons": {"fall":"A cobbled stone porch a step up from the path, under a small slate gable on four oak posts, two carriage lamps, two jack-o'-lanterns, the green doors open on the Commons."}
+		},
+		{
+			"id": "spring-bed",
+			"name": "The spring bed",
+			"at": [
+				-0.5,
+				0,
+				-11
+			],
+			"box": [
+				[
+					-3,
+					-12
+				],
+				[
+					2,
+					-10
+				]
+			],
+			"renderers": [
+				"browser"
+			],
+			"detail": "A low garden bed on runoff ground west of the spring basin, between the front path and the weir: dark soil edged with small river stones. Established low herbs leave space to sow."
+		},
+		{
+			"id": "lawn-bed",
+			"name": "The south lawn bed",
+			"at": [
+				-4,
+				0,
+				9.85
+			],
+			"box": [
+				[
+					-5,
+					9
+				],
+				[
+					-3,
+					10.7
+				]
+			],
+			"renderers": [
+				"browser"
+			],
+			"detail": "A small sun bed on the south lawn above the riverbank, east of the landing path and west of the south stone: turned earth with weathered timber edging in the notch between the Stair and Garage, walled on both hands and open south to the river and noon sun. It stays clear of the landing path and east of the belvedere view toward the house."
+		},
+		{
+			"id": "treeline-patch",
+			"name": "The treeline patch",
+			"at": [
+				-19.5,
+				0,
+				-3.5
+			],
+			"box": [
+				[
+					-20,
+					-5
+				],
+				[
+					-19,
+					-2
+				]
+			],
+			"renderers": [
+				"browser"
+			],
+			"detail": "A slender shaded strip just east of the circuit path between the northwest stone and treeline bridge, against the Trailhead’s west wall, across the path and brook from the conifers: wall shade in the morning, tree shade in the afternoon, blown needles underfoot. Established wood sorrel and strawberry leave a wild margin for arriving seeds."
+		}
+	]
+}

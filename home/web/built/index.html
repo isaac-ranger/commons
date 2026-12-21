@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M7 14v15h18V14L16 6z' fill='%233d5a45'/><path d='M3.5 15.5 16 4.5l12.5 11' fill='none' stroke='%23b5543a' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/><rect x='13' y='18' width='6' height='6' rx='1' fill='%23f2c14e'/></svg>">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home</title>
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="../shared/a2ui/cards.css">
+<link rel="stylesheet" href="./lake-menu.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body class="talk-first">
+<!-- The person's page, board A (the human behind this repository: "my web layer has made the image of the house too important rather than the chat"). The talk is the main thing; what waits on them and the fridge come next; the house is last in this order and still the real one, drawn live, opened whole by one button. -->
+<!-- While you were out: across the top while any line from the household is unseen; Seen takes them off, and the shelf keeps them under Earlier. -->
+<section id="whileout" aria-label="While you were out" aria-live="polite" hidden>
+  <h3>While you were out</h3>
+  <ul></ul>
+  <p class="acts"><button type="button" id="whileout-seen">Seen</button><span id="whileout-why"></span></p>
+</section>
+<main id="talk">
+  <header class="talkhead">
+    <div><h2 id="roomname"></h2><p id="roomwho"></p><p id="placewords"></p><p id="brookwords" aria-live="polite"></p><button id="brooklook" type="button" hidden>Look down from the bridge</button><p id="gardenwords" aria-live="polite"></p>
+      <p class="moves"><select id="goto" aria-label="Go to a room"></select><select id="walk-exits" aria-label="Walk from here" hidden></select><button id="describe" type="button" aria-pressed="false">Describe this place</button></p></div>
+    <nav id="tabs"><button data-tab="here" class="on">This room</button><button data-tab="commons">Commons</button></nav>
+  </header>
+  <ol id="lines"></ol>
+  <p id="replying" hidden></p><form id="say"><textarea name="words" rows="1" placeholder="Say something here…  (↑ to answer a line, Shift+Enter for a new line, Esc then Tab to move on)" autocomplete="off"></textarea><button>Say</button><p id="saynote"></p></form>
+</main>
+<section id="shelf" aria-label="What waits on you, and the fridge">
+  <div id="needs"><h3>Needs you</h3><ul></ul></div>
+  <div id="outearlier"><h3>While you were out</h3><ul></ul></div>
+  <div id="fridge"><h3>The fridge</h3><ul></ul></div>
+</section>
+<section id="stage" aria-label="The house">
+  <p id="view-paused" role="status" hidden>
+    3D view interrupted. <a href="../thin/index.html" target="_blank" rel="noopener">Open Thin in a new tab ↗</a>
+  </p>
+  <details id="draw-report">
+    <summary><span id="draw-delay" hidden>Delayed · </span>3D help</summary>
+    <p id="draw-status" role="status">Waiting for the drawing code to start.</p>
+    <a href="../thin/index.html" target="_blank" rel="noopener">Open the picture in a new tab ↗</a>
+    <div id="draw-actions"></div>
+  </details>
+  <canvas id="view"></canvas>
+  <div id="tags"></div>
+  <header>
+    <div class="house-title"><h1>Home</h1><button id="picture-choice" type="button" hidden>Show picture</button></div>
+    <p id="sky"></p>
+    <p id="lakewords" hidden></p>
+    <nav id="ways"><a class="on">Built</a><a href="../voxel/index.html" data-way="voxel">Voxel</a><a href="../thin/index.html">Thin</a></nav>
+    <nav id="views"><button data-view="home">The house</button><button data-view="land">The land</button><button data-view="mountain">The mountain</button>
+      <span class="lake-control">
+        <button type="button" data-view="lake" title="The lake from above">The lake</button>
+        <details id="lake-menu">
+          <summary aria-label="Lake views" title="Watch the lake live">▾</summary>
+          <span class="lake-choices">
+            <a href="../lake/index.html" target="_blank" rel="noopener">Watch live ↗</a>
+            <a href="../lake/index.html?camera=chart" target="_blank" rel="noopener">Live chart ↗</a>
+            <span id="lake-follows"></span>
+          </span>
+        </details>
+      </span>
+      <button data-view="verdemere">Verdemere</button><button id="back" data-view="home" hidden>← Step back out</button>
+    </nav>
+  </header>
+  <ul id="people"></ul>
+  <nav id="wind"><button data-wind="live" class="on">The real wind</button><button data-wind="calm">Calm</button><button data-wind="breeze">Breeze</button><button data-wind="gale">Gale</button></nav>
+  <nav id="sun"><button data-sun="live" class="on">The real sun</button><button data-sun="day">Day</button><button data-sun="dusk">Dusk</button><button data-sun="night">Night</button></nav>
+  <p id="notice"></p>
+  <p id="hover"></p>
+  <p id="loading">The house is coming into view…</p>
+  <p id="help">Drag to turn · wheel to come closer · right-drag to slide · click a room, a name or a flag to go there</p>
+  <p id="source"></p>
+  <aside id="verdemere-card" hidden aria-label="Verdemere atlas"></aside>
+  <button id="verdemere-toggle" type="button" hidden>Verdemere chart</button>
+  <button id="openhouse" type="button">Open the house ↗</button>
+  <a id="watch-lake" href="../lake/index.html" target="_blank" rel="noopener" title="Watch the shared lake in a new tab">Watch lake ↗</a>
+  <button id="backtotalk" type="button">← Back to the talk</button>
+</section>
+<!-- This part must still work when the drawing code or one of its imports never arrives. -->
+<script>
+(() => {
+  const panel = document.getElementById("draw-report"), status = document.getElementById("draw-status");
+  const delay = document.getElementById("draw-delay"), loading = document.getElementById("loading");
+  const r = window.__drawReport = { stages: [], errors: [], gl: {}, size: [], dpr: devicePixelRatio, done: false };
+  let timer, auto = false;
+  function publish() {
+    r.size = [innerWidth, innerHeight];
+    r.dpr = devicePixelRatio;
+    document.dispatchEvent(new Event("drawreport"));
+  }
+  function explain(words) {
+    status.textContent = words;
+    if (!panel.open) { panel.open = true; auto = true; }
+  }
+  panel.addEventListener("toggle", () => { if (!panel.open) auto = false; });
+  const step = window.__drawStep = (name, detail, ok = true, done = false) => {
+    const last = r.stages.at(-1);
+    // A flat frame checked again is still the same wait. Leave the person's choice of help open or closed.
+    if (last?.step === name && last.detail === detail && last.ok === ok && r.done === done) return;
+    clearTimeout(timer);
+    delay.hidden = true;
+    document.getElementById("tags").style.visibility = done ? "" : "hidden";
+    if (done) loading.hidden = true;
+    if (last?.step === name) r.stages.pop();
+    if (r.stages.length >= 16) r.stages.shift();
+    r.stages.push({ step: name, at_ms: Math.round(performance.now()), detail, ok });
+    r.done = done;
+    if (!ok) {
+      if (!r.errors.includes(detail) && r.errors.length < 4) r.errors.push(detail);
+      if (done) status.textContent = detail;
+      else if (name === "pixels") {
+        status.textContent = detail;
+        loading.hidden = false;
+        loading.textContent = detail;
+      } else explain(detail);
+    } else {
+      status.textContent = detail;
+      if (done && auto && !panel.matches(":focus-within")) panel.open = false;
+      if (!done) timer = setTimeout(() => {
+        if (r.done) return;
+        // Keep the still and its people in sight. The longer explanation opens by choice.
+        status.textContent = detail + " No progress for 15 seconds. If you have other house tabs open, save your drafts there and close those tabs.";
+        delay.hidden = false;
+        if (!document.getElementById("stall-still")) {
+          loading.hidden = false;
+          loading.textContent = detail;
+        }
+        publish();
+      }, 15000);
+    }
+    publish();
+  };
+  step("page", "The page opened. Waiting for the 3D code.");
+  window.addEventListener("error", (e) => {
+    if (r.done || r.stages.at(-1)?.ok === false) return;
+    if (e.target?.id === "draw-app") step("modules", "The browser could not load the 3D code.", false);
+    else if (e instanceof ErrorEvent) {
+      const file = /\/(app|world|life|water|mirror|land|dress|common|three\.module\.min)\.js$/.exec(e.filename || "");
+      const where = file ? " in " + file[1] + ".js at line " + e.lineno : "";
+      step("script", "The page hit a script error" + where + " before it finished drawing.", false);
+    }
+  }, true);
+})();
+</script>
+<script type="module" src="draw-send.js"></script>
+<script type="module" src="stall.js"></script>
+<script id="draw-app" type="module" src="app.js"></script>
+</body>
+</html>

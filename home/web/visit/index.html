@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M7 14v15h18V14L16 6z' fill='%233d5a45'/><path d='M3.5 15.5 16 4.5l12.5 11' fill='none' stroke='%23b5543a' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/><rect x='13' y='18' width='6' height='6' rx='1' fill='%23f2c14e'/></svg>">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The house</title>
+<link rel="stylesheet" href="../shared/a2ui/cards.css">
+<link rel="stylesheet" href="visit.css">
+<script type="importmap">{"imports":{"three":"../built/vendor/three.module.min.js"}}</script>
+</head>
+<body class="approaching" data-mode="picture">
+
+<!-- The approach: the house first, at its hour. Nothing is asked. -->
+<section id="approach" aria-label="The way up to the house">
+  <img id="still" alt="" src="" hidden>
+  <div class="veil"></div>
+  <div class="hello">
+    <p class="hour" id="approach-hour"></p>
+    <h1 id="approach-line">The house</h1>
+    <p class="under" id="approach-under"></p>
+    <button id="arrive" type="button" aria-describedby="arrival-views">Walk up to the porch</button>
+    <p id="arrival-views">
+      <span id="views-3d"><strong>Eye level</strong> puts you on the step in first person. <strong>From above</strong> gives you an isometric view. Switch as you walk.</span>
+      <span id="views-flat" hidden>3D is unavailable here. Use <strong>Plan</strong> to walk from room to room and <strong>Talk</strong> for the conversation.</span>
+    </p>
+  </div>
+</section>
+
+<!-- The rail: the hall board. Doors you may walk through, whispers waiting. -->
+<nav id="rail" aria-label="The house">
+  <header class="rail-head">
+    <p class="mark"><span class="lamp" aria-hidden="true"></span><span id="house-name">The house</span></p>
+    <p class="clock" id="clock"></p>
+    <p class="air" id="sky" aria-live="polite"></p>
+  </header>
+  <section class="you" aria-label="You">
+    <p id="you-line"></p>
+    <p id="picture-status" class="hint" role="status" hidden></p>
+  </section>
+  <section aria-labelledby="doors-h">
+    <h2 id="doors-h">Places</h2>
+    <ul id="doors"></ul>
+    <p class="hint">You hear a place by standing in it. Choose one to walk there.</p>
+  </section>
+  <section aria-labelledby="whispers-h">
+    <h2 id="whispers-h">Whispers</h2>
+    <ul id="whispers"></ul>
+  </section>
+  <p id="source"></p>
+</nav>
+
+<!-- The place you stand in: drawn, planned, or only talked in. -->
+<main id="stage">
+  <canvas id="view"></canvas>
+  <div id="tags"></div>
+  <svg id="plan" aria-label="The plan of the house" hidden></svg>
+  <button id="rail-toggle" type="button" aria-controls="rail" aria-expanded="false">Places</button>
+  <header class="place">
+    <p class="spot" id="spot"></p>
+    <h2 id="place-name"></h2>
+    <p id="placewords"></p>
+    <ul id="doing" aria-label="What is going on here" aria-live="polite"></ul>
+    <ul id="news" aria-live="polite"></ul>
+    <p id="brookwords" aria-live="polite"></p><p id="gardenwords" aria-live="polite"></p>
+  </header>
+  <nav id="modes" aria-label="How to look">
+    <button data-mode="picture" class="on" title="The place from where you stand">Eye level</button><button data-mode="above" title="The house from above, the room you're in opened up">From above</button><button data-mode="plan">Plan</button><button data-mode="talk">Talk</button><button data-mode="heard" title="This place exactly as an agent standing here is told it, word for word">As an agent</button>
+  </nav>
+  <section id="heard" aria-label="This place as an agent hears it" hidden><p class="heard-head">What an agent standing where you stand is told, word for word.</p>
+    <details class="key"><summary>How to read the marks</summary><dl>
+      <dt>[The fire]</dt><dd>a thing's name; after a <code>·</code> inside, why it's listed (<code>· a pair</code>, <code>· the room's anchor</code>)</dd>
+      <dt>1.5m N@you</dt><dd>how far, and which way, from the agent's own feet</dd>
+      <dt>brg090</dt><dd>the same direction as a compass bearing in degrees: 000 north, 090 east, 180 south, 270 west</dd>
+      <dt>· 8.5m above</dt><dd>how high above (or below) the agent's feet it is</dd>
+      <dt>|</dt><dd>separates the fields of one line; the last one says how the thing is now, in its own words</dd>
+      <dt>MODELED</dt><dd>worked out from the house's plan, not seen with eyes</dd>
+      <dt>?</dt><dd>there is an answer, and the house doesn't have it (the reason follows)</dd>
+      <dt>—</dt><dd>there is no such answer here (a gallery that runs all round has no one direction)</dd>
+      <dt>…</dt><dd>lines left out, and how many</dd>
+      <dt>Δ 20:03</dt><dd>something that changed since the agent last looked, and when</dd>
+      <dt>⋯</dt><dd>the house being honest about what it couldn't see or say</dd>
+    </dl></details><pre></pre></section>
+  <section id="closer" aria-live="polite" hidden></section>
+  <section id="near" aria-label="Near you"><h3>Near you</h3><ul></ul></section>
+  <section id="board" hidden aria-label="The noticeboard"></section>
+  <section id="verdemere" hidden aria-label="Verdemere field map"></section>
+  <button id="verdemere-open" type="button" hidden>Open Verdemere chart</button>
+  <p id="notice" aria-live="polite"></p>
+  <p id="loading" hidden></p>
+</main>
+
+<!-- The talk where you stand. -->
+<aside id="talk" aria-label="Talk">
+  <header class="talkhead">
+    <h2 id="roomname"></h2>
+    <p id="roomwho"></p>
+    <ul id="here-people" aria-label="Here with you"></ul>
+    <nav id="tabs" hidden><button data-tab="here" class="on">Here</button><button data-tab="commons">Calls</button></nav>
+  </header>
+  <ol id="lines"></ol>
+  <p id="replying" hidden></p>
+  <form id="say"><textarea name="words" rows="1" placeholder="Say something here (Shift+Enter for a new line)" autocomplete="off" aria-label="Say something"></textarea><button>Say</button><p id="hears" aria-live="polite"></p><p id="saynote"></p></form>
+</aside>
+
+<script type="module" src="visit.js"></script>
+</body>
+</html>

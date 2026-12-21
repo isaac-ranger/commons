@@ -1,0 +1,185 @@
+{
+	"version": 4,
+	"about": "The unified waterway from the berth across the lake and out through the south-west sea cut to Verdemere Island. Bearings are true degrees, distances metres, read by tools/boat.ts and the world server. The river runs east-south-east from the pool down its real wet channel into the lake's inflow; from there the boat sails south-south-west across open freshwater to the sea gate, threads the tidal sea cut past the outer point's lighthouse and bar into open salt water, and enters Two Quills Cove on 215°. Ashore is godot/data/walk/island.json. The open-water legs carry `fog_words`, one per band of tools/island.ts (clear, haze, fog, thick). `river-bar` stays as the named outer-bar stop for lamp.ts and lighthouse-log.ts; the lighthouse's own physical site lives in godot/data/walk/lighthouse.json.",
+	"home": "berth",
+	"places": {
+		"berth": {
+			"name": "the berth",
+			"berth": true, "shore": "river/bank",
+			"words": "The stone slipway under the boathouse, the jetty bell and its lantern beside it, the footbridge across the channel mouth."
+		},
+		"pool": {
+			"name": "the southern pool",
+			"words": "The wide water past the footbridge where the harbour circuit turns and the river opens east-south-east. The house's lit windows are behind you."
+		},
+		"inflow": {
+			"name": "the lake's inflow",
+			"words": "Where the river leaves the garden bank and the old lighthouse footing behind and opens out into the broad freshwater lake. Ahead to the south-south-west lies open lake water; the low grassy barrier lies far across the southern shore."
+		},
+		"sea-gate": {
+			"name": "the sea gate",
+			"words": "The lake-side threshold of the south-west sea cut, where calm freshwater meets the tidal draw through the barrier headlands. Salt air rises ahead; beyond this threshold the crossing is open sea."
+		},
+		"river-bar": {
+			"name": "the outer bar",
+			"words": "Where the sea cut clears the barrier headlands and meets open salt water over a shelving bar. Swell from the south-west lifts the bow off the outer point with the white lighthouse turning on its rock above, and Verdemere lies close across the channel."
+		},
+		"fog-edge": {
+			"name": "the fog's edge",
+			"words": "Open salt water between the outer bar and the island. Ahead to the south-west a bank of coastal fog sits on Verdemere's heights, with the two leaning quills below it. Astern lie the sea cut, the lighthouse on the outer point, and the house's distant roof lantern."
+		},
+		"two-quills": {
+			"name": "Two Quills Cove",
+			"landing": true, "shore": "island/shingle",
+			"words": "A small cove on the island's north-east shore, entered between two tall leaning rocks the cartographers drew as quills. A shingle beach at its head."
+		}
+	},
+	"edges": {
+		"harbour-circuit": {
+			"from": "berth",
+			"to": "berth",
+			"name": "the harbour circuit round the pool",
+			"metres": 400,
+			"through_bridge": true,
+			"oars": true
+		},
+		"out-to-the-pool": {
+			"from": "berth",
+			"to": "pool",
+			"name": "the channel under the footbridge",
+			"bearing": 118,
+			"metres": 85,
+			"through_bridge": true,
+			"oars": true
+		},
+		"home-to-the-berth": {
+			"from": "pool",
+			"to": "berth",
+			"name": "the channel under the footbridge",
+			"bearing": 298,
+			"metres": 85,
+			"through_bridge": true,
+			"oars": true
+		},
+		"down-the-reach": {
+			"from": "pool",
+			"to": "inflow",
+			"name": "the river reach, east-south-east into the lake's inflow",
+			"bearing": 111,
+			"metres": 515,
+			"oars": true
+		},
+		"up-the-reach": {
+			"from": "inflow",
+			"to": "pool",
+			"name": "the river reach, west-north-west",
+			"bearing": 291,
+			"metres": 515,
+			"oars": true
+		},
+		"across-the-lake": {
+			"from": "inflow",
+			"to": "sea-gate",
+			"name": "the lake reach south-south-west toward the sea gate",
+			"bearing": 192,
+			"metres": 1190,
+			"fog_words": {
+				"clear": "The river's banks fall open. The last reeds trail their tips in the lake. Ahead across a kilometre of clear freshwater the south-west barrier stands low and green, with the gap of the sea gate dark in its flank and the white lighthouse beyond it.",
+				"haze": "Out onto the wide lake. The north shore and the house's trees soften astern while the southern barrier holds a pale line ahead, the notch of the sea gate just readable.",
+				"fog": "Freshwater slides flat and grey under the hull. Both shores vanish in white air, and the bow holds 192° toward the gap in the barrier.",
+				"thick": "White air over still freshwater, neither shore in sight. Hold 192° by compass and listen for the low rumble of the sea gate ahead."
+			}
+		},
+		"up-the-lake": {
+			"from": "sea-gate",
+			"to": "inflow",
+			"name": "the lake reach north-north-east toward the river inflow",
+			"bearing": 12,
+			"metres": 1190,
+			"fog_words": {
+				"clear": "Back onto flat freshwater out of the cut's draw. Ahead across the lake the river's mouth opens toward the garden trees and the house's yellow roof lantern.",
+				"haze": "The sea cut falls astern and freshwater flattens under the keel. Ahead through coastal haze the house's lantern warms the northern shore.",
+				"fog": "Freshwater under the hull again, quiet after the salt channel. Steer 12° across the lake until the reeds and the river's inflow show ahead.",
+				"thick": "Still lake water on every side, white to the rail. Hold 12° north-north-east and watch for the river mouth's reeds."
+			}
+		},
+		"through-the-cut": {
+			"from": "sea-gate",
+			"to": "river-bar",
+			"name": "the south-west sea cut out past the outer bar",
+			"bearing": 213,
+			"metres": 540,
+			"fog_words": {
+				"clear": "The lake narrows through the sea gate between two dark barrier headlands and the water turns sharp with salt. Ahead on the east point stands the white lighthouse, and past the bar Verdemere rises clear beyond.",
+				"haze": "Between the barrier walls the air turns salt and cool. Ahead the outer point and its white tower clear out of coastal haze as long sea swell begins under her keel.",
+				"fog": "The headlands slide by as grey shoulders in the mist, the tower's beam turning ahead to port and surf grumbling on the bar. Hold 213° down the centre of the cut until open sea lifts her.",
+				"thick": "Stone walls unseen on either hand, salt cold on the rail, and surf echoing straight ahead. Hold 213° with a lookout at the bow until the swell opens under the keel."
+			}
+		},
+		"in-through-the-cut": {
+			"from": "river-bar",
+			"to": "sea-gate",
+			"name": "the south-west sea cut back into the lake",
+			"bearing": 33,
+			"metres": 540,
+			"fog_words": {
+				"clear": "In over the outer bar beneath the lighthouse rock and between the barrier headlands. The ocean swell eases behind her as the cut opens back onto the sheltered freshwater lake.",
+				"haze": "Past the outer point and into the shelter of the cut. The swell settles as the barrier walls frame the hazy expanse of the lake ahead.",
+				"fog": "Over the bar into the cut's shelter; the surf noise drops astern and 33° carries her smoothly back toward quiet lake water.",
+				"thick": "Swell breaking astern over the bar, walls echoing close in the white air. Hold 33° until the water flattens into the lake."
+			}
+		},
+		"out-to-sea": {
+			"from": "river-bar",
+			"to": "fog-edge",
+			"name": "the salt channel south-west off the outer bar",
+			"bearing": 229,
+			"metres": 115,
+			"fog_words": {
+				"clear": "The outer bar lifts her once and lets go, and Verdemere stands right across the salt channel, dark and whole. Where the swell lies flat it stands in the water too, pines and cliffs hanging under the bow.",
+				"haze": "The bar lifts her once and lets go. Ahead, fog lies along Verdemere's heights and drifts across the salt water, the two leaning quills coming and going below it.",
+				"fog": "The bar lifts her once and lets go, and sea fog closes over the channel. No skyline ahead, nothing to follow but 229° and the wash of salt swell.",
+				"thick": "The outer bar's noise falls astern and white air closes on every side. The chart's 229° is all anyone has; someone goes forward to the bow to listen for the quills."
+			}
+		},
+		"home-to-the-bar": {
+			"from": "fog-edge",
+			"to": "river-bar",
+			"name": "the salt channel north-east toward the outer bar",
+			"bearing": 49,
+			"metres": 115,
+			"fog_words": {
+				"clear": "The mouth of the sea cut lies plain ahead on 49° with the white lighthouse turning on its rock a little to starboard, the house's distant roof lantern bright over the northern trees and the island dropping astern.",
+				"haze": "The sea cut's dark notch holds plain ahead on 49° with the tower's beam turning to starboard while Verdemere slips back into its fog bank astern.",
+				"fog": "Steer 49° across the salt channel toward the sound of the outer bar; the tower's beam breaks through ahead to starboard to mark the way into the cut.",
+				"thick": "Nothing ahead yet. Hold 49° and listen for swell breaking on the outer bar and the mouth of the sea cut."
+			}
+		},
+		"into-the-cove": {
+			"from": "fog-edge",
+			"to": "two-quills",
+			"name": "the passage between the quills",
+			"bearing": 215,
+			"metres": 130,
+			"fog_words": {
+				"clear": "The quills stand up ahead, two tall rocks leaning together, the water green between them. On a flat sea the shingle comes first upside down, under the bow, before the keel finds it.",
+				"haze": "Fog slides off the heights across the passage. The quills show, go, and show nearer. Astern the lighthouse holds clear on the outer point.",
+				"fog": "The quills don't show until they're close: two grey shapes leaning together, surf on both. The one at the bow calls what the water sounds like, and the helm steers on the call.",
+				"thick": "Nothing to see. Surf ahead, surf on both sides, and a gap in it. The bow calls the gap and the helm steers on the call, until two rocks lean out of the white close enough to count."
+			}
+		},
+		"out-of-the-cove": {
+			"from": "two-quills",
+			"to": "fog-edge",
+			"name": "the passage between the quills",
+			"bearing": 35,
+			"metres": 130,
+			"fog_words": {
+				"clear": "Out between the quills, and the whole way home opens ahead: the outer bar, the sea cut through the barrier, the white lighthouse turning to starboard on the point, and the house's distant roof lantern to the north.",
+				"haze": "Out between the quills, the fog sliding off the heights behind her. Ahead across the salt channel the sea cut and the lighthouse to starboard hold plain.",
+				"fog": "Out between the quills and into the white. One turning light shows ahead and to starboard through the sea mist, marking the outer point beside the cut.",
+				"thick": "Out between the quills, the surf dropping astern. No light ahead, no shore behind. Hold the chart's 35° and listen for the outer bar."
+			}
+		}
+	}
+}

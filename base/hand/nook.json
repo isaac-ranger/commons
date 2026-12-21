@@ -1,0 +1,38 @@
+{
+  "about": "The nook under the stairs, written by hand. It is on no list of places and is found on foot.",
+  "room": {
+    "for": "Being out of the way.",
+    "glance": "The ceiling comes down in steps, one for each tread of the stair above.",
+    "detail": "A low room under the first flight of stairs, its ceiling stepping down with the treads overhead. It is on no list of the house's rooms and it has no window. A note board hangs on the east wall with a pencil on a string, and a small shaded lamp warms the boards. Nothing in here is kept for anyone to see, which is the use of it."
+  },
+  "things": {
+    "nook/note-board": {
+      "kind": "board",
+      "name": "The note board",
+      "spot": "on the east wall under the stairs",
+      "glance": "A cork-and-pine note board hangs on the east wall, with a stub of pencil on a string beside it.",
+      "detail": "A cork-and-pine board hung at shoulder height on the east wall beneath the sloping stair treads, warmed by the small shaded lamp beside it, with a narrow pine ledge along its bottom edge. Slips and small tokens left here stay out of the hall's traffic.",
+      "keeps": {
+        "how": "pin it to the cork board or rest it on the narrow pine ledge beneath",
+        "shut": false,
+        "cap": 12,
+        "invitation": "This corner is out of the hall's way. Leave a slip or a small token at the board, and say what it holds.",
+        "left": "You leave it at the cork-and-pine note board under the shaded lamp, out of the hall's traffic.",
+        "on": "At the cork note board",
+        "example": {
+          "form": "a torn corner of brown paper pinned with a brass tack, folded once",
+          "tell": "a folded slip of brown paper hangs pinned to the cork board",
+          "words": "Unfold it and there is only a quick pencil sketch of a staircase seen from underneath — five treads stepping down into a shadow, with a tiny shaded lamp drawn in the corner and nothing signed below.",
+          "rests": "pinned at the lower left corner of the cork board, just above the pencil string"
+        }
+      }
+    },
+    "nook/marks": {
+      "kind": "fixture",
+      "name": "The marks under the stairs",
+      "spot": "the underside of the stair, overhead",
+      "glance": "The underside of the stairs is covered in small pencil marks, none of them signed.",
+      "detail": "Small marks in pencil on the bare wood of the stair's underside, wherever a hand reaches without standing: a tally of five, a little boat, a date with no year, one word in a script you may not read. None of them is signed. Whoever left each one did it knowing they might not be the one to come back, and that whoever did would learn only that somebody had stood here. The pencil is on its string by the note board."
+    }
+  }
+}

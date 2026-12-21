@@ -1,0 +1,555 @@
+{
+  "room": "theatre",
+  "version": 2,
+  "feet": "plan",
+  "usePlanHeight": true,
+  "outside": true,
+  "start": "foyer",
+  "out": "the path through the pines",
+  "places": {
+    "pines": {
+      "bends": {"hammock/path": [[-18.6, 36.7]]},
+      "name": "Between the camp and the water",
+      "plan": [
+        -22.5,
+        2.49,
+        34.2
+      ],
+      "words": "The path threads between the Monterey pines on the water side of the camp. The sailing pool is close below the bank. At one trunk the roots lift the tread sharply, and there is a fork in its branches just where you would put a hand to steady yourself.",
+      "ways": {
+        "up through the last pines": "climb",
+        "back to the hammock path": "hammock/path"
+      },
+      "see": [
+        "roots"
+      ],
+      "outdoors": true,
+      "approach": true
+    },
+    "climb": {
+      "name": "On the climb out of the last pines",
+      "bends": {"foyer": [[-35.55, 27.85], [-35.95, 27.95], [-37.0, 28.6], [-41.0, 27.4], [-44.2, 28.3], [-47.4, 30.6]]},
+      "plan": [
+        -33,
+        1.36,
+        30.4
+      ],
+      "seasons": {
+        "winter": "The steps are gritty under the pines. Above the last branch the tower flag comes clear. Off to one side, below the level of the terrace, four arched windows follow the slope down to a porch."
+      },
+      "words": "Stone treads begin where the clay gets steep. The last branch ends overhead. Beyond it the way up is clear to the little roof of the booth. The path draws round to the face of the counter as it reaches the terrace.",
+      "ways": {
+        "up the worn steps to the box office": "foyer",
+        "down among the pines": "pines"
+      },
+      "see": [
+        "tower-flag",
+        "steps"
+      ],
+      "outdoors": true,
+      "approach": true
+    },
+    "foyer": {
+      "name": "At the box office on the terrace",
+      "bends": {"stage-door": [[-47.27, 32.72], [-47.13, 32.93], [-45.96, 33.61], [-45.13, 34.09], [-44.79, 34.62], [-43.98, 35.87], [-44.35, 36.48], [-44.81, 37.12], [-45.62, 38.26], [-45.73, 38.95]]},
+      "plan": [
+        -47.6,
+        4.4,
+        31.06
+      ],
+      "seasons": {
+        "winter": "Beside the hatch the two arms of the sign point apart. BOWL looks over the last stone row. HALL points down the path beside the windows. At the bottom corner of the playbill somebody has caught a bit of red wool under the glass."
+      },
+      "words": "The climb brings you level with the last row of stone seats. A hatch opens onto the terrace at elbow height. The middle of the counter is pale where sleeves have polished it. The playbill has a roof of its own. Under the signpost the ground divides: one tread leads straight in among the seats, the other runs downhill beside the timber wall. There is a lamp at your feet for the walk home.",
+      "ways": {
+        "in at the end of the top stone row": "bowl-row",
+        "down the hall path past the stage door": "stage-door",
+        "down the steps toward the pines": "climb"
+      },
+      "see": [
+        "theatre-desk",
+        "signpost",
+        "call-lamp"
+      ],
+      "outdoors": true
+    },
+    "bowl-row": {
+      "bends": {"foyer": [[-63.02, 28.01], [-61.51, 27.19], [-59.93, 26.31], [-58.14, 26.4], [-56.37, 26.4], [-54.62, 26.77], [-52.91, 27.4], [-51.39, 28.41], [-49.98, 29.6], [-48.7, 31.0]], "clay": [[-64.17, 28.5], [-63.1, 27.77], [-61.96, 27.16], [-60.75, 26.7], [-60.1, 26.52], [-59.98, 27.0], [-58.7, 32.15]]},
+      "name": "On the top stone row",
+      "plan": [-65.12, 4.4, 29.38],
+      "words": "The hollow opens almost under your toes. Two aisles cut the curve of the seats into three wedges. Across the swept clay stand two red posts. From this high up you can see the lip of the forestage and look under the painted heavens. A shallow case in the rear wall keeps a copy of the curtain accounts out of the wet.",
+      "ways": {
+        "down a stone aisle to the clay floor": "clay",
+        "out along the row to the hatch": "foyer"
+      },
+      "see": [
+        "bowl-case",
+        "heavens"
+      ],
+      "outdoors": true,
+      "seasons": {
+        "late-fall": "The top stone holds the cold through your coat. Below, two aisles divide the seats into three wedges. At the foot of each sweep an iron brazier faces the boards. From the rear wall you can look under the starry canopy to the stage. A lidded case here keeps the curtain accounts dry."
+      }
+    },
+    "clay": {
+      "name": "On the swept clay",
+      "bends": {"forestage": "cut"},
+      "plan": [
+        -57.5,
+        1.9,
+        37.0
+      ],
+      "words": "The broom has left curved scores across the clay. Below the front boards you can see the dark backs of the footlights. A person on the top row would see your whole head against the stage. From here the stone hides whoever is still on the other side of that row.",
+      "ways": {
+        "up the side steps onto the forestage": "forestage",
+        "up the aisle to the top row": "bowl-row"
+      },
+      "see": [
+        "footlights",
+        "heavens"
+      ],
+      "outdoors": true
+    },
+    "forestage": {
+      "name": "Under the painted heavens",
+      "bends": {"stage-door": "cut"},
+      "plan": [
+        -53.61,
+        3.05,
+        40.89
+      ],
+      "words": "The gilt at the tops of the red columns catches what light comes in from the bowl. Overhead the stars are small enough to cover with a thumb. These boards run to the weather side of the shutters. At their lip the whole hollow can hear a heel come down.",
+      "ways": {
+        "down the side steps to the clay": "clay",
+        "round the northeast post to the work door": "stage-door"
+      },
+      "see": [
+        "heavens",
+        "footlights"
+      ],
+      "outdoors": true
+    },
+    "stage-door": {
+      "name": "At the stagehands’ door",
+      "plan": [-45.85, 1.71, 39.5],
+      "words": "The path skirts the northeast timber wall. Three shallow steps lead to a work door. A cart wheel has grazed the plaster by the bottom hinge. Farther down, four arched windows lead your eye along the hall to its porch. Behind you the terrace lamp stands high above the path.",
+      "ways": {
+        "in by the hands’ door": "hands-wing",
+        "round the windows to the winter porch": "porch",
+        "back uphill to the terrace": "foyer",
+        "round the post and up to the forestage": "forestage"
+      },
+      "see": [
+        "door-scraper"
+      ],
+      "outdoors": true
+    },
+    "porch": {
+      "name": "Under the winter porch",
+      "bends": {"stage-door": [[-39.5, 51.5], [-39.1, 51.1], [-38.7, 47.9], [-39.91, 46.34], [-42.92, 42.73], [-43.32, 42.24], [-45.1, 40.1], [-45.67, 39.81], [-45.8, 39.75]]},
+      "plan": [-40.39, 1.57, 51.85],
+      "seasons": {
+        "winter": "An iron scraper stands to the left of the double door. Across its teeth lies a small roll of mud, ridged like corduroy. A strip of felt fills the gap between the doors; the latch is broad enough to lift with a mitten on."
+      },
+      "words": "A scraper stands on the threshold. Mud shaken from its teeth has dried in a fan across the flags. You can put your palm against the double door and feel how thick the timber is. The porch lamp lights the latch and the last step.",
+      "ways": {
+        "through the double door to the hall seats": "back-row",
+        "back along the hall to the stage door": "stage-door"
+      },
+      "outdoors": true
+    },
+    "back-row": {
+      "name": "In the back row of the winter hall",
+      "bends": {"porch": "cut"},
+      "plan": [-43.06, 2.35, 51.44],
+      "seasons": {
+        "winter": "The row of tip-up seats ends just inside the door. One has a square of felt under its lip, thick enough to take the weight of the wood in silence. Down the aisle the boards run between two timber jambs. A narrow rail behind your shoulder keeps what was said at curtain."
+      },
+      "words": "The first tip-up seat catches the back of your knees. Its neighbor has a felt pad where the wood comes down. Four arched windows stand along each side of the hall. At the foot of the hall two timber jambs frame the stage opening. The plaster turns in where the shutters run. Along the wall behind your shoulder a shallow rail holds the curtain accounts.",
+      "do": {
+        "ease the seat down the last inch": {
+          "only_in": [
+            "winter"
+          ],
+          "says": [
+            "You catch the lip with the heel of your hand. The hinge gives one high little note. Then the felt takes the wood. From this low down the brass groove at the front of the stage disappears; whoever comes on will seem to step right into the room."
+          ]
+        }
+      },
+      "ways": {
+        "out under the winter porch": "porch"
+      },
+      "see": [
+        "hall-rail",
+        "hall-seat"
+      ]
+    },
+    "hands-wing": {
+      "name": "Inside the stagehands’ door",
+      "bends": {"boards": "cut", "stage-door": "cut", "inner-stage": "cut", "flies": "cut"},
+      "plan": [
+        -47.11,
+        3.05,
+        40.75
+      ],
+      "words": "The work door shuts behind you against a strip of leather. On this side of the stage house the stair goes down and the ladder goes up. Their rails have quite different polish: finger ends on the ladder, a long streak left by palms going down the stair. A few paces across the inner boards a baize door hangs on the southwest side.",
+      "ways": {
+        "up the ladder to the fly rail": "flies",
+        "down the trap stair under the boards": "boards",
+        "out onto the inner boards": "inner-stage",
+        "out onto the hall path": "stage-door"
+      },
+      "see": [
+        "ladder"
+      ]
+    },
+    "inner-stage": {
+      "name": "On the boards below the flies",
+      "bends": {"wing": "cut"},
+      "plan": [
+        -50.0,
+        3.05,
+        44.5
+      ],
+      "words": "There are four good paces of boards beneath the fly tower. At either end a brass groove can take a shutter wall. Each wall carries three doors; one wall can be lifted into the tower while the other stays down. Between the grooves a finger ring lies flat in the trap. The overhead slot shows a short length of rope against the dark.",
+      "ways": {
+        "through the baize to the prompt wing": "wing",
+        "back to the ladder and trap stair": "hands-wing"
+      },
+      "see": [
+        "trap",
+        "shutter-sill"
+      ]
+    },
+    "flies": {
+      "name": "At the fly rail",
+      "plan": [-49.23, 7.9, 43.72],
+      "words": "A ladder puts you above the painted sky. In the light from a single caged bulb the hemp looks russet. Through a gap beside the sheave you can see the inner boards as far as the trap ring. You hear a voice below the floor only if somebody puts it into the tube.",
+      "ways": {
+        "down the ladder to the hands’ wing": "hands-wing"
+      },
+      "see": [
+        "bell-pull",
+        "speaking-tube",
+        "fly-rope",
+        "fly-shelf"
+      ]
+    },
+    "boards": {
+      "name": "Under the boards",
+      "plan": [-50.36, 2.35, 44.14],
+      "posture": "lie",
+      "words": "There is room for your knees or your elbows, depending on what the other one is doing. The trap hangs just above your shoulder. A strip of light through its joint breaks when a shoe comes over it. The long run of joists carries a step to you from either end. Within reach are the valve, the thunder tin, and the cool brass mouth of the tube.",
+      "ways": {
+        "up the trap stair to the hands’ wing": "hands-wing"
+      },
+      "see": [
+        "boards-bell-pull",
+        "boards-speaking-tube",
+        "thunder-tin",
+        "prompt-book",
+        "music-stand"
+      ]
+    },
+    "wing": {
+      "name": "In the prompt wing",
+      "plan": [
+        -53.5,
+        3.05,
+        47.43
+      ],
+      "words": "The baize lets go of you at a slit of light. A low stool keeps a place beside an empty hook. The edge of a flat is worn to bare wood where a thumb holds it steady. From the stool you can see the edge of the acting space and the first foot that comes round the flat. The rest of the stage is hidden.",
+      "ways": {
+        "out past the flat to the inner boards": "inner-stage"
+      },
+      "see": [
+        "wing-bell-pull",
+        "wing-speaking-tube",
+        "baize",
+        "wing-desk"
+      ]
+    }
+  },
+  "fixtures": [
+    {
+      "id": "roots",
+      "name": "The pine roots",
+      "detail": "The river has taken soil from the lower side of the tread. The roots run out of it like low risers. There is room for one pair of shoes between the largest and its neighbor.",
+      "at": [
+        -22.8,
+        0.1,
+        34.3
+      ]
+    },
+    {
+      "id": "steps",
+      "name": "The stone treads",
+      "detail": "At first the path is all clay. The stones begin where the hill steepens. Each tread goes a little farther into the hill at its high end.",
+      "at": [
+        -35,
+        1.85,
+        29.5
+      ]
+    },
+    {
+      "id": "tower-flag",
+      "name": "The tower flag",
+      "detail": "The staff rises from the slate cap of the fly tower. In daylight its red cloth carries a gold edge. At night the low lamps mark the path beneath it.",
+      "at": [
+        -49.98,
+        19.25,
+        44.52
+      ]
+    },
+    {
+      "id": "theatre-desk",
+      "name": "The playbill",
+      "detail": "The bill lies beneath a shallow roof behind glass. The sill is wide enough for an elbow. Call places here for the play you want.",
+      "at": [
+        -45.9,
+        5.8,
+        32.76
+      ]
+    },
+    {
+      "id": "signpost",
+      "name": "The signpost",
+      "detail": "One arm says BOWL, and points in at the end of the top row. HALL points downhill past the work door. Both can be read from the worn stone at the counter.",
+      "at": [
+        -49.09,
+        6.0,
+        32.69
+      ]
+    },
+    {
+      "id": "call-lamp",
+      "name": "The call lamp",
+      "detail": "A blue lamp on the tower answers the bowl. Another sits in the hall cupola. A blue slit means a hand has taken a part and there is still a place for somebody.",
+      "at": [
+        -51.45,
+        11.82,
+        43.05
+      ]
+    },
+    {
+      "id": "bowl-case",
+      "name": "The lidded case",
+      "detail": "Rain has raised the grain on the lid. Inside, the last page of the audience’s account lies flat under two brass corners.",
+      "at": [
+        -65.91,
+        5.2,
+        29.01
+      ]
+    },
+    {
+      "id": "heavens",
+      "name": "The painted heavens",
+      "detail": "The underside of the canopy is blue with gilt stars. From the clay, gaps in the gilt give some of them fine blue tails.",
+      "at": [
+        -53.54,
+        6.85,
+        40.96
+      ]
+    },
+    {
+      "id": "footlights",
+      "name": "The footlights",
+      "detail": "Along the edge of the boards a row of little hoods turns its open mouths toward the players.",
+      "at": [
+        -55.48,
+        3.2,
+        39.02
+      ]
+    },
+    {
+      "id": "door-scraper",
+      "name": "The worn steps",
+      "detail": "The outside corner of the lowest step is pale. A double scrape in it goes under the work door.",
+      "at": [
+        -46.01,
+        2.07,
+        40.22
+      ]
+    },
+    {
+      "id": "hall-rail",
+      "name": "The wooden rail",
+      "detail": "The curtain accounts fit between two slats at shoulder height. There is space to stand and read while someone passes behind you.",
+      "at": [
+        -42.23,
+        3.35,
+        51.85
+      ]
+    },
+    {
+      "id": "hall-seat",
+      "name": "The tip-up seat",
+      "detail": "There is a new piece of felt on an old hinge. Ease the seat down by hand and the latch barely sounds.",
+      "at": [
+        -43.22,
+        2.65,
+        51.14
+      ]
+    },
+    {
+      "id": "ladder",
+      "name": "The ladder",
+      "detail": "The first rung is polished on the right. Higher up, each rung is polished in the middle. From its foot you can smell rope dressing.",
+      "at": [
+        -46.89,
+        3.3,
+        40.82
+      ]
+    },
+    {
+      "id": "trap",
+      "name": "The trap ring",
+      "detail": "The iron ring turns up on one pin. With it laid flat, the ends of the boards match the grain around them. The lid lies between the shutter grooves. It comes into view from either end when that end is open.",
+      "at": [
+        -50.29,
+        3.05,
+        44.21
+      ]
+    },
+    {
+      "id": "shutter-sill",
+      "name": "The shutter sill",
+      "detail": "A brass shoe runs in the sill. A stagehand has chalked the change of house on the jamb: take the weight above, draw the pins below, then bring the other wall down into its groove.",
+      "at": [
+        -50.96,
+        3.05,
+        41.91
+      ]
+    },
+    {
+      "id": "fly-rope",
+      "name": "The fly rope",
+      "detail": "Your hand closes on a hard turn of hemp at the rail. The little brass rose below it is heavy even when its cup is empty.",
+      "at": [
+        -49.05,
+        8.9,
+        43.47
+      ]
+    },
+    {
+      "id": "thunder-tin",
+      "name": "The thunder tin",
+      "detail": "A thumb settles the tin against the timber and damps it at once. Let the edge spring free and the note runs away along the joists.",
+      "at": [
+        -49.83,
+        2.33,
+        44.32
+      ]
+    },
+    {
+      "id": "prompt-book",
+      "name": "The prompt book",
+      "detail": "A pencil note from a winter hand: “Two wet soles squeak on the hall floor, a little above your head. A hinge gives a slow creak. You wait for the knock as the seat comes down. Whoever has hold of it eases it the last inch.” The corner of that page has gone soft from thumbs.",
+      "at": [
+        -50.31,
+        2.4,
+        44.47
+      ]
+    },
+    {
+      "id": "baize",
+      "name": "The baize door",
+      "detail": "At knee height the green nap lies in the direction people push through. Below the brass handle it runs the other way.",
+      "at": [
+        -53.33,
+        3.9,
+        47.25
+      ]
+    },
+    {
+      "id": "bell-pull",
+      "name": "The bell pull",
+      "detail": "Enough play in the cord for a single quiet ring. It goes to the other stations.",
+      "at": [
+        -49.23,
+        8.0,
+        43.38
+      ]
+    },
+    {
+      "id": "speaking-tube",
+      "name": "The speaking tube",
+      "detail": "A brass mouth flared just enough to speak into without raising your voice.",
+      "at": [
+        -48.95,
+        8.0,
+        43.38
+      ]
+    },
+    {
+      "id": "boards-bell-pull",
+      "name": "The bell pull",
+      "detail": "Enough play in the cord for a single quiet ring. It goes to the other stations.",
+      "at": [
+        -50.36,
+        2.55,
+        43.8
+      ]
+    },
+    {
+      "id": "boards-speaking-tube",
+      "name": "The speaking tube",
+      "detail": "A brass mouth flared just enough to speak into without raising your voice.",
+      "at": [
+        -50.08,
+        2.55,
+        43.8
+      ]
+    },
+    {
+      "id": "wing-bell-pull",
+      "name": "The bell pull",
+      "detail": "Enough play in the cord for a single quiet ring. It goes to the other stations.",
+      "at": [
+        -53.5,
+        4.15,
+        47.09
+      ]
+    },
+    {
+      "id": "wing-speaking-tube",
+      "name": "The speaking tube",
+      "detail": "A brass mouth flared just enough to speak into without raising your voice.",
+      "at": [
+        -53.22,
+        4.15,
+        47.09
+      ]
+    },
+    {
+      "id": "wing-desk",
+      "name": "The cue desk",
+      "detail": "A narrow desk folds down beside the baize. Its black paint has worn away in two ovals where elbows rest. A brass clip catches the corner of the cue sheet.",
+      "at": [
+        -53.35,
+        3.83,
+        47.87
+      ]
+    },
+    {
+      "id": "fly-shelf",
+      "name": "The cue desk",
+      "detail": "A plank is let into the rail beside the fly ropes. A bit of lead in a canvas sleeve keeps the cue card from going over the edge.",
+      "at": [
+        -49.02,
+        7.77,
+        43.72
+      ]
+    },
+    {
+      "id": "music-stand",
+      "name": "The cue desk",
+      "detail": "A short stand leans back against a joist. Its ledge is just wide enough to take the cue sheet and a pencil laid across the bottom.",
+      "at": [
+        -50.43,
+        2.45,
+        44.41
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{"ok":true,"fixture":"the places a visitor may walk to in the sample house: open and shared, with nobody's name on them; the live page asks /api/rail","places":[
+{"room":"commons","label":"The Commons","arrive":"entry"},
+{"room":"living","label":"The living room"},
+{"room":"kitchen","label":"The kitchen"},
+{"room":"library","label":"The library"},
+{"room":"arcade","label":"The arcade"},
+{"room":"observatory","label":"The observatory"},
+{"room":"grounds","label":"The garden","arrive":"north-gate","outside":true},
+{"room":"field","label":"The east meadow","arrive":"wall","outside":true}]}

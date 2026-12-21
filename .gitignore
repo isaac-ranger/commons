@@ -1,0 +1,35 @@
+# 2.5 GB of source assets copied in by research; kept out of git (see research/ASSETS.md, MANIFEST.json)
+public/assets/
+
+# secrets
+*.env
+sandbox/
+godot/assets/textures/*
+!godot/assets/textures/oak/
+!godot/assets/textures/smoked_walnut/
+!godot/assets/textures/wallplaster/
+godot/assets/rooms/
+godot/assets/meshy/
+/Meshy_AI_*.glb
+
+# the agent layer's live world: the boat's state and log change on every move (BOAT.md) Anchored at the root (11-02, piece 1): engine/src/world is code.
+/world/
+
+# the engine's own packages
+engine/node_modules/
+
+# the baked house (web house, 11-06): its bytes live in bake/ and are copied into web/house/ by place or the install; only the manifest is in git
+/bake/
+web/house/*
+!web/house/manifest.json
+
+# python bytecode
+__pycache__/
+*.py[cod]
+
+# a household's own figures come with its install, never from git (avatars/README.md)
+home/web/built/avatars/household/
+
+# the lake craft: pinned in home/web/built/craft/figures.sha256, placed from the store (home/tools/place-figures.sh)
+home/web/built/craft/*.glb
+home/web/built/craft/.figures-placed

@@ -1,0 +1,107 @@
+{
+	"about": "The far side is a game, as the world's sky is: nothing here says what the rings or the numbers mean.",
+	"place": "farside",
+	"room": {
+		"glance": "West below the scree, pale grass runs out into country nobody has drawn."
+	},
+	"things": {
+		"farside/scree": {
+			"kind": "fixture",
+			"name": "The scree",
+			"floor": 0,
+			"glance": "Loose grey rock falls away west, steep enough that you go down it sideways."
+		},
+		"farside/pale-grass": {
+			"kind": "fixture",
+			"name": "The pale grass",
+			"floor": 0,
+			"glance": "Knee-high grass the colour of paper, and none of it from the garden."
+		},
+		"farside/signless-post": {
+			"kind": "fixture",
+			"name": "The post",
+			"floor": 0,
+			"glance": "A silvered post by the culvert has lost its sign.",
+			"keeps": {
+				"how": "tie it round the post, below the old nail holes",
+				"shut": false,
+				"cap": 12,
+				"invitation": "Something could be tied to the post.",
+				"left": "You knot it round the post below the nail holes, and pull it tight.",
+				"example": {
+					"form": "a strip of faded cloth, knotted twice",
+					"tell": "a strip of cloth is knotted round it, faded nearly to the grey of the wood",
+					"words": "Pulled tight, the knot gone hard with weather. It was red once.",
+					"rests": "round the post, below the old nail holes"
+				}
+			}
+		},
+		"farside/black-trees": {
+			"kind": "fixture",
+			"name": "The black trees",
+			"floor": 0,
+			"glance": "Black, limbless trunks stand as far as you can see, green to the knee between them."
+		},
+		"farside/stone-ring": {
+			"kind": "fixture",
+			"name": "The ring of stones",
+			"floor": 0,
+			"glance": "A ring of blackened stones, set with care and used more than once."
+		},
+		"farside/creek": {
+			"kind": "fixture",
+			"name": "The creek",
+			"floor": 0,
+			"glance": "Clear, very cold water, running north."
+		},
+		"farside/white-floor": {
+			"kind": "fixture",
+			"name": "The white floor",
+			"floor": 0,
+			"glance": "A white floor of cracked plates runs out until there's no telling where it stops."
+		},
+		"farside/far-tower": {
+			"kind": "fixture",
+			"name": "The tower",
+			"floor": 0,
+			"glance": "A long way off across the pale grass, a tower: the only upright thing out here."
+		},
+		"farside/tick-marks": {
+			"kind": "fixture",
+			"name": "The pencil ticks",
+			"floor": 0,
+			"glance": "A long column of pencil ticks goes down the lowest brace and round the corner."
+		},
+		"farside/far-log": {
+			"kind": "fixture",
+			"name": "The logbook",
+			"floor": 0,
+			"glance": "A green logbook lies open on the table."
+		},
+		"farside/far-stove": {
+			"kind": "fixture",
+			"name": "The stove",
+			"floor": 0,
+			"glance": "A few embers glow behind the mica of the stove's door."
+		},
+		"farside/paper-ground": {
+			"kind": "fixture",
+			"name": "The paper",
+			"floor": 0,
+			"glance": "Past the last of the grass, the ground is paper."
+		},
+		"farside/pencil-stub": {
+			"kind": "fixture",
+			"name": "The stub of pencil",
+			"floor": 0,
+			"glance": "A stub of pencil hangs on a string from the last post."
+		},
+		"farside/snark-scrap": {
+			"kind": "scrap",
+			"name": "The scrap on the last post",
+			"floor": 0,
+			"glance": "A scrap of paper is tied to the last post, under the pencil.",
+			"detail": "A scrap of paper tied to the last post under the pencil's string, the ink gone brown. Someone copied out a verse and left it here, where the drawing stops:\n“He had bought a large map representing the sea,\n Without the least vestige of land:\nAnd the crew were much pleased when they found it to be\n A map they could all understand.”\n(Lewis Carroll, The Hunting of the Snark.)"
+		}
+	}
+}

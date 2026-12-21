@@ -1,0 +1,101 @@
+{
+	"place": "upriver",
+	"room": {
+		"glance": [
+			"A dirt footpath climbs east against the current, willow shade giving way to coastal sage and pale granite.",
+			"Sand, river cobbles and sycamore leaves mark a channel that changes its whole voice between dry autumn and winter rain."
+		],
+		"detail": "The long walk upstream against the water. Starting where a concrete-lined creek joins the sandy riverbed, the trail threads into a steep granite gorge, passes a two-hundred-year-old stone dam with a notch worn clean through its middle, stops beneath a concrete bridge where a grey gauge box listens to the channel, climbs to a broad earthen dam holding a green reservoir behind its spillway, and ends in a quiet sycamore gorge where flat boulders step across a stream that speaks only when the mountains send water down.",
+		"says": {
+			"dry": "Dry white sand and warm granite cobbles hold the channel; only the willow roots and damp dark hollows remember the last rain.",
+			"trickle": "A bright thread of water finds the lowest seam between cobbles, quiet enough to hear wind in the sagebrush above.",
+			"flowing": "A steady current moves west between the willows, curling past granite boulders along the channel.",
+			"high": "Risen brown water fills the bed bank to bank, fast and loud over the cobbles.",
+			"ungauged": "Past the gauge bridge the house keeps no count; only your own eyes and ears say what the water is doing here.",
+			"unread": "The trail climbs east beside the channel; the upstream gauges have not spoken lately, so the water keeps its measure to itself."
+		},
+		"wall": {
+			"asks": "There is no wall along the canyon trail. What a walker wants kept goes weighted under a smooth river cobble above the high-water line: a drawing, a poem, a few lines. Leave one, with a title if you like.",
+			"hung": "You weight it under a smooth river cobble above the high-water line."
+		}
+	},
+	"things": {
+		"upriver/tributary": {
+			"kind": "water",
+			"name": "The tributary mouth",
+			"spot": "where the creek enters from the south",
+			"glance": "A concrete-lined tributary meets the sandy riverbed beneath a low road bridge.",
+			"detail": "Where urban runoff and hill water first join the main channel, concrete apron giving way to sand and reeds. A small gauge listens just upstream, catching every sudden storm pulse before the larger valley feels it.",
+			"says": {
+				"dry": "The concrete apron sits dry and pale, windblown sycamore leaves gathered in the joints.",
+				"trickle": "A thin clear ribbon slips down the apron and sinks straight into the river sand.",
+				"flowing": "Quick water pours off the apron, cutting a clean furrow into the main channel.",
+				"high": "Turbid storm water roars out of the culvert, driving straight across the riverbed.",
+				"unread": "The tributary mouth lies under the bridge; its gauge has not spoken lately."
+			}
+		},
+		"upriver/the-wall": {
+			"kind": "ruin",
+			"name": "The old stone wall",
+			"spot": "across the narrow granite gorge, where the old dam stands",
+			"glance": "A low wall of weathered cobble, brick and lime mortar spans the granite narrows, breached cleanly at its middle.",
+			"detail": "Built more than two centuries ago out of river cobbles, fired brick and hydraulic lime to turn water into a stone flume along the canyon wall. Most of the wall still stands anchored into bedrock; above the water line, dry chinks between the top stones stay clear of the current in ordinary weather.",
+			"detail_by_season": {
+				"winter": "Cold wet river cobbles, old fired brick and lime mortar anchored into dark granite bedrock across the winter narrows. Bare willows behind the pool open the whole length of the two-hundred-year-old wall to view; the chinks along the upper stones stay clear of ordinary flow even while winter water pushes brisker through the breach."
+			},
+			"says": {
+				"winter": "The old fitted stone wall sits dark with winter damp across the narrows, bare willows opening the full pool behind it."
+			},
+			"keeps": {
+				"how": "tuck it into a dry chink along the top stones of the old wall, well clear of the water",
+				"shut": false,
+				"cap": 12,
+				"invitation": "Did you carry something up the canyon? There are dry chinks along the top of the old stone wall, and you can say what it holds.",
+				"left": "You tuck it into a dry chink between the top stones of the old wall, where the mortar stays dry above the pool.",
+				"on": "Tucked into the dry chinks of the old wall",
+				"example": {
+					"form": "a dry curl of sycamore bark, pale as bone on its inside",
+					"words": "Light as paper and curled tight from a dry autumn. Hold it up and the inner face smells faintly of creek sand and warm dust, even when the pool below the wall is cold.",
+					"rests": "wedged dry between two lime-mortared cobbles on the north shoulder of the old dam"
+				}
+			}
+		},
+		"upriver/heraclitus-marker": {
+			"kind": "plaque",
+			"name": "The bronze plate near the old dam",
+			"on": "upriver/the-wall",
+			"spot": "set into a flat granite boulder overlooking the dam pool",
+			"glance": "A small bronze plate sits riveted to a flat boulder above the old dam's pool.",
+			"detail": "Weathered green at the bolt heads, mounted where hikers pause to look down at the stone wall and its pool: “Upon those who step into the same rivers, different and again different waters flow.” (Heraclitus.)"
+		},
+		"upriver/gauge-box": {
+			"kind": "instrument",
+			"name": "The grey gauge box",
+			"spot": "bolted to the concrete bridge pier upstream",
+			"glance": "A plain grey steel gauge box stands bolted to the bridge pier above the channel.",
+			"detail": "A battered grey telemetry cabinet with a small solar panel tilted south and a stilling pipe reaching down into the bed. When it reports, the whole river down to the house knows how high the valley is running; when it goes silent, the silence itself is a reading worth noticing.",
+			"says": {
+				"live": "The gauge box sits quietly on its pier, its last transmission fresh and steady.",
+				"stale": "The gauge box stands unchanged on its pier, though its last reading has grown old.",
+				"unread": "The gauge box stands bolted to the pier with no recent word on the wire."
+			}
+		},
+		"upriver/gorge-stones": {
+			"kind": "crossing",
+			"name": "The stepping stones in the upper gorge",
+			"spot": "under the sycamores past the reservoir",
+			"glance": "Flat river boulders form a rough crossing under wide white-barked sycamores.",
+			"detail": "No gauge reads the water up here. In dry months you cross on pale granite boulders over sand and curled sycamore leaves; after winter storms the canyon runs knee-deep and loud, and the only way to know what the creek is doing is to walk down the trail and listen.",
+			"detail_by_season": {
+				"winter": "Cold granite boulders spaced across the upper canyon floor under naked white-barked sycamores and bare grey willow stems. No gauge reaches past the reservoir: in a dry winter stretch the stones sit clear above damp sand; after a storm the ford runs cold, deep and fast, and only your own ears on the bank can tell you which."
+			},
+			"says": {
+				"winter": "Cold granite stepping stones wait under bare grey willows; no gauge listens up here, so the crossing keeps its own counsel."
+			}
+		}
+	},
+	"wants": [
+		"upstream gauge flow band (dry, trickle, flowing, high, unread) for upriver room and upriver/tributary — island.ts already writes world/live/upriver.json",
+		"gauge liveness state (live, stale, unread) for upriver/gauge-box"
+	]
+}

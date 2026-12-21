@@ -1,0 +1,9 @@
+{
+  "name": "commons-interaction",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test",
+    "check": "bun ../engine/node_modules/typescript/bin/tsc --project tsconfig.json"
+  }
+}

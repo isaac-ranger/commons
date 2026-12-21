@@ -1,0 +1,35 @@
+{
+  "about": "The halls, written by hand. One thing, in the ground-floor north hall.",
+  "room": {
+    "for": "Getting from one room to another, and meeting someone on the way.",
+    "detail": "Halls on three floors under barrel vaults of pale limewash on smoked-walnut ribs, cedar boards underfoot and brass lanterns hung along them. Every room's door opens onto one, each with its name painted above it. They are the only part of the house where everybody is on their way somewhere else, so they are where people run into each other."
+  },
+  "things": {
+    "halls/book-oriel": {
+      "kind": "window-seat",
+      "name": "The seat in the book oriel",
+      "spot": "the second-floor north hall, in the bay window across from the library's north door",
+      "glance": "A cushioned seat fills the bay window, panes on three sides.",
+      "keeps": {
+        "how": "leave it on the cushioned seat, against the glass",
+        "shut": false,
+        "cap": 12,
+        "invitation": "Was there something you read here that you'd like the next reader to find? Leave it on the seat.",
+        "left": "You leave it on the cushion against the glass, facing out over the garden.",
+        "example": {
+          "form": "a paperback left face-down on the cushion, its spine creased white",
+          "tell": "a paperback lies face-down on its cushion",
+          "words": "Left open at the start of a chapter, as if whoever was reading meant to be back before their tea went cold. A bus ticket marks a page further on.",
+          "rests": "face-down on the cushion, against the glass"
+        }
+      }
+    },
+    "halls/limewash-chip": {
+      "kind": "fixture",
+      "name": "The chip in the limewash",
+      "spot": "the ground-floor north hall, at shoulder height beside the bay window",
+      "glance": "At shoulder height beside the bay window, a chip in the limewash shows older coats underneath.",
+      "detail": "A chip the size of a thumbnail, where something was carried past too quickly. Under today's pale coat there is a warmer one, under that a grey, and under that the first, which is nearly blue. Nobody has touched it up. A house can be read this way: what it is now, laid over everything it has been, and all of it still there."
+    }
+  }
+}

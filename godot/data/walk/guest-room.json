@@ -1,0 +1,93 @@
+{
+	"room": "guest-room",
+	"feet": "at",
+	"version": 2,
+	"about": "The guest room, walked by words: the room kept ready for whoever comes next. Directions are as you come in from the north door, facing south toward the round window. Positions are the plan's, each place standing clear of what the room's scene builds.",
+	"start": "door",
+	"out": "the south hall",
+	"places": {
+		"door": {
+			"name": "Just inside the Guest Room",
+			"at": [12.9, 5.7, 0],
+			"words": "In from the south hall through a door that stands open. A small room: the bed ahead against the far wall, made and turned down, the round window in the south wall with its oak shutter closed; a writing table on your left against the east wall, an oil lamp burning on it; a peg rail on the wall just inside the door to your left; a low oak bench along the west wall on your right.",
+			"see": ["door", "peg-rail", "guest-bed", "round-window", "bag-bench", "lamp-left-lit"],
+			"ways": {
+				"to the pegs by the door": "pegs",
+				"to the writing table": "writing-table",
+				"over to the bed": "bedside",
+				"to the bench by the west wall": "bench",
+				"out to the hall": "halls/g-south-guest"
+			}
+		},
+		"pegs": {
+			"name": "At the pegs by the door",
+			"at": [14, 5.9, 0],
+			"words": "Seven walnut pegs by the door at shoulder height. Two are in use, a wool scarf and a canvas satchel: someone stays here often. Four are free, and on the last hangs a brass key with a cream tag, blank, waiting for a name. The door is at your shoulder; the writing table a step south.",
+			"see": ["peg-rail", "door", "guest-notebook"],
+			"ways": {
+				"to the writing table": "writing-table",
+				"back to the door": "door"
+			}
+		},
+		"writing-table": {
+			"name": "At the writing table",
+			"at": [13.3, 6.85, 0],
+			"words": "An oak writing table against the east wall under the window. A fresh notebook lies open on it to its first blank page, a pen laid across it. An oil lamp burns on the table, left lit, the light seen from the hall and the garden. Behind you, the bed and the round window; the door back north.",
+			"see": ["guest-notebook", "lamp-left-lit", "guest-bed"],
+			"ways": {
+				"over to the bed": "bedside",
+				"back to the door": "door",
+				"to the pegs": "pegs"
+			}
+		},
+		"bedside": {
+			"name": "By the bed",
+			"at": [13.2, 9.5, 0],
+			"words": "The bed stands against the south wall, made and turned down, a walnut bedside table at its head with a candle burning, a folded towel and a sprig cut from the garden in a small jug. Above, the round window, its shutter closed. On a plinth to the east, a stack of boxes, lids closed. The bed is nobody's yet; it is kept ready. The writing table and its lamp are behind you to the north-east; the door back north.",
+			"seasons": {"fall":"The bed stands against the south wall, made and turned down, a walnut bedside table at its head with a candle burning, a folded towel and a sprig of autumn leaves in a small jug. Above, the round window, its shutter closed. On a plinth to the east, a stack of boxes, lids closed. The bed is nobody's yet; it is kept ready. The writing table and its lamp are behind you to the north-east; the door back north.","late-fall":"The bed stands against the south wall, made and turned down, a walnut bedside table at its head with a candle burning, a folded towel and a sprig of late leaves gone to bronze in a small jug. Above, the round window, its shutter closed. On a plinth to the east, a stack of boxes, lids closed. The bed is nobody's yet; it is kept ready. The writing table and its lamp are behind you to the north-east; the door back north."},
+			"see": ["guest-bed", "bedside-table", "round-window", "boxes", "lamp-left-lit"],
+			"ways": {
+				"to the round window": "window",
+				"to the bench by the west wall": "bench",
+				"back to the door": "door"
+			}
+		},
+		"window": {
+			"name": "Under the round window",
+			"at": [13.6, 10.3, 0],
+			"words": "The round window in the south wall, a walnut ring around its round oak shutter, closed; a little light at the shutter's edge. The bed is beside you to the west, the bedside table at your knee, the stack of boxes on its plinth just north of you. The room runs back north to the open door.",
+			"see": ["round-window", "guest-bed", "bedside-table", "boxes"],
+			"ways": {
+				"back to the bedside": "bedside",
+				"back to the door": "door"
+			}
+		},
+		"bench": {
+			"name": "On the bench by the west wall",
+			"at": [11.3, 7.5, 0],
+			"posture": "sit",
+			"seats": [{"at": [11.42, 7.95], "face": 90, "h": 0.47}, {"at": [11.42, 8.55], "face": 90, "h": 0.47, "top": 0.535}],
+			"stands": [{"at": [12.17, 7.95], "face": 90}, {"at": [12.17, 8.55], "face": 90}],
+			"words": "A low oak bench along the west wall, the plan's own piece, a folded wool blanket on it to set a bag down. From here the whole small room is in front of you: the open door to the north, the lamp burning on the writing table to the east, the bed and the round window to the south. A place to sit while someone finds you a name for the key.",
+			"see": ["bag-bench", "door", "lamp-left-lit", "guest-bed"],
+			"ways": {
+				"over to the bed": "bedside",
+				"to the writing table": "writing-table",
+				"back to the door": "door"
+			}
+		}
+	},
+	"fixtures": [
+		{
+			"id": "door",
+			"name": "The open door",
+			"detail": "The room's door stands open to the south hall; it is left that way, so the lamp inside can be seen from the hall and the garden."
+		},
+		{
+			"id": "bedside-table",
+			"name": "Bedside table",
+			"detail": "A walnut table at the head of the bed: a candle burning, a folded towel, and a sprig cut from the garden in a small jug.",
+			"seasons": {"fall":"A walnut table at the head of the bed: a candle burning, a folded towel, and a sprig of autumn leaves in a small jug.","late-fall":"A walnut table at the head of the bed: a candle burning, a folded towel, and a sprig of late leaves gone to bronze in a small jug."}
+		}
+	]
+}

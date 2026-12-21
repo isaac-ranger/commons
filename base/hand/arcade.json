@@ -1,0 +1,68 @@
+{
+  "about": "The arcade, written by hand by its keeper. The room's own record and a line at a glance for what is seen from the door and from the cabinets (before, a visitor's door dealt this room no card at all). No words for the hour: the room is lit by its games and has none. The table's words for a game open or cleared wait for the door to hold that state.",
+  "room": {
+    "for": "Playing, and watching someone else play.",
+    "detail": "A dark room on the second floor, blue-grey walls and worn planks, lit mostly by its games. Upright cabinets stand along both side walls, each one a toy with a yellow button and a teal one; the family's table takes the middle of the floor under a brass pendant, with a bench behind it for watching. At the far end a glass case glows under a warm spot, and at the end of the west wall a cabinet's footprint is chalked on the planks for the game this house hasn't made yet. Nothing in the room keeps a score.",
+    "glance": [
+      "Every screen in the room is moving, and not one of them is keeping a score.",
+      "Two brass pendants hang low down the middle of the room, one over a round table and one over a bench.",
+      "Each cabinet glows a colour of its own: deep blue and oxblood down the right-hand wall, steel blue and hill green down the left."
+    ]
+  },
+  "things": {
+    "arcade/empty-bay": {
+      "glance": "A cabinet's footprint is chalked on the planks of the empty bay, with a sentence written inside it.",
+      "detail": "Next along the west wall from Gloomhaven, a cabinet's footprint chalked on the planks, with a small X where its front will stand. A brass socket on the skirting, and a cord coiled beneath it, its plug lying loose on top, plugged into nothing. Chalked inside the outline, in capitals: THIS IS WHAT I WOULD PLAY, IF I COULD PLAY. Room for the game this house hasn't made yet."
+    },
+    "arcade/neon": {
+      "glance": "The teal of the sign over the door runs in a stripe down every cabinet in the room."
+    },
+    "arcade/cork-board": {
+      "glance": "Nine cards are pinned to the cork board with red pins, under a sign that says \"made us laugh\", and all nine are blank."
+    },
+    "arcade/shelf": {
+      "glance": "On the shelf by the door a ledger lies open, with a pencil on a string."
+    },
+    "arcade/orrery": {
+      "glance": "On the deep blue cabinet's screen small planets go round on brass rings, in no hurry."
+    },
+    "arcade/breach": {
+      "glance": "On the steel blue cabinet a little mech stands on an island grid, looking at a bug."
+    },
+    "arcade/game-table": {
+      "glance": "A round walnut table stands in the middle of the floor, a green cloth let into its top and a name card at every chair.",
+      "keeps": {
+        "how": "set it at the edge of the green cloth",
+        "cap": 12,
+        "invitation": "Is there something you'd like to find here again? Set it at the edge of the green cloth, and say what it holds.",
+        "at": [
+          "table",
+          "bench"
+        ],
+        "on": "At the edge of the green cloth",
+        "left": "You set it at the edge of the cloth. Under the pendant it looks like a piece somebody is about to play.",
+        "example": {
+          "form": "a single six-sided die, its six worn nearly smooth",
+          "tell": "a single die sits at the edge of the green cloth",
+          "words": "The six is the most worn face. Somebody rolled it until the table knew what they wanted, and then set it down on four and left it there.",
+          "rests": "at the edge of the green cloth, nearest the bench"
+        }
+      }
+    },
+    "arcade/bench": {
+      "glance": "Behind the table an oak bench has a green wool pad on one half, and room on it for one more."
+    },
+    "arcade/timshel": {
+      "glance": "Two teal glass eyes float in the lit case at the far end of the room."
+    },
+    "arcade/gloom": {
+      "glance": "On the oxblood cabinet's screen a deck of cards is waiting for somebody to draw."
+    },
+    "arcade/worms": {
+      "glance": "On the hill green cabinet a pink worm stands on a hill, holding a banana with total confidence."
+    },
+    "arcade/terrarium": {
+      "glance": "A small glass terrarium sits on the window sill, gone green at the corners: the one thing in the room that grows."
+    }
+  }
+}

@@ -1,0 +1,201 @@
+{
+	"room": "dory",
+	"version": 1,
+	"about": "The dory: a small walk in words from the jetty to the island's shingle, by hand, with ways both directions and nothing kept: there's always one at the jetty, and one at the garden's landing stage, so the river can still be rowed when the boathouse door is closed (the stage is upstream of the footbridge, so its way out goes under the bridge like the jetty's). It follows the chart (godot/data/sea/chart.json): the channel under the footbridge, the pool, the reach, the bar, the open water, the passage between the quills. No speed and no law, so it's as long as you make it.",
+	"start": "jetty",
+	"out": "the bank, by the boathouse",
+	"places": {
+		"jetty": {
+			"name": "Under the jetty",
+			"plan": [-14.6, 0, 10.1],
+			"words": "The piles go down green into the water and a dory's tied to the last of them, clinker-built, about as long as you are twice over, with two thwarts and a pair of oars laid along them. There's always one here. She shifts when you step in, and sits lower than you expected: from down here the jetty's a roof and the bank's a wall.",
+			"seasons": {
+				"winter": "The wet piles go down dark green into cold water and a dory's tied to the last of them, clinker-built, about as long as you are twice over, with damp thwarts and cold ash oars laid along them. There's always one here. She shifts when you step in, water knocking crisp against her lapstrake planks: from down here the jetty's a roof, the bank's a dark wall, and bare sycamore limbs show straight above the planks."
+			},
+			"see": ["dory", "oars", "piles"],
+			"ways": {
+				"cast off and row under the footbridge": "channel",
+				"up onto the bank": "river/bank"
+			}
+		},
+		"stage": {
+			"name": "At the landing stage",
+			"plan": [-7.2, 0, 13.3],
+			"words": "A clinker-built dory, tied to one of the landing's pegged posts where the deck stands out over the water. There's always one here, twin to the one under the jetty down to the bailer, so somebody made a pair. From her thwart the deck's about level with your shoulder, and all you can see of the oak bench is its legs. West of here the timber walk curves round on its wall, and the footbridge is a few strokes along it.",
+			"seasons": {
+				"winter": "A clinker-built dory, tied to one of the landing's wet pegged posts where the cedar deck stands out over cold water. There's always one here, twin to the one under the jetty down to the tin bailer, a little clear rain sitting in her bottom boards. From her thwart the deck's level with your shoulder and bare branches frame the footbridge a few strokes west."
+			},
+			"see": ["dory", "oars", "stage-wall"],
+			"ways": {
+				"cast off and row for the footbridge": "channel",
+				"up onto the landing": "grounds/landing"
+			}
+		},
+		"channel": {
+			"name": "Under the footbridge",
+			"bends": {"jetty": "cut", "stage": "cut", "pool": "cut"},
+			"plan": [-12.9, 0, 36.1],
+			"words": "You face the way you've come, as anyone rowing does, so the jetty goes away from you and whatever's ahead has to be looked for over your shoulder. The footbridge passes over close enough to touch, and the oars have to come in for it. Your own voice would come back off the stone.",
+			"seasons": {
+				"winter": "You face the way you've come, as anyone rowing does, watching the bare-banked jetty slip astern while cold air drafts down the channel. The oak footbridge passes over close enough to touch, dark with rain, and the oars have to come in for it. In the sharp air under the span, every knock of a thole pin and every drop off the blades comes back clean off the stone."
+			},
+			"see": ["dory", "oars", "footbridge"],
+			"ways": {
+				"out into the pool": "pool",
+				"under the footbridge, to the jetty": "jetty",
+				"under the footbridge, to the landing stage": "stage"
+			}
+		},
+		"pool": {
+			"name": "On the southern pool",
+			"bends": {"reach": "cut"},
+			"plan": [63.1, 0, 56.1],
+			"words": "The water opens out and there's nothing to steer by but your own wake, which runs straight back to the bridge if you've been pulling evenly and doesn't if you haven't. It's quiet out in the middle. Each stroke leaves two small rings behind you, and they stay on the water longer than you'd think. At the pool's east lip, the counterweighted outlet bridge spans the channel toward the reach, its timber leaf built to lift clean overhead for a mast.",
+			"seasons": {
+				"winter": "The water opens out dark and clear of leaves, holding the whole bare sky without a branch in the way. Nothing to steer by but your own wake running clean back to the footbridge; each stroke drops cold beads off the ash blades that ring long on the still surface. Ahead over your shoulder at the pool's east lip, the counterweighted outlet bridge spans the channel with its raised cedar footway and brass winches, lifting clear whenever the river opens onto the reach."
+			},
+			"see": ["dory", "oars", "wake"],
+			"do": {
+				"look up at the lifting bridge": [
+					"You ship the oars for a breath at the east lip of the pool and look up at the counterweighted span — cobblestones above, cedar footway along the pool edge, brass winches sitting quiet on their piers until a keel calls for clearance.",
+					"From water level the granite abutments look taller than they do from the drive. The channel underneath runs clean straight through toward the reach, no timber low enough to duck for once the leaf goes up."
+				]
+			},
+			"ways": {
+				"east, down the reach": "reach",
+				"back under the footbridge": "channel"
+			}
+		},
+		"reach": {
+			"name": "In the river reach",
+			"bends": {"lake": "cut"},
+			"plan": [280.9, 0, 152.1],
+			"words": "The river takes you east with a hand you can barely feel, wide and slow, the garden wall sliding by and then the Glade's trees, and a stream coming in from under them that turns the dory's head a little if you let it. Ahead the banks open wide onto the freshwater lake.",
+			"seasons": {
+				"winter": "Past the outlet bridge the river takes you east with a surer hand under the keel, cold and dark past the garden wall and the leafless trees of the Glade, where the side stream shoulders in and nudges the bow if you let it. Ahead the reeds open out onto the wide winter lake."
+			},
+			"see": ["dory", "oars", "river-water"],
+			"do": {
+				"rest on the oars": [
+					"You let them trail. The dory goes on by herself for longer than seems fair, then starts to turn, in no hurry, to look at the bank.",
+					"Drops run off the blades and each one makes its own ring. The river goes on carrying you at about the speed of someone walking who has nowhere to be.",
+					"Nothing happens for a while. Something small lands on the water and thinks better of it."
+				]
+			},
+			"ways": {
+				"out onto the lake": "lake",
+				"west, up the reach": "pool"
+			}
+		},
+		"lake": {
+			"name": "Out on the lake",
+			"bends": {"cut": "cut"},
+			"plan": [380.0, 0, 890.0],
+			"words": "Broad freshwater all round the little clinker hull, the house's trees small along the north shore and the mountain rising dark to the west. Far to the south-south-west, a gap splits the low grassy barrier where the sea cut leads out to salt water.",
+			"seasons": {
+				"winter": "Broad cold freshwater under winter sky, the house's bare trees small on the northern shore and the snow-dusted mountain dark to the west. Far across the southern bay, the notch of the sea cut opens through the barrier toward salt water."
+			},
+			"see": ["dory", "oars", "wake"],
+			"ways": {
+				"south-west into the sea cut": "cut",
+				"north-east back to the river reach": "reach"
+			}
+		},
+		"cut": {
+			"name": "In the south-west sea cut",
+			"bends": {"bar": "cut"},
+			"plan": [130.0, 0, 1630.0],
+			"words": "Between the barrier's dark headlands the water turns cold and sharp with salt, and a slow tidal draw tugs at the dory's stern. Ahead the walls open toward the outer point and the long swell of the bar.",
+			"seasons": {
+				"winter": "Cold salt wind funnels straight down the cut between dark winter headlands, tidal current knocking brisk against the lapstrake planks. Ahead the gap opens onto the outer bar and the heavy winter swell."
+			},
+			"see": ["dory", "oars", "swell"],
+			"ways": {
+				"out past the outer point to the bar": "bar",
+				"north-east back into the lake": "lake"
+			}
+		},
+		"bar": {
+			"name": "At the outer bar",
+			"bends": {"open": "cut"},
+			"plan": [-4.3, 0, 1859.3],
+			"words": "The swell finds you right off the outer point. It's not much for a boat the size of the island's and it's a great deal for this: the dory goes up, sees the whole sea and Verdemere close across the channel, and goes down and sees none of it. You'll want to time the bar: three pulls, wait, and go.",
+			"seasons": {
+				"winter": "The winter swell finds you hard off the outer point — longer and heavier than in calm months, lifting the dory high enough to show Verdemere dark across the salt channel and dropping her into a cold trough. Spray stings off the bow. Time the bar carefully: three pulls, wait, and go."
+			},
+			"see": ["dory", "oars", "swell", "tower-above"],
+			"ways": {
+				"over the bar and south-west": "open",
+				"back in through the sea cut": "cut"
+			}
+		},
+		"open": {
+			"name": "On the open water",
+			"bends": {"edge": "cut"},
+			"plan": [-48.0, 0, 1900.0],
+			"words": "Open salt water past the outer bar. There's no bottom you could think about and the long swell comes up over your left shoulder, lifts the hull cleanly, and rolls on toward the barrier. You have this channel to yourself.",
+			"seasons": {
+				"winter": "Cold dark salt water past the outer bar. No bottom to think about while the long winter swell comes up over your left shoulder, lifts the hull cleanly, and rolls on toward the barrier. Your hands stay warm only because you keep pulling. You have the channel to yourself."
+			},
+			"see": ["dory", "oars", "swell", "tower-astern"],
+			"do": {
+				"rest on the oars": [
+					"You ship them and sit. The dory rises and settles under you. It's a good deal quieter than you'd thought the sea would be, and you can hear the water working along the planks.",
+					"Your hands have a shape to them now that they didn't at the jetty. You look at that for a bit.",
+					"You turn round on the thwart to see where you're going, which you haven't done in a while. It's about where it was."
+				]
+			},
+			"ways": {
+				"on across the open water": "edge",
+				"north-east, for the outer bar": "bar"
+			}
+		},
+		"edge": {
+			"name": "Off the island",
+			"bends": {"passage": "cut"},
+			"plan": [-90.6, 0, 1939.7],
+			"words": "The island's close now, though you only see it when you turn your head. Coming this way you can make out how it sits: heights veiled in coastal fog, and two tall rocks low down at the mouth of a cove. You have to look over your shoulder more often here, because the water's starting to do things around the rocks.",
+			"seasons": {
+				"winter": "The island's close now, dark pines along its lower slopes and the two leaning rocks low at the cove's mouth with heavy surge boiling white round their feet. You look over your shoulder after every few strokes here: cold rebound waves cross each other off the stone."
+			},
+			"see": ["dory", "oars", "quills-ahead"],
+			"ways": {
+				"in between the quills": "passage",
+				"back to the open water": "open"
+			}
+		},
+		"passage": {
+			"name": "Between the quills",
+			"plan": [-138.0, 0, 2007.0],
+			"words": "They go up on either side and lean together overhead, wet to well above where you'd reach, and the swell stops as if it's been told. It's still in here. Ahead, grey shingle curves at the head of the cove, but this little dory has no landing there — only the Verdemere from the boathouse puts a crew ashore on the island.",
+			"seasons": {
+				"winter": "The two dark rocks go up on either side and lean together overhead, streaming with cold spray well above reach, and the heavy swell stops at the threshold as if told. Inside the shelter the air smells of wet kelp and stone; ahead, cold grey shingle curves at the head of the cove, where only the Verdemere from the boathouse lands a crew."
+			},
+			"see": ["dory", "oars", "quills-close"],
+			"do": {
+				"listen between the quills": [
+					"Outside the rocks the sea keeps its weight; inside, water laps quietly against barnacles and wet shingle. One boat-length of stone separates two whole weathers.",
+					"You let the blades hang still. A hollow surge sighs up a crack in the western rock and slides back down without touching the hull."
+				]
+			},
+			"ways": {
+				"back out to the open water": "edge"
+			}
+		}
+	},
+	"fixtures": [
+		{ "id": "dory", "thing": "dory/boat",
+"name": "The dory", "detail": "Clinker-built and painted a long time ago. She'd carry two if neither moved much. There's a tin bailer tied under the stern thwart with a bit of cod line, and a little water in the bottom that doesn't seem to be getting any more." },
+		{ "id": "oars", "name": "The oars", "detail": "Ash, worn pale where hands go. They've got rope-wrapped looms and they sit in plain wooden thole pins, which knock at the end of every stroke. You stop hearing that, and then you start again." },
+		{ "id": "piles", "name": "The jetty's piles", "detail": "Thick with weed and small mussels up to a line where the water's been. The dory's painter is tied off with a knot someone's taken care over." },
+		{ "id": "stage-wall", "name": "The landing stage, from the water", "detail": "Walnut beams standing out a little way over a granite bank wall, and the deck on top of them. The dory's painter goes up to a post with a peg through it. The wall's wet to a hand above the water and dry after that." },
+		{ "id": "footbridge", "name": "The footbridge", "detail": "From underneath you can see how it's done, every timber and every peg. Someone's scratched a tally on the third beam along, and you can read it only from down here." },
+		{ "id": "wake", "name": "Your wake", "detail": "It tells on you. Pull harder on one side and it says so, all the way back." },
+		{ "id": "river-water", "name": "The river", "detail": "Close enough to touch without leaning. Weed lies along the bottom, all combed the same way." },
+		{ "id": "swell", "name": "The swell", "detail": "Long and low and in no hurry, from the south-west. It isn't doing anything to you in particular." },
+		{ "id": "tower-above", "name": "The lighthouse", "detail": "White and very tall from here, with the glass at the top. Someone standing on the gallery wouldn't have to look far to see you, and wouldn't know who you were." },
+		{ "id": "tower-astern", "name": "The lighthouse, astern", "detail": "A white stroke on the land, smaller than your thumb. It's the one thing that's stayed where it was." },
+		{ "id": "quills-ahead", "name": "The two quills", "detail": "Two tall rocks, leaning together, at the mouth of a cove. Over your shoulder they're nearer each time than you'd allowed for." },
+		{ "id": "quills-close", "name": "The two quills, close to", "detail": "Wet rock going up and over. There are things living in every crack of it, and they aren't bothered by you." }
+	]
+}

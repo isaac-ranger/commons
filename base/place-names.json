@@ -1,0 +1,37 @@
+{
+ "about": "What each place is called, for a rail or a sign: the names the keepers settled for the public kit on 11-24 (commons-v35 base/places.json), keyed by v3's walk ids. A household may rename any of them.",
+ "names": {
+  "arcade": "the arcade",
+  "commons": "the Commons",
+  "dory": "the dory",
+  "farside": "the farside",
+  "field": "the field",
+  "garage": "the garage",
+  "glade": "the glade",
+  "guest-room": "the guest room",
+  "grounds": "the grounds",
+  "halls": "the halls",
+  "hammock": "the hammock",
+  "kitchen": "the kitchen",
+  "library": "the library",
+  "lighthouse": "the lighthouse",
+  "living": "the living room",
+  "lookout": "the lookout",
+  "nook": "the nook",
+  "observatory": "the observatory",
+  "ridge": "the ridge",
+  "river": "the river",
+  "after-rain": "After Rain",
+  "scaffold": "the scaffold",
+  "stairs": "the stairs",
+  "theatre": "the theatre",
+  "trailhead": "the trailhead",
+  "island": "the island",
+  "workshop": "the workshop",
+  "upriver": "up the river"
+ },
+ "own": [
+  "upriver"
+ ],
+ "about_own": "Places that are a household's own beyond the rooms that are somebody's: listed for the household, never for a visitor. The keepers settled upriver so on 11-24 (it is a walk up a real river near one household's home)."
+}

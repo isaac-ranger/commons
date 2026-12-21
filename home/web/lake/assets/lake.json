@@ -1,0 +1,93 @@
+{
+  "step": 2,
+  "west": -1920,
+  "north": 1440,
+  "width": 1793,
+  "height": 1217,
+  "places": {
+    "the Strand": [
+      0.0,
+      709.62
+    ],
+    "the Long Field": [
+      1348.13,
+      -0.0
+    ],
+    "the Field's south end": [
+      1348.13,
+      340.0
+    ],
+    "the Field's north end": [
+      1348.13,
+      -340.0
+    ],
+    "the Reach": [
+      1229.13,
+      -0.0
+    ],
+    "the south buoy": [
+      1229.13,
+      400.0
+    ],
+    "the north buoy": [
+      1229.13,
+      -400.0
+    ],
+    "the Wharf": [
+      597.4,
+      -610.45
+    ],
+    "the Cut's mouth": [
+      600.0,
+      -565.45
+    ],
+    "the Lock": [
+      600.0,
+      -876.95
+    ],
+    "the winding hole": [
+      600.0,
+      -1138.45
+    ],
+    "the Stone": [
+      150.0,
+      -220.0
+    ],
+    "the Shallows": [
+      -350.0,
+      300.0
+    ],
+    "the Brow": [
+      -1620.0,
+      -60.0
+    ],
+    "the Brow cove": [
+      -1093.0,
+      -60.0
+    ],
+    "the Inflow": [
+      -700.0,
+      -623.83
+    ],
+    "the Weir": [
+      900.0,
+      449.61
+    ],
+    "the Flight's approach": [
+      -1002.18,
+      -440.0
+    ],
+    "the Flight": [
+      -1116.68,
+      -440.0
+    ],
+    "the summit pound": [
+      -1185.11,
+      -453.02
+    ]
+  },
+  "origin": [
+    1100.0,
+    1000.0
+  ]
+}

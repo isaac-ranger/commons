@@ -1,0 +1,284 @@
+{
+	"room": "living",
+	"anchor": {"beside": "hearth", "name": "the hearth"},
+	"version": 3,
+	"about": "The living room, walked by words: comfort, sitting together with no task attached. Resting here is a thing to be doing, and nothing in the room asks you for anything. Fixture words come from living.gd (living.fixtures.json). Directions are as you come in from the north hall, facing south; the fire faces south, into the room. At the circle and in every seat you could turn over the spare cup (do <act>); the room remembers nothing afterwards.",
+	"start": "north-door",
+	"out": "the hall",
+	"places": {
+		"north-door": {
+			"name": "Just inside the north doorway",
+			"beside": "door:north",
+			"at": [-0.6, -3, 0],
+			"words": "In from the north hall under a walnut arch. Right in front of you stands the back of a river-stone chimney breast, its flue going up through the ceiling; the hearth is on its far side, facing into the room. The way round is on your left, where the doorway runs past the stone.",
+			"seasons": {"winter": "In from the north hall under a walnut arch. Right in front of you stands the back of a river-stone chimney breast, its flue going up through the ceiling; the hearth is on its far side, facing into the room. In winter this stone is the warmest wall in the house while the fire is in, and the coldest while it's out. The way round is on your left, where the doorway runs past the stone."},
+			"see": [
+				"hearth"
+			],
+			"ways": {
+				"left, round the chimney, to the fire's side": "circle",
+				"back out to the north hall": "halls/g-north-living"
+			}
+		},
+		"circle": {
+			"name": "By the tea table, in the sitting circle",
+			"bends": {"hearthrug": [[-1.95, 1.35], [-1.95, 0.55]], "rocking-chair": [[-1.95, 1.35], [-1.95, 0.55]], "cushions": [[-0.55, 1.25]], "north-door": [[-0.65, 1.45], [0.05, 0.75], [0.45, 0.35], [0.75, -0.65], [0.65, -2.45]]},
+			"beside": "tea-table",
+			"at": [-1.26, 1.8, 0],
+			"words": "The fire's side of the room. The hearth lies in front of its stone breast, and round a low walnut tea table the seats make an open ring, no two alike, open toward the fire and toward the south door so you can join without crossing anyone. Small lanterns sit on side tables; the corners stay dim.",
+			"see": [
+				"fire",
+				"hearth",
+				"mantel",
+				"hearthrug",
+				"tea-table",
+				"spare-cup",
+				"rocking-chair",
+				"sofa",
+				"armchair",
+				"reading-chair",
+				"wooden-chair",
+				"floor-cushions",
+				"sofa-lantern",
+				"reading-lantern",
+				"log-basket",
+				"fire-irons"
+			],
+			"ways": {
+				"sit in the rocking chair": "rocking-chair",
+				"sit on the plum sofa": "sofa",
+				"sit in the rust armchair": "armchair",
+				"sit in the deep reading chair": "reading-chair",
+				"sit on the plain wooden chair": "wooden-chair",
+				"sit on the floor cushions": "cushions",
+				"sit on the hearthrug, by the fire": "hearthrug",
+				"round the chimney, to the north doorway": "north-door",
+				"to the south doorway": "south-door"
+			},
+			"do": {
+				"turn over the spare cup": [
+					"You turn the spare cup over and set it right way up on the tray. It's yours for as long as you sit here. The room keeps nothing: when you go, it's upturned again for whoever comes next.",
+					"You turn the spare cup over. Dark glaze, a thumb-dent in the side where the potter held it. It's yours while you're here; afterwards it waits upturned again for the next one in."
+				]
+			}
+		},
+		"rocking-chair": {
+			"name": "In the rocking chair",
+			"beside": "rocking-chair",
+			"at": [-2.816, -0.14, 0],
+			"posture": "sit",
+			"seats": [{"at": [-2.736, -0.148], "face": 95.9, "h": 0.45, "top": 0.388}],
+			"stands": [{"at": [-1.99, -0.225], "face": 95.9}],
+			"words": "The chair nearest the hearth. It gives a little under you and settles. The fire is close, just left of straight ahead; the tea table is ahead on your right, and the whole circle is in view.",
+			"see": [
+				"rocking-chair",
+				"fire",
+				"tea-table",
+				"spare-cup",
+				"hearthrug",
+				"mantel",
+				"floor-cushions",
+				"sofa"
+			],
+			"ways": {
+				"get up, back to the tea table": "circle"
+			},
+			"do": {
+				"turn over the spare cup": [
+					"You turn the spare cup over and set it right way up on the tray. It's yours for as long as you sit here. The room keeps nothing: when you go, it's upturned again for whoever comes next.",
+					"You turn the spare cup over. Dark glaze, a thumb-dent in the side where the potter held it. It's yours while you're here; afterwards it waits upturned again for the next one in."
+				]
+			}
+		},
+		"sofa": {
+			"name": "On the plum sofa",
+			"beside": "sofa",
+			"at": [-3.377, 1.323, 0],
+			"posture": "sit",
+			"seats": [{"at": [-2.905, 1.742], "face": 127.5, "h": 0.45}, {"at": [-3.282, 1.25], "face": 127.5, "h": 0.45}, {"at": [-3.659, 0.758], "face": 127.5, "h": 0.45}],
+			"stands": [{"at": [-2.309, 1.286], "face": 127.5}, {"at": [-2.687, 0.794], "face": 127.5}, {"at": [-3.064, 0.302], "face": 127.5}],
+			"words": "Long and soft, room for two or three, on the west side of the circle. A side table at its end holds a small lantern. The fire is straight ahead of you, past the tea table.",
+			"see": [
+				"sofa",
+				"fire",
+				"tea-table",
+				"spare-cup",
+				"hearthrug",
+				"mantel",
+				"sofa-lantern",
+				"rocking-chair",
+				"armchair"
+			],
+			"ways": {
+				"get up, back to the tea table": "circle"
+			},
+			"do": {
+				"turn over the spare cup": [
+					"You turn the spare cup over and set it right way up on the tray. It's yours for as long as you sit here. The room keeps nothing: when you go, it's upturned again for whoever comes next.",
+					"You turn the spare cup over. Dark glaze, a thumb-dent in the side where the potter held it. It's yours while you're here; afterwards it waits upturned again for the next one in."
+				]
+			}
+		},
+		"armchair": {
+			"name": "In the rust armchair",
+			"beside": "armchair",
+			"at": [-2.135, 2.4, 0],
+			"posture": "sit",
+			"seats": [{"at": [-2.105, 2.371], "face": 162.4, "h": 0.45, "top": 0.496}],
+			"stands": [{"at": [-1.879, 1.656], "face": 162.4}],
+			"words": "At the back of the circle, turned toward the fire, so you see everyone between you and the hearth.",
+			"see": [
+				"armchair",
+				"fire",
+				"tea-table",
+				"spare-cup",
+				"hearthrug",
+				"mantel",
+				"sofa",
+				"wooden-chair",
+				"rocking-chair",
+				"reading-chair"
+			],
+			"ways": {
+				"get up, back to the tea table": "circle"
+			},
+			"do": {
+				"turn over the spare cup": [
+					"You turn the spare cup over and set it right way up on the tray. It's yours for as long as you sit here. The room keeps nothing: when you go, it's upturned again for whoever comes next.",
+					"You turn the spare cup over. Dark glaze, a thumb-dent in the side where the potter held it. It's yours while you're here; afterwards it waits upturned again for the next one in."
+				]
+			}
+		},
+		"reading-chair": {
+			"name": "In the deep reading chair",
+			"beside": "reading-chair",
+			"at": [0.66, 1.289, 0],
+			"posture": "sit",
+			"seats": [{"at": [0.583, 1.225], "face": -129.6, "h": 0.45, "top": 0.485}],
+			"stands": [{"at": [0.005, 0.747], "face": -129.6}],
+			"words": "High-backed and deep, on the east side of the circle, a small lantern at your elbow. The fire is ahead of you, past the tea table.",
+			"see": [
+				"reading-chair",
+				"fire",
+				"tea-table",
+				"spare-cup",
+				"hearthrug",
+				"mantel",
+				"reading-lantern",
+				"floor-cushions",
+				"wooden-chair"
+			],
+			"ways": {
+				"get up, back to the tea table": "circle"
+			},
+			"do": {
+				"turn over the spare cup": [
+					"You turn the spare cup over and set it right way up on the tray. It's yours for as long as you sit here. The room keeps nothing: when you go, it's upturned again for whoever comes next.",
+					"You turn the spare cup over. Dark glaze, a thumb-dent in the side where the potter held it. It's yours while you're here; afterwards it waits upturned again for the next one in."
+				]
+			}
+		},
+		"wooden-chair": {
+			"name": "On the plain wooden chair",
+			"beside": "wooden-chair",
+			"at": [0.256, 2.011, 0],
+			"posture": "sit",
+			"seats": [{"at": [0.223, 1.961], "face": -146.7, "h": 0.54}],
+			"stands": [{"at": [-0.156, 1.384], "face": -146.7}],
+			"words": "The simplest seat in the circle, nearest the south door: easy to take, easy to leave. The fire is straight ahead past the tea table.",
+			"see": [
+				"wooden-chair",
+				"fire",
+				"tea-table",
+				"spare-cup",
+				"hearthrug",
+				"mantel",
+				"armchair",
+				"reading-chair"
+			],
+			"ways": {
+				"get up, back to the tea table": "circle"
+			},
+			"do": {
+				"turn over the spare cup": [
+					"You turn the spare cup over and set it right way up on the tray. It's yours for as long as you sit here. The room keeps nothing: when you go, it's upturned again for whoever comes next.",
+					"You turn the spare cup over. Dark glaze, a thumb-dent in the side where the potter held it. It's yours while you're here; afterwards it waits upturned again for the next one in."
+				]
+			}
+		},
+		"cushions": {
+			"name": "On the floor cushions",
+			"beside": "floor-cushions",
+			"at": [-0.286, 0.094, 0],
+			"words": "Low on the fire's side of the circle, the moss-green cushion under you and the rust one beside it, your feet toward the hearth. Nearer the fire than any chair.",
+			"see": [
+				"floor-cushions",
+				"fire",
+				"tea-table",
+				"spare-cup",
+				"hearthrug",
+				"mantel",
+				"rocking-chair",
+				"reading-chair",
+				"log-basket",
+				"fire-irons"
+			],
+			"ways": {
+				"get up, back to the tea table": "circle"
+			},
+			"do": {
+				"turn over the spare cup": [
+					"You turn the spare cup over and set it right way up on the tray. It's yours for as long as you sit here. The room keeps nothing: when you go, it's upturned again for whoever comes next.",
+					"You turn the spare cup over. Dark glaze, a thumb-dent in the side where the potter held it. It's yours while you're here; afterwards it waits upturned again for the next one in."
+				]
+			}
+		},
+		"hearthrug": {
+			"name": "On the hearthrug",
+			"beside": "hearthrug",
+			"at": [-1.26, -0.39, 0],
+			"words": "Right in front of the fire on the braided rug, the brass fender at your knees, the grate close enough to reach. Behind you, the tea table and the circle. The cat's rug too: if the cat is here, it isn't for the room to say.",
+			"see": [
+				"hearthrug",
+				"fire",
+				"hearth",
+				"mantel",
+				"log-basket",
+				"fire-irons",
+				"tea-table",
+				"floor-cushions",
+				"rocking-chair"
+			],
+			"ways": {
+				"get up, back to the tea table": "circle"
+			},
+			"do": {
+				"turn over the spare cup": [
+					"You turn the spare cup over and set it right way up on the tray. It's yours for as long as you sit here. The room keeps nothing: when you go, it's upturned again for whoever comes next.",
+					"You turn the spare cup over. Dark glaze, a thumb-dent in the side where the potter held it. It's yours while you're here; afterwards it waits upturned again for the next one in."
+				]
+			}
+		},
+		"south-door": {
+			"name": "Just inside the south doorway",
+			"beside": "door:south",
+			"at": [-0.6, 2.4, 0],
+			"words": "In from the south hall, facing north across the whole room: the sitting circle in front of you, the hearth beyond the tea table in its river-stone breast, the plain wooden chair the nearest seat.",
+			"see": [
+				"fire",
+				"hearth",
+				"mantel",
+				"tea-table",
+				"wooden-chair",
+				"armchair",
+				"reading-chair",
+				"sofa-lantern",
+				"reading-lantern"
+			],
+			"ways": {
+				"in, to the tea table": "circle",
+				"back out to the south hall": "halls/g-south-living-garage"
+			}
+		}
+	}
+}
