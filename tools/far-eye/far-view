@@ -1,9 +1,18 @@
 #!/usr/bin/env python3
 """The far eye's door: see README.md, or far-view --help."""
-import os, sys
+import errno, os, sys
 if sys.version_info < (3, 9):
     sys.exit("The far eye needs Python 3.9 or later, and this is " + sys.version.split()[0])
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 import view
 if __name__ == "__main__":
-    view.main()
+    try:
+        view.main()
+    except KeyboardInterrupt:
+        sys.exit(130)
+    except OSError as e:                                  # its own folder can't be read or written: that's one sentence, not a stack of them
+        if e.errno == errno.ENOSPC:
+            sys.exit(f"There's no room left on the disk. The far eye keeps its readings in {view.store.DATA}, and what it had already kept is still there.")
+        if not e.filename:
+            raise
+        sys.exit(f"The far eye can't use {e.filename}: {e.strerror}. It keeps what it reads in {view.store.DATA}, and FAR_EYE_DIR names another folder.")

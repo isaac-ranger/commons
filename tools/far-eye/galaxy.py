@@ -61,7 +61,7 @@ LY_PER_PC = 3.26156
 YEAR_S = 365.25 * 86400
 
 # ---------------------------------------------------------------- the residual: one SIMBAD answer, read once
-RESIDUAL = sorted(glob.glob(os.path.join(ROOT, "etc", "catalogue", "simbad-*")))[-1:]          # the newest read
+RESIDUAL = sorted(glob.glob(os.path.join(glob.escape(ROOT), "etc", "catalogue", "simbad-*")))[-1:]          # the newest read
 RESIDUAL = RESIDUAL[0] if RESIDUAL else None
 def _meta():
     try: return json.load(open(os.path.join(RESIDUAL, "meta.json")))

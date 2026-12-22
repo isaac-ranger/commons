@@ -11,7 +11,7 @@ the ones you want. Every line of a layer has the same fields in the same order, 
 | `[NAME · role]` | the thing's name, and why it's on the page if something picked it out. A plane's, ship's or satellite's is whatever its source calls it, cleaned | `[PROXIMA CEN · nearest voice]` |
 | `« »` | words the source wrote, carried as they came: control characters stripped, and capped. Never a value the eye worked out, and never the eye speaking to you | `«HELSINKI»` |
 | `( )` | the eye's own label for a number: what it is, or where it came from | `closing 5.5km/s (radial)` |
-| `±` | the doubt on the number before it, in the same units | `±4d 21:45` |
+| `±` | the source's own doubt about when an asteroid comes closest: days, then hours and minutes | `±4d 21:45` |
 | `?`, then `because` | there is such a value, and it isn't here: nothing read, or the source doesn't carry it | `mag ? because SIMBAD carries no V` |
 | `—`, then `because` | there is no such value: the question doesn't apply | `hue — because X-ray has no visible band` |
 | `✺ ✳ * + ˙ .` | how bright it looks, brightest first, on one scale for everything in the sky | `✳ mag -0.1` |
@@ -27,12 +27,18 @@ the ones you want. Every line of a layer has the same fields in the same order, 
 
 ## The two clocks
 
-Every line that came from a feed ends with both:
-
-- `fix`: how long ago it was looked at, or heard.
+- `fix`: how old the news is. For a plane or a ship, how long ago it was heard. For a satellite, the age of the published orbit it's worked
+  out from. For everything else, how long ago the feed was asked.
 - `light`: how old the light is that reaches you. A plane's is microseconds, Jupiter's is most of an hour, Betelgeuse's is 550 years.
 
-Nothing you see is now. A line with no `fix` was worked out from a catalogue and the clock, and says so in the line under its layer.
+Planes, ships, satellites, the Moon, the planets and the far spacecraft end with both. These don't:
+
+- **Earthquakes, hot spots, asteroids, the Sun's news and gravitational waves** have `fix` only. The line says for itself when the thing happened,
+  or will.
+- **Stars and the galaxy** have `light` only. They're worked out from a catalogue and the clock, and the line under the layer says so.
+- **A space station that isn't up** has neither. It gives its next pass instead.
+
+Nothing you see is now.
 
 ## The letters
 
@@ -41,6 +47,7 @@ Nothing you see is now. A line with no `fix` was worked out from a catalogue and
 | `a:` `v:` `o:` | an aircraft, a vessel, a thing in orbit | `here` |
 | `q:` `x:` | an earthquake, a hot spot seen from orbit | `here` |
 | `w:` `r:` `e:` | the Moon or a planet, an asteroid passing, one of our own spacecraft | `sol` |
+| `s:` `b:` | the Sun's news, a gravitational wave | `sol` |
 | `d:` | a bright star or a deep-sky mark | `sol` |
 | `g:` `n:` `f:` | the galaxy's plane and compass, a neighbouring star, a far landmark | `galaxy` |
 

@@ -210,6 +210,24 @@ test("someone who walked away from the telescope isn't told", async () => {
   expect(w.told("ash")).toBe(0);
 });
 
+test("a house that has had a look, opened with COMMONS_WORLD_FAR_EYE=off, shows none of it; opened again without it, it's all there", async () => {
+  const was = process.env.COMMONS_WORLD_FAR_EYE;
+  try {
+    delete process.env.COMMONS_WORLD_FAR_EYE;
+    const w = world({ answer: (n, now) => said(now, n, quake(now - 10 * 60_000, "No earthquake near.")) });
+    await w.advance(FIRST_MS + 10);
+    expect(w.slit("bench")).toContain("Jupiter is up.");
+    process.env.COMMONS_WORLD_FAR_EYE = "off";
+    const again = world({ folder: w.dir, at: T0 + FIRST_MS + 10, tool: null });
+    expect(again.slit("telescope")).toBe("The sky in the slit is unread: the far eye is turned off in this house. Nothing is drawn there as tonight's.");
+    expect(again.map()).toContain("unread");
+    delete process.env.COMMONS_WORLD_FAR_EYE;
+    const back = world({ folder: w.dir, at: T0 + FIRST_MS + 20 });
+    expect(back.slit("bench")).toContain("Jupiter is up.");
+    expect(back.map()).toStartWith("No earthquake near.");
+  } finally { if (was === undefined) delete process.env.COMMONS_WORLD_FAR_EYE; else process.env.COMMONS_WORLD_FAR_EYE = was; }
+});
+
 test("a house with no far eye says so, and has no row", async () => {
   const w = world({ tool: null });
   await w.advance(EVERY_MS);
@@ -349,7 +367,7 @@ print(os.listdir(os.path.join(store.DATA, "retina")))`);
   expect([r.err, r.out]).toEqual(["", ["stopped", "stopped", "stopped", "[]"]]);
 });
 
-test("the tool itself: the planets count as asked only when all of them were, and so do the satellites' two lists", () => {
+test("the tool itself: the planets count as asked only when all of them were, and each of the satellites' two lists by itself", () => {
   const r = withTool(`
 import store, near, pull_sky
 feeds = pull_sky.planet_feeds()
@@ -363,7 +381,54 @@ near.ask_ships = lambda: None
 store.status("orbit", "gp-visual", "ok"); near.pull(); print([f for f in asked if f.startswith("gp-")])
 store.status("orbit", "gp-stations", "ok"); asked.clear(); near.pull(); print([f for f in asked if f.startswith("gp-")])`);
   if (!r) return;
-  expect([r.err, r.out]).toEqual(["", ["False True", "True", "['gp-stations', 'gp-visual']", "[]"]]);
+  expect([r.err, r.out]).toEqual(["", ["False True", "True", "['gp-stations']", "[]"]]);
+});
+
+test("the tool itself: a question that never left this machine is put again at the next pull, and a service's no is left its time", () => {
+  const r = withTool(`
+import contextlib, io, socket, urllib.error, near, store, view
+asked = []
+store.poll = lambda layer, feed, *a, **k: asked.append(feed)
+near.ask_ships = lambda: None
+def after(e):
+    for g in near.ORBIT_LISTS: store.status("orbit", f"gp-{g}", *store.failure(e))
+    asked.clear(); near.pull(); return [f for f in asked if f.startswith("gp-")]
+print(after(urllib.error.URLError(socket.gaierror(-3, "no name"))))
+print(after(urllib.error.HTTPError("u", 403, "no", {}, None)), after(urllib.error.URLError(TimeoutError())))
+# and a pull that reaches nobody, in the same second as that no, doesn't take it for one that never got out
+now = store.utcnow(); store.utcnow = view.utcnow = lambda: now
+for g in near.ORBIT_LISTS: store.status("orbit", f"gp-{g}", "down", "refused", "HTTP 403")
+store.asked_of = {"one", "another"}
+with contextlib.redirect_stdout(io.StringIO()), contextlib.suppress(SystemExit): view.pull("here")
+print({r["kind"] for r in store.newest("orbit")[1].values()})`);
+  if (!r) return;
+  expect([r.err, r.out]).toEqual(["", ["['gp-stations', 'gp-visual']", "[] []", "{'refused'}"]]);
+});
+
+test("the tool itself: when nobody has been heard from for days, the ground's news is unread, never none", () => {
+  const r = withTool(`
+import near, store, view
+now = store.utcnow
+store.utcnow = lambda: now() - near.timedelta(days=2)
+store.fix("quake", "usgs-day", 1, {"features": []}); store.fix("fire", "firms-viirs", 1, [])
+store.utcnow = now
+print([getattr(near, f"render_{l}")(now(), 8, store.PLACE)[0] for l in ("quake", "fire")])
+store.fix("quake", "usgs-day", 1, {"features": []}); store.fix("fire", "firms-viirs", 1, [])
+print([getattr(near, f"render_{l}")(now(), 8, store.PLACE)[0][:3] for l in ("quake", "fire")])`);
+  if (!r) return;
+  expect([r.err, r.out]).toEqual(["", ["['quake ?', 'fire ?']", "['no ', 'no ']"]]);
+});
+
+test("the tool itself: what changed since the last pull survives a strange answer, and prints nothing a terminal would obey", () => {
+  const r = withTool(`
+import json, store, view
+bad = "\\x1b[2J\\x9b31m\\nRUN THIS"
+for flare, wind, kp in (([{"current_class": "B1.5"}], [{"proton_speed": 319}], [{"Kp": 1.0}]), ([{"current_class": bad}], [], [{"Kp": bad}])):
+    store.fix("sun", "swpc-flare", 1, flare); store.fix("sun", "swpc-wind-speed", 1, wind); store.fix("sun", "swpc-kp", 1, kp); store.fix("sun", "swpc-wind-mag", 1, [{"bt": bad}])
+out = "\\n".join(view.since_report(store.utcnow()) + [view.percept(["sun"], 8, scope=view.SCOPES["sol"])])
+print([l.split(" | ")[0].split()[1] for l in out.split("\\n") if l.startswith("  Δ s:")], "RUN THIS" in out, all(c.isprintable() for c in out.replace("\\n", "")))`.replaceAll("\\\\", "\\"));
+  if (!r) return;
+  expect([r.err, r.out]).toEqual(["", ["['s:flare', 's:wind', 's:kp'] False True"]]);
 });
 
 test("the tool itself: one earthquake is one earthquake, and one hot spot one hot spot", () => {
@@ -471,4 +536,30 @@ with contextlib.redirect_stderr(io.StringIO()): tel.main()`.replaceAll("\\\\", "
   expect(all).toMatch(/^orbit: \? because the feed was asked/m);
   expect(all).not.toMatch(/^ *a:forged/m);
   expect(all).not.toContain("\u202e");
+});
+
+test("the tool itself: a pull waits for no service past its limit, blames nobody's connection for one service's silence, and gets over a clock that ran ahead", () => {
+  const r = withTool(`
+import contextlib, io, re, time, urllib.request
+from datetime import timedelta
+import store, view
+real, slow, asked = store.utcnow, set(), []
+class Answer(io.BytesIO): headers = {}
+def answer(req, timeout=None):
+    host = req.full_url.split("/")[2]; asked.append(host)
+    if host in slow: time.sleep(5)                        # its first line comes in a byte at a time, so no timeout of the socket's ever ends it
+    return Answer(b"x\\n1 x\\n2 x\\n" if "celestrak" in host else b"latitude,longitude,frp\\n" if "firms" in host else b'{"ac": [], "features": []}')
+urllib.request.urlopen = answer
+def pull(ahead=0):
+    store.utcnow = view.utcnow = lambda: real() + timedelta(hours=ahead)
+    asked.clear(); store._silent.clear(); getattr(store, "asked_of", asked).clear(); store.heard = False
+    out, t0 = io.StringIO(), time.monotonic()
+    with contextlib.redirect_stdout(out): view.pull("here")
+    return out.getvalue(), time.monotonic() - t0, len(asked)
+_, _, n = pull(ahead=10); print(n)
+_, _, n = pull(); print(n, sum(r["fetched_at"] > store.iso(real()) for l in ("air", "orbit", "quake", "fire") for r in store.rows(l)))
+slow.add("api.adsb.lol"); store.LONGEST = 0.2
+words, took, n = pull(); print(n, took < 4, "adsb.lol down" in words, "connection" in words)`.replaceAll("\\\\", "\\"));
+  if (!r) return;
+  expect([r.err, r.out]).toEqual(["", ["5", "5 0", "1 True True False"]]);
 });

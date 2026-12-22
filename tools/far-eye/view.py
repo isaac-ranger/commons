@@ -16,7 +16,7 @@ assembles them from a table. A renderer hands back its numbers beside its lines,
 opening words, its layers, which of them have a direction, and what its clocks are. A layer module joins by exposing render_<layer>, a CATALOG
 of marks (id, name, ra_h, dec_deg) if it has fixed ones, and truth(ident).
 """
-import argparse, datetime, glob, inspect, json, math, os, re, sys, zoneinfo
+import argparse, contextlib, datetime, glob, inspect, json, math, os, re, sys, time, zoneinfo
 from collections import namedtuple
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
@@ -60,13 +60,13 @@ Scope = namedtuple("Scope", "name breath layers gaze nofix nearest clocks module
 SCOPES = {
     "here": Scope("here", "The sky overhead", NEAR_LAYERS, ("air", "ship", "orbit"),
                   ", no fix in the frame", "beyond this frame's lines — nothing was seen near enough to name",
-                  "what is moving over {lat},{lon} · two clocks on every line: fix = when it was last heard or worked out, "
+                  "what is moving over {lat},{lon} · two clocks: fix = when it was last heard or worked out, "
                   "light = how long its light takes to reach you, which out here is no time at all",
                   "near", None),
     "sol": Scope("sol", "The solar system from home", LAYERS, ("wander", "deep", "envoy"),
                  ", no fix in the frame",
                  "beyond this frame's lines — no rendered line carries a light age",
-                 "the solar system read from home ({lat},{lon}) · two clocks on every line: "
+                 "the solar system read from home ({lat},{lon}) · two clocks: "
                  "fix = when our instrument looked, light = how old the news itself is · next dark is the Sun 18° "
                  "under the horizon (astronomical), walked from the clock; the wanderers' stand then is the same "
                  "fix turned to that clock",
@@ -74,7 +74,7 @@ SCOPES = {
     "galaxy": Scope("galaxy", "The galaxy from home", GALAXY_LAYERS, ("band", "near", "far"),
                     ", no fix in the frame: catalogue and clock are the whole retina",
                     "beyond this frame's lines — no rendered line carries a light age",
-                    "the galaxy read from home ({lat},{lon}) · one clock on every line: "
+                    "the galaxy read from home ({lat},{lon}) · one clock: "
                     "light = how old the news itself is; no fix, because no instrument here looked — "
                     "every position is a catalogue coordinate turned by the sidereal clock · next dark is the Sun 18° "
                     "under the horizon (astronomical), walked from the clock in 10-min steps, the last step interpolated",
@@ -134,6 +134,16 @@ def badge(s, cap=48):
     return t if len(t) <= cap else t[:cap - 1] + "…"
 
 
+def flare_class(v):
+    """A flare's class is a letter and a number (B4.5). Anything else a feed puts there is no class."""
+    return v if isinstance(v, str) and re.fullmatch(r"[A-Z]\d{0,3}(\.\d{1,2})?", v) else "?"
+
+
+def figure(v):
+    """A number, when it is one."""
+    return v if near_mod.num(v) is not None else None
+
+
 PTS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"]
 WORDS = {"north": "N", "northeast": "NE", "east": "E", "southeast": "SE",
          "south": "S", "southwest": "SW", "west": "W", "northwest": "NW",
@@ -168,7 +178,7 @@ _RESIDUAL = {}
 def residual_files(layer, newest=2, as_of=None):
     """The layer's dated files, oldest first; the newest `newest` of them (None = all) whose day is
     at or before as_of's — so a replay reaches the files that held the frame then, not today's."""
-    files = sorted(glob.glob(os.path.join(store.kept("retina"), layer, "20??-??-??.jsonl")))
+    files = sorted(glob.glob(os.path.join(glob.escape(store.kept("retina")), layer, "20??-??-??.jsonl")))
     if as_of is not None:
         day = as_of.strftime("%Y-%m-%d")
         files = [f for f in files if os.path.basename(f)[:10] <= day]
@@ -191,20 +201,10 @@ def read_layer(layer, as_of=None):
         fixes, statuses = {}, {}
         for path in residual_files(layer, as_of=as_of):
             for line in open(path, encoding="utf-8", errors="replace"):
-                try:
-                    r = json.loads(line)
-                except ValueError:
+                r = store.row(line)
+                if not r or (as_of is not None and parse_iso(r["fetched_at"]) > as_of):
                     continue
-                if as_of is not None:
-                    try:
-                        if parse_iso(r["fetched_at"]) > as_of:
-                            continue
-                    except (KeyError, ValueError):
-                        continue
-                if r.get("t") == "fix":
-                    fixes[r["feed"]] = r
-                elif r.get("t") == "status":
-                    statuses[r["feed"]] = r
+                (fixes if r["t"] == "fix" else statuses)[r["feed"]] = r
         _RESIDUAL[key] = (fixes, statuses)
     return _RESIDUAL[key]
 
@@ -217,19 +217,12 @@ def read_history(layer, as_of=None):
     hist, status = {}, {}
     for path in residual_files(layer, newest=None):
         for line in open(path, encoding="utf-8", errors="replace"):
-            try:
-                r = json.loads(line)
-            except ValueError:
+            r = store.row(line)
+            if not r or (as_of is not None and parse_iso(r["fetched_at"]) > as_of):
                 continue
-            try:
-                t = parse_iso(r["fetched_at"])
-            except (KeyError, ValueError):
-                continue
-            if as_of is not None and t > as_of:
-                continue
-            if r.get("t") == "fix":
+            if r["t"] == "fix":
                 hist.setdefault(r["feed"], []).append(r)
-            elif r.get("t") == "status":
+            else:
                 if r["feed"] not in status or r["fetched_at"] >= status[r["feed"]]["fetched_at"]:
                     status[r["feed"]] = r
     for rows in hist.values():
@@ -266,7 +259,7 @@ def parse_obs_csv(block, has_illu):
     lines = block.splitlines()
     row = [c.strip() for c in lines[0].split(",")]
     def num(i):
-        try: return float(row[i])
+        try: return float(row[i]) if math.isfinite(float(row[i])) else None
         except (ValueError, IndexError): return None
     d = {"daylight": row[1] == "*", "az": num(3), "el": num(4), "apmag": num(5)}
     d["t"] = horizons_time(row[0])      # the row's OWN minute — the stand is for this clock, not fetched_at
@@ -312,10 +305,11 @@ def envoy_azel(xyz, as_of):
 def next_crossing(fixes, body_id, as_of, want):
     """Next r/s row after as_of from the RTS residual — Horizons' own rows,
     never interpolated here. want is 'r' or 's'."""
-    fx = fixes.get("horizons-rts:" + body_id)
-    if not fx:
-        return None
-    for line in fx["raw"]["block"].splitlines():
+    try:
+        block = fixes["horizons-rts:" + body_id]["raw"]["block"].splitlines()
+    except (KeyError, TypeError, AttributeError):
+        return None                     # never asked, or not in the shape it should be: no crossing is said
+    for line in block:
         cols = [c.strip() for c in line.split(",")]
         if len(cols) < 4 or cols[2] != want:
             continue
@@ -403,19 +397,19 @@ def resolve_toward(tok, as_of):
     fixes, _ = read_layer("wander", as_of)
     for b in CFG["wanderers"]:
         if key in (sane(b["id"]), sane(b["name"])):
-            fx = fixes.get("horizons-obs:" + b["id"])
-            if fx:
-                o = parse_obs_csv(fx["raw"]["block"], has_illu=(b["id"] == "moon"))
-                if o["az"] is not None:
-                    return body_label(b["name"], o["az"], o["el"])
+            try:
+                o = parse_obs_csv(fixes["horizons-obs:" + b["id"]]["raw"]["block"], has_illu=(b["id"] == "moon"))
+                return body_label(b["name"], o["az"], o["el"])
+            except Exception:
+                return None, None       # no reading of it that can be read: percept says so
     efx, _ = read_layer("envoy", as_of)
     for c in CFG["envoys"]:
         if key in (sane(c["id"]), sane(c["name"])):
-            fx = efx.get("horizons-vec:" + c["id"])
-            if fx:
-                _, _, _, xyz = parse_vec(fx["raw"]["block"])
-                alt, az = envoy_azel(xyz, as_of)
+            try:
+                alt, az = envoy_azel(parse_vec(efx["horizons-vec:" + c["id"]]["raw"]["block"])[3], as_of)
                 return body_label(c["name"], az, alt)
+            except Exception:
+                return None, None
     for row in marks():
         if key in (sane(row[0]), sane(row[1])):
             alt, az = deep_mod.altaz(row[2], row[3], as_of, ANCHOR)
@@ -441,8 +435,8 @@ def render_sun(as_of, n, sector=None, veil=None, within=None):
     fl = fixes.get("swpc-flare")
     if fl:
         f = fl["raw"][0]
-        cur, mx = badge(f.get("current_class") or "?", 8), badge(f.get("max_class") or "?", 8)
-        mood = "quiet" if cur[:1] == "A" else "simmering" if cur[:1] == "B" else "flaring" if cur[:1] in "CM" else "ERUPTING"
+        cur, mx = flare_class(f.get("current_class")), flare_class(f.get("max_class"))
+        mood = "quiet" if cur[:1] == "A" else "simmering" if cur[:1] == "B" else "flaring" if cur[:1] in "CM" else "ERUPTING" if cur[:1] == "X" else "?"
         try:
             mx_age = age_str((as_of - parse_iso(f["max_time"])).total_seconds())
         except Exception:
@@ -470,7 +464,7 @@ def render_sun(as_of, n, sector=None, veil=None, within=None):
         elif bz is not None:
             door = f"Bz {bz:+.0f} single-row (no series capture — dead band unjudgable)"
         dep = f"MODELED left the Sun ~{AU_KM / spd / 86400:.1f}d ago" if spd else "departure ?"
-        lines.append(f"  s:wind [L1 solar wind] | {spd if spd is not None else '?'}km/s {wind_word} · Bt {bt if bt is not None else '?'}nT · {door} | {dep} | fix {age_str(fix_age(ws, as_of))}")
+        lines.append(f"  s:wind [L1 solar wind] | {spd if spd is not None else '?'}km/s {wind_word} · Bt {bt if figure(bt) is not None else '?'}nT · {door} | {dep} | fix {age_str(fix_age(ws, as_of))}")
         frag += f"; wind {spd}km/s {wind_word}"
     # two K instruments, both said, selectors named — live leads, the bin stays the official word
     kp, k1 = fixes.get("swpc-kp"), fixes.get("swpc-kp-1m")
@@ -486,7 +480,7 @@ def render_sun(as_of, n, sector=None, veil=None, within=None):
         kval = k.get("Kp")
         if kval is not None:
             kword = "quiet" if kval < 3 else "stirred" if kval < 5 else "storming"
-            official = f"official bin Kp {kval} {kword} · 3-hourly bin {badge(k.get('time_tag', '?')[11:16], 8)}Z · {badge(k.get('station_count', '?'), 8)} stations"
+            official = f"official bin Kp {kval} {kword} · 3-hourly bin {badge(k.get('time_tag', '?')[11:16], 8)}Z · {figure(k.get('station_count')) or '?'} stations"
     if live or official:
         both = " · ".join(x for x in (live, official) if x)
         note = " — two instruments, one field; they may disagree between bins" if live and official else ""
@@ -533,15 +527,22 @@ def render_sun(as_of, n, sector=None, veil=None, within=None):
                     "flux and wind measured (GOES, L1); the mood words are the far eye's own; the Sun's news is 8.3 min old")
 
 
+def cad_rows(raw):
+    """The close approaches in JPL's answer: (fields, rows). With none to list it says count 0 and leaves both out; an answer
+    that has neither and doesn't say so is no answer, and never none."""
+    if "data" not in raw and str(raw["count"]) == "0":
+        return {}, []
+    return {k: i for i, k in enumerate(raw["fields"])}, raw["data"]
+
+
 def render_rock(as_of, n, sector=None, veil=None, within=None):
     fixes, statuses = read_layer("rock", as_of)
     cad = fixes.get("jpl-cad")
     if not cad:
         return Rendered("rock ?", [], ["  ⋯ no capture"], "rock: no capture", {"health": feed_health(statuses, as_of)}, "no capture")
-    d = cad["raw"]
-    fields = {k: i for i, k in enumerate(d.get("fields", []))}
+    fields, listed = cad_rows(cad["raw"])
     rows = []
-    for r in d.get("data", []):
+    for r in listed:
         try:
             cd = horizons_time(r[fields["cd"]])
             dist_ld = float(r[fields["dist"]]) / LD_AU
@@ -694,7 +695,7 @@ def render_burst(as_of, n, sector=None, veil=None, within=None):
     lines, frag_bits = [], []
     # question one — the last true thing
     if gp:
-        pevs = gp["raw"].get("superevents", [])
+        pevs = gp["raw"]["superevents"]
         if pevs:
             e = pevs[0]
             t0 = gw_utc(e)
@@ -703,13 +704,13 @@ def render_burst(as_of, n, sector=None, veil=None, within=None):
             lines.append(f"  b:{sane(e['superevent_id'])} [{badge(e['superevent_id'])} · last Production candidate] | chirp at "
                          f"{t0.strftime('%b %d %Y %H:%M:%S')}Z — {silence / 86400:.0f} days of silence since | {doubt} "
                          f"| coverage: asked the ledger for category=Production, newest first | fix {age_str(fix_age(gp, as_of))}")
-            frag_bits.append(f"the sky's last confirmed chirp {silence / 86400:.0f} days quiet")
+            frag_bits.append(f"the newest candidate chirp is {silence / 86400:.0f} days old")
         else:
             lines.append("  b:production | the Production query returned zero rows — a dark that needs its own reason; check the feed "
                          f"| fix {age_str(fix_age(gp, as_of))}")
     # question two — what the ledger is doing this hour (the newest rows, drills and all)
     if gd:
-        evs = gd["raw"].get("superevents", [])
+        evs = gd["raw"]["superevents"]
         prod_now = [e for e in evs if str(e.get("category", "")).lower() == "production"]
         drill_age = age_str((as_of - gw_utc(evs[0])).total_seconds()) if evs else "?"
         if prod_now:
@@ -717,7 +718,7 @@ def render_burst(as_of, n, sector=None, veil=None, within=None):
                 t0 = gw_utc(e)
                 lines.append(f"  b:{sane(e['superevent_id'])} [{badge(e['superevent_id'])} · NEW] | chirp at {t0.strftime('%b %d %H:%M:%S')}Z "
                              f"· {age_str((as_of - t0).total_seconds())} ago | coverage: {len(evs)} newest rows | fix {age_str(fix_age(gd, as_of))}")
-            frag_bits.append(f"{len(prod_now)} NEW confirmed chirp{'s' if len(prod_now) != 1 else ''} this hour")
+            frag_bits.append(f"{len(prod_now)} NEW candidate chirp{'s' if len(prod_now) != 1 else ''} this hour")
         else:
             lines.append(f"  b:hour | 0 production events in the {len(evs)} newest rows — all «{badge(evs[0].get('category', '?')) if evs else '?'}» drills, "
                          f"the pipeline exercising itself · newest drill {drill_age} ago | coverage: {len(evs)} rows, newest-first — this door sheds the tail "
@@ -846,7 +847,7 @@ def dark_forecast(scope, as_of, n, local_tz, layers):
         return ""
     if when is None:
         return "; no true dark in the next 24 hours from here"
-    frag = RENDERERS[scope.dark](when, n, None).frag
+    frag = drawn(scope.dark, when, n, None, None, None).frag
     return f"; at true dark, {frag}"
 
 
@@ -855,6 +856,11 @@ def dark_forecast(scope, as_of, n, local_tz, layers):
 def plain(s, cap=900):
     """One line of ours stays one line, whatever a feed put in it."""
     return "".join(c if c.isprintable() else " " for c in s)[:cap]
+
+
+def spelled(s):
+    """A raw row, with every character that isn't a printed one spelled out, so none of them reaches a terminal."""
+    return "".join(c if c.isprintable() else f"\\u{ord(c):04x}" for c in s)
 
 
 def drawn(layer, as_of, n, sector, v, within):
@@ -879,6 +885,9 @@ def percept(layers, n, toward=None, as_of=None, scope=SCOPES["sol"], within=None
         return (f"SCOPE {scope.name}: no renderer for {', '.join(missing)} on this tree — "
                 f"{scope.module + '.py' if scope.module else 'far-view'} does not serve it yet")
     label, sector = resolve_toward(toward, as_of) if toward else (None, None)
+    if toward and sector is None and sane(toward) in {sane(b[k]) for b in CFG["wanderers"] + CFG["envoys"] for k in ("id", "name")}:
+        return (f"UNKNOWN BEARING '{toward}' — it's one this eye follows, but there's no reading of it here that can be read: "
+                "far-view pull sol, then look again")
     if toward and sector is None:
         examples = "mars, voyager-1, vega" if scope.name == "sol" else "center, proxima, solar-apex"
         return (f"UNKNOWN BEARING '{toward}' — the eye turns to a compass point ({'/'.join(PTS)}), "
@@ -904,11 +913,10 @@ def percept(layers, n, toward=None, as_of=None, scope=SCOPES["sol"], within=None
            f"as_of={as_of.strftime('%Y-%m-%dT%H:%M:%SZ')} layers="
            + ",".join(f"{l}@{int(a) if a is not None else '?' if l in RETINA_LAYERS else 'clock'}" for l, a in ages))
     facing = f", facing {label} (±45°)" if label else ""
-    oldest = f", the oldest fix {age_str(max(fix_secs))} back" if fix_secs else scope.nofix
     forecast = dark_forecast(scope, as_of, n, tz, layers) if not sector else ""
     # the window before the geometry : what a perceiver can see now and when dark comes,
     # then the instrument's own clocks, then the sky
-    record = (f"The oldest fix {age_str(max(fix_secs))} back — " if fix_secs
+    record = (f"The oldest layer update here is {age_str(max(fix_secs))} old — " if fix_secs
               else f"{scope.nofix.lstrip(', ').capitalize()} — ")
     breath = (f"{scope.breath}{facing}, {clock_str(local)} on a {local.strftime('%A')} — {v.headline}. "
               + record + "; ".join(r.frag for r in rendered) + forecast
@@ -955,12 +963,12 @@ def last_capture_age(as_of, scope):
     return last
 
 
-PULL = "far-view pull asks every feed (about half a minute) — then look again"
+PULL = "far-view pull asks every feed (under a minute as a rule, four at most) — then look again"
 PULL_HERE = "far-view pull here asks about the planes, ships and the ground's news again — then look"
 
 def pull_first(as_of, scope):
     """The door's first word when the capture is older than the promise — said BEFORE the frame, not in its foot.
-    The retina has no timer (README · Honest remainders), so a live look can open on a capture weeks old, turned by
+    The retina has no timer, so a live look can open on a capture weeks old, turned by
     the clock, and every scope's veil reads its Moon from it (a look on an 18-day-old capture once had a waning Moon up that was a waxing one down). The view never
     fetches; it names the pull. Live looks only: a pinned --as-of replay stays byte-identical."""
     cadence = CFG.get("cadence_min")
@@ -1035,14 +1043,20 @@ def truth(ident, as_of=None):
     if row:
         print(json.dumps(row, indent=1))                  # as it was sent, so every odd character is spelled out and none is printed
         return
-    key = sane(ident.split(":", 1)[-1])
+    # the marks this view names for itself stand for the feed they're read from
+    ident = {"s:xtrend": "s:swpc-xray6h", "s:oval": "s:swpc-ovation", "b:hour": "b:gracedb-superevents", "r:window": "r:jpl-cad"}.get(ident, ident)
+    # a letter's own layer, and nowhere else (near.py has already looked through its five); a feed's or a bare name is looked for everywhere
+    if ident[1:2] == ":":
+        key, layers = sane(ident[2:]), {"s": ["sun"], "r": ["rock"], "b": ["burst"], "e": ["envoy"], "w": ["wander"]}.get(ident[0], [])
+    else:
+        key, layers = sane(ident), RETINA_LAYERS if len(sane(ident)) > 2 else []
     hits = 0
-    for layer in RETINA_LAYERS:
+    for layer in layers:
         for path in residual_files(layer, as_of=as_of):
             for line in open(path, encoding="utf-8", errors="replace"):
                 # full-line haystack, uncapped — sane() truncates and would blind this verb
                 if key and key in re.sub(r"[^a-z0-9]", "", line.lower()):
-                    print(f"[{layer} · {os.path.basename(path)}] {line.rstrip()[:600]}")
+                    print(f"[{layer} · {os.path.basename(path)}] {spelled(line.rstrip()[:600])}")
                     hits += 1
     if not hits:
         print(f"truth: nothing stands behind '{ident}' — not a catalogue row in any clock-pure layer "
@@ -1130,6 +1144,14 @@ def since_report(as_of, floor=None):
 
     lines, bits = [], []
 
+    @contextlib.contextmanager
+    def reading(tag):
+        """what a feed sent, differenced; if it isn't in the shape it should be, this selector says so and the others stand"""
+        try:
+            yield
+        except Exception as e:
+            lines.append(f"  Δ {tag} | can't say — what came back isn't in the shape it should be ({type(e).__name__})")
+
     def get(tag, feed):
         """the pair for a promised selector, or its can't-say line — a missing feed never vanishes"""
         o, n, why = pairs.get(feed, (None, None, "no fix at all"))
@@ -1142,38 +1164,42 @@ def since_report(as_of, floor=None):
     # sun — the star's mood, the wind, the planetary K
     o, n = get("s:flare", "swpc-flare")
     if o:
-        oc, nc = o["raw"][0].get("current_class", "?"), n["raw"][0].get("current_class", "?")
-        om, nm = o["raw"][0].get("max_class", "?"), n["raw"][0].get("max_class", "?")
-        lines.append(f"  Δ s:flare | class {arrow(oc, nc)} · last flare {arrow(om, nm)} | {ages((o, n))}")
-        if oc != nc: bits.append(f"the Sun {nc} from {oc}")
+        with reading("s:flare"):
+            oc, nc = (flare_class(x["raw"][0].get("current_class")) for x in (o, n))
+            om, nm = (flare_class(x["raw"][0].get("max_class")) for x in (o, n))
+            lines.append(f"  Δ s:flare | class {arrow(oc, nc)} · last flare {arrow(om, nm)} | {ages((o, n))}")
+            if oc != nc and "?" not in (oc, nc): bits.append(f"the Sun {nc} from {oc}")
     o, n = get("s:wind", "swpc-wind-speed")
     if o:
-        os_, ns = o["raw"][0].get("proton_speed"), n["raw"][0].get("proton_speed")
-        if os_ is not None and ns is not None:
-            lines.append(f"  Δ s:wind | {arrow(os_, ns, 'km/s', '{:.0f}')} | {ages((o, n))}")
-            if abs(ns - os_) >= 25: bits.append(f"the wind {'up' if ns > os_ else 'down'} to {ns:.0f}km/s")
-        else:
-            lines.append(f"  Δ s:wind | can't say — a side has no speed | {ages((o, n))}")
+        with reading("s:wind"):
+            os_, ns = (figure(x["raw"][0].get("proton_speed")) for x in (o, n))
+            if os_ is not None and ns is not None:
+                lines.append(f"  Δ s:wind | {arrow(os_, ns, 'km/s', '{:.0f}')} | {ages((o, n))}")
+                if abs(ns - os_) >= 25: bits.append(f"the wind {'up' if ns > os_ else 'down'} to {ns:.0f}km/s")
+            else:
+                lines.append(f"  Δ s:wind | can't say — a side has no speed | {ages((o, n))}")
     o, n = get("s:kp", "swpc-kp")
     if o:
-        ok, nk = (o["raw"][-1].get("Kp") if o["raw"] else None), (n["raw"][-1].get("Kp") if n["raw"] else None)
-        if ok is not None and nk is not None:
-            lines.append(f"  Δ s:kp | official bin Kp {arrow(ok, nk)} | {ages((o, n))}")
-        else:
-            lines.append(f"  Δ s:kp | can't say — a side has no bin | {ages((o, n))}")
+        with reading("s:kp"):
+            ok, nk = (figure(x["raw"][-1].get("Kp")) if x["raw"] else None for x in (o, n))
+            if ok is not None and nk is not None:
+                lines.append(f"  Δ s:kp | official bin Kp {arrow(ok, nk)} | {ages((o, n))}")
+            else:
+                lines.append(f"  Δ s:kp | can't say — a side has no bin | {ages((o, n))}")
 
     # rock — who left the window, who entered; the window itself moved with the clock
     o, n = get("r:window", "jpl-cad")
     if o:
-        def des(fix):
-            f = {k: i for i, k in enumerate(fix["raw"].get("fields", []))}
-            return {r[f["des"]] for r in fix["raw"].get("data", []) if "des" in f}
-        do, dn = des(o), des(n)
-        gone, new = sorted(do - dn), sorted(dn - do)
-        lines.append(f"  Δ r:window | {len(do)} → {len(dn)} approaches in the window · "
-                     f"{len(gone)} left ({', '.join(badge(g, 12) for g in gone[:4]) or '—'}) · "
-                     f"{len(new)} entered ({', '.join(badge(g, 12) for g in new[:4]) or '—'}) — the window itself moved with the clock | {ages((o, n))}")
-        if gone or new: bits.append(f"{len(gone)} rock{'s' if len(gone) != 1 else ''} left the window, {len(new)} entered")
+        with reading("r:window"):
+            def des(fix):
+                f, listed = cad_rows(fix["raw"])
+                return {r[f["des"]] for r in listed}
+            do, dn = des(o), des(n)
+            gone, new = sorted(do - dn), sorted(dn - do)
+            lines.append(f"  Δ r:window | {len(do)} → {len(dn)} approaches in the window · "
+                         f"{len(gone)} left ({', '.join(f'«{badge(g, 12)}»' for g in gone[:4]) or '—'}) · "
+                         f"{len(new)} entered ({', '.join(f'«{badge(g, 12)}»' for g in new[:4]) or '—'}) — the window itself moved with the clock | {ages((o, n))}")
+            if gone or new: bits.append(f"{len(gone)} rock{'s' if len(gone) != 1 else ''} left the window, {len(new)} entered")
 
     # wander — the Moon's phase and range; each body's range with its sign
     o, n = get("w:moon", "horizons-obs:moon")
@@ -1209,15 +1235,15 @@ def since_report(as_of, floor=None):
     # burst — the last true thing, and the ledger's churn
     o, n = get("b:production", "gracedb-production")
     if o:
-        po = (o["raw"].get("superevents") or [{}])[0].get("superevent_id", "?")
-        pn = (n["raw"].get("superevents") or [{}])[0].get("superevent_id", "?")
-        lines.append(f"  Δ b:production | last confirmed chirp {arrow(badge(po), badge(pn))} | {ages((o, n))}")
-        if po != pn: bits.append("a NEW confirmed chirp")
+        with reading("b:production"):
+            po, pn = (x["raw"]["superevents"][0]["superevent_id"] if x["raw"]["superevents"] else "?" for x in (o, n))
+            lines.append(f"  Δ b:production | newest Production candidate {arrow(badge(po), badge(pn))} | {ages((o, n))}")
+            if po != pn and "?" not in (po, pn): bits.append("a NEW candidate chirp")
     o, n = get("b:hour", "gracedb-superevents")
     if o:
-        ids_o = {e.get("superevent_id") for e in o["raw"].get("superevents", [])}
-        ids_n = {e.get("superevent_id") for e in n["raw"].get("superevents", [])}
-        lines.append(f"  Δ b:hour | {len(ids_n - ids_o)} of the {len(ids_n)} newest rows are new since — the pipeline's churn, drills included | {ages((o, n))}")
+        with reading("b:hour"):
+            ids_o, ids_n = ({e["superevent_id"] for e in x["raw"]["superevents"]} for x in (o, n))
+            lines.append(f"  Δ b:hour | {len(ids_n - ids_o)} of the {len(ids_n)} newest rows are new since — the pipeline's churn, drills included | {ages((o, n))}")
 
     # envoy — the far hands, farther; the line shows the motion the breath promotes
     for c in CFG["envoys"]:
@@ -1236,7 +1262,7 @@ def since_report(as_of, floor=None):
     when = local.strftime('%A ') + clock_str(local)
     breath = (f"Since {when}, {span} of the world — " + ("; ".join(bits) if bits else "nothing this verb selects has moved")
               + ". Both sides are fixes; nothing here is now.")
-    out = [hdr, breath] + lines
+    out = [hdr, plain(breath)] + [plain(l) for l in lines]
     out.append("⋯ the old side of every pair is " + (f"the newest fix at or before {floor.strftime('%Y-%m-%dT%H:%MZ')}" if floor
                else "that feed's own previous distinct fix (the previous capture, per feed)")
                + " · the whole residual is the reach · old= and new= are the ranges of the paired sides' own fetched_at stamps "
@@ -1363,10 +1389,7 @@ def check():
         for path in residual_files(layer, newest=None):
             for i, line in enumerate(open(path, encoding="utf-8", errors="replace"), 1):
                 total += 1
-                try:
-                    r = json.loads(line)
-                    assert r.get("t") in ("fix", "status")
-                except Exception:
+                if not store.row(line):
                     bad += 1
                     print(f"ROT {path}:{i}")
     print(f"check: {total} residual rows, {bad} unparseable")
@@ -1388,8 +1411,8 @@ def set_place(words):
     try:
         lat, lon = float(words[0]), float(words[1])
         tz = words[2] if len(words) > 2 else None
-        assert tz is None or not zoneinfo.available_timezones() or tz in zoneinfo.available_timezones()
-        assert -90 <= lat <= 90 and -180 <= lon <= 180
+        if not (-90 <= lat <= 90 and -180 <= lon <= 180) or (tz and zoneinfo.available_timezones() and tz not in zoneinfo.available_timezones()):
+            raise ValueError
     except Exception:
         print("place wants a latitude and a longitude, and a time zone if you have it, such as: far-view place 59.9 10.7 Europe/Oslo (south and west are minus)"); return 2
     os.makedirs(store.DATA, mode=0o700, exist_ok=True)
@@ -1398,17 +1421,43 @@ def set_place(words):
     print(f"Kept in {store.PLACE_FILE}, to a tenth of a degree (about 11 km) and no closer. Next: far-view pull"); return 0
 
 
+SKY_FRESH_S = 600
+PULL_S = 240          # a pull is over in four minutes whatever the feeds do; what wasn't answered by then says so in its own layer
+
+
 def pull(which):
     if which not in ("here", "sol", "all"):
         print("pull asks: here (planes, ships, satellites, quakes, fires), sol (the Sun, Moon and planets), or nothing for both"); sys.exit(2)
     store.forget_other_places()
+    print("Asking. It's under a minute as a rule, and four at most.", flush=True)
+    began, store.UNTIL = store.iso(utcnow()), time.monotonic() + PULL_S
     if which != "sol":
         near_mod.pull(force=True)
     if which != "here":
         import pull_sky
-        pull_sky.pull()
-    bad = [f"{r['feed']} {r['state']} ({r.get('kind', '?')})" for l in RETINA_LAYERS for r in store.newest(l)[1].values() if r.get("state") != "ok"]
-    print("Asked." + (" Not answering: " + ", ".join(bad) + "." if bad else " Every feed answered.") + ("" if near_mod.ships_heard_here(ANCHOR["lat"], ANCHOR["lon"]) else " S" + near_mod.NO_SHIPS[1:] + "."))
+        got = store.newest("wander")[0]
+        old = max((fix_age(got[f], utcnow()) for f in pull_sky.planet_feeds()), default=None) if set(pull_sky.planet_feeds()) <= set(got) else None
+        if which == "all" and old is not None and old < SKY_FRESH_S:       # the planets hardly move, and their almanac asks not to be asked twice
+            print(f"The Sun, Moon and planets were asked {age_str(old)} ago, so they're left as they are. far-view pull sol asks them again.")
+        else:
+            pull_sky.pull()
+    states = [r for l in RETINA_LAYERS for r in store.newest(l)[1].values() if r["state"] != "ok"]
+    failed = [r for r in states if r["fetched_at"] >= began]
+    if failed and not store.heard and len(store.asked_of) > 1:                     # nobody at all, of several: that's this machine's own side, and no service's no
+        for r in failed:                                                           # only what never got through. A service's own no stands, whenever it came,
+            if r.get("kind") == "transport" and not str(r.get("detail")).startswith(("HTTP", "TimeoutError")):         # and one that hung may have been reached
+                store.status(r["layer"], r["feed"], "down", "offline", r.get("detail"))
+        if any(r.get("detail") == "SSLCertVerificationError" for r in failed):     # nothing was put to any of them, so once that's mended all are asked
+            print("Asked, but this Python couldn't check any service's certificate, so nothing was read. It's missing your system's list of them: the ca-certificates package on Linux, "
+                  "or Install Certificates.command beside python.org's Python on a Mac. Then pull again.")
+        else:
+            print("Asked, and no service at all could be reached, so it's most likely this machine's own connection. The next pull asks again, "
+                  "though satellites or fires that hung are left alone for an hour.")
+        sys.exit(1)
+    bad = [f"{r['feed']} {r['state']} ({r.get('kind', '?')})" for r in failed]
+    left = [f"{r['feed']} ({r.get('kind', '?')}, {age_str(fix_age(r, utcnow()))} ago)" for r in states if r["fetched_at"] < began]
+    print("Asked." + (" Not answering: " + ", ".join(bad) + "." if bad else "" if left else " Every feed answered.")
+          + (" Left alone for now, after an earlier no: " + ", ".join(left) + "." if left else "") + ("" if near_mod.ships_heard_here(ANCHOR["lat"], ANCHOR["lon"]) else " S" + near_mod.NO_SHIPS[1:] + "."))
 
 
 def main():
@@ -1427,10 +1476,14 @@ def main():
     p.add_argument("--ansi", action="store_true", help="the bridge render: swatches glow")
     p.add_argument("--check", action="store_true", help="the whole program's wholeness: every residual row, every module's own check; exit 1 on any failure")
     a = p.parse_args()
+    a.n = max(0, a.n)
     def when(s):
         try:
-            return parse_iso(s)
-        except ValueError:
+            t = parse_iso(s)
+            if not 1950 <= t.year <= 2100:                # the sums hold for these, and the elements for far less
+                raise ValueError
+            return t
+        except (OverflowError, ValueError):
             p.error(f"'{s}' isn't a time this can read: it wants one like 2026-12-22T01:30:00Z, or a day like 2026-12-22 (its first moment, UTC)")
     as_of = when(a.as_of) if a.as_of else None
     if a.verb and a.verb[0] == "place":

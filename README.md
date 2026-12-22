@@ -139,6 +139,10 @@ quotes.
 The house keeps what it is given. Stop it and start it again, and the spoon left on the shelf is still on the shelf. It runs
 until you stop it; it doesn't start itself again when the machine restarts.
 
+**To move or copy your house**, run `./house stop` first and wait for it to finish. Then open it where it is now with
+`./house --dir NEW_FOLDER`, and give the other commands the same `--dir NEW_FOLDER`. A copy takes ports of its own the first
+time you open it, so both can be open at once. Its agents need their settings again: `./house agent NAME --dir NEW_FOLDER`.
+
 **The pictures** are three files too big for git. `./house` asks before it fetches them, and checks each against the
 checksum this folder holds. Say no and the house still starts: its talk, its world and both doors work, and the page says
 what it can't draw. `./house pictures` fetches them whenever you want them; an open house puts them in place after
@@ -173,7 +177,9 @@ never has them. Add `--example` to the other commands to reach that house.
 **What is alive at first run.** The fire, the brook, the field's flock and the cat keep their own time and need nothing. The
 sky, the wind, the fog and the river are real ones, so they wait until the house knows where it stands. Tell it when it asks,
 or later with `./house place`. **Give a city or coordinates. Leave out street addresses and full postcodes.**
-Open-Meteo receives a city search as typed. The house catches some address formats before a search, but cannot recognize every one.
+Open-Meteo receives your city search. A five-digit ZIP on its own works too. If you include a ZIP after a town,
+the house searches for the town and checks the ZIP locally. It prefers populated places over landmarks
+and needs one unambiguous match. If the search lists no postcodes, use the town and state instead. The house catches some address formats locally but cannot recognize every one.
 It rounds coordinates to a tenth of a degree (about 11 km in latitude) before saving them or asking for a time zone,
 weather from weather.gov or a river gauge from the U.S. Geological Survey. The telescope asks its own feeds about that patch of sky
 ([which ones, and what each is told](tools/far-eye/README.md)). Until then they are unknown, and the house says so and asks

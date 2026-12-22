@@ -16,8 +16,8 @@ gives no colour, the line says `hue —` with the reason, and invents none.
 
     <word> #rrggbb <class or line> | <spark> mag | light
 
-- **The word** is for reading. There are only these: ember, orange, gold, yellow-white, white, blue-white, blue, and
-  the few that belong to one planet each.
+- **The word** is for reading. A star's is one of these: ember, orange, gold, yellow-white, white, blue-white, blue. A glowing gas is red, teal,
+  green or blue, and each planet has its own.
 - **The class or line** is for trusting: `M2`, `Hα`. It's what was measured. The kelvin itself is one `truth` away.
 - **The swatch** is for computing with, or for a screen. It's worked out by the formulas below, so it's MODELED.
 - **The spark** is brightness, which isn't colour: `✺` magnitude −1 and brighter · `✳` to 1 · `*` to 3 · `+` to 5 · `˙` to 6.5, about the faintest an

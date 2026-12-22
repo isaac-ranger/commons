@@ -14,6 +14,7 @@ import {
   looksLikeCoordinates,
   lookupHousePlace,
   parseLatLon,
+  placeProblem,
   pickNearestGauge,
   readableSiteName,
 } from "../../tools/house-place.ts";
@@ -37,6 +38,13 @@ test("parseLatLon accepts leading +, Unicode minus, degree signs, N/S/E/W, and s
   expect(parseLatLon("Portland, OR")).toBeNull();
   expect(parseLatLon("95, 10")).toBeNull();
   expect(parseLatLon("10, 190")).toBeNull();
+});
+
+test("column padding in pasted latitude and longitude is just a separator", () => {
+  const gap = " \t".repeat(100);
+  expect(parseLatLon(`45.5${gap}-122.7`)).toEqual({ lat: 45.5, lon: -122.7 });
+  expect(parseLatLon(`45${gap}° N${gap}122° W`)).toEqual({ lat: 45, lon: -122 });
+  expect(parseLatLon(`1${gap}x`)).toBeNull();
 });
 
 test("all five coordinate forms never leak exact digits to Open-Meteo or downstream APIs, and out-of-range pairs make zero calls", async () => {
@@ -92,6 +100,8 @@ test("street addresses and fine postcodes stay here, including after a town name
     "2727 Testtree Ave, Fictionville, WA", "17B Sample Street", "7, rue Exemple", "Beispielweg 42", "Unit 3, 20 Test Way",
     "Test Lane, Apt 3", "PO Box 44", "135 Broadway", "Testweg 17A, Example", "21B, Baker St", "123 Main St.", "１０１ Test Blvd", "12 Rue du Test, Paris",
     "Teststr. 5, Berlin", "Testplatz 12", "Testgatan 12b, Teststad", "Plaza de Prueba 3, Madrid", "3 impasse du Test", "4 Test Close", "12 Test Cir",
+    "14 Testtree Rise", "22 Sample Walk, Leeds", "11 Testtree Park", "3P Harbour Quay", "7 Example Green",
+    "11 Example Parade", "20 Example Heights", "18 Test Walk 90210", "Test Walk, 4, Example",
     "Via Prova, 10, Milano", "Calle Ejemplo, 5, Madrid", "Rua Exemplo, 12", "350 5th, New York", "17 Test Hill",
     "Testallee 34, Berlin", "Storgata 5, Oslo", "1 Test Loop", "Musterstr. 5", "12 Test Gardens", "8 Piazza Prova",
     "K1A-0B1", "EC1A 1BB", "SW1A 2AA", "London, sw1a2aa", "W1A 1AA", "K1A 0B1", "K1A0B1, Ottawa", "1012 AB", "1012ab", "90210-1234",
@@ -99,10 +109,114 @@ test("street addresses and fine postcodes stay here, including after a town name
     expect(await lookupHousePlace(address, record), address).toBeNull();
     expect(seen, address).toEqual([]);
   }
-  for (const town of ["Portland, OR", "97201", "29 Palms, CA", "100 Mile House, BC", "St. John's, NL", "Saint-Denis", "Straßeberg", "St. Louis, MO", "St. Paul 55101", "8001 Zürich", "25 de Mayo", "7 Mile Beach", "Broadway, 22815", "St Petersburg 33701"]) {
+  for (const town of ["Portland, OR", "97201", "29 Palms, CA", "100 Mile House, BC", "St. John's, NL", "Saint-Denis", "Straßeberg", "St. Louis, MO", "St. Paul", "8001 Zürich", "25 de Mayo", "7 Mile Beach", "Broadway, 22815", "St Petersburg", "Park City", "Green Bay, WI", "Hacienda Heights, CA"]) {
     seen.length = 0;
     await lookupHousePlace(town, record);
     expect(new URL(seen[0]!).searchParams.get("name"), town).toBe(town.split(",")[0]!);
+  }
+});
+
+test("a trailing ZIP stays local and does not trigger an unqualified second search", async () => {
+  for (const [typed, base] of [
+    ["Hartford, CT 06103", "Hartford"],
+    ["St. Paul 55101", "St. Paul"],
+    ["Park City 84060", "Park City"],
+    ["St Petersburg 33701", "St Petersburg"],
+    ["Omaha 68102", "Omaha"],
+    ["Federal Way 98003", "Federal Way"],
+    ["Chapel Hill 27514", "Chapel Hill"],
+    ["Port St. Lucie 34952", "Port St. Lucie"],
+    ["Bury St Edmunds IP33", "Bury St Edmunds IP33"],
+    ["Lytham St Annes FY8", "Lytham St Annes FY8"],
+    ["Omaha, NE 68102", "Omaha"],
+    ["Hartford CT 06103", "Hartford"],
+    ["97201", "97201"],
+  ] as const) {
+    const names: string[] = [];
+    const record = (async (url: string | URL | Request) => {
+      names.push(new URL(String(url)).searchParams.get("name")!);
+      return jsonRes({ results: [] });
+    }) as typeof fetch;
+    expect(placeProblem(typed)).toBeNull();
+    await lookupHousePlace(typed, record);
+    expect(names, typed).toEqual([base]);
+  }
+});
+
+test("a ZIP selects a single matching town locally, never the first unverified namesake", async () => {
+  const calls: string[] = [];
+  const cities = [
+    { name: "Portland", admin1: "Oregon", country_code: "US", postcodes: ["97201"], latitude: 45.5, longitude: -122.7, timezone: "America/Los_Angeles" },
+    { name: "Portland", admin1: "Maine", country_code: "US", postcodes: ["04101", "04102"], latitude: 43.66, longitude: -70.25, timezone: "America/New_York" },
+  ];
+  const offline = (async (url: string | URL | Request) => {
+    const u = new URL(String(url));
+    calls.push(u.href);
+    if (u.hostname === "geocoding-api.open-meteo.com") return jsonRes({ results: cities });
+    return new Response("Not Found", { status: 404 });
+  }) as typeof fetch;
+  for (const text of ["Portland 04101", "Portland, ME 04101", "Portland ME 04101", "Portland, ME 04101, USA"]) {
+    calls.length = 0;
+    const chosen = await lookupHousePlace(text, offline);
+    expect(chosen?.label, text).toContain("Maine");
+    expect(new URL(calls[0]!).searchParams.get("count")).toBe("100");
+    expect(calls.every((c) => !c.includes("04101"))).toBe(true);
+  }
+  for (const bad of ["Portland 99999", "Portland, OR 04101"]) {
+    calls.length = 0;
+    expect(await lookupHousePlace(bad, offline), bad).toBeNull();
+    expect(calls.length).toBe(1);
+  }
+  cities.push({ ...cities[1]!, name: "Portland Heights" });
+  expect(await lookupHousePlace("Portland 04101", offline)).toBeNull();
+});
+
+test("Brooklyn and Brooklyn Bridge Park share a ZIP, but only Brooklyn is a populated place", async () => {
+  const shared = { postcodes: ["11201"], admin1: "New York", country_code: "US", timezone: "America/New_York", latitude: 40.7, longitude: -74 };
+  const town = { ...shared, name: "Brooklyn", feature_code: "PPLA2" };
+  const park = { ...shared, name: "Brooklyn Bridge Park", feature_code: "PRK" };
+  const results = [park, town];
+  const record = (async (url: string | URL | Request) =>
+    String(url).includes("geocoding-api") ? jsonRes({ results }) : new Response("not found", { status: 404 })) as typeof fetch;
+  const choose = () => lookupHousePlace("Brooklyn, NY 11201", record);
+  expect((await choose())?.label).toBe("Brooklyn, New York");
+  results.push({ ...town, name: "Another Brooklyn", feature_code: "PPL" });
+  expect(await choose()).toBeNull();
+});
+
+test("joins in town names are preserved, even though a join in a street word cannot hide it", async () => {
+  const seen: string[] = [];
+  const record = (async (url: string | URL | Request) => {
+    seen.push(new URL(String(url)).searchParams.get("name")!);
+    return jsonRes({ results: [] });
+  }) as typeof fetch;
+  for (const town of ["نجف\u200cآباد", "خمینی\u200cشهر", "ශ්‍රී ජයවර්ධනපුර කෝට්ටේ", "Soft\u00adhyphen"]) {
+    await lookupHousePlace(town, record);
+    expect(seen.pop()).toBe(town);
+  }
+  for (const text of ["15 North St\u200dreet", "Flat B, Test\u200ctown", "Test\u00adgatan 42", "12 N Main, Example", "北町二丁目", "One New Street", "filled.count.soap"]) {
+    await lookupHousePlace(text, record);
+    expect(seen, text).toEqual([]);
+  }
+});
+
+test("a number last, a unit, a box or an Eircode refuses before a town lookup", async () => {
+  const calls: string[] = [];
+  const record = (async (url: string | URL | Request) => {
+    calls.push(String(url));
+    return jsonRes({ results: [] });
+  }) as typeof fetch;
+  for (const entry of [
+    "Testfeld 18", "Testfeld 4b", "Testowa 5/7", "Testowa 5.", "Exemple 7 bis", "Testweg 18, 90210",
+    "Flat B, Testville", "Unit 9, Example", "Apartment B", "Postfach 1234", "P.O. Box 4721",
+    "238823 Singapore", "Singapore 238823", "S W 1 A 2 A A", "Ⅻ Test Street", "١٢ شارع الاختبار", "Testvagen 12 lgh 1101", "D99 X2Y3", "D6W ABC1", "Testville D99X2Y3", "902101234", "90210‐1234", "K1A.0B1",
+    "42 North Vale", "77 Test Bend", "12 bd Exemple", "12 av. Exemple", "7 Quai Exemple",
+    "1 Test Ave, Hartford CT 06103", "1 Test Point, Hartford, CT 06103", "٥ Test Street", "१२ Test Way",
+    "Camino Prueba 1234", "27 Test Ave, Apt 2, Port St. Lucie 34952",
+  ]) {
+    expect(placeProblem(entry), entry).toMatch(/street address|postcode/);
+    expect(await lookupHousePlace(entry, record), entry).toBeNull();
+    expect(calls, entry).toEqual([]);
   }
 });
 

@@ -25,8 +25,8 @@ SIZE = {"A1": "light", "A2": "small", "A3": "large", "A4": "large", "A5": "heavy
 EMERGENCY = {"7500": "hijack", "7600": "radio failure", "7700": "emergency"}
 NAV = {0: "under way", 1: "at anchor", 2: "not under command", 3: "restricted", 4: "held by her draught", 5: "moored", 6: "aground",
        7: "fishing", 8: "under sail"}
-NO_SHIPS = ("ships are dark here: the one free feed left covers Finnish waters and the seas beside them, and the one that covered "
-            "the world has closed")
+NO_SHIPS = ("ships are dark here: the open feed this uses covers Finnish waters and the seas beside them, and nothing asks about "
+            "ships anywhere else")
 SHIP_KEPT_S = 1800                                        # a ship not heard for half an hour is no longer drawn
 
 
@@ -53,7 +53,15 @@ def ident(s):
 
 
 def num(v):
-    return float(v) if isinstance(v, (int, float)) and math.isfinite(v) else None
+    try:
+        return float(v) if isinstance(v, (int, float)) and math.isfinite(v) else None
+    except OverflowError:                                 # a whole number too long for any reading
+        return None
+
+
+def each(rows):
+    """The rows of a feed's list that are rows: one that isn't costs itself, and not the rest."""
+    return [r for r in rows or [] if isinstance(r, dict)]
 
 
 def age(s):
@@ -110,6 +118,15 @@ def nothing(layer, states, as_of, why=None):
             {"confession": "no reading here, which isn't the same as nothing there", "health": h})
 
 
+# How long an answer speaks for now. After that it can't say there's nothing there, so the layer goes dark and says how old it is.
+SPEAKS_S = {"ship": SHIP_KEPT_S, "quake": 4 * 3600, "fire": 4 * 3600}
+
+
+def gone_quiet(layer, f, states, as_of):
+    old = store.age_s(f, as_of)
+    return nothing(layer, states, as_of, f"the last answer is {age(old)} old, and nobody's been heard from since") if old > SPEAKS_S[layer] else None
+
+
 def frame(items, n, more):
     """The lines, cut to n, with the cut counted."""
     return [i[-1] for i in items[:n]] + ([f"  … {len(items) - n} more, {more}"] if len(items) > n else [])
@@ -123,7 +140,7 @@ def render_air(as_of, n, anchor, sector=None, veil=None):
     if not f:
         return nothing("air", states, as_of)
     base, up, ground, items = store.age_s(f, as_of), 0, 0, []
-    for a in f["raw"].get("ac") or []:
+    for a in each(f["raw"]["ac"]):                       # an answer without its list is no answer, and never none
         lat, lon = num(a.get("lat")), num(a.get("lon"))
         if lat is None or lon is None:
             continue
@@ -144,7 +161,7 @@ def render_air(as_of, n, anchor, sector=None, veil=None):
         trk, gs = num(a.get("track")), num(a.get("gs"))
         what = " ".join(x for x in (SIZE.get(a.get("category")), f"«{said(a.get('t'))}»" if said(a.get("t")) else "",
                                     f"«{said(a.get('r'))}»" if said(a.get("r")) and said(a.get("r")) != name else "",
-                                    "military" if (a.get("dbFlags") or 0) & 1 else "") if x) or "?"
+                                    "military" if int(num(a.get("dbFlags")) or 0) & 1 else "") if x) or "?"
         model = " MODELED" if re.search("mlat|tisb", str(a.get("type"))) else ""
         old = base + (num(a.get("seen_pos")) or 0)
         items.append((0 if cry else 1, -el, (km, name), f"  a:{ident(a.get('hex'))} [{name}{' · says ' + cry if cry else ''}] | "
@@ -192,12 +209,17 @@ def render_ship(as_of, n, anchor, sector=None, veil=None):
         return nothing("ship", {}, as_of, NO_SHIPS)
     if not f:
         return nothing("ship", states, as_of)
+    if quiet := gone_quiet("ship", f, states, as_of):
+        return quiet
     items = []
     for mmsi, s in f["raw"].items():
-        old = (as_of - datetime.fromtimestamp(s["at"], timezone.utc)).total_seconds()
+        at, lat, lon = num(s.get("at")), num(s.get("lat")), num(s.get("lon"))
+        if at is None or lat is None or lon is None:
+            continue
+        old = as_of.timestamp() - at
         if not 0 <= old + 5 <= SHIP_KEPT_S:
             continue
-        el, az, km = seen_from(anchor, ecef(s["lat"], s["lon"], 0))
+        el, az, km = seen_from(anchor, ecef(lat, lon, 0))
         if sector and compass(az) not in sector:
             continue
         sog, cog = num(s.get("sog")), num(s.get("cog"))
@@ -326,8 +348,10 @@ def render_quake(as_of, n, anchor, sector=None, veil=None):
     f = fixes.get("usgs-day")
     if not f:
         return nothing("quake", states, as_of)
+    if quiet := gone_quiet("quake", f, states, as_of):
+        return quiet
     near, world = [], []
-    for q in f["raw"].get("features") or []:
+    for q in each(f["raw"]["features"]):
         p, g = q.get("properties") or {}, (q.get("geometry") or {}).get("coordinates") or []
         m, t = num(p.get("mag")), num(p.get("time"))
         if m is None or t is None or not 0 < t < 1e13 or len(g) < 3 or num(g[0]) is None or num(g[1]) is None or p.get("type") != "earthquake":
@@ -361,6 +385,8 @@ def render_fire(as_of, n, anchor, sector=None, veil=None):
     f = fixes.get("firms-viirs")
     if not f:
         return nothing("fire", states, as_of)
+    if quiet := gone_quiet("fire", f, states, as_of):
+        return quiet
     items = []
     for d in f["raw"]:
         try:
@@ -392,11 +418,11 @@ def truth(mark, as_of=None):
         return None
     def found(raw):
         if layer == "air":
-            return next((a for a in raw.get("ac") or [] if ident(a.get("hex")) == key), None)
+            return next((a for a in each(raw.get("ac")) if ident(a.get("hex")) == key), None)
         if layer == "ship":
             return raw.get(key)
         if layer == "quake":
-            return next((q for q in raw.get("features") or [] if ident(q.get("id")) == key), None)
+            return next((q for q in each(raw.get("features")) if ident(q.get("id")) == key), None)
         if layer == "fire":
             return next((d for d in raw if heat_mark(float(d["latitude"]), float(d["longitude"])) == key), None)
         lines = raw.splitlines()
@@ -406,7 +432,7 @@ def truth(mark, as_of=None):
         if r.get("t") == "fix" and r.get("fetched_at", "9") <= limit:
             try:
                 it = found(r["raw"])
-            except (AttributeError, KeyError, TypeError, ValueError):
+            except (AttributeError, KeyError, OverflowError, TypeError, ValueError):
                 continue
             if it:
                 return {"mark": mark, "asked_of": r["feed"], "at": r["fetched_at"], "it_sent": it}
@@ -432,7 +458,14 @@ def close_fires(body):
     got = csv.DictReader(io.StringIO(body))
     if "frp" not in (got.fieldnames or []):
         raise ValueError("not the fires' file")
-    return [r for r in got if ground_km(lat, lon, float(r["latitude"]), float(r["longitude"])) <= CFG["fire_radius_km"] + 15]
+    near = []
+    for r in got:
+        try:
+            if ground_km(lat, lon, float(r["latitude"]), float(r["longitude"])) <= CFG["fire_radius_km"] + 15:
+                near.append(r)
+        except (TypeError, ValueError):
+            continue                                      # a row cut short
+    return near
 
 
 def tle(body):
@@ -449,13 +482,16 @@ def ask_ships():
     api, t0 = "https://meri.digitraffic.fi/api/ais/v1", time.monotonic()
     try:
         at = json.loads(store.fetch(f"{api}/locations?latitude={lat}&longitude={lon}&radius={CFG['ship_radius_km']}&from={int((time.time() - SHIP_KEPT_S) * 1000)}")[0])
-        who = {v["mmsi"]: v for v in json.loads(store.fetch(f"{api}/vessels")[0])}
+        who = {str(v.get("mmsi")): v for v in each(json.loads(store.fetch(f"{api}/vessels")[0]))}
         out = {}
-        for s in at["features"]:
-            p, (lo, la) = s["properties"], s["geometry"]["coordinates"][:2]
-            w = who.get(s["mmsi"], {})
-            out[str(s["mmsi"])] = {"lat": la, "lon": lo, "at": int(p["timestampExternal"] / 1000), "sog": p.get("sog"), "cog": p.get("cog"), "nav": p.get("navStat"),
-                                   "name": said(w.get("name")), "type": w.get("shipType"), "to": said(w.get("destination"))}
+        for s in each(at["features"]):
+            try:
+                mmsi, p, (lo, la) = str(s["mmsi"]), s["properties"], s["geometry"]["coordinates"][:2]
+                w = who.get(mmsi, {})
+                out[mmsi] = {"lat": la, "lon": lo, "at": int(p["timestampExternal"] / 1000), "sog": p.get("sog"), "cog": p.get("cog"), "nav": p.get("navStat"),
+                             "name": said(w.get("name")), "type": w.get("shipType"), "to": said(w.get("destination"))}
+            except (KeyError, OverflowError, TypeError, ValueError):
+                continue                                  # one ship that can't be read costs itself, and not the rest
     except Exception as e:
         return store.status("ship", "fintraffic", *store.failure(e), wait_s=store.wait_for(e))
     store.fix("ship", "fintraffic", int((time.monotonic() - t0) * 1000), out)
@@ -476,7 +512,10 @@ def pull(force=False):
     if "air" in due:
         store.poll("air", "adsb.lol", f"https://api.adsb.lol/v2/point/{lat}/{lon}/{CFG['air_radius_nm']}", timeout=15)
     if "orbit" in due:
-        for g in ORBIT_LISTS:
+        for g in ORBIT_LISTS:                              # each by its own age: one that got a no isn't asked again because the other never got out
+            old_one = store.capture_age("orbit", [f"gp-{g}"])
+            if old_one is not None and old_one <= STALE_S["orbit"]:
+                continue
             store.poll("orbit", f"gp-{g}", f"https://celestrak.org/NORAD/elements/gp.php?GROUP={g}&FORMAT=TLE", tle)
     if "quake" in due:
         store.poll("quake", "usgs-day", "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson")

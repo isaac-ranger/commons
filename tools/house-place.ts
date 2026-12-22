@@ -45,7 +45,9 @@ const normalizeCoordText = (raw: string) => raw.trim().replace(/[\u2212\u2013\u2
 /** Parse "lat, lon" (accepting leading +, Unicode minus, degree signs, N/S/E/W, or comma/semicolon/space) into
  *  coordinates rounded to a tenth of a degree, or null if invalid or not a coordinate pair. */
 export function parseLatLon(raw: string): { lat: number; lon: number } | null {
-  const s = normalizeCoordText(raw);
+  // Collapse column padding before matching. Optional degree and compass fields used to
+  // make the matcher try every way of dividing the same run of spaces between them.
+  const s = normalizeCoordText(raw).replace(/\s+/g, " ");
   const m = s.match(/^([+-]?\d+(?:\.\d+)?)\s*°?\s*([NnSs])?\s*[,;\s]\s*([+-]?\d+(?:\.\d+)?)\s*°?\s*([EeWw])?$/);
   if (!m) return null;
   let lat = Number(m[1]), lon = Number(m[3]);
@@ -68,29 +70,68 @@ export function looksLikeCoordinates(raw: string): boolean {
   return /^[\s\d.+-,;:'"NSEWnsew]+$/.test(s);
 }
 
-/** Refuse recognizable addresses locally, before either city search (including a retry with the whole line).
- *  Address formats vary worldwide. Tell people what a search sends even with this check. */
+/** A trailing ZIP is a local constraint. Never retry the town without it.
+ *  A ZIP supplied on its own is the entire search. Keep a following country qualifier. */
+function citySearch(input: string): { query: string; zip?: string } {
+  const match = /[\s,]+(\d{5})(?=\s*(?:,|$))/.exec(input);
+  if (!match) return { query: input };
+  const town = input.slice(0, match.index).trim();
+  if (!/\p{L}/u.test(town)) return { query: input };
+  const state = /^(.*\S)\s+([A-Z]{2})$/.exec(town);
+  const qualified = !town.includes(",") && state && Object.hasOwn(US_STATES, state[2]!) ? `${state[1]}, ${state[2]}` : town;
+  return { query: qualified + input.slice(match.index + match[0].length), zip: match[1] };
+}
+
+const postcodeHint = "That looks like a full postcode. Please give a city or a pair of coordinates.";
+const addressHint = "That looks like a street address. Please give a city or a pair of coordinates.";
+
+const streetWords = new Set(`
+  street st strt ave av avenue rd road lane ln dr drive way ct court crt pl place square sq blvd bvd boulevard
+  crescent cres terrace ter tce parkway pkwy hwy highway trail trl broadway circle cir close loop row alley mews
+  run grove garden gardens hill rise walk park quay green parade pde heights vale view ridge point gate crossing
+  bend cove path glen meadow wharf hollow mount esplanade promenade causeway turnpike pike expressway freeway
+  landing chase croft end fields orchard yard wynd brae platz piazza gasse allee str plaza rue bd cours quai chemin
+  allée impasse via calle avenida rua camino carrer utca ulica jalan marg sokak улица شارع
+`.trim().split(/\s+/));
+
+/** Check before either city search, including the fallback with a qualifier. Address formats vary
+ *  worldwide, so tell people what a search sends even with this check. */
 export function placeProblem(raw: string): string | null {
   if (parseLatLon(raw)) return null;
-  const s = normalizeCoordText(raw.normalize("NFKC"));
-  // UK, Canadian and Dutch full postcodes can identify a street or less. A five-digit US ZIP is still a place.
-  if (/\b(?:[a-z]{1,2}\d[\da-z]?\s*\d[a-z]{2}|gir\s*0aa|[a-z]\d[a-z][\s-]*\d[a-z]\d|\d{4}\s*[a-z]{2}|\d{5}-\d{4})\b/i.test(s)) {
-    return "That looks like a full postcode. Please give a city or a pair of coordinates.";
+  const s = normalizeCoordText(raw.replace(/\p{Nl}/gu, "0").normalize("NFKC")).replace(/[‐‑]/g, "-").replace(/[\u200c\u200d\u00ad]/g, "");
+  if (s.length > 256 || /[\p{Cc}\p{Cf}]/u.test(s)) return "Please give just the city or a pair of coordinates on one line.";
+  // A full postcode can identify a street or a building. Check forms before dropping a trailing ZIP.
+  const uk = /\b(?:[a-z]{1,2}\d[\da-z]?[ .-]*\d[a-z]{2}|gir *0aa)\b/i;
+  const ireland = /\b(?:[a-z]\d\d|d6w)[ -]?(?:[acdefhknprtvwxy]{4}|(?=[a-z]{0,3}\d)[a-z\d]{4})\b/i;
+  const canada = /\b[a-z]\d[a-z][ .-]*\d[a-z]\d\b/i;
+  const otherCodes = /\b(?:\d{4} *[a-z]{2}|\d{5}[ -]?\d{4}|ad\d{3}|\d{3} \d{2})\b/i;
+  const building = /^\d{6}$/.test(s) || (/\bsingapore\b/i.test(s) && /\b\d{6}\b/.test(s));
+  if (building || uk.test(s) || ireland.test(s) || canada.test(s) || otherCodes.test(s) ||
+      uk.test(s.replace(/ /g, ""))) return postcodeHint;
+  if (looksLikeCoordinates(s) || s.startsWith("///") || /@|(?:\p{L}+\.){2}\p{L}+/u.test(s) || /\p{Nd}{7,}|\p{Nd}[·_٫]\p{Nd}/u.test(s)) {
+    return "Those look like coordinates, but I can't read them. Try 45.5, -122.7 or a city's name.";
   }
-  if (looksLikeCoordinates(s)) return "Those look like coordinates, but I can't read them. Try 45.5, -122.7 or a city's name.";
+  // Unicode numerals in street numbers still count. City searches retain their original spelling.
+  const text = s.replace(/\p{Nd}/gu, (n) => /\d/.test(n) ? n : "0");
+  const box = /\b(?:p\.? *o\.? *box|postfach|box|bp|apdo|casilla)\.? *#? *\d|# *\d/i;
+  const unit = /\b(?:apt|apartment|flat|suite|unit|room|bldg|plot)\.?(?: *#? *\d| +[a-z]\b)/i;
+  if (box.test(text) || unit.test(text) || /\bc\/o +|丁目|[号號]/iu.test(text)) return addressHint;
+  const compound = /(?:straße|strasse|straat|weg|gasse|allee|platz|str|gata|gatan|kade|katu|laan|gade|vej|vägen|vagen)\b/i;
+  if (compound.test(text) && /\d/.test(text)) return addressHint;
 
-  // Check whole components, so even a recognized town before or after an address stays local.
-  // A number alone would also catch towns such as 29 Palms and 100 Mile House.
-  const street = /\b(?:street|st|ave|avenue|rd|road|lane|ln|dr|drive|way|ct|court|pl|place|square|sq|blvd|boulevard|crescent|cres|terrace|ter|parkway|pkwy|hwy|highway|trail|trl|broadway|circle|cir|close|loop|row|alley|plaza|mews|run|rue|chemin|allée|impasse|via|calle|avenida|rua)\b|(?:straße|strasse|straat|weg)\b/i;
-  const parts = s.split(/[,;\n]/).map((part) => part.trim().replace(/^(?:st|ste)\b\.?\s*(?=\p{L})/iu, ""));   // St. Paul 55101 is a town
-  // Much of the world writes the house number last (Hauptstr. 5, Plaza Mayor 3): no list of street words reaches it, a short last number does.
-  const houseNumber = /^\d{1,4}[a-z]?$/i;
-  const numberedStreet = /\b(?:grove|gardens|hill|platz|piazza|gasse|allee|str)\b|(?:gasse|allee|platz|str|gata|gatan)\b/i;
-  if (/\b(?:p\.?\s*o\.?\s*box|apt|apartment|flat|suite|unit)\.?\s*#?\s*\d|#\s*\d/i.test(s)
-      || parts.some((part) => /\p{L}/u.test(part) && /\s\d{1,3}\s?[a-z]?$/i.test(part))
-      || parts.some((part) => /\d/.test(part) && (numberedStreet.test(part) || /^\d+\s+\d+(?:st|nd|rd|th)\b/i.test(part)))
-      || parts.some((part, i) => street.test(part) && (/\d/.test(part) || houseNumber.test(parts[i - 1] ?? "") || houseNumber.test(parts[i + 1] ?? "")))) {
-    return "That looks like a street address. Please give a city or a pair of coordinates.";
+  // A street with a house number, including a bare number in an adjacent component.
+  // Common words like Hill, Park and Way alone also appear in real city names.
+  const parts = citySearch(text).query.split(/[,;]/).map((part) => part.trim().replace(/^(?:st|ste)\b\.? *(?=\p{L})/iu, ""));
+  const number = /^\d{1,4}[a-z]?$/i;
+  for (const [i, part] of parts.entries()) {
+    // Number-last forms such as a street ending in 12b, 12 bis, 12. or 12/3.
+    if (/\p{L}/u.test(part) && /\s\d{1,3}(?:[./-]\d{1,4}|\.| *(?:[a-z]|bis|ter|hs))?$/i.test(part)) return addressHint;
+    if (/^\d+[a-z]?\s+(?:\d+(?:st|nd|rd|th)|[ns][ew]?|[ew]|north|east|south|west)\b/i.test(part)) return addressHint;
+    if (/^\d+[a-z]?\s+.+\s+(?:[ns][ew]?|[ew])$/i.test(part)) return addressHint;
+    if (!part.toLowerCase().match(/\p{L}+/gu)?.some((word) => streetWords.has(word))) continue;
+    if (/^(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+\S+\s+\S+/i.test(part)) return addressHint;
+    // A partial UK code such as FY8 in a town name is broader than a street.
+    if (/\d/.test(part.replace(/ [a-z]{1,2}\d{1,2}$/i, "")) || number.test(parts[i - 1] ?? "") || number.test(parts[i + 1] ?? "")) return addressHint;
   }
   return null;
 }
@@ -188,6 +229,7 @@ const US_STATES: Record<string, string> = {
 function matchesQualifier(hit: any, qual: string): boolean {
   const q = qual.trim().toLowerCase();
   if (!q) return true;
+  if (q === "usa") return hit?.country_code === "US";
   const expanded = US_STATES[q.toUpperCase()];
   const fields = [hit?.admin1, hit?.admin2, hit?.country, hit?.country_code]
     .filter((x): x is string => typeof x === "string" && x.trim().length > 0)
@@ -195,19 +237,29 @@ function matchesQualifier(hit: any, qual: string): boolean {
   return fields.some((f) => f === q || (expanded && f === expanded) || f.startsWith(q));
 }
 
-async function geocodePlace(input: string, fetchImpl: typeof fetch): Promise<any | null> {
+async function geocodePlace(raw: string, fetchImpl: typeof fetch): Promise<any | null> {
+  const { query: input, zip } = citySearch(raw);
   const parts = input.split(",").map((s) => s.trim()).filter(Boolean);
   const base = parts[0] ?? input;
   const quals = parts.slice(1);
   // When the person wrote "City, State" or "City, Country", search the city name directly and filter by the qualifier:
   // Open-Meteo's geocoder returns empty on many comma-qualified strings (e.g. "Washington, DC", "Portland, ME").
-  if (quals.length) {
+  if (quals.length || zip) {
     const geo = await fetchJson(
       fetchImpl,
-      `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(base)}&count=10&language=en&format=json`,
+      `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(base)}&count=${zip ? 100 : 10}&language=en&format=json`,
       "application/json",
     );
     const results: any[] = Array.isArray(geo.data?.results) ? geo.data.results : [];
+    if (zip) {
+      // A first result for Portland might be in Oregon when the ZIP is in Maine.
+      const matches = results.filter((r) => Array.isArray(r?.postcodes) && r.postcodes.includes(zip)
+        && quals.every((q) => matchesQualifier(r, q)));
+      // A park or landmark may share a town's ZIP. Prefer populated places while still refusing a tie.
+      const towns = matches.filter((r) => typeof r.feature_code === "string" && r.feature_code.startsWith("PPL"));
+      const candidates = towns.length ? towns : matches;
+      return candidates.length === 1 ? candidates[0] : null;
+    }
     const matched = results.find((r) => quals.every((q) => matchesQualifier(r, q)));
     if (matched) return matched;
   }

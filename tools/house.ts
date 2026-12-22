@@ -559,11 +559,28 @@ function killTree(pid: number) {
 function belongsTo(dir: string, pid: number, file: string) {
   try { if (statSync(file).mtimeMs < Date.now() - uptime() * 1000) return false; } catch { return false; }
   if (platform() === "linux") {
-    try { return readFileSync(`/proc/${pid}/environ`, "utf8").split("\0").some((kv) => kv.includes(`=${dir}/`)); }
+    const from = [dir, movedFrom(dir)].filter(Boolean);   // a house moved while it was open still runs from where it was
+    try { return readFileSync(`/proc/${pid}/environ`, "utf8").split("\0").some((kv) => from.some((d) => kv.includes(`=${d}/`))); }
     catch { return false; }
   }
   return isBun(pid);
 }
+
+/**
+ * Which folder a house was last opened in: its path and the folder's own number on the disk, kept in its marker file (.house) and
+ * written at each start. A copy carries the marker of the house it came from, so neither fits: it would knock on the other's
+ * ports with the other's keys, and has to take ports of its own before anyone speaks through it. A house moved on one disk keeps
+ * its number, and one put back where it was keeps its path; both are still themselves. A house last opened by an earlier version
+ * has an empty marker, which says nothing either way.
+ */
+const folderNumber = (dir: string) => { try { return String(statSync(dir, { bigint: true }).ino); } catch { return ""; } };
+const markFolder = (dir: string) => writeFileSync(join(dir, ".house"), `path=${dir}\nino=${folderNumber(dir)}\n`);
+function folderMark(dir: string) {
+  let m = ""; try { m = readFileSync(join(dir, ".house"), "utf8"); } catch { /* none */ }
+  return { path: m.match(/^path=(.+)$/m)?.[1] ?? "", ino: m.match(/^ino=([1-9][0-9]*)$/m)?.[1] ?? "" };
+}
+const isCopy = (dir: string) => { const m = folderMark(dir); return !!m.path && !!m.ino && m.path !== dir && m.ino !== folderNumber(dir); };
+const movedFrom = (dir: string) => { const m = folderMark(dir); return m.path && m.path !== dir && m.ino === folderNumber(dir) ? m.path : ""; };
 
 /** Who is still in the group this pid led, whether or not it is there itself. (Windows has no groups.) */
 function groupOf(pid: number): number[] {
@@ -640,11 +657,27 @@ async function house(argv: string[]) {
   const WORLD_URL = () => `http://127.0.0.1:${base()}`, TALK_URL = () => `http://127.0.0.1:${base() + 1}`;
   const DOOR_URL = () => `http://127.0.0.1:${base() + 3}/`;
   const portsOf = (b: number) => [b, b + 1, b + 2, b + 3];
-  const pidAlive = (s: string) => { const p = readPid(join(DIR, `${s}.pid`)); return p !== null && alive(p); };
-  const isOpen = () => SERVICES.every(pidAlive);
+  const running = (s: Service) => { const f = join(DIR, `${s}.pid`), p = readPid(f); return p !== null && alive(p) && belongsTo(DIR, p, f); };
+  const isOpen = () => !isCopy(DIR) && SERVICES.every(running);
   /** Is this part of the house still there, or something it started? */
   const ours = (s: Service) => { const f = join(DIR, `${s}.pid`), p = readPid(f); return p !== null && [p, ...groupOf(p)].some((x) => alive(x) && belongsTo(DIR, x, f)); };
   const made = () => existsSync(join(DIR, "world", "tokens.json"));
+  /** A house moved while it was open runs on from the folder it left, so nothing is said to it from here until it has been stopped. */
+  const notElsewhere = () => { if (movedFrom(DIR) && SERVICES.some(ours)) stop(H, `this house was moved while it was open, and it is still running from ${movedFrom(DIR)}. ${ME} stop${AT}, then ${ME}${AT}, opens it here.`); };
+  const openedHere = () => {
+    if (isCopy(DIR)) stop(H, `this house is a copy that hasn't been opened yet, so it has no ports of its own. Open it with ${ME}${AT} first.`);
+    notElsewhere();
+  };
+  /**
+   * Before a word goes to the ports in house.conf: is it this house that answers there? No pid file means it was never started or
+   * was stopped, and a pid that is plainly another house's says the same. A pid this can't see (an agent's sandbox may hide it) is
+   * not held against it.
+   */
+  const plainlyClosed = () => !!movedFrom(DIR) || (["world", "talk"] as Service[]).some((s) => { const p = readPid(join(DIR, `${s}.pid`)); return p === null || (alive(p) && !running(s)); });
+  const answersHere = async () => {
+    openedHere();
+    if (plainlyClosed() || !(await listening(base()))) stop(H, `this house isn't open. Start it with ${ME}${AT} first.`);
+  };
   const ART = process.env.COMMONS_V35_BAKE_STORE || join(HOME, ".commons", "art");
   let picturesNo = false;
 
@@ -683,17 +716,19 @@ async function house(argv: string[]) {
   const windowLine = async () => {
     try {
       const caller: any = await import("../interaction/caller.ts");
-      if (typeof caller.windowLink === "function") { const l = await caller.windowLink(DIR, base() + 2); if (typeof l === "string" && l) return `${l}   (it opens once, within 15 minutes; ${ME} again gives a fresh one)`; }
+      if (typeof caller.windowLink === "function") { const l = await caller.windowLink(DIR, base() + 2); if (typeof l === "string" && l) return `${l}   (it opens once, within 15 minutes; ${ME}${AT} again gives a fresh one)`; }
     } catch { /* said below */ }
-    return `the window didn't give a sign-in link; what it said is in ${join(DIR, "page.log")}. Run ${ME} again for a fresh one.`;
+    return `the window didn't give a sign-in link; what it said is in ${join(DIR, "page.log")}. Run ${ME}${AT} again for a fresh one.`;
   };
   const placeNotice = () => {
     say("  Give a city or coordinates. Leave out street addresses and full postcodes.");
-    say("  Open-Meteo receives a city search as typed. Coordinates are rounded to 0.1° (about 11 km) before use or storage.");
+    say("  Open-Meteo receives the city search. A ZIP after a town is checked locally. A ZIP alone goes to Open-Meteo.");
+    say("  Coordinates are rounded to 0.1° (about 11 km) before use or storage.");
     say("  This sets the sun and sky. US weather and river lookups use weather.gov and api.waterdata.usgs.gov.");
     say("  The telescope asks adsb.lol for planes and NASA's JPL for planets. See tools/far-eye/README.md for all feeds.");
   };
-  const ask = (q: string) => { const a = prompt(q.replace(/ $/, "")); return a === null ? null : a; };
+  /** What was typed; "" for Enter alone; null when there is nobody at a keyboard. (Bun's prompt() gives null for both of those.) */
+  const ask = (q: string) => prompt(q.replace(/ $/, "")) ?? (process.stdin.isTTY ? "" : null);
 
   /**
    * The house's libraries, fetched quietly the first time. A finished install is stamped with its lockfile's checksum: a fetch
@@ -708,7 +743,7 @@ async function house(argv: string[]) {
       const fd = openSync(join(DIR, `install-${d}.log`), "w");
       const r = spawnSync(BUN, ["install", "--frozen-lockfile"], { cwd: join(ROOT, d), stdio: ["ignore", fd, fd] });
       closeSync(fd);
-      if (r.status !== 0) stop(H, `fetching the house's libraries (${d}) didn't work; what bun said is in ${join(DIR, `install-${d}.log`)}. Run ${ME} again when you're online.`);
+      if (r.status !== 0) stop(H, `fetching the house's libraries (${d}) didn't work; what bun said is in ${join(DIR, `install-${d}.log`)}. Run ${ME}${AT} again when you're online.`);
       if (want) writeFileSync(stamp, want + "\n");
     }
   };
@@ -734,7 +769,7 @@ async function house(argv: string[]) {
     const answer = asked ? "y" : ask(`Fetch the house's pictures now? (${missing.length} files) [Y/n] `) ?? "n";
     if (answer && !/^[Yy]/.test(answer)) {
       picturesNo = true; setConf((l) => !l.startsWith("pictures="), "pictures=no");
-      say(`The house will start without them, and its page will say what it can't draw. ${ME} pictures fetches them later.`); return;
+      say(`The house will start without them, and its page will say what it can't draw. ${ME} pictures${AT} fetches them later.`); return;
     }
     setConf((l) => !l.startsWith("pictures="));
     let src = "";
@@ -764,7 +799,7 @@ async function house(argv: string[]) {
     if (line) {
       console.error(`  The ${which} said: ${line}`);
       const folder = line.match(/in this folder: ([^,]*), above /)?.[1];
-      if (folder && !WIN) console.error(`  Close it to others with:  chmod go-w ${folder}   and run ${ME} again.`);
+      if (folder && !WIN) console.error(`  Close it to others with:  chmod go-w ${folder}   and run ${ME}${AT} again.`);
     }
     console.error(`  Everything that happened is in ${join(DIR, "start.log")}${line ? ` and ${join(DIR, `${which}.log`)}` : ""}.`);
   };
@@ -772,7 +807,7 @@ async function house(argv: string[]) {
   const openLines = async (who: string) => {   // what a person needs, and nothing more
     if (who) { const link = linkFor(who); if (link) say(`  ${displayOf(who)}, open this once to sign in:  ${link}`); }
     say(`  Your own window:  ${await windowLine()}`);
-    for (const m of peopleOf(DIR)) if (m.kind === "agent") say(`  To bring ${m.display} in:  ${ME} agent ${m.id}`);
+    for (const m of peopleOf(DIR)) if (m.kind === "agent") say(`  To bring ${m.display} in:  ${ME} agent ${m.id}${AT}`);
   };
 
   /** The one a name means; when it could be more than one, say who, so nobody adds a second of the same person. */
@@ -786,17 +821,41 @@ async function house(argv: string[]) {
   switch (CMD) {
     case "start": {
       need();
+      notElsewhere();
       if (made() && isOpen()) {
         say("Your house is already open.");
         say(`  The porch:  ${DOOR_URL()}`); say(`  Your own window:  ${await windowLine()}`);
-        say(`  Another browser? ${ME} link ${firstPerson()}`);
+        say(`  Another browser? ${ME} link ${firstPerson()}${AT}`);
         return;
       }
       // The folder is marked as this house's the moment it is made, before any log is written in it, so a first start that stops
       // half way (no name given, an install that failed) can simply be run again.
       if (existsSync(DIR) && readdirSync(DIR).length && !existsSync(join(DIR, "world")) && !existsSync(CONF) && !existsSync(join(DIR, ".house")))
         stop(H, `${DIR} already holds other things. Give the house an empty or new folder: ${ME} --dir ~/my-house`);
-      mkdirSync(DIR, { recursive: true }); if (!existsSync(join(DIR, ".house"))) writeFileSync(join(DIR, ".house"), ""); closeToOthers(DIR);
+      // Whose ports are they? Asked before anything is fetched, so a house that can't start says so at once.
+      if (made()) {
+        const own = async (from: number) => {
+          const b = await freePort(from); if (b === null) stop(H, `no four free ports were found from ${from}. Choose a start with --port.`);
+          setConf((l) => !l.startsWith("port="), `port=${b}`); return b!;
+        };
+        if (isCopy(DIR)) {
+          const b = await own(Number(PORT) || base() + 4);
+          for (const s of SERVICES) rmSync(join(DIR, `${s}.pid`), { force: true });   // they name the other house's processes
+          say(`This house was copied, or moved from another disk, so it takes ports of its own: ${b} to ${b + 3}.`);
+          for (const m of peopleOf(DIR)) if (m.kind === "agent") say(`  ${m.display}'s tool settings are new too:  ${ME} agent ${m.id}${AT}`);
+        } else {
+          // One part can end while the others go on: then a port is taken by this house itself, and it says so.
+          const still: Service[] = []; let taken = 0;
+          for (const [i, p] of portsOf(base()).entries()) if (await listening(p)) { if (ours(SERVICES[i]!)) still.push(SERVICES[i]!); else taken ||= p; }
+          if (still.length) {
+            const ended = SERVICES.filter((s) => !still.includes(s)), the = (l: Service[]) => l.map((s) => `the ${s}`).join(" and ");
+            stop(H, `part of your house has stopped${ended.length ? ` (${the(ended)})` : ""}, and the rest is still running. ${ME} stop${AT}, then ${ME}${AT}, opens all of it again.`);
+          }
+          if (PORT && Number(PORT) !== base()) { const b = await own(Number(PORT)); say(`This house uses ports ${b} to ${b + 3} from now on; its agents need their settings again (${ME} agent <name>${AT}).`); }
+          else if (taken) stop(H, `port ${taken}, one of this house's, is being used by something else. Stop that, or give this house other ports: ${ME}${AT} --port ${base() + 4}`);
+        }
+      }
+      mkdirSync(DIR, { recursive: true }); markFolder(DIR); closeToOthers(DIR);
       await libraries();
       await pictures();
       let first = false, castText: string | undefined, placePatch: HousePlacePatch | undefined;
@@ -810,7 +869,7 @@ async function house(argv: string[]) {
           say("Who lives here?");
           const person = ask("  Your name: ");
           if (person === null) stop(H, `${ME} asks who lives here; run it in a terminal.`);
-          if (!person!.trim()) stop(H, `a house needs its person's name. Run ${ME} again.`);
+          if (!person!.trim()) stop(H, `a house needs its person's name. Run ${ME}${AT} again.`);
           const agent = ask("  Your agent's name (Enter for none): ") ?? "";
           castText = castLine(person!, agent);
           say("Where is your house? (city or lat,lon — Enter to skip)");
@@ -839,17 +898,6 @@ async function house(argv: string[]) {
         if (b === null) stop(H, `no four free ports were found from ${PORT || 18880}. Choose a start with --port.`);
         if (b !== want) say(`  (Those ports were taken; this house uses ${b} to ${b! + 3}.)`);
         writeFileSync(CONF, `port=${b}\n${picturesNo ? "pictures=no\n" : ""}${liveFeeds.length ? `feeds=${liveFeeds.join(",")}\n` : ""}`);
-      } else {
-        // One part can end while the others go on: then a port is taken by this house itself, and it says so.
-        const still: Service[] = [];
-        for (const [i, p] of portsOf(base()).entries()) if (await listening(p)) {
-          if (!ours(SERVICES[i]!)) stop(H, `port ${p}, one of this house's, is being used by something else. Stop that, or start your house elsewhere with --dir and --port.`);
-          still.push(SERVICES[i]!);
-        }
-        if (still.length) {
-          const ended = SERVICES.filter((s) => !still.includes(s)), the = (l: Service[]) => l.map((s) => `the ${s}`).join(" and ");
-          stop(H, `part of your house has stopped${ended.length ? ` (${the(ended)})` : ""}, and the rest is still running. ${ME} stop${AT}, then ${ME}${AT}, opens all of it again.`);
-        }
       }
       if (!starter(["up"], "start.log", castText, placePatch)) { whyFailed(); stop(H, "the house didn't start."); }
       writeKeys(DIR);
@@ -862,6 +910,7 @@ async function house(argv: string[]) {
     }
     case "stop":
       if (!made()) stop(H, `there's no house in ${DIR} to stop.`);
+      if (isCopy(DIR)) { say("This house is a copy that hasn't been opened yet, so there's nothing to stop."); return; }
       starter(["down"], "stop.log");
       for (const p of portsOf(base())) if (await listening(p))
         stop(H, `the house was asked to stop, but something still answers on port ${p}. If that isn't another program of yours, ${join(DIR, "stop.log")} says how each part ended.`, 1);
@@ -869,7 +918,7 @@ async function house(argv: string[]) {
       return;
     case "pictures":
       need();
-      if (!made()) stop(H, `there's no house yet. Start yours with ${ME} first.`);
+      if (!made()) stop(H, `there's no house yet. Start it with ${ME}${AT} first.`);
       await pictures(true);
       say(`If the house is open, ${ME} stop${AT} and then ${ME}${AT} put them in place.`);
       return;
@@ -904,21 +953,23 @@ async function house(argv: string[]) {
     }
     case "link": {
       const name = ARGS[0]; if (!name) stop(H, `whose link? ${ME} link <name>`);
-      if (!made() || !isOpen()) stop(H, `the house isn't open. Start it with ${ME} first.`);
-      const m = memberOrStop(name!, `nobody called ${name} lives here. Add them: ${ME} add ${name}`);
-      if (m.kind !== "human") stop(H, `${m.display} is an agent; an agent comes in with its key, not a link: ${ME} agent ${m.id}`);
+      if (made()) openedHere();
+      if (!made() || !isOpen()) stop(H, `this house isn't open. Start it with ${ME}${AT} first.`);
+      const m = memberOrStop(name!, `nobody called ${name} lives here. Add them: ${ME} add ${name}${AT}`);
+      if (m.kind !== "human") stop(H, `${m.display} is an agent; an agent comes in with its key, not a link: ${ME} agent ${m.id}${AT}`);
       const l = linkFor(m.id); if (!l) stop(H, `the porch didn't give a link; see ${join(DIR, "door.log")}`);
       say(`  ${m.display}, open this once to sign in:  ${l}`);
       return;
     }
     case "add": {
       const name = ARGS.join(" "); if (!name) stop(H, `who joins? ${ME} add <name>`);
-      if (!made()) stop(H, `there's no house yet. Start yours with ${ME} first.`);
+      if (!made()) stop(H, `there's no house yet. Start it with ${ME}${AT} first.`);
+      notElsewhere();   // letting someone in opens the house again, and it isn't running from here
       let kind = KIND;
       if (!kind) {
         const a = ask(`Is ${name} a person or an agent? [p/a] `);
-        if (a === null) stop(H, `say which: ${ME} add ${name} --person, or --agent`);
-        if (/^[Pp]/.test(a!)) kind = "person"; else if (/^[Aa]/.test(a!)) kind = "agent"; else stop(H, `say p or a: ${ME} add ${name} --person, or --agent`);
+        if (a === null) stop(H, `say which: ${ME} add ${name} --person${AT}, or --agent`);
+        if (/^[Pp]/.test(a!)) kind = "person"; else if (/^[Aa]/.test(a!)) kind = "agent"; else stop(H, `say p or a: ${ME} add ${name} --person${AT}, or --agent`);
       }
       const id = addMember(DIR, name, kind);
       writeKeys(DIR);
@@ -927,16 +978,20 @@ async function house(argv: string[]) {
         starter(["down"], "stop.log");
         if (!starter(["up"], "start.log")) { whyFailed(); stop(H, "the house didn't come back."); }
       }
-      if (kind === "agent") say(`  To bring ${displayOf(id)} in:  ${ME} agent ${id}`);
+      if (kind === "agent") say(`  To bring ${displayOf(id)} in:  ${ME} agent ${id}${AT}`);
       else if (isOpen()) say(`  ${displayOf(id)}, open this once to sign in:  ${linkFor(id)}`);
-      else say(`  ${displayOf(id)} lives here now. When the house is open: ${ME} link ${id}`);
+      else say(`  ${displayOf(id)} lives here now. When the house is open: ${ME} link ${id}${AT}`);
       return;
     }
     case "agent": {
       const name = ARGS[0]; if (!name) stop(H, `which agent? ${ME} agent <name>`);
-      if (!made()) stop(H, `there's no house yet. Start yours with ${ME} first.`);
-      const m = memberOrStop(name!, `no agent called ${name} lives here. Add one: ${ME} add ${name} --agent`);
-      if (m.kind !== "agent") stop(H, `${m.display} is a person; a person comes in by a link: ${ME} link ${m.id}`);
+      if (!made()) stop(H, `there's no house yet. Start it with ${ME}${AT} first.`);
+      const m = memberOrStop(name!, `no agent called ${name} lives here. Add one: ${ME} add ${name} --agent${AT}`);
+      if (m.kind !== "agent") stop(H, `${m.display} is a person; a person comes in by a link: ${ME} link ${m.id}${AT}`);
+      openedHere();   // its settings would carry the other house's ports
+      // A copy of a house an earlier version opened isn't marked as one. If it's closed and its ports answer, they are someone else's.
+      if (plainlyClosed()) for (const p of [base(), base() + 1]) if (await listening(p))
+        stop(H, `this house isn't open, and something else is answering on port ${p}, one of its own, so these settings would lead there. Open it with ${ME}${AT} first.`);
       writeKeys(DIR);
       say(`${m.display}'s tool settings: an MCP server, ready to paste into the agent's settings (its key stays in ${join(DIR, "keys", m.id)}):`);
       say(JSON.stringify({ mcpServers: { house: { command: "bun", args: ["run", join(ROOT, "engine/src/agent-door.ts")], env: {
@@ -947,9 +1002,10 @@ async function house(argv: string[]) {
     }
     case "as": {
       const name = ARGS[0]; if (!name) stop(H, `as whom? ${ME} as <agent> look`);
-      if (!made()) stop(H, `there's no house yet. Start yours with ${ME} first.`);
+      if (!made()) stop(H, `there's no house yet. Start it with ${ME}${AT} first.`);
       const m = memberOrStop(name!, `no agent called ${name} lives here.`);
-      if (m.kind !== "agent") stop(H, `${m.display} is a person; a person comes in by a link: ${ME} link ${m.id}`);
+      if (m.kind !== "agent") stop(H, `${m.display} is a person; a person comes in by a link: ${ME} link ${m.id}${AT}`);
+      await answersHere();
       writeKeys(DIR);
       const r = spawnSync(BUN, [join(ROOT, "tools/come-in.ts"), ...ARGS.slice(1)], { stdio: "inherit", env: {
         ...process.env, COMMONS_WORLD_URL: WORLD_URL(), COMMONS_CHAT_URL: TALK_URL(), COMMONS_TOKEN_FILE: join(DIR, "keys", m.id),
@@ -990,6 +1046,8 @@ if (import.meta.main) {
     else await house(argv);
   } catch (e) {
     if (e instanceof Stop) { if (e.message) console.error(e.message); process.exit(e.code); }
+    const { code, path } = e as { code?: string; path?: string };
+    if (path && ["EACCES", "EPERM", "EROFS"].includes(code ?? "")) { console.error(`house: this account isn't allowed to use ${path}. Check who owns it and whether it can be written.`); process.exit(2); }
     throw e;
   }
 }

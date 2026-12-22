@@ -33,7 +33,10 @@ export function idOf(typed: string, taken: Set<string>, fallback: string): strin
   return out;
 }
 
-const readJson = (p: string) => JSON.parse(readFileSync(p, "utf8"));
+const readJson = (p: string) => {
+  try { return JSON.parse(readFileSync(p, "utf8")); }
+  catch (e) { if (e instanceof SyntaxError) fail(`${p} can't be read as JSON (${e.message}). If it was edited by hand, look there for a missing comma, quote or bracket.`); throw e; }
+};
 /** Written whole beside itself, then moved into place, keeping the file's mode: a house never reads half a list. */
 function writeJson(p: string, value: unknown) {
   const mode = existsSync(p) ? statSync(p).mode & 0o777 : 0o644;

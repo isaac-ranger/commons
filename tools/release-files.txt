@@ -208,6 +208,7 @@ engine/test/helpers/own-things.ts
 engine/test/helpers/trial.ts
 engine/test/house-clock.test.ts
 engine/test/house-place.test.ts
+engine/test/house-ports.test.ts
 engine/test/join-walks.test.ts
 engine/test/lighthouse-log-bar.test.ts
 engine/test/mind-forms-agent.test.ts

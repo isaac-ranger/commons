@@ -12,7 +12,7 @@ This folder can be copied anywhere. Keep this file with it.
 The far eye asks these for their open data and shows what they answer. None of it ships in this folder but the star catalogue's rows.
 
 - Planes: [adsb.lol](https://adsb.lol) and the volunteers whose receivers feed it, under the Open Database License (ODbL 1.0).
-- Ships: Source: [Fintraffic / digitraffic.fi](https://www.digitraffic.fi/en/), licence CC BY 4.0.
+- Ships: Source: [Fintraffic / digitraffic.fi](https://www.digitraffic.fi/en/), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Satellites: [CelesTrak](https://celestrak.org). Earthquakes: the U.S. Geological Survey.
 - Hot spots: NASA's Fire Information for Resource Management System ([FIRMS](https://earthdata.nasa.gov/firms)), part of NASA's Earth science data.
 - The Moon, planets, spacecraft and asteroids: NASA/JPL's Horizons and CNEOS. The Sun and aurora: NOAA's Space Weather Prediction Center.

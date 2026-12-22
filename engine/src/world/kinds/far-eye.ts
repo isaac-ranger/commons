@@ -88,8 +88,11 @@ export function standOf(file = process.env.COMMONS_HOUSE?.trim()): string {
 
 /** The row's reading, if it was taken for the place the house stands in now. */
 const readingOf = (e: View | undefined) => (e?.data?.reading && e.data.stand === standOf() ? e.data.reading as Reading : undefined);
+/** COMMONS_WORLD_FAR_EYE=off on a house that already has a reading: the row waits as it is, and no room shows it. */
+const off = () => process.env.COMMONS_WORLD_FAR_EYE?.trim() === "off";
+const shown = (ctx: Ctx) => (off() ? undefined : readingOf(ctx.entity(ID)));
 /** The day's earthquakes and fires, for the lookout's map (watch.ts). */
-export const watchedFrom = (ctx: Ctx): Line[] => readingOf(ctx.entity(ID))?.watch ?? [];
+export const watchedFrom = (ctx: Ctx): Line[] => shown(ctx)?.watch ?? [];
 /** `here`: only what's overhead was asked again, so the planets are still to be asked at their own half hour. */
 type Answer = { stand: string; said: string; here: boolean };
 /** When the whole sky was last asked. */
@@ -184,8 +187,8 @@ export const dome: Kind = {
   kind: "dome",
   seeds: () => [{ id: "dome", room: ROOM, place: "hatch", data: {} }],
   describe(_e, viewer, ctx: Ctx) {
-    const r = readingOf(ctx.entity(ID));
-    if (!r) return UNDER_THE_SLIT.includes(viewer.place) ? "The sky in the slit is unread: nothing's come from the far eye. Nothing is drawn there as tonight's." : undefined;
+    const r = shown(ctx);
+    if (!r) return UNDER_THE_SLIT.includes(viewer.place) ? `The sky in the slit is unread: ${off() ? "the far eye is turned off in this house" : "nothing's come from the far eye"}. Nothing is drawn there as tonight's.` : undefined;
     const seen = r.lines.filter((l) => l.places.includes(viewer.place));
     if (!seen.length) return undefined;
     const age = Math.max(0, Math.round((ctx.now - Date.parse(seen[0]!.observed_at)) / 60_000));

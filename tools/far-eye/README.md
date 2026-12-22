@@ -9,7 +9,7 @@ It needs Python 3.9 or later and nothing else: no packages, no account, no key. 
 
     cd tools/far-eye
     python3 far-view place 59.9 10.7 Europe/Oslo     # say once where you stand; south and west are minus
-    python3 far-view pull                            # ask the feeds: about half a minute, up to a few minutes on a slow line
+    python3 far-view pull                            # ask the feeds: under a minute as a rule, and four at most
     python3 far-view                                 # what's over you now
     python3 far-view --scope sol                     # the Sun, Moon, planets, asteroids, spacecraft and bright stars
     python3 far-view --scope galaxy                  # the plane of the galaxy, the nearest stars, the far landmarks
@@ -19,8 +19,8 @@ On Windows, type `py` where this says `python3`. Then turn and look closer:
     python3 far-view --toward west                   # only what's that way
     python3 far-view --layers air,orbit --n 10       # only these layers, ten lines of each
     python3 far-view --scope sol truth w:jupiter     # what the source itself sent about one thing
-    python3 far-view truth orbit                     # where a whole layer comes from, and what it can miss
-    python3 far-view --scope sol since               # what moved between the last two pulls
+    python3 far-view truth orbit                     # where a whole layer comes from, and how it was worked out
+    python3 far-view --scope sol since               # what moved between the last two pulls, once there are two at least ten minutes apart
 
 **Looking never asks the internet for anything.** Only `pull` does. `far-view` reads what the last pull kept and says how old it is, so
 for planes ask again after a minute or two with `far-view pull here`, which leaves the slow ones alone. The planets are good for half an hour.
@@ -49,8 +49,8 @@ says what it asks of it).
 | looks you asked it to remember (`look`) | `~/.commons/far-eye/` | the house's folder, `far-eye/` |
 
 What was read for one place is never shown for another. Move, and the next pull lets the old place's readings and looks go; take the house's place back, and
-they go when it next looks. `FAR_EYE_DIR` moves all of it. Only the newest twelve answers from each feed are kept, two for the big ones, so it comes to about ten megabytes, nearly all of it
-the Sun's and the fires'.
+they go when it next looks. `FAR_EYE_DIR` moves all of it. Only the newest twelve answers from each feed are kept, two for the big ones, so it comes to about ten megabytes, most of it
+the Sun's and the earthquakes'.
 
 The files: `far-view` is the door, and `view.py` draws. `near.py` reads what's close, `pull_sky.py` asks about the solar system, `deep.py`
 and `galaxy.py` hold the catalogues, `spectrum.py` the colours, and `veil.py` what daylight, the Moon and the weather hide. `store.py` keeps
@@ -62,7 +62,7 @@ To a tenth of a degree, about 11 km, and never closer: the place is rounded as i
 off each plane is, and a few such distances would be enough to work out where they were measured from. Measured from the rounded place, they
 lead only there, so you can show a view to anyone.
 
-What it costs: the planets and stars are right to about a tenth of a degree and a satellite to a degree or so, but a plane passing close by can stand in
+What it costs: the planets are right to about a tenth of a degree, the stars to about half of one, and a satellite to a degree or so, but a plane passing close by can stand in
 quite another part of your sky than the line says. Go by its height, its track and how far off it is.
 
 ## Who it asks, and what it tells them
@@ -81,6 +81,8 @@ rest are asked for a list and told nothing.
 | passing asteroids | [JPL CNEOS](https://cneos.jpl.nasa.gov) | no |
 | the Sun and aurora | [NOAA SWPC](https://www.swpc.noaa.gov) | no |
 | gravitational waves | [GraceDB](https://gracedb.ligo.org), the LIGO, Virgo and KAGRA alerts | no |
+
+Each also gets this tool's name. JPL asks every program to say where to write if something's wrong, so it gets the address of the Commons on GitHub as well. Nothing in that is about you.
 
 As with any web request, each of them also sees your internet address.
 

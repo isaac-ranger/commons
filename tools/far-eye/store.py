@@ -14,7 +14,7 @@ Where readings are kept: FAR_EYE_DIR (the house sets it, a folder of its own), o
 feed are kept (KEEP), so the store stays small however long the house runs. What was read for one place is kept under that place's own mark
 (KEPT_FOR) and is never read for another: move, and there's nothing here until the next pull, which lets the old place's readings go.
 """
-import glob, gzip, hashlib, json, math, os, re, shutil, time, urllib.error, urllib.parse, urllib.request
+import errno, glob, gzip, hashlib, json, math, os, re, shutil, socket, threading, time, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
@@ -24,6 +24,7 @@ PLACE_FILE = os.path.join(DATA, "place.json")
 os.umask(0o077)                                           # where a house stands is its own business: everything written here is its owner's alone
 CFG = json.load(open(os.path.join(HERE, "etc", "far-eye.json"), encoding="utf-8"))
 UA = {"User-Agent": "commons-far-eye/1 (public feeds, read politely)"}
+UA_JPL = {"User-Agent": "commons-far-eye/1 (+https://github.com/isaac-ranger/commons)"}     # JPL's fair-use policy asks every program where to write
 KEEP, KEEP_HEAVY = 12, 2                                  # captures of each feed kept; the heavy ones keep two, which is what `since` needs
 HEAVY = {"swpc-ovation", "swpc-mag-1m", "swpc-xray6h", "firms-viirs"}
 NO_PLACE = ("NO PLACE: this house hasn't said where it stands, so nothing here knows which way is up, and nothing is drawn. "
@@ -40,13 +41,13 @@ def _place():
         if os.environ.get("COMMONS_HOUSE"):
             p = json.load(open(os.environ["COMMONS_HOUSE"], encoding="utf-8"))["household"]["place"]
         else:
-            p = json.load(open(PLACE_FILE, encoding="utf-8"))
+            p = json.load(open(PLACE_FILE, encoding="utf-8-sig"))         # an editor may have put a mark in front
         lat, lon = p["lat"], p["lon"]
         if type(lat) not in (int, float) or type(lon) not in (int, float):
             return None                                   # "41.5" in quotes is no number to the page's sun (interaction/sun.ts), so it's none here
         if not (-90 <= lat <= 90 and -180 <= lon <= 180):
             return None
-    except (KeyError, TypeError, ValueError, OSError):
+    except (KeyError, RecursionError, TypeError, ValueError, OSError):
         return None
     tz = p.get("tz")
     try:
@@ -97,7 +98,7 @@ def forget_other_places():
     """Let go of everything kept for a place that isn't this one; with no place, that's all of it."""
     close_to_others()
     for what in ("retina", "looks"):
-        for d in glob.glob(os.path.join(DATA, what, "*")):
+        for d in glob.glob(os.path.join(glob.escape(DATA), what, "*")):
             if re.fullmatch(r"[0-9a-f]{12}", os.path.basename(d)) and os.path.basename(d) != KEPT_FOR and not os.path.islink(d):
                 shutil.rmtree(d, ignore_errors=True)
 
@@ -129,7 +130,7 @@ def layer_dir(layer):
 
 
 def day_files(layer):
-    return sorted(glob.glob(os.path.join(kept("retina"), layer, "20??-??-??.jsonl")))
+    return sorted(glob.glob(os.path.join(glob.escape(kept("retina")), layer, "20??-??-??.jsonl")))
 
 
 def append(layer, row):
@@ -157,15 +158,19 @@ def status(layer, feed, state, kind=None, detail=None, wait_s=0):
     append(layer, row)
 
 
+def row(line):
+    """One kept line, read back; None if it isn't a whole row of ours (cut off, or written by another hand), and then it's passed over."""
+    try:
+        r = json.loads(line)
+        datetime.fromisoformat(r["fetched_at"].replace("Z", "+00:00"))
+        whole = "raw" in r if r["t"] == "fix" else r["t"] == "status" and isinstance(r["state"], str)
+        return r if whole and isinstance(r["feed"], str) else None
+    except (AttributeError, KeyError, RecursionError, TypeError, ValueError):
+        return None
+
+
 def rows(layer):
-    out = []
-    for path in day_files(layer):
-        for line in open(path, encoding="utf-8", errors="replace"):
-            try:
-                out.append(json.loads(line))
-            except ValueError:
-                pass
-    return out
+    return [r for path in day_files(layer) for r in map(row, open(path, encoding="utf-8", errors="replace")) if r]
 
 
 def prune(layer):
@@ -175,11 +180,10 @@ def prune(layer):
     kept = {p: [] for p in paths}
     for path in reversed(paths):
         for line in reversed(open(path, encoding="utf-8", errors="replace").readlines()):
-            try:
-                r = json.loads(line)
-            except ValueError:
+            r = row(line)
+            if not r or r["fetched_at"] > iso(utcnow()):  # from a clock that ran ahead and was put right: it would hide what's asked now
                 continue
-            k = (r.get("t"), r.get("feed"))
+            k = (r["t"], r["feed"])
             cap = 1 if k[0] == "status" else KEEP_HEAVY if k[1] in HEAVY else KEEP
             left[k] = left.get(k, cap)
             if left[k] > 0:
@@ -187,20 +191,22 @@ def prune(layer):
                 kept[path].append(line)
     for path, lines in kept.items():
         if not lines:
-            os.remove(path)
+            if os.path.exists(path):
+                os.remove(path)
             continue
-        with open(path + ".new", "w", encoding="utf-8") as f:
+        new = f"{path}.{os.getpid()}.new"                  # its own, so two pulls at once never write over each other's
+        with open(new, "w", encoding="utf-8") as f:
             f.writelines(reversed(lines))
         try:
-            os.replace(path + ".new", path)
+            os.replace(new, path)
         except PermissionError:                            # Windows, with somebody else reading it: next time, then
-            os.remove(path + ".new")
+            os.remove(new)
 
 
 def newest(layer, as_of=None):
-    """-> ({feed: newest fix}, {feed: newest status}) at or before as_of."""
+    """-> ({feed: newest fix}, {feed: newest status}) at or before as_of, or now: nothing kept can be from later than that."""
     fixes, states = {}, {}
-    limit = iso(as_of) if as_of else "9"
+    limit = iso(as_of or utcnow())
     for r in rows(layer):
         if r.get("fetched_at", "9") > limit:
             continue
@@ -212,10 +218,20 @@ def age_s(row, as_of=None):
     return ((as_of or utcnow()) - datetime.fromisoformat(row["fetched_at"].replace("Z", "+00:00"))).total_seconds()
 
 
+UNHEARD_S = 3600
+
+
+def was_asked(r):
+    """Whether a failure counts as having asked. A service that answered no has been asked, and so has one that hung, for an hour. A question
+    that never left this machine, or was never put, hasn't been asked at all, so the next pull puts it."""
+    return r["state"] == "ok" or r.get("kind") not in ("offline", "unasked") and (r.get("kind") != "transport" or str(r.get("detail")).startswith("HTTP") or age_s(r) < UNHEARD_S)
+
+
 def capture_age(layer, feeds=None):
     """Seconds since anything was last asked of this layer (an answer or a failure); None if never. With `feeds`, since the one of them
     that was asked longest ago, and None if any never was: half a pull isn't a pull."""
     fixes, states = newest(layer)
+    states = {f: r for f, r in states.items() if was_asked(r)}
     if feeds:
         ages = [min((age_s(r[f]) for r in (fixes, states) if f in r), default=None) for f in feeds]
         return None if None in ages else max(ages)
@@ -224,20 +240,48 @@ def capture_age(layer, feeds=None):
 
 # ── one fetch, one plain poll ──
 
+class NotAsked(Exception):
+    """A question that was never put: its service had already gone quiet, or there was no time left."""
+
+
 def failure(e):
     """-> (state, kind, detail), in words with no address and no key in them."""
+    if isinstance(e, NotAsked):
+        return "down", "unasked", "not asked"
     if isinstance(e, urllib.error.HTTPError):
         return "down", "refused" if e.code in (401, 403) else "rate-limit" if e.code == 429 else "transport", f"HTTP {e.code}"
     if isinstance(e, (ValueError, KeyError, TypeError)):
         return "degraded", "parse", type(e).__name__
-    return "down", "transport", type(getattr(e, "reason", e)).__name__
+    why = e if type(e).__name__.startswith("SSL") else getattr(e, "reason", e)
+    if type(why).__name__.startswith("SSL"):              # reached, but it couldn't be proved who it was; its error number looks like "no way out"
+        return "down", "transport", type(why).__name__
+    if isinstance(why, socket.gaierror) or getattr(why, "errno", None) in NO_WAY_OUT or "Tunnel connection failed" in str(why):
+        return "down", "offline", type(why).__name__
+    return "down", "transport", type(why).__name__
+
+
+NO_WAY_OUT = {errno.ENETUNREACH, errno.EHOSTUNREACH, errno.ENETDOWN, errno.EACCES, errno.EPERM}
+
+
+class _StillHttps(urllib.request.HTTPRedirectHandler):
+    """A service may send us on, but only over https. (It's the scheme that's checked, not where the new address leads.)"""
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if req.full_url.startswith("https:") and not newurl.lower().startswith("https:"):
+            raise urllib.error.HTTPError(req.full_url, code, "sent on to an address that isn't https", headers, fp)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+urllib.request.install_opener(urllib.request.build_opener(_StillHttps))
 
 
 # One slow service must never cost the others their answers. A caller with someone waiting (`telescope`) says when it must be done (UNTIL, on
 # the monotonic clock): no question is asked past it, and none is given longer than PATIENCE. And a host that has twice not answered isn't asked
 # again in the same run, which matters most for the one that's asked twenty-three times.
 UNTIL, PATIENCE = None, 20
+LONGEST = 60                                              # and no one answer is waited for longer than this, however it trickles
 _silent = {}
+heard = False                                             # whether any service at all has answered in this run, be it with a no
+asked_of = set()                                          # the services this run has put a question to
 
 
 def given_up(url):
@@ -245,29 +289,53 @@ def given_up(url):
 
 
 def fetch(url, timeout=30, cap=40_000_000):              # the whole world's fires, in a bad season, are the longest answer
+    """One answer, and never waited for past the limit. The question has a thread of its own, because headers and a packed answer can trickle in
+    where nothing looks at a clock; one that's too slow is left behind, and what it brings later is nobody's."""
+    global heard
     still_here()
     if given_up(url):
-        raise TimeoutError("not asked: it isn't answering, or there's no time left")
+        raise NotAsked
+    host, got = urllib.parse.urlsplit(url).netloc, []
+    asked_of.add(host)
+
+    def ask():
+        try:
+            got.append((_answer(url, timeout, cap), None))
+        except BaseException as e:
+            got.append((None, e))
+    if UNTIL is None:
+        ask()
+    else:
+        asking = threading.Thread(target=ask, daemon=True)
+        asking.start()
+        asking.join(max(1, min(UNTIL - time.monotonic(), LONGEST) + 1))       # the second more is for the answer that's timed below
+    answer, e = got[0] if got else (None, TimeoutError("too slow"))
+    if isinstance(e, urllib.error.HTTPError):
+        heard = True                                                     # it answered: that's its own kind of no
+    elif isinstance(e, OSError):
+        _silent[host] = _silent.get(host, 0) + 1
+    if e:
+        raise e
+    return answer
+
+
+def _answer(url, timeout, cap):
+    global heard
     t0 = time.monotonic()
+    ua = UA_JPL if (urllib.parse.urlsplit(url).hostname or "").endswith(".jpl.nasa.gov") else UA
     if UNTIL is not None:
         timeout = min(timeout, PATIENCE, UNTIL - t0)
-    try:
-        with urllib.request.urlopen(urllib.request.Request(url, headers={**UA, "Accept-Encoding": "gzip"}), timeout=timeout) as r:
-            f = r if r.headers.get("Content-Encoding") != "gzip" else gzip.GzipFile(fileobj=r)
-            body = bytearray()
-            while len(body) <= cap:
-                part = f.read1(65536)
-                if not part:
-                    break
-                body += part
-                if UNTIL is not None and time.monotonic() > UNTIL:       # one that trickles is as slow as one that hangs
-                    raise TimeoutError("too slow")
-    except urllib.error.HTTPError:
-        raise                                                            # it answered: that's its own kind of no
-    except OSError:
-        host = urllib.parse.urlsplit(url).netloc
-        _silent[host] = _silent.get(host, 0) + 1
-        raise
+    with urllib.request.urlopen(urllib.request.Request(url, headers={**ua, "Accept-Encoding": "gzip"}), timeout=timeout) as r:
+        heard = True
+        f = r if r.headers.get("Content-Encoding") != "gzip" else gzip.GzipFile(fileobj=r)
+        body = bytearray()
+        while len(body) <= cap:
+            part = f.read1(65536)
+            if not part:
+                break
+            body += part
+            if UNTIL is not None and time.monotonic() > min(UNTIL, t0 + LONGEST):       # one that trickles is as slow as one that hangs
+                raise TimeoutError("too slow")
     if len(body) > cap:
         raise ValueError("the answer was too long to keep")
     return body.decode("utf-8", errors="replace"), int((time.monotonic() - t0) * 1000)
@@ -282,7 +350,7 @@ def wait_for(e):
     if not isinstance(e, urllib.error.HTTPError) or (e.code != 429 and e.code < 500):
         return 0
     asked = (e.headers or {}).get("Retry-After") or ""
-    return min(6 * 3600, max(60, int(asked))) if asked.isdigit() else 300
+    return min(6 * 3600, max(60, int(asked[:9]))) if re.fullmatch("[0-9]+", asked) else 300
 
 
 def poll(layer, feed, url, parse=json.loads, timeout=30):
