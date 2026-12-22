@@ -41,7 +41,9 @@ def _place():
             p = json.load(open(os.environ["COMMONS_HOUSE"], encoding="utf-8"))["household"]["place"]
         else:
             p = json.load(open(PLACE_FILE, encoding="utf-8"))
-        lat, lon = float(p["lat"]), float(p["lon"])
+        lat, lon = p["lat"], p["lon"]
+        if type(lat) not in (int, float) or type(lon) not in (int, float):
+            return None                                   # "41.5" in quotes is no number to the page's sun (interaction/sun.ts), so it's none here
         if not (-90 <= lat <= 90 and -180 <= lon <= 180):
             return None
     except (KeyError, TypeError, ValueError, OSError):
@@ -225,7 +227,7 @@ def capture_age(layer, feeds=None):
 def failure(e):
     """-> (state, kind, detail), in words with no address and no key in them."""
     if isinstance(e, urllib.error.HTTPError):
-        return "down", "auth" if e.code in (401, 403) else "rate-limit" if e.code == 429 else "transport", f"HTTP {e.code}"
+        return "down", "refused" if e.code in (401, 403) else "rate-limit" if e.code == 429 else "transport", f"HTTP {e.code}"
     if isinstance(e, (ValueError, KeyError, TypeError)):
         return "degraded", "parse", type(e).__name__
     return "down", "transport", type(getattr(e, "reason", e)).__name__

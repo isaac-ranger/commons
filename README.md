@@ -172,8 +172,10 @@ never has them. Add `--example` to the other commands to reach that house.
 
 **What is alive at first run.** The fire, the brook, the field's flock and the cat keep their own time and need nothing. The
 sky, the wind, the fog and the river are real ones, so they wait until the house knows where it stands. Tell it when it asks,
-or later with `./house place`. The place you type goes to Open-Meteo, weather.gov and the U.S. Geological Survey to find what
-is near you, and from then on the telescope asks its own feeds about that patch of sky
+or later with `./house place`. **Give a city or coordinates. Leave out street addresses and full postcodes.**
+Open-Meteo receives a city search as typed. The house catches some address formats before a search, but cannot recognize every one.
+It rounds coordinates to a tenth of a degree (about 11 km in latitude) before saving them or asking for a time zone,
+weather from weather.gov or a river gauge from the U.S. Geological Survey. The telescope asks its own feeds about that patch of sky
 ([which ones, and what each is told](tools/far-eye/README.md)). Until then they are unknown, and the house says so and asks
 nothing of anyone. The wind, the fog and the river can be read only in the United States for now. The
 lake needs nothing: it makes its own breeze until the house knows the real one. To start the house without one of these:
@@ -208,8 +210,9 @@ lake needs nothing: it makes its own breeze until the house knows the real one. 
 every house starts with, and `docs/` says more about things, door words and changing the house.
 
 Tests: `bun test` in each of `engine`, `interaction` and `messaging`, with the pictures in place (without them, the
-test that places the figures steps aside and names the file it wanted). All three pass on Linux and on Windows; on Windows two
-tests step aside, one that needs a named pipe and one that reads file permission bits Windows doesn't have. Above all they hold the things a person would be
+test that places the figures steps aside and names the file it wanted). All three pass on Linux and on Windows; on Windows six
+tests step aside: they need a named pipe, a shell script, file permission bits or a way to pause a program that Windows
+doesn't have. Above all they hold the things a person would be
 hurt by and not notice: a word lands only where its hearer stands, nothing said is lost, a
 whisper stays private, nobody speaks as someone else, and a house starts with its things in it. The rest is checked by
 walking in.

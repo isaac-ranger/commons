@@ -47,6 +47,21 @@ test("she comes into a world only when told: no seed, no cat; told, she's by the
   expect(core.entity(ID)).toMatchObject({ id: ID, kind: "mob", room: "commons", place: "entry" });
 });
 
+test("a world that has her, opened with COMMONS_WORLD_CINDER=off, goes on without her; opened again without it, she's where she was", () => {
+  const { core, advance, look, seen } = world({ seed: true });
+  advance(0);
+  const before = core.entity(ID)!, due = before.data.next_at as number;
+  process.env.COMMONS_WORLD_CINDER = "off";
+  expect(look("jo")).toBeUndefined();
+  expect(core.apply("jo", { op: "pet" }, { seen: seen("jo") })).toMatchObject({ ok: true, here: false });
+  advance(due - T0 + 12 * HOUR); // past her step, and most of a day more
+  expect(core.entity(ID)!).toMatchObject({ room: before.room, place: before.place, data: { next_at: due } });
+  process.env.COMMONS_WORLD_CINDER = "seed";
+  expect(look("jo")).toContain("Cinder");
+  core.start(); advance(1000); // the next opening: her step, long due, is taken
+  expect(core.entity(ID)!.data.next_at as number).toBeGreaterThan(due);
+});
+
 test("seen by being there: her whole line at her place once a day, where she is from elsewhere in her room, nothing from another room", () => {
   const { core, advance, look } = world({ seed: true });
   advance(0);

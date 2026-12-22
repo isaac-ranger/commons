@@ -49,7 +49,8 @@ says what it asks of it).
 | looks you asked it to remember (`look`) | `~/.commons/far-eye/` | the house's folder, `far-eye/` |
 
 What was read for one place is never shown for another. Move, and the next pull lets the old place's readings and looks go; take the house's place back, and
-they go when it next looks. `FAR_EYE_DIR` moves all of it. Only the newest twelve answers from each feed are kept, two for the big ones, so it stays under ten megabytes.
+they go when it next looks. `FAR_EYE_DIR` moves all of it. Only the newest twelve answers from each feed are kept, two for the big ones, so it comes to about ten megabytes, nearly all of it
+the Sun's and the fires'.
 
 The files: `far-view` is the door, and `view.py` draws. `near.py` reads what's close, `pull_sky.py` asks about the solar system, `deep.py`
 and `galaxy.py` hold the catalogues, `spectrum.py` the colours, and `veil.py` what daylight, the Moon and the weather hide. `store.py` keeps

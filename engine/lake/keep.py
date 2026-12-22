@@ -32,7 +32,10 @@ def classes():
 
 
 # what an Engine holds that is never the checkpoint's: its own doors, and the things that keep files of their own
-ENGINE_OWN = ("cond", "outq", "jot", "run", "send", "alive", "at_open")
+ENGINE_OWN = ("cond", "outq", "jot", "run", "send", "alive", "at_open", "flight_file")
+# and the same for the things an Engine holds. Where a file lies is the folder's to say, not the checkpoint's: a house copied to a second
+# folder, or moved, brings its checkpoint with it, and one that named the old folder went on writing there.
+OWN = {"server.Engine": ENGINE_OWN, "under.Cove": ("path", "kept")}
 
 
 class _Dump:
@@ -40,10 +43,13 @@ class _Dump:
         self.name = {c: n for n, c in cls.items()}
         self.count, self.ids, self.hold, self.left = collections.Counter(), {}, [], []
 
+    def own(self, v):
+        return OWN.get(self.name.get(type(v)), ())
+
     def walkable(self, v):
         return type(v) in (list, tuple, set, frozenset, dict, collections.deque) or type(v) in self.name or type(v) is random.Random
 
-    def census(self, v, own=()):
+    def census(self, v):
         """Which things are reached more than once: only those need a number, so the rest read as plain JSON."""
         if not self.walkable(v):
             return
@@ -57,13 +63,13 @@ class _Dump:
                 self.census(x)
         elif type(v) in self.name and not isinstance(v, tuple):
             for k, x in vars(v).items():
-                if k not in own:
+                if k not in self.own(v):
                     self.census(x)
         else:
             for x in v:
                 self.census(x)
 
-    def enc(self, v, path, own=()):
+    def enc(self, v, path):
         if v is None or type(v) in (bool, int, str):
             return v
         if type(v) is float:
@@ -100,7 +106,7 @@ class _Dump:
             else:
                 out = {"__d": [[self.enc(k, path + "{key}"), self.enc(x, f"{path}[{k!r}]")] for k, x in v.items()]}
         else:
-            out = {"__o": self.name[t], "d": {k: self.enc(x, f"{path}.{k}") for k, x in vars(v).items() if k not in own}}
+            out = {"__o": self.name[t], "d": {k: self.enc(x, f"{path}.{k}") for k, x in vars(v).items() if k not in self.own(v)}}
         if n is not None:
             out["__id"] = n
         return out
@@ -109,8 +115,8 @@ class _Dump:
 def dump(engine, cls=None):
     """(document, left): the Engine's moving state as plain JSON-able data, and every place it left to the fresh Engine."""
     d = _Dump(cls or classes())
-    d.census(engine, ENGINE_OWN)
-    doc = d.enc(engine, "engine", ENGINE_OWN)
+    d.census(engine)
+    doc = d.enc(engine, "engine")
     return {"v": 1, "what": "a lake's moving state (keep.py)", "engine": doc}, d.left
 
 
@@ -169,8 +175,12 @@ class _Load:
             out = into if type(into) is c else c.__new__(c)
             if n is not None:
                 self.objs[n] = out
-            have = vars(out)
+            have, own = vars(out), OWN.get(d["__o"], ())
+            for k in own:
+                have.setdefault(k, None)                # a fresh Engine that hasn't got one of these keeps no file for it
             for k, x in d["d"].items():
+                if k in own:                            # an older checkpoint wrote its folder down: this lake's own stands
+                    continue
                 if type(x) is dict and "__keep" in x:   # the fresh Engine's own: left exactly as it is, and never set to nothing
                     if k not in have:
                         self.missing.append(f"{path}.{k}")

@@ -58,9 +58,9 @@ Rendered = namedtuple("Rendered", "frag lines foot head meta short", defaults=(N
 # whose render_<layer> functions serve layers the trunk doesn't render itself.
 Scope = namedtuple("Scope", "name breath layers gaze nofix nearest clocks module dark")
 SCOPES = {
-    "here": Scope("here", "The sky over the house", NEAR_LAYERS, ("air", "ship", "orbit"),
+    "here": Scope("here", "The sky overhead", NEAR_LAYERS, ("air", "ship", "orbit"),
                   ", no fix in the frame", "beyond this frame's lines — nothing was seen near enough to name",
-                  "what is moving over the house at {lat},{lon} · two clocks on every line: fix = when it was last heard or worked out, "
+                  "what is moving over {lat},{lon} · two clocks on every line: fix = when it was last heard or worked out, "
                   "light = how long its light takes to reach you, which out here is no time at all",
                   "near", None),
     "sol": Scope("sol", "The solar system from home", LAYERS, ("wander", "deep", "envoy"),
@@ -75,7 +75,7 @@ SCOPES = {
                     ", no fix in the frame: catalogue and clock are the whole retina",
                     "beyond this frame's lines — no rendered line carries a light age",
                     "the galaxy read from home ({lat},{lon}) · one clock on every line: "
-                    "light = how old the news itself is; no fix, because no instrument of this house looked — "
+                    "light = how old the news itself is; no fix, because no instrument here looked — "
                     "every position is a catalogue coordinate turned by the sidereal clock · next dark is the Sun 18° "
                     "under the horizon (astronomical), walked from the clock in 10-min steps, the last step interpolated",
                     "galaxy", "band"),
@@ -515,7 +515,7 @@ def render_sun(as_of, n, sector=None, veil=None, within=None):
                         if lat > 0 and val >= 10 and abs(lon - lon_home) <= 2), default=None)
             if edge is not None:
                 gap = edge - ANCHOR["lat"]
-                glow = f"{spectrum.hue_str('nm', 557.7)} at the edge, {spectrum.hue_str('nm', 630.0)} above MODELED — a colour the oval would show, never observed by this house"
+                glow = f"{spectrum.hue_str('nm', 557.7)} at the edge, {spectrum.hue_str('nm', 630.0)} above MODELED — a colour the oval would show, never observed here"
                 lines.append(f"  s:oval [OVATION aurora] | south edge ~{edge:.0f}°N on home's meridian — {gap:.0f}° of latitude north of home MODELED | {glow} | fix {age_str(fix_age(ov, as_of))}")
             else:
                 lines.append(f"  s:oval [OVATION aurora] | no oval at ≥10 prob on home's meridian in this capture | fix {age_str(fix_age(ov, as_of))}")
@@ -524,13 +524,13 @@ def render_sun(as_of, n, sector=None, veil=None, within=None):
     foot.append(f"  ⋯ the star's own colour: {spectrum.hue_str('star', ('G2', 5772))} — the one hue this layer has; "
                 "its X-rays and wind wear none and say so")
     foot.append("  ⋯ light: the Sun stands 8.3 light-minutes out — its surface news is always that old · wind is read at L1, "
-                "~1h upwind of Earth MODELED · GOES flux is measured, the mood words are this house's grammar")
+                "~1h upwind of Earth MODELED · GOES flux is measured, the mood words are the far eye's own")
     lines = lines[:n]
     meta = {"health": feed_health(statuses, as_of)}
     if fl and lines:   # the flare line is first; when it is in the frame, the Sun's own light is a nearest now on offer
         meta["nearest_now"] = (AU_LIGHT_S, f"the Sun's light, {light_str(AU_LIGHT_S)} old")
     return Rendered(frag, lines, foot, f"sun: one star, {len(lines)} instruments", meta,
-                    "flux and wind measured (GOES, L1); the mood words are the house's; the Sun's news is 8.3 min old")
+                    "flux and wind measured (GOES, L1); the mood words are the far eye's own; the Sun's news is 8.3 min old")
 
 
 def render_rock(as_of, n, sector=None, veil=None, within=None):
@@ -652,7 +652,7 @@ def render_wander(as_of, n, sector=None, veil=None, within=None):
         word = spectrum.hue("reflect", urgent["id"])[0]
         frag += f", {urgent['name'].title()} {word} setting {compass(urgent['az'])} in {age_str((urgent['cross'] - as_of).total_seconds())}"
     foot = ["  ⋯ every hue is the body's catalogued disc albedo — MODELED approximations, one per body, the albedo label said here once for all nine · "
-            "every position MODELED by construction — Horizons ephemeris propagation, refraction applied, none of it observed by this house · "
+            "every position MODELED by construction — Horizons ephemeris propagation, refraction applied, none of it observed here · "
             "up/set is the fix's stand TURNED to as_of by the sidereal clock (the fix's az/el inverted to sky coordinates, deep's arithmetic) — "
             "the body's own motion against the stars since the fix is NOT applied: planets under 1°/day, the Moon ~0.55°/h and its line says how far · "
             "refraction rode in the fix's el and leaks into the turn — calibrated against Horizons' own rise/set rows, planets within ~0.6° at the horizon · "
@@ -725,10 +725,10 @@ def render_burst(as_of, n, sector=None, veil=None, within=None):
     frag = "; ".join(frag_bits) if frag_bits else "burst ?"
     head = "burst: the same ledger asked two questions — the last true thing, and this hour's rows"
     foot = ["  ⋯ the hour's zero is signed by the drills — the channel demonstrably alive while the sky is quiet · "
-            "the false-alarm rate (FAR) is the pipeline's own doubt, in house units · GPS→UTC −18s applied (constant since 2017) · "
+            "the false-alarm rate (FAR) is the pipeline's own doubt, in its own units · GPS→UTC −18s applied (constant since 2017) · "
             "source distance unpublished at this surface: the light age of any chirp is far beyond every other layer and unstated"]
     return Rendered(frag, lines, foot, head, {"health": feed_health(statuses, as_of)},
-                    "GraceDB's own rows; the hour's zero signed by its drills; FAR is the pipeline's own doubt, in house units; source distance unstated")
+                    "GraceDB's own rows; the hour's zero signed by its drills; FAR is the pipeline's own doubt, in its own units; source distance unstated")
 
 
 def render_envoy(as_of, n, sector=None, veil=None, within=None):
@@ -932,7 +932,7 @@ def percept(layers, n, toward=None, as_of=None, scope=SCOPES["sol"], within=None
     out.append((f"next: far-view pull (a new capture) · far-view since {stamp} (what moves after this look) · " if scope.name == "sol" else "next: ")
                + f"{me} look (leave a footprint) · {me} --toward <compass> (turn the gaze) · {me} truth <id> · {me} truth <layer> (its whole foot)"
                + (" · see: not yet ground — truth serves the raw" if scope.name == "sol"
-                  else " · far-view --scope sol (the solar system) · far-view --scope galaxy" if scope.name == "here" else " · far-view (what's over the house now)"))
+                  else " · far-view --scope sol (the solar system) · far-view --scope galaxy" if scope.name == "here" else " · far-view (what's overhead now)"))
     return "\n".join(out)
 
 
@@ -1047,7 +1047,7 @@ def truth(ident, as_of=None):
     if not hits:
         print(f"truth: nothing stands behind '{ident}' — not a catalogue row in any clock-pure layer "
               f"({', '.join(m.__name__ for m in layer_modules())}), and no residual row in reach ({reach_str(as_of)}); "
-              f"either the id is not in scope or nothing of this house ever recorded it. The record is the record either way.")
+              f"either the id is not in scope or nothing here ever recorded it. The record is the record either way.")
         sys.exit(2)
 
 
@@ -1335,7 +1335,7 @@ def look(layers, n, toward, as_of, scope, within=None):
                            else f"the residual can't say what moved: {e}")
                     head.append(f"Since you last looked, {ago} ago (frame {prev['as_of']}) — {why}{frame_note}")
             elif scope.name == "here":
-                head.append(f"You last looked {ago} ago (frame {prev['as_of']}). What's over the house moves by the minute, so the two aren't compared: read this one as new{frame_note.split(',')[0]}")
+                head.append(f"You last looked {ago} ago (frame {prev['as_of']}). What's overhead moves by the minute, so the two aren't compared: read this one as new{frame_note.split(',')[0]}")
             else:
                 turned = (as_of - t_prev).total_seconds() / SIDEREAL_DAY_S * 360.0
                 head.append(f"Since you last looked, {ago} ago (frame {prev['as_of']}) — only the clock moved in this scope: "

@@ -40,9 +40,10 @@ const HANDED = /^(PATH|HOME|USERPROFILE|LOCALAPPDATA|APPDATA|SYSTEMROOT|WINDIR|T
  *  killing only the tool would leave that running (measured). A far eye that hangs can't linger after the core has given up on it. */
 function ask(path: string, args: string[], deadlineMs: number): Promise<string> {
   return new Promise((resolve, reject) => {
-    // Our own tool is Python and is started with the Python the house found (a Windows machine runs no first line); any other is run as it is.
+    // Our own tool is Python and is started with the Python the house found (a Windows machine runs no first line), and with `-I`, so it loads
+    // nothing but Python's own library and the files beside it; any other tool is run as it is.
     const python = /[\\/]telescope$/.test(path) ? findPython() : null;
-    const [cmd, ...lead] = python ? [...python, path] : [path];
+    const [cmd, ...lead] = python ? [...python, "-I", path] : [path];
     const p = spawn(cmd!, [...lead, "--print", ...args], { env: Object.fromEntries(Object.entries(process.env).filter(([k]) => HANDED.test(k))), stdio: ["ignore", "pipe", "pipe"], detached: process.platform !== "win32", windowsHide: true });
     const out: Buffer[] = [];
     let why = "";                 // the end of what it said on the side, for the house's own log when it gives no answer
@@ -80,7 +81,9 @@ function shape(raw: unknown, now: number): Reading {
 export function standOf(file = process.env.COMMONS_HOUSE?.trim()): string {
   let place: { lat?: unknown; lon?: unknown; tz?: unknown } | null = null;
   if (file) try { place = JSON.parse(readFileSync(file, "utf8"))?.household?.place ?? null; } catch { /* no file, or one that can't be read: no place */ }
-  return place === null ? "nowhere" : createHash("sha256").update(JSON.stringify([...[place.lat, place.lon].map((d) => Math.round(Number(d) * 10) / 10), place.tz ?? null])).digest("hex").slice(0, 16);
+  const lat = place?.lat, lon = place?.lon;   // what isn't a place to the sun (interaction/sun.ts) or to the tool isn't one here, so its old sky goes too
+  if (typeof lat !== "number" || typeof lon !== "number" || !(Math.abs(lat) <= 90 && Math.abs(lon) <= 180)) return "nowhere";
+  return createHash("sha256").update(JSON.stringify([Math.round(lat * 10) / 10, Math.round(lon * 10) / 10, place!.tz ?? null])).digest("hex").slice(0, 16);
 }
 
 /** The row's reading, if it was taken for the place the house stands in now. */

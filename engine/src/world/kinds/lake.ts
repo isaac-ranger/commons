@@ -11,7 +11,8 @@
  * (a lock filling), and when an order comes; a quiet lake is not stepped.
  *
  * Off unless told how to start the kernel: COMMONS_WORLD_LAKE_KERNEL (a command line, JSON array) and COMMONS_WORLD_LAKE_RUN (the folder
- * the world gives it, as run/ is the lake's today).
+ * the world gives it, as run/ is the lake's today). A world that has the lake and is opened without them keeps the row as it is: no
+ * boat is shown, an order is refused, and what was out is still out when it is opened with them again.
  */
 import { homeDate, homeFormat, homeZone } from "../../../../interaction/house-clock.ts";
 import { homePlace } from "../../../../interaction/sun.ts";
@@ -171,6 +172,7 @@ export function lakeKind(o: LakeOpts): Kind {
         const words = typeof args.words === "string" ? args.words.trim() : "";
         if (!words) return { ok: false, why: "say the order in the lake's words: `launch Verdigris at the Wharf`, `steer 182`" };
         const lake = ctx.entity(LAKE_ID);
+        if (!told()) return { ok: false, why: "this house was started without the lake's boats, so nothing here can take an order" };
         if (!lake) return { ok: false, why: "the world isn't holding the lake" };
         // a caller's own request id makes a retry the same order (a request sent twice became two orders and the kernel
         // did both): the same id from the same caller is answered with the order it already made, waiting or answered
@@ -201,7 +203,7 @@ export function lakeKind(o: LakeOpts): Kind {
     share(e: View, viewer: { page?: boolean; figureOf?: (name: string) => string | null }, ctx: Ctx) {
       if (!viewer.page) return undefined;
       const r = e.data.reading as Reading | null | undefined, now = typeof ctx?.now === "number" ? ctx.now : Date.now();
-      if (!r) return { state: { lake_craft: { known: false } }, acts: [] };
+      if (!r || !told()) return { state: { lake_craft: { known: false } }, acts: [] };   // started without its boats: none are drawn, and none sail on
       const live = !e.data.failure && e.data.loaded_epoch != null;
       const fresh_until_ms = live ? now + freshFor(BEAT_S) : Date.parse(r.observed_at) + freshFor(BEAT_S);
       const craft = live && viewer.figureOf && Array.isArray(e.data.decks)

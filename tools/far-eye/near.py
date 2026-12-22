@@ -25,7 +25,7 @@ SIZE = {"A1": "light", "A2": "small", "A3": "large", "A4": "large", "A5": "heavy
 EMERGENCY = {"7500": "hijack", "7600": "radio failure", "7700": "emergency"}
 NAV = {0: "under way", 1: "at anchor", 2: "not under command", 3: "restricted", 4: "held by her draught", 5: "moored", 6: "aground",
        7: "fishing", 8: "under sail"}
-NO_SHIPS = ("ships are dark here: the free feed the house reads covers Finnish waters and the seas beside them, and the one that covered "
+NO_SHIPS = ("ships are dark here: the one free feed left covers Finnish waters and the seas beside them, and the one that covered "
             "the world has closed")
 SHIP_KEPT_S = 1800                                        # a ship not heard for half an hour is no longer drawn
 
@@ -101,8 +101,10 @@ def health(states, as_of):
     return f" · feeds ok, asked {age(min(ages))} ago" if ages else ""
 
 
-def nothing(layer, states, as_of, why="nothing's been asked yet"):
+def nothing(layer, states, as_of, why=None):
     """A layer with no reading: dark, with its reason, never a zero."""
+    if why is None:
+        why = ("the feed was asked, and hasn't given anything that could be read" if states else "nothing's been asked yet")
     h = health(states, as_of)
     return (f"{layer} ?", [], [f"  ⋯ {layer}: no reading, so no count{h}"], f"{layer}: ? because {why}",
             {"confession": "no reading here, which isn't the same as nothing there", "health": h})

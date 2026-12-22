@@ -37,7 +37,7 @@ const FRESH_MS = GAUGE_STALE_MIN * 60_000;
 const UA = "commons-house-setup";
 const TIMEOUT_MS = 12_000;
 
-/** Round a coordinate to a tenth of a degree (~11 km), matching interaction/sun.ts, so the exact spot is never stored or sent. */
+/** Round a coordinate to a tenth of a degree (~11 km), matching interaction/sun.ts, before storage or a coordinate lookup. City searches send the text as typed. */
 export const roundTenth = (d: number): number => Math.round(d * 10) / 10 || 0;
 
 const normalizeCoordText = (raw: string) => raw.trim().replace(/[\u2212\u2013\u2014]/g, "-");
@@ -66,6 +66,33 @@ export function looksLikeCoordinates(raw: string): boolean {
   if (!nums || nums.length < 2) return false;
   if (nums.some((n) => n.startsWith("+") || n.startsWith("-"))) return true;
   return /^[\s\d.+-,;:'"NSEWnsew]+$/.test(s);
+}
+
+/** Refuse recognizable addresses locally, before either city search (including a retry with the whole line).
+ *  Address formats vary worldwide. Tell people what a search sends even with this check. */
+export function placeProblem(raw: string): string | null {
+  if (parseLatLon(raw)) return null;
+  const s = normalizeCoordText(raw.normalize("NFKC"));
+  // UK, Canadian and Dutch full postcodes can identify a street or less. A five-digit US ZIP is still a place.
+  if (/\b(?:[a-z]{1,2}\d[\da-z]?\s*\d[a-z]{2}|gir\s*0aa|[a-z]\d[a-z][\s-]*\d[a-z]\d|\d{4}\s*[a-z]{2}|\d{5}-\d{4})\b/i.test(s)) {
+    return "That looks like a full postcode. Please give a city or a pair of coordinates.";
+  }
+  if (looksLikeCoordinates(s)) return "Those look like coordinates, but I can't read them. Try 45.5, -122.7 or a city's name.";
+
+  // Check whole components, so even a recognized town before or after an address stays local.
+  // A number alone would also catch towns such as 29 Palms and 100 Mile House.
+  const street = /\b(?:street|st|ave|avenue|rd|road|lane|ln|dr|drive|way|ct|court|pl|place|square|sq|blvd|boulevard|crescent|cres|terrace|ter|parkway|pkwy|hwy|highway|trail|trl|broadway|circle|cir|close|loop|row|alley|plaza|mews|run|rue|chemin|allée|impasse|via|calle|avenida|rua)\b|(?:straße|strasse|straat|weg)\b/i;
+  const parts = s.split(/[,;\n]/).map((part) => part.trim().replace(/^(?:st|ste)\b\.?\s*(?=\p{L})/iu, ""));   // St. Paul 55101 is a town
+  // Much of the world writes the house number last (Hauptstr. 5, Plaza Mayor 3): no list of street words reaches it, a short last number does.
+  const houseNumber = /^\d{1,4}[a-z]?$/i;
+  const numberedStreet = /\b(?:grove|gardens|hill|platz|piazza|gasse|allee|str)\b|(?:gasse|allee|platz|str|gata|gatan)\b/i;
+  if (/\b(?:p\.?\s*o\.?\s*box|apt|apartment|flat|suite|unit)\.?\s*#?\s*\d|#\s*\d/i.test(s)
+      || parts.some((part) => /\p{L}/u.test(part) && /\s\d{1,3}\s?[a-z]?$/i.test(part))
+      || parts.some((part) => /\d/.test(part) && (numberedStreet.test(part) || /^\d+\s+\d+(?:st|nd|rd|th)\b/i.test(part)))
+      || parts.some((part, i) => street.test(part) && (/\d/.test(part) || houseNumber.test(parts[i - 1] ?? "") || houseNumber.test(parts[i + 1] ?? "")))) {
+    return "That looks like a street address. Please give a city or a pair of coordinates.";
+  }
+  return null;
 }
 
 /** Great-circle distance in km between two WGS84 points. */
@@ -204,8 +231,8 @@ export async function lookupHousePlace(rawInput: string, fetchImpl: typeof fetch
     lat = coords.lat;
     lon = coords.lon;
     label = `${lat}, ${lon}`;
-  } else if (looksLikeCoordinates(input)) {
-    return null; // never send unparsed/out-of-range coordinate digits to city search
+  } else if (placeProblem(input)) {
+    return null;
   } else {
     const hit = await geocodePlace(input, fetchImpl);
     if (!hit || !Number.isFinite(hit.latitude) || !Number.isFinite(hit.longitude)) return null;

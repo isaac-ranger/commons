@@ -25,8 +25,8 @@ function folder() {
   mkdirSync(join(dir, "run"));
   return dir;
 }
-function world(dir: string, o: { door?: boolean } = {}) {
-  const kind = lakeKind({ command: () => STANDIN, runDir: () => join(dir, "run"), door: () => !!o.door, log: () => {} });
+function world(dir: string, o: { door?: boolean; off?: boolean } = {}) {
+  const kind = lakeKind({ command: () => (o.off ? null : STANDIN), runDir: () => join(dir, "run"), door: () => !!o.door, log: () => {} });
   const core = new WorldCore({ folder: join(dir, "world"), walks: baseHouse({}).walks, homes: join(dir, "homes.json"), now: Date.now, realClock: true, kinds: [kind], log: () => {} });
   open.push(core); core.start();                                           // the world's boot, as the daemon's
   return { core, row: () => core.entity(LAKE_ID)!.data, order: (who: string, words: string, request_id?: string) => core.apply(who, { op: "lake.order", words, ...(request_id ? { request_id } : {}) }) };
@@ -69,6 +69,24 @@ test("a world closed mid-reach and opened again puts the craft back where she wa
   expect(again.row().loaded_epoch).toBe(1);
 }, 20_000);
 
+test("a world with a boat out, opened without the lake's boats, shows none and takes no order; opened with them again, she's still out", async () => {
+  const dir = folder(), seenBy = (core: WorldCore) => core.thingsFor("reed", { page: true }).find((t: { kind: string }) => t.kind === "lake")?.state?.lake_craft;
+  const w = world(dir);
+  await sleep(1200);
+  w.order("reed", "launch Verdigris");
+  await sleep(1200);
+  expect(seenBy(w.core)).toMatchObject({ known: true, open: true, craft: [{ id: "reed/verdigris" }] });
+  w.core.close(); open.splice(open.indexOf(w.core), 1);
+  const off = world(dir, { off: true });
+  expect(seenBy(off.core)).toEqual({ known: false });                      // not the last picture, sailing on with nothing under it
+  expect(off.order("reed", "throttle 50")).toMatchObject({ ok: false });   // refused at once, never "waiting" for an answer that can't come
+  expect(off.row().orders ?? []).toEqual([]);
+  off.core.close(); open.splice(open.indexOf(off.core), 1);
+  const back = world(dir);
+  await sleep(1500);
+  expect(craftOf(back.row(), "reed/verdigris")).toBeTruthy();
+}, 20_000);
+
 test("a lock filling with nobody out is stepped full at the kernel's due times; a quiet lake isn't stepped", async () => {
   const w = world(folder());
   await sleep(1200);
@@ -81,9 +99,9 @@ test("a lock filling with nobody out is stepped full at the kernel's due times; 
   expect(w.row().out).toBe(0);
   expect(typeof w.row().due_ms).toBe("number");                            // work owed on an empty lake
   await sleep(13_000);                                                     // 2.4 m at 0.2 m/s
-  expect(w.row().reading.works["the Cut"].lock_m).toBe(2.4);
+  expect(w.row().reading.works["the Cut"].lock_m).toBeCloseTo(2.4, 6);     // filled in steps of whatever length the clock gave, so not to the last bit
   expect(w.row().due_ms).toBeNull();
-  expect(w.row().checkpoint.lock.level).toBe(2.4);                         // nothing shown that the checkpoint doesn't hold
+  expect(w.row().checkpoint.lock.level).toBeCloseTo(2.4, 6);                         // nothing shown that the checkpoint doesn't hold
 }, 30_000);
 
 test("an order sent twice with the caller's own request id is one order, done once", async () => {

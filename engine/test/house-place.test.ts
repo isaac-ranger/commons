@@ -60,19 +60,89 @@ test("all five coordinate forms never leak exact digits to Open-Meteo or downstr
     }) as typeof fetch;
     const res = await lookupHousePlace(form, spyFetch, NOW);
     expect(res?.patch.place, form).toEqual({ lat: 40, lon: -80, tz: "America/New_York" });
-    expect(urls.find((u) => u.includes("weather.gov/points/")), form).toBe("https://api.weather.gov/points/40.0,-80.0");
+    expect(urls, form).toEqual([
+      "https://api.weather.gov/points/40.0,-80.0",
+      "https://api.open-meteo.com/v1/forecast?latitude=40.0&longitude=-80.0&timezone=auto",
+    ]);
   }
 
   // Out-of-range coordinates and unreadable degree/decimal strings are refused locally with zero network calls
-  const failFetch = (() => { throw new Error("must not call network for unparsed coordinates"); }) as unknown as typeof fetch;
+  const calls: string[] = [];
+  const record = (async (url: string | URL | Request) => {
+    calls.push(String(url));
+    return new Response("not found", { status: 404 });
+  }) as typeof fetch;
   for (const bad of ["40.0123, -200.0456", "95.1234, -80.0456", "40° 0' 44\" N, 80° 2' 44\" W", "+40.0123° N, -80.0456° W", "40.0123"]) {
     expect(looksLikeCoordinates(bad), bad).toBe(true);
-    expect(await lookupHousePlace(bad, failFetch), bad).toBeNull();
+    expect(await lookupHousePlace(bad, record), bad).toBeNull();
+    expect(calls, bad).toEqual([]);
   }
   for (const ok of ["Portland, OR", "97201", "29 Palms, CA", "100 Mile House, BC", "Saint-Denis"]) {
     expect(looksLikeCoordinates(ok), ok).toBe(false);
   }
 });
+
+test("street addresses and fine postcodes stay here, including after a town name", async () => {
+  const seen: string[] = [];
+  const record = (async (input: string | URL | Request) => {
+    seen.push(String(input));
+    return jsonRes({ results: [] });
+  }) as typeof fetch;
+  for (const address of [
+    "2727 Testtree Ave, Fictionville, WA", "17B Sample Street", "7, rue Exemple", "Beispielweg 42", "Unit 3, 20 Test Way",
+    "Test Lane, Apt 3", "PO Box 44", "135 Broadway", "Testweg 17A, Example", "21B, Baker St", "123 Main St.", "１０１ Test Blvd", "12 Rue du Test, Paris",
+    "Teststr. 5, Berlin", "Testplatz 12", "Testgatan 12b, Teststad", "Plaza de Prueba 3, Madrid", "3 impasse du Test", "4 Test Close", "12 Test Cir",
+    "Via Prova, 10, Milano", "Calle Ejemplo, 5, Madrid", "Rua Exemplo, 12", "350 5th, New York", "17 Test Hill",
+    "Testallee 34, Berlin", "Storgata 5, Oslo", "1 Test Loop", "Musterstr. 5", "12 Test Gardens", "8 Piazza Prova",
+    "K1A-0B1", "EC1A 1BB", "SW1A 2AA", "London, sw1a2aa", "W1A 1AA", "K1A 0B1", "K1A0B1, Ottawa", "1012 AB", "1012ab", "90210-1234",
+  ]) {
+    expect(await lookupHousePlace(address, record), address).toBeNull();
+    expect(seen, address).toEqual([]);
+  }
+  for (const town of ["Portland, OR", "97201", "29 Palms, CA", "100 Mile House, BC", "St. John's, NL", "Saint-Denis", "Straßeberg", "St. Louis, MO", "St. Paul 55101", "8001 Zürich", "25 de Mayo", "7 Mile Beach", "Broadway, 22815", "St Petersburg 33701"]) {
+    seen.length = 0;
+    await lookupHousePlace(town, record);
+    expect(new URL(seen[0]!).searchParams.get("name"), town).toBe(town.split(",")[0]!);
+  }
+});
+
+test("house place refuses locally with a useful hint and leaves the previous place in use", () => {
+  const dir = mkdtempSync(join(tmpdir(), "house-place-command-"));
+  try {
+    const world = join(dir, "world"), calls = join(dir, "calls"), preload = join(dir, "observe.ts");
+    const where = join(world, "house.json"), settings = join(dir, "house.conf");
+    mkdirSync(world);
+    const before = JSON.stringify({ household: { place: { lat: 50, lon: 1, tz: "UTC" } } });
+    writeFileSync(join(world, "tokens.json"), "{}");
+    writeFileSync(where, before);
+    writeFileSync(settings, "port=19441\nfeeds=wind\n");
+    writeFileSync(preload, `
+      import { appendFileSync } from "node:fs";
+      globalThis.fetch = async (url) => {
+        appendFileSync(${JSON.stringify(calls)}, String(url) + "\\n");
+        return Response.json({ results: [] });
+      };
+    `);
+    const run = (value: string) => Bun.spawnSync([
+      process.execPath, "--preload", preload, join(import.meta.dir, "../../tools/house.ts"), "place", "--dir", dir, value,
+    ], { stdout: "pipe", stderr: "pipe" });
+    for (const [input, why] of [["45.0123, -201.0456", "coordinates"], ["2727 Testtree Ave", "address"], ["SW1A 2AA", "postcode"]] as const) {
+      writeFileSync(calls, "");
+      const reply = run(input);
+      expect(reply.exitCode).toBe(1);
+      expect(reply.stderr.toString()).toContain(why);
+      expect(reply.stderr.toString()).not.toContain(input);
+      expect(readFileSync(calls, "utf8")).toBe("");
+      expect(readFileSync(where, "utf8")).toBe(before);
+      expect(readFileSync(settings, "utf8")).toBe("port=19441\nfeeds=wind\n");
+    }
+    // Prove that this is the command's fetch and that a normal lookup reaches it.
+    run("Fictionville");
+    expect(readFileSync(calls, "utf8")).toContain("name=Fictionville");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}, 15_000);
 
 test("readableSiteName formats ALL-CAPS USGS gauge titles cleanly while preserving US state codes", () => {
   expect(readableSiteName("WILLAMETTE RIVER AT PORTLAND, OR")).toBe("Willamette River at Portland, OR");
@@ -290,8 +360,10 @@ test("lookupHousePlace skips geocoding for raw lat,lon and resolves timezone via
 });
 
 test("lookupHousePlace makes no network calls when skipped (empty input)", async () => {
-  const failFetch = (() => { throw new Error("must not fetch"); }) as unknown as typeof fetch;
-  expect(await lookupHousePlace("   ", failFetch)).toBeNull();
+  let calls = 0;
+  const record = (async (_url: string | URL | Request) => { calls++; return new Response(); }) as typeof fetch;
+  expect(await lookupHousePlace("   ", record)).toBeNull();
+  expect(calls).toBe(0);
 });
 
 test("feedEnvFromConf turns saved house.conf feeds into world env flags", () => {

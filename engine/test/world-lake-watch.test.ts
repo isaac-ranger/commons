@@ -71,7 +71,7 @@ test("Only the world's overview reader gets station figures. Command answers and
   const folder=mkdtempSync(join(tmpdir(),"deck-world-"));
   const homes=join(folder,"homes.json");
   writeFileSync(homes,JSON.stringify({homes:{jo:"commons/porch",ell:"commons/porch"}}));
-  const lake=lakeKind({command:()=>null,runDir:()=>null});
+  const lake=lakeKind({command:()=>["never-started"],runDir:()=>folder});   // a lake that is on; only its share is asked, so nothing starts
   const decks=visibleDecks([hull],[gear],at);
   const row={reading:publicReading,loaded_epoch:1,decks,answered:["secret"],events:["secret"]};
   const kind={kind:"lake",beyondItsRoom:true,seeds:()=>[{id:"lake",room:null,place:null,data:row}],share:lake.share};

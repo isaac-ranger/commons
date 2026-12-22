@@ -37,7 +37,7 @@ import { createConnection } from "node:net";
 import { homedir, platform, uptime } from "node:os";
 import { basename, dirname, isAbsolute, join, parse, relative, resolve } from "node:path";
 import { addMember, castLine, findMember, lookup, peopleOf, writeKeys } from "./house-cast.ts";
-import { applyHousePlace, feedEnvFromConf, looksLikeCoordinates, lookupHousePlace, parseLatLon, type HousePlacePatch } from "./house-place.ts";
+import { applyHousePlace, feedEnvFromConf, lookupHousePlace, placeProblem, type HousePlacePatch } from "./house-place.ts";
 import { findPython } from "../interaction/python.ts";
 
 const ROOT = resolve(import.meta.dir, "..");
@@ -365,17 +365,7 @@ async function trial(argv: string[]) {
     stop(T, `port ${p} is one of the programs' own (18810 the talk, 18899 the world, 18830 a person's window), where an installed house runs. Pick another --port.`, 2);
 
   const pidFile = (s: Service) => join(DIR, `${s}.pid`);
-  // A pid file is only a claim: after a restart of the machine its number can belong to anything. A process is this house's only
-  // if it was started after the machine was, and (where the system shows it) its own environment points into this house's folder
-  // (each of the four is started with one), or else it is a Bun. So status, up and down never take a stranger for it.
-  const belongs = (pid: number, file: string) => {
-    try { if (statSync(file).mtimeMs < Date.now() - uptime() * 1000) return false; } catch { return false; }
-    if (platform() === "linux") {
-      try { return readFileSync(`/proc/${pid}/environ`, "utf8").split("\0").some((kv) => kv.includes(`=${DIR}/`)); }
-      catch { return false; }
-    }
-    return isBun(pid);
-  };
+  const belongs = (pid: number, file: string) => belongsTo(DIR, pid, file);
   const running = (s: Service) => { const p = readPid(pidFile(s)); return p !== null && alive(p) && belongs(p, pidFile(s)); };
   // Closed to others: the folder itself, and only what the starter makes inside it, never anything else that may be there.
   const closeOwn = () => {
@@ -560,6 +550,21 @@ function killTree(pid: number) {
   try { process.kill(-pid, "SIGTERM"); } catch { try { process.kill(pid, "SIGTERM"); } catch { /* already gone */ } }
 }
 
+/**
+ * Is this process the house in `dir`'s own? A pid file is only a claim: after a restart of the machine its number can belong to
+ * anything. A process is this house's only if it was started after the machine was, and (where the system shows it) its own
+ * environment points into this house's folder (each of the four is started with one), or else it is a Bun. So status, up and down
+ * never take a stranger for it.
+ */
+function belongsTo(dir: string, pid: number, file: string) {
+  try { if (statSync(file).mtimeMs < Date.now() - uptime() * 1000) return false; } catch { return false; }
+  if (platform() === "linux") {
+    try { return readFileSync(`/proc/${pid}/environ`, "utf8").split("\0").some((kv) => kv.includes(`=${dir}/`)); }
+    catch { return false; }
+  }
+  return isBun(pid);
+}
+
 /** Who is still in the group this pid led, whether or not it is there itself. (Windows has no groups.) */
 function groupOf(pid: number): number[] {
   if (WIN) return [];
@@ -637,6 +642,8 @@ async function house(argv: string[]) {
   const portsOf = (b: number) => [b, b + 1, b + 2, b + 3];
   const pidAlive = (s: string) => { const p = readPid(join(DIR, `${s}.pid`)); return p !== null && alive(p); };
   const isOpen = () => SERVICES.every(pidAlive);
+  /** Is this part of the house still there, or something it started? */
+  const ours = (s: Service) => { const f = join(DIR, `${s}.pid`), p = readPid(f); return p !== null && [p, ...groupOf(p)].some((x) => alive(x) && belongsTo(DIR, x, f)); };
   const made = () => existsSync(join(DIR, "world", "tokens.json"));
   const ART = process.env.COMMONS_V35_BAKE_STORE || join(HOME, ".commons", "art");
   let picturesNo = false;
@@ -679,6 +686,12 @@ async function house(argv: string[]) {
       if (typeof caller.windowLink === "function") { const l = await caller.windowLink(DIR, base() + 2); if (typeof l === "string" && l) return `${l}   (it opens once, within 15 minutes; ${ME} again gives a fresh one)`; }
     } catch { /* said below */ }
     return `the window didn't give a sign-in link; what it said is in ${join(DIR, "page.log")}. Run ${ME} again for a fresh one.`;
+  };
+  const placeNotice = () => {
+    say("  Give a city or coordinates. Leave out street addresses and full postcodes.");
+    say("  Open-Meteo receives a city search as typed. Coordinates are rounded to 0.1° (about 11 km) before use or storage.");
+    say("  This sets the sun and sky. US weather and river lookups use weather.gov and api.waterdata.usgs.gov.");
+    say("  The telescope asks adsb.lol for planes and NASA's JPL for planets. See tools/far-eye/README.md for all feeds.");
   };
   const ask = (q: string) => { const a = prompt(q.replace(/ $/, "")); return a === null ? null : a; };
 
@@ -801,13 +814,12 @@ async function house(argv: string[]) {
           const agent = ask("  Your agent's name (Enter for none): ") ?? "";
           castText = castLine(person!, agent);
           say("Where is your house? (city or lat,lon — Enter to skip)");
-          say("  Sets the sun, sky, and (in the US) nearest weather station and river gauge. The house keeps it to about 11 km.");
-          say("  If you enter a place, it is sent to Open-Meteo, weather.gov, and api.waterdata.usgs.gov.");
-          say("  The observatory's telescope also asks about it (to ~11 km): adsb.lol for planes, NASA's JPL for planets, and the rest in tools/far-eye/README.md.");
+          placeNotice();
           const where = (ask("  Place (Enter to skip): ") ?? "").trim();
           if (where) {
-            if (!parseLatLon(where) && looksLikeCoordinates(where)) {
-              say("  Those look like coordinates, but I can't read them. Try 45.5, -122.7 or a city's name.");
+            const problem = placeProblem(where);
+            if (problem) {
+              say("  " + problem);
               say("  The house will start without a location for now.");
             } else {
               const found = await lookupHousePlace(where);
@@ -828,7 +840,16 @@ async function house(argv: string[]) {
         if (b !== want) say(`  (Those ports were taken; this house uses ${b} to ${b! + 3}.)`);
         writeFileSync(CONF, `port=${b}\n${picturesNo ? "pictures=no\n" : ""}${liveFeeds.length ? `feeds=${liveFeeds.join(",")}\n` : ""}`);
       } else {
-        for (const p of portsOf(base())) if (await listening(p)) stop(H, `port ${p}, one of this house's, is being used by something else. Stop that, or start your house elsewhere with --dir and --port.`);
+        // One part can end while the others go on: then a port is taken by this house itself, and it says so.
+        const still: Service[] = [];
+        for (const [i, p] of portsOf(base()).entries()) if (await listening(p)) {
+          if (!ours(SERVICES[i]!)) stop(H, `port ${p}, one of this house's, is being used by something else. Stop that, or start your house elsewhere with --dir and --port.`);
+          still.push(SERVICES[i]!);
+        }
+        if (still.length) {
+          const ended = SERVICES.filter((s) => !still.includes(s)), the = (l: Service[]) => l.map((s) => `the ${s}`).join(" and ");
+          stop(H, `part of your house has stopped${ended.length ? ` (${the(ended)})` : ""}, and the rest is still running. ${ME} stop${AT}, then ${ME}${AT}, opens all of it again.`);
+        }
       }
       if (!starter(["up"], "start.log", castText, placePatch)) { whyFailed(); stop(H, "the house didn't start."); }
       writeKeys(DIR);
@@ -857,11 +878,9 @@ async function house(argv: string[]) {
       let where = ARGS.join(" ").trim();
       if (!where) {
         say("Where is your house? (city or lat,lon — Enter to cancel, or \"off\" to forget)");
-        say("  Sets the sun, sky, and (in the US) nearest weather station and river gauge. The house keeps it to about 11 km.");
-        say("  If you enter a place, it is sent to Open-Meteo, weather.gov, and api.waterdata.usgs.gov.");
-        say("  The observatory's telescope also asks about it (to ~11 km): adsb.lol for planes, NASA's JPL for planets, and the rest in tools/far-eye/README.md.");
+        placeNotice();
         const ans = ask("  Place: ");
-        if (ans === null) stop(H, `say where: ${ME} place${AT} "City, State"   or   ${ME} place${AT} off`);
+        if (ans === null) return stop(H, `say where: ${ME} place${AT} "City, State"   or   ${ME} place${AT} off`);
         where = ans.trim();
         if (!where) { say("Unchanged."); return; }
       }
@@ -872,11 +891,10 @@ async function house(argv: string[]) {
         if (isOpen()) say(`Stop and start the house for this to take effect:  ${ME} stop${AT}  then  ${ME}${AT}`);
         return;
       }
-      if (!parseLatLon(where) && looksLikeCoordinates(where)) {
-        stop(H, "those look like coordinates, but I can't read them. Try 45.5, -122.7 or a city's name.", 1);
-      }
+      const problem = placeProblem(where);
+      if (problem) stop(H, problem, 1);
       const found = await lookupHousePlace(where);
-      if (!found) stop(H, `couldn't find "${where}". Try a city name (like "Portland, OR") or lat,lon.`, 1);
+      if (!found) return stop(H, `couldn't find that place. Try a city name (like "Portland, OR") or lat,lon.`, 1);
       applyHousePlace(DIR, found.patch);
       setConf((l) => !l.startsWith("feeds="), found.liveFeeds.length ? `feeds=${found.liveFeeds.join(",")}` : undefined);
       say(`Set to ${found.label} (${found.patch.place.lat}, ${found.patch.place.lon}, ${found.patch.place.tz}).`);

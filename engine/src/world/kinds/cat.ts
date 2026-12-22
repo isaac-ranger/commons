@@ -3,6 +3,8 @@
  * does and says: her dice ride in her own state, so the same morning reads the same. This file only seats them in the world:
  *
  * - She is a mob, one row, id "cinder". She comes into a world only when told: COMMONS_WORLD_CINDER=seed (the root's seam sets it).
+ *   Told `off`, a world that already has her keeps her row as it is and goes on without her: she isn't seen, petted or moved until
+ *   it is opened without the `off`, and then she's where she was.
  *   A live engine before the move has no cat (the human behind this repository: "leave [the cat] here until we move"); on move day her row comes from
  *   v2's, through fromV2, not from here.
  * - Her clock is the world's. Her next wake is the earliest of her dues: her next step, forgetting who petted
@@ -25,6 +27,7 @@ import type { Ctx, Kind, View } from "../core.ts";
 export const ID = "cinder";
 /** How long she remembers who petted her: the "crowded" rule's window, and no longer (root v2's mob check). */
 export const PET_FORGET_MS = 3 * 60_000;
+const off = () => process.env.COMMONS_WORLD_CINDER === "off";
 const day = (t: number) => new Date(t).toLocaleDateString("en-CA");
 const nextDayTurn = (t: number) => { const d = new Date(t); d.setHours(24, 0, 0, 0); return d.getTime(); };
 
@@ -83,7 +86,9 @@ function keep(e: View, s: CatState, ctx: Ctx, set: (d: CatState) => void): void 
 const cat: Kind = {
   kind: "mob",
   seeds: () => (process.env.COMMONS_WORLD_CINDER === "seed" ? [{ id: ID, room: "commons", place: "entry", data: {} }] : []),
+  startupWake: (e, now) => (off() ? null : cat.nextWake!(e, now)),   // back from an `off`, which left her row with no wake
   nextWake(e, now) {
+    if (off()) return null;
     const s = fitting(e.data);
     if (!s) return now; // a row with no state yet: her first wake makes one
     const dues = [s.next_at];
@@ -92,11 +97,13 @@ const cat: Kind = {
     return Math.max(Math.min(...dues), now + 1);
   },
   onWake(e, ctx) {
+    if (off()) return;
     const { cat, done } = open(e, ctx);
     cat.advance(ctx.now);
     keep(e, done(), ctx, (s) => ctx.set(s as unknown as Record<string, unknown>));
   },
   describe(e, viewer, ctx) {
+    if (off()) return undefined;
     const { cat, done } = open(e, ctx, true);
     const line = cat.lineFor({ room: viewer.room, place: viewer.place }, viewer.who, ctx.now);
     ctx.set(done() as unknown as Record<string, unknown>);
@@ -108,7 +115,7 @@ const cat: Kind = {
       seen: "acts",
       run(actor, _args, ctx) {
         const e = ctx.entity(ID);
-        if (!e.room || !e.place || !actor.room || !actor.place) return { ok: true, here: false, text: `${NAME} isn't here.` };
+        if (off() || !e.room || !e.place || !actor.room || !actor.place) return { ok: true, here: false, text: `${NAME} isn't here.` };
         const { cat, done } = open(e, ctx);
         const r = cat.pet(actor.id, { room: actor.room, place: actor.place }, ctx.now);
         keep(e, done(), ctx, (s) => ctx.update(ID, s as unknown as Record<string, unknown>));

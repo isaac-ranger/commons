@@ -12,7 +12,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { WorldCore, type Kind } from "../src/world/core.ts";
 import { pencil } from "../src/world/kinds/watch.ts";
-import { dome, EVERY_MS, eyeKind, FIRST_MS, OVERHEAD_FRESH_MS, RETRY_MS } from "../src/world/kinds/far-eye.ts";
+import { dome, EVERY_MS, eyeKind, FIRST_MS, OVERHEAD_FRESH_MS, RETRY_MS, standOf } from "../src/world/kinds/far-eye.ts";
 
 const WALKS = baseHouse({}).walks;
 const T0 = Date.UTC(2026, 10, 3, 18, 0, 0);
@@ -134,6 +134,11 @@ test("a house that moves, or takes its place back, stops showing the old sky at 
     expect(x.map()).toContain("unread");
   };
   nothingOld(w);
+  for (const bad of [{ lat: "60.17", lon: "24.94" }, { lat: 60.17, lon: 224.94 }]) {   // spoiled by hand: no place to the sun or the tool, so none here
+    houseAt({ ...bad, tz: "Europe/Helsinki" });
+    nothingOld(w);
+    expect(standOf()).toBe("nowhere");
+  }
   houseAt({ lat: 51.5, lon: -0.12, tz: "Europe/London" });   // and moved
   nothingOld(w);
 
@@ -160,12 +165,14 @@ test("a look that was being taken for the old place when the house moved is thro
   expect(w.turn("ash", "overhead").words).toContain("overhead, look 2");
 });
 
-test("a strange answer leaves the last good one standing", async () => {
-  const w = world({ answer: (n, now) => (n === 1 ? said(now) : '{"lines":[{"words":7}]}') });
-  await w.advance(FIRST_MS + 10);
-  await w.advance(EVERY_MS + 10);
-  expect(w.asks.length).toBe(2);
-  expect(w.slit("hatch")).toContain("Jupiter is up.");
+test("a strange answer, or one with nothing in it, leaves the last good one standing", async () => {
+  for (const strange of ['{"lines":[{"words":7}]}', '{"lines":[]}']) {
+    const w = world({ answer: (n, now) => (n === 1 ? said(now) : strange) });
+    await w.advance(FIRST_MS + 10);
+    await w.advance(EVERY_MS + 10);
+    expect(w.asks.length).toBe(2);
+    expect(w.slit("hatch")).toContain("Jupiter is up.");
+  }
 });
 
 test("only someone at the telescope can turn it, and each way shows its own view", async () => {
@@ -211,11 +218,11 @@ test("a house with no far eye says so, and has no row", async () => {
   expect(w.turn("ash", "planets").ok).toBe(false);
 });
 
-test("the tool itself: with no place set it draws no sky, asks nobody, and keeps nothing", () => {
+test.each([["with no place set", null], ["with a place the page's sun can't read either", { lat: "41.5", lon: "-96.1" }]])("the tool itself: %s it draws no sky, asks nobody, and keeps nothing", (_, place) => {
   const python = findPython();
   if (!python) return;
   const dir = mkdtempSync(join(tmpdir(), "far-eye-tool-"));
-  writeFileSync(join(dir, "house.json"), JSON.stringify({ household: { place: null } }));
+  writeFileSync(join(dir, "house.json"), JSON.stringify({ household: { place } }));
   const env = { ...process.env, COMMONS_HOUSE: join(dir, "house.json"), FAR_EYE_DIR: join(dir, "far-eye"), HTTPS_PROXY: "http://127.0.0.1:9" };
   const run = Bun.spawnSync([...python, TOOL, "--print"], { env, stdout: "pipe", stderr: "pipe" });
   const out = JSON.parse(run.stdout.toString());
@@ -446,6 +453,7 @@ now = store.utcnow()
 row = {"acq_date": f"{now:%Y-%m-%d}", "acq_time": f"{now:%H%M}", "latitude": "60.4", "longitude": "5.4", "frp": "3", "confidence": "nominal"}
 store.fix("fire", "firms-viirs", 1, [{**row, "acq_time": ""}, {**row, "frp": "n/a"}, row])
 for raw in (None, [], "down", 7): store.fix("air", "adsb.lol", 1, raw)
+store.status("orbit", "gp-stations", "down", "refused", "HTTP 403")
 store.fix("wander", "horizons-obs:moon", 1, {"block": "", "quantities": "4"}); store.fix("wander", "horizons-obs:jupiter", 1, {"block": "no commas here", "quantities": "4"})
 store.fix("sun", "swpc-flare", 1, [{"current_class": "B1\\n  a:forged [FORGED LINE] | \\u202e", "satellite": "x" * 5000, "begin_time": None}]); store.fix("sun", "swpc-wind-speed", 1, [])
 loader = importlib.machinery.SourceFileLoader("telescope", os.path.join(os.path.dirname(store.__file__), "telescope"))
@@ -460,6 +468,7 @@ with contextlib.redirect_stderr(io.StringIO()): tel.main()`.replaceAll("\\\\", "
   expect(all).toContain("1 earthquake within");
   expect(all).toContain("1 hot spot within");
   expect(all).toMatch(/^air: \? because/m);
+  expect(all).toMatch(/^orbit: \? because the feed was asked/m);
   expect(all).not.toMatch(/^ *a:forged/m);
   expect(all).not.toContain("\u202e");
 });

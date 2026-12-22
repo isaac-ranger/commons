@@ -4,7 +4,7 @@
  * is opened again. Each answer goes to whoever asked and nobody else.
  */
 import { afterEach, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { baseHouse } from "../../interaction/base-house.ts";
@@ -32,7 +32,7 @@ function world(dir: string) {
   const kind = lakeKind({ command: () => KERNEL, runDir: () => join(dir, "run"), log: () => {} });
   const core = new WorldCore({ folder: join(dir, "world"), walks: baseHouse({}).walks, homes: join(dir, "homes.json"), now: Date.now, realClock: true, kinds: [kind], log: () => {} });
   open.push(core); core.start();
-  const answer = (who: string, order_id: string) => core.apply(who, { op: "lake.answer", order_id }) as Record<string, any>;
+  const answer = (who: string, order_id: string) => core.apply(who, { op: "lake.answer", order_id }) as { ok: boolean; answered?: boolean; words?: unknown; refused?: boolean };
   /** One order and what the lake said to it, as the page, the agent's door and the shell all do it. */
   const say = async (who: string, words: string) => {
     const r = core.apply(who, { op: "lake.order", words }) as Record<string, any>;
@@ -82,7 +82,7 @@ test("the lake's day is the day where the house stands, and a house with no wint
 test("the last boat home leaves the picture, however close to a tick she's called in", async () => {
   // The lake is stepped in quarter seconds. An order can come between two ticks, and with nobody left out the lake is not stepped again
   // on its own: the boat was ashore, and the page went on drawing her.
-  const dir = folder(), kernel = new LakeWorker(KERNEL, { timeoutMs: 10_000 }), ask = (q: Record<string, unknown>) => kernel.ask(q) as Promise<Record<string, any>>;
+  const dir = folder(), kernel = new LakeWorker(KERNEL, { timeoutMs: 10_000 }), ask = (q: Parameters<LakeWorker["ask"]>[0]) => kernel.ask(q) as Promise<Record<string, any>>;
   try {
     expect((await ask({ op: "load", run_dir: join(dir, "run"), checkpoint: null })).ok).toBe(true);
     const order = (words: string) => ask({ op: "order", order_id: words, who: "reed", words });
@@ -109,3 +109,45 @@ test("called home from the world at any moment, she's gone from the page's readi
     expect([wait, d.out, d.due_ms, d.fixes, d.reading.craft]).toEqual([wait, 0, null, [], []]);
   }
 }, 60_000);
+
+/** Every file the lake keeps under a folder, as it stands, named with / on every system: a write that changes nothing in it is a write all the same. */
+const asItLies = (dir: string) => Object.fromEntries((readdirSync(dir, { recursive: true, withFileTypes: true })).filter((f) => f.isFile())
+  .map((f) => join(f.parentPath, f.name)).sort().map((f) => [f.slice(dir.length).replaceAll("\\", "/"), `${statSync(f).mtimeMs} ${readFileSync(f, "utf8")}`]));
+
+test("a copied house sails its own lake, and never writes in the house it was copied from", async () => {
+  const first = folder(), copy = folder();
+  const a = world(first);
+  await a.say("reed", "build dinghy as Wren"); await a.say("reed", "launch Wren");
+  await sleep(1500);
+  a.core.close(); open.splice(open.indexOf(a.core), 1);
+  await sleep(300);
+  const before = asItLies(join(first, "run"));
+  expect(Object.keys(before)).toEqual(["/craft/reed.wren.json", "/flight.json", "/tarn.json", "/under.json"]);
+  rmSync(copy, { recursive: true }); cpSync(first, copy, { recursive: true });
+  const b = world(copy);
+  expect((await b.say("reed", "look")).words).toContain("Wren");            // the boat came with the house
+  await b.say("reed", "throttle 100"); await sleep(1500);
+  await b.say("reed", "recover"); await b.say("reed", "build dinghy as Tern"); await sleep(600);
+  b.core.close(); open.splice(open.indexOf(b.core), 1);
+  expect(asItLies(join(first, "run"))).toEqual(before);
+  const after = asItLies(join(copy, "run"));
+  expect(after["/craft/reed.tern.json"]).toBeTruthy();
+  expect(after["/under.json"]).not.toBe(before["/under.json"]);             // what it did, it kept at home
+}, 60_000);
+
+test("a lake kept by the release that wrote its folder down still keeps its files where it is now", async () => {
+  const first = join(folder(), "run"), here = join(folder(), "run");
+  const kernel = new LakeWorker(KERNEL, { timeoutMs: 10_000 }), ask = (q: Parameters<LakeWorker["ask"]>[0]) => kernel.ask(q) as Promise<Record<string, any>>;
+  try {
+    await ask({ op: "load", run_dir: first, checkpoint: null }); await ask({ op: "step", to_ms: 1_000_000 });
+    const { checkpoint } = await ask({ op: "save" });
+    expect(JSON.stringify(checkpoint)).not.toContain(JSON.stringify(first).slice(1, -1)); // nothing in it says which folder it was made in
+    const engine = checkpoint.lake.engine.d;
+    engine.flight_file = join(first, "flight.json"); engine.cove.d.path = join(first, "under.json");   // as ee098056 wrote them
+    const before = asItLies(first);
+    expect(await ask({ op: "load", run_dir: here, checkpoint })).toMatchObject({ ok: true });
+    await ask({ op: "step", to_ms: 1_001_000 }); await ask({ op: "save" });
+    expect(asItLies(first)).toEqual(before);
+    expect(Object.keys(asItLies(here))).toContain("/under.json");
+  } finally { kernel.kill(); }
+}, 30_000);
