@@ -153,7 +153,7 @@ describe("base generic human avatars kit", () => {
     }
   });
 
-  test("each figure can be chosen and saved, and the same name keeps its default", async () => {
+  test("each figure can be chosen and saved, and until then everyone wears the same default", async () => {
     const raw = JSON.parse(readFileSync(join(AVATARS_DIR, "bodies.json"), "utf8"));
     const catalog = await loadFigures(new URL("https://trial.invalid/"), async (url: URL) =>
       url.pathname.includes("household") ? new Response(null, { status: 404 }) : Response.json(raw));
@@ -163,13 +163,8 @@ describe("base generic human avatars kit", () => {
       saveStoredAvatar("jo", id, store);
       expect(figureFor("jo", catalog, loadStoredAvatar("jo", store))?.id).toBe(id);
     }
-    const defaults = new Set<string>();
-    for (let i = 0; i < 120; i++) {
-      const name = "guest-" + i, id = figureFor(name, catalog)?.id;
-      expect(id).toBe(figureFor(name, catalog)?.id);
-      defaults.add(id);
-    }
-    expect(defaults).toEqual(new Set(catalog.generic));
+    for (let i = 0; i < 120; i++) expect(figureFor("guest-" + i, catalog)?.id).toBe("v1-green-knit");   // never one by the letters of a name
+    for (const id of catalog.generic) expect(figureFor(id, catalog)?.id).toBe("v1-green-knit");   // a shared figure isn't anyone's own by being their name
   });
 
   test("a household's list applies to the picker, saved choices and defaults alike", async () => {
@@ -181,10 +176,18 @@ describe("base generic human avatars kit", () => {
     const api = initAvatarPicker({ catalog, doc, win, mount, initial: "v1-green-knit", getMe: () => "jo" });
     const grid = api.panel.find((n: any) => n.classList?.contains("ap-grid"));
     expect(grid.children.map((c: any) => c.dataset.avatar)).toEqual([only]);
-    expect(figureFor("jo", catalog, "v1-green-knit")?.id).toBe(only);
-    expect(figureFor("jo", catalog)?.id).toBe(only);
+    expect(figureFor("jo", catalog, "v1-green-knit")).toBeNull();   // a choice the household no longer offers isn't swapped for another
+    expect(figureFor("jo", catalog)).toBeNull();   // offering one figure isn't putting anyone in it
     expect(api.btn.classList.contains("custom")).toBe(false);
     api.destroy();
+    // A household that names its own default has chosen for its people, and that choice is kept.
+    const chosen = await loadFigures(new URL("https://trial.invalid/"), async (url: URL) =>
+      Response.json(url.pathname.includes("household") ? { generic: [only], defaultSlots: [only] } : raw));
+    expect(figureFor("jo", chosen)?.id).toBe(only);
+    // One that offers a list with the house's default in it, and names none, keeps the house's.
+    const some = await loadFigures(new URL("https://trial.invalid/"), async (url: URL) =>
+      Response.json(url.pathname.includes("household") ? { generic: ["v3-mason", "v1-green-knit"] } : raw));
+    expect(["jo", "ann", "sam"].map((n) => figureFor(n, some)?.id)).toEqual(Array(3).fill("v1-green-knit"));
   });
 });
 

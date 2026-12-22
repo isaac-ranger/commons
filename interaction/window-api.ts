@@ -222,6 +222,22 @@ export function windowApi(o: WindowOpts) {
       if (!r?.ok) return json({ ok: false, why: r?.why ?? "the world refused that", ...(r?.stale ? { stale: true } : {}) }, 409);
       return json({ ...r, ok: true });
     }
+    if (path === "/api/lake") {
+      // An order for the lake in its own words ("build dinghy as Wren", "launch Wren", "steer 90"), and what the lake said to it. The
+      // world takes the order at once and the lake answers on its next step, so this waits a little and says so if it's still waiting.
+      if (req.method !== "POST") return json({ ok: false, why: "give the lake an order with POST { words }" }, 405);
+      const b = await body(), words = typeof b?.words === "string" ? b.words.trim().slice(0, 400) : "";
+      if (!words) return json({ ok: false, why: "say the order in the lake's words: build dinghy as Wren, launch Wren, steer 90" }, 400);
+      const r = await backend.ask({ op: "lake.order", words });
+      if (r?.lost) return unknown(`whether the lake heard that can't be told from here: ${r.why}`);
+      if (!r?.ok) return json({ ok: false, why: r?.why ?? "the lake couldn't take the order" }, 409);
+      for (const until = Date.now() + 6_000; Date.now() < until; await new Promise((go) => setTimeout(go, 150))) {
+        const a = await backend.ask({ op: "lake.answer", order_id: r.order_id });
+        if (a?.ok && a.answered) return json({ ok: true, refused: a.refused === true, words: a.words });
+        if (a && !a.ok && !a.lost) return json({ ok: false, why: a.why }, 409);
+      }
+      return json({ ok: true, waiting: true, words: "The lake has your order and hasn't answered yet." });
+    }
     if (path === "/api/avatar") {
       if (req.method !== "POST") return json({ ok: false, why: "choose an avatar with POST { avatar }" }, 405);
       const b = await body();

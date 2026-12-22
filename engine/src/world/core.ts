@@ -143,6 +143,8 @@ export type Kind = {
   /** An opt-in hint at boot, used only to bring an existing wake forward (or wake an unscheduled row).
    * It does not change data: the ordinary onWake hook still performs any adaptation. */
   startupWake?(e: View, now: number): number | null | undefined;
+  /** A feed may have changed stations. Check the saved reading before any consumer sees it, even on the first look. */
+  acceptsReading?(data: Record<string, unknown>): boolean;
   nextWake?(e: View, now: number): number | null | undefined;
   onWake?(e: View, ctx: Ctx): void;
   onEvent?(e: View, ev: unknown, ctx: Ctx): void;
@@ -555,7 +557,7 @@ export class WorldCore {
         if (own && id === own.id) { Object.assign(own.data, d); return { ok: true }; }
         const r = mine(id);
         if (!r) return { ok: false, why: `a ${k.kind} changes only its own kind, and ${id} isn't one` };
-        const data = { ...JSON.parse(r.data), ...d };
+        const data = { ...this.rowData(r), ...d };
         // A verb has no hook after it to ask again, and what it changed may change when this wants waking.
         const next = k.nextWake?.({ ...this.view(r), data }, at) ?? null;
         this.db.run("UPDATE entities SET data = ?, wake_at = ? WHERE id = ?", [JSON.stringify(data), next, id]);
@@ -938,8 +940,18 @@ export class WorldCore {
     for (const { name, at } of this.rules.everyone()) add.run(name, at.room, at.place);
   }
 
-  /** What each kind says is in the world from the start. Never overwrites: she keeps her state across a restart and a reload. */
+  /** Preserve the world's state. Forget a superseded feed reading here as well as hiding it on a
+   * live look, so switching the same station back on cannot bring an old reading back to life. */
   private seedKinds(): void {
+    for (const k of this.kinds.values()) {
+      if (!k.acceptsReading) continue;
+      for (const r of this.db.query("SELECT * FROM entities WHERE kind = ?").all(k.kind) as Row[]) {
+        const data = this.rowData(r);
+        if (data.reading !== undefined) continue;
+        const current = JSON.stringify(data);
+        if (current !== r.data) this.db.run("UPDATE entities SET data = ? WHERE id = ?", [current, r.id]);
+      }
+    }
     for (const k of this.kinds.values()) for (const seed of k.seeds?.() ?? []) {
       if (this.row(seed.id)) continue;
       const view: View = { id: seed.id, kind: k.kind, room: seed.room, place: seed.place, data: seed.data };
@@ -1041,15 +1053,25 @@ export class WorldCore {
     return this.db.query("SELECT * FROM entities WHERE id = ?").get(id) as Row | null;
   }
 
+  private rowData(r: Row): Record<string, any> {
+    const data = JSON.parse(r.data);
+    if (data.reading !== undefined && this.kinds.get(r.kind)?.acceptsReading?.(data) === false) {
+      delete data.reading;
+      delete data.read_at;
+      delete data.read_from;
+    }
+    return data;
+  }
+
   private view(r: Row): View {
-    return { id: r.id, kind: r.kind, room: r.room, place: r.place, carried_by: r.carried_by, rev: r.rev, data: JSON.parse(r.data) };
+    return { id: r.id, kind: r.kind, room: r.room, place: r.place, carried_by: r.carried_by, rev: r.rev, data: this.rowData(r) };
   }
 
   /** One entity as the world holds it (data parsed), or null. */
   entity(id: string): (Omit<Row, "data"> & { data: Record<string, any>; asleep?: boolean }) | null {
     const r = this.row(id);
     if (!r) return null;
-    const e: any = { ...r, data: JSON.parse(r.data) };
+    const e: any = { ...r, data: this.rowData(r) };
     if (r.kind === "player") e.asleep = typeof e.data.next_wake !== "number" || e.data.next_wake <= this.now();
     return e;
   }
@@ -1409,7 +1431,7 @@ export class WorldCore {
     try {
       this.tx(() => {
         const row = this.row(id);
-        const raw = row ? JSON.parse(row.data)?.reading : null;
+        const raw = row ? this.rowData(row).reading : null;
         if (!raw) return;
         const reading = agedWind(raw, this.now());
         const last = (this.db.query("SELECT value FROM meta WHERE key = 'weather_counted'").get() as { value: string } | null)?.value ?? null;
@@ -1596,7 +1618,7 @@ export function validateKinds(kinds: unknown): asserts kinds is Kind[] {
     if (k.kind === "player") throw new Error("player is the world's own, not a mudlib's");
     if (seen.has(k.kind)) throw new Error(`two kinds called ${k.kind}`);
     seen.add(k.kind);
-    for (const f of ["startupWake", "nextWake", "onWake", "onEvent", "onRead", "read", "describe", "share", "holds", "seeds"]) if (k[f] !== undefined && typeof k[f] !== "function") throw new Error(`${k.kind}.${f} isn't a function`);
+    for (const f of ["startupWake", "acceptsReading", "nextWake", "onWake", "onEvent", "onRead", "read", "describe", "share", "holds", "seeds"]) if (k[f] !== undefined && typeof k[f] !== "function") throw new Error(`${k.kind}.${f} isn't a function`);
     for (const [name, v] of Object.entries<any>(k.verbs ?? {})) {
       if (!/^[a-z][a-z0-9-]*(\.[a-z][a-z0-9-]*)?$/.test(name) || name.startsWith("test.")) throw new Error(`${k.kind}'s verb "${name}" isn't a plain name`);
       if (KEEPER_OPS.has(name)) throw new Error(`${k.kind} can't declare "${name}": it's the world's own`);

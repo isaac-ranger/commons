@@ -1,0 +1,10 @@
+{"name": "Narrowboat", "about": "a 14 m steel narrowboat, flat-bottomed, one slow diesel. She steers by her propeller's wash",
+ "home": "the north buoy",
+ "parts": [
+  {"part": "hull", "form": "flat", "mass": 8600, "length": 14, "beam": 2.07, "draft": 0.6, "windage": 18},
+  {"part": "rudder", "area": 0.5},
+  {"part": "engine", "name": "diesel", "medium": "water", "thrust": 2200, "top": 4.0, "mass": 350, "astern": 0.6, "walk": 0.012},
+  {"part": "crew", "mass": 80},
+  {"part": "anchor", "scope": 8},
+  {"part": "hook"}
+ ]}

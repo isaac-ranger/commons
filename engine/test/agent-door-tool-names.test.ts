@@ -6,8 +6,8 @@ import { fileURLToPath } from "node:url";
 const DOOR = fileURLToPath(new URL("../src/agent-door.ts", import.meta.url));
 const T0 = Date.UTC(2026, 10, 3, 18, 0, 0);
 const HOMES = { wren: "river/bank", ellis: "river/north-end", ash: "kitchen/north-door", jo: "commons/entry" };
-const EXPECTED_VERBS = ["look", "places", "go", "act", "knock", "say", "whisper", "catchup", "who", "rest", "avatar"];
-const DOTTED_RE = /\bhouse\.(look|places|go|act|knock|say|whisper|catchup|who|rest|avatar)\b/;
+const EXPECTED_VERBS = ["look", "places", "go", "act", "knock", "sail", "say", "whisper", "catchup", "who", "rest", "avatar", "fridge", "ask", "tell", "card"];
+const DOTTED_RE = /\bhouse\.(look|places|go|act|knock|say|whisper|catchup|who|rest|avatar|sail|fridge|ask|tell|card)\b/;
 
 const open: { w: EngineWorld; door: ReturnType<typeof Bun.spawn> }[] = [];
 afterEach(async () => {

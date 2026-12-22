@@ -27,6 +27,9 @@ test("the forms the top of come-in.ts lists, each as it was", () => {
   expect(asks("hear")).toEqual(["house.catchup", {}]);
   expect(asks("who")).toEqual(["house.who", {}]);
   expect(asks("knock")).toEqual(["house.knock", {}]);
+  expect(asks("sail")).toEqual(["house.sail", {}]);
+  expect(asks("sail", "build", "dinghy", "as", "Wren")).toEqual(["house.sail", { order: "build dinghy as Wren" }]);
+  expect(asks("sail", "throttle", "-50")).toEqual(["house.sail", { order: "throttle -50" }]);
   expect(asks("rest")).toEqual(["house.rest", { state: "resting" }]);
   expect(asks("rest", "working")).toEqual(["house.rest", { state: "working" }]);
   expect(asks("rest", "away", "tea", "break")).toEqual(["house.rest", { state: "away", note: "tea break" }]);

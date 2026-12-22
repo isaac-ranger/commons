@@ -12,6 +12,7 @@ import {LakeTrack,follow} from './track.js';
 import {Soundscape} from './sound.js';
 import {PEOPLE,setCrewColours} from './hands.js';
 import {icon,rose,dial} from './indicators.js';
+import {helm} from './helm.js';
 
 const $=s=>document.querySelector(s);
 const all=s=>[...document.querySelectorAll(s)];
@@ -24,7 +25,7 @@ track.focus=params.get('follow');
 const scene=new T.Scene();
 const camera=new T.PerspectiveCamera(34,1,.1,8200);
 const canvas=$('#sea');
-let lens,light,painting=false,current,active,toastTimer,dirty=true,skyMode='house';
+let lens,light,painting=false,current,active,toastTimer,dirty=true,skyMode='house',boat;
 const invalidate=()=>{dirty=true;};
 
 function toast(words){
@@ -95,7 +96,7 @@ function boats(frame,c){
 }
 function crew(c){
   const hands=c?.hands;
-  const canBoard=!!c && c.name.toLowerCase()==='all hands' && !!(c.rig || hands);
+  const canBoard=!!(c?.rig || hands);
   $('#crew').hidden=!canBoard;
   const signature=JSON.stringify([hands,lens.mode,canBoard]);
   const el=$('#seats');
@@ -192,10 +193,12 @@ function instruments(frame,c){
   if($('#station').style.getPropertyValue('--light')!==light)$('#station').style.setProperty('--light',light);
   boats(frame,c);
   crew(c);
+  boat.update();
   if(!$('#panel').hidden)panel(frame,c);
 }
 function controls(chart){
   rose($('#rose'));
+  boat=helm({$,toast,seen:()=>current??{open:false,craft:[]},follow:choose});
   for(const el of all('[data-icon]'))icon(el,el.dataset.icon);
   for(const [key,name] of Object.entries(views)){
     const b=document.createElement('button');
@@ -228,9 +231,11 @@ function controls(chart){
   });
   window.addEventListener('keydown',e=>{
     if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
+    if(e.target.closest?.('input,select,textarea')){if(e.key==='Escape')e.target.blur();return;}
+    if(boat.key(e))return;
     if(e.key==='Escape'){open(null);clean(false);}
     if(e.key.toLowerCase()==='h')clean(!document.body.classList.contains('clean'));
-    const key=({f:'full',m:'sound',c:'crew',l:'log'})[e.key.toLowerCase()];
+    const key=({f:'full',m:'sound',c:'crew',l:'log',b:'sail'})[e.key.toLowerCase()];
     if(key&&!$('#'+key).hidden)$('#'+key).click();
   });
   for(const e of ['keydown','pointerdown','pointerup','wheel','dblclick','crew-model','visibilitychange'])

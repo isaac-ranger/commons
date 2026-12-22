@@ -1,5 +1,6 @@
 {
   "about": "Base kit: six generic human avatars for Commons v3.5 (bodies.js). A household lays its own over these by name in avatars/household/bodies.json.",
+  "defaultSlots": ["v1-green-knit"],
   "generic": [
     "v1-green-knit",
     "v2-wayfarer",

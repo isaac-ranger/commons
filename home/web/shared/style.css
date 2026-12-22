@@ -45,29 +45,34 @@ body.talk-first:has(#stage.without-picture) { grid-template-rows: auto auto minm
 #help { bottom: 14px; opacity: 0.72; font-family: var(--sans); font-size: 12px; }
 #source { top: 176px; font-size: 12px; opacity: 0.7; font-family: var(--sans); }   /* under the header's buttons, clear of the help line and the sun switch */
 
-/* everyone, as their light */
-#people { position: absolute; right: 14px; top: 14px; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; align-items: flex-end; }
-#people li { display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 9px; border-radius: 999px; cursor: pointer; background: rgba(20, 17, 13, 0.66); color: #efe7d6; backdrop-filter: blur(4px); }
-#people li:hover, #people li.lit { background: rgba(20, 17, 13, 0.92); }
-#people li.lit { box-shadow: 0 0 0 1px var(--who); }
+/* Who is where: a strip of its own under the picture, each place once with whoever is there, then the ways out: one place
+   to find someone and write to them. */
+#company { container: rooms / inline-size; background: #241c15; color: #efe7d6; border-left: 1px solid rgba(255, 255, 255, 0.08); border-bottom: 1px solid rgba(255, 255, 255, 0.12); padding: 10px 20px 12px; }
+#people { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: fit-content(38%) minmax(0, 1fr); gap: 6px 16px; }
+#people li.at { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; align-items: baseline; }
+#people .where { overflow-wrap: anywhere; font: italic calc(15px * var(--text-scale))/1.3 var(--text-font); opacity: 0.75; }
+#people li.at > ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 14px; }
+#people li[data-who] { display: inline-flex; align-items: center; min-width: 0; gap: 1px; overflow-wrap: anywhere; }
+#people button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; border-radius: 6px; }
+#people li.picked .go { background: rgba(255, 255, 255, 0.12); }
+#people li.acts { scroll-margin-block: 5px; order: 1; flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; padding: 3px 0 4px; }   /* after every name to look at, right after its own to the keyboard */
+#people li.acts button { font: 600 calc(13px * var(--text-scale)) var(--sans); padding: 3px 11px; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 999px; }
+#people :is(.visit, .whisper):is(:hover, :focus-visible) { background: rgba(255, 255, 255, 0.16); }
+#people button:focus-visible, #doors :focus-visible { outline: 2px solid #f2c14e; outline-offset: 1px; }
+#people .go { min-width: 0; display: inline-flex; align-items: center; gap: 7px; padding: 3px 5px; }
+#people button.go:hover { background: rgba(255, 255, 255, 0.09); }
 #people .dot, #shelf .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--who); box-shadow: 0 0 9px 2px var(--who); flex: none; }
 #people li.asleep .dot { box-shadow: none; opacity: 0.45; }
-#people .name { font: 600 14px var(--serif); }
-#people .where { font-size: 12.5px; opacity: 0.72; }
-/* Under the small picture (Built, beside the talk): a wrapped row at the top of the shelf, never over the house. */
-#people.under-picture { position: static; flex-direction: row; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 6px;
-  padding: 10px 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
-#people.under-picture li { display: flex; flex: none; align-items: center; gap: 7px; white-space: nowrap; padding: 3px 10px 3px 8px; font-size: inherit; line-height: 1.3; }   /* its own chip, one line each, not the shelf's two-column rows (#shelf li) */
-/* The small picture beside the talk carries only the people on it: its room and place names, too many for its size, knotted
-   together over the house (a six-person trial). They are there whole when the house is opened, and the talk's own menu goes places. */
-body.talk-first #tags :is(.tag.room, .tag.place, .tag.garden) { display: none; }
-/* Its people, too, stood as a column of names over one room once several shared it (a seven-person trial). Here each is a dot in their
-   own colour, named on hover; the list under the picture says who is where, and the house opened whole shows the names. */
-body.talk-first .tag.person { font-size: 0; gap: 0; padding: 0; width: 11px; height: 11px; }
-body.talk-first .tag.person :is(i, small) { display: none; }
-/* Opened whole, the awake keep their names and a sleeper is a dot like these, in a row at the roof line (life.js). */
-body:not(.talk-first) .tag.person.asleep { font-size: 0; gap: 0; padding: 0; width: 11px; height: 11px; }
-body:not(.talk-first) .tag.person.asleep :is(i, small) { display: none; }
+#people .name { text-align: left; font: 600 calc(15px * var(--text-scale))/1.3 var(--text-font); }
+#people .how { font: italic calc(13px * var(--text-scale)) var(--text-font); opacity: 0.65; }
+#doors { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; }
+
+/* On a narrow panel, use the full line below each room for the names and the next action. */
+@container rooms (max-width: 345px) {
+  #people li.at { display: flex; flex-direction: column; gap: 2px; }
+  #people li.at > ul { width: 100%; gap: 2px 8px; }
+}
+#people li.lit .go { background: rgba(255, 255, 255, 0.16); }   /* their name over the house is under the pointer */
 
 /* names riding over the house, and flags on the land */
 #tags { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
@@ -206,7 +211,7 @@ body.has-describe:not(.describe) #placewords { display: none; }
 #ways a.on { background: #f3ead8; color: #241c15; opacity: 1; }
 #ways a:hover { opacity: 1; }
 body.plain { grid-template-columns: 1fr; }
-body.plain #talk, body.plain #stage > :not(canvas) { display: none; }
+body.plain #talk, body.plain #side, body.plain #stage > :not(canvas) { display: none; }
 #tabs button.new::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 6px; border-radius: 50%; background: #b5432f; vertical-align: middle; }
 
 /* Replying (the human behind this repository: "make sure the reply is easy for me to do"): ↩ on every line, the line picked, the bar above the box */
@@ -225,17 +230,18 @@ body.plain #talk, body.plain #stage > :not(canvas) { display: none; }
 #say > #to.moved { background: #fdf0e0; border-color: #c0623e; color: #8a3e1e; }
 /* a whisper: one sibling, any distance (the talk map's violet) */
 #say > #to.whisper { background: #f1ecf8; border-color: #8a73b0; color: #5b4785; }
-#people button.whisper { font: 13px var(--sans); background: none; border: 1px solid rgba(239, 231, 214, 0.35); color: inherit; border-radius: 999px; padding: 0 7px; cursor: pointer; line-height: 20px; }
-#people button.whisper:hover { border-color: #c4b2e0; background: rgba(138, 115, 176, 0.35); }
-/* a whisper they haven't opened: the ✉ lit violet, with a dot at its shoulder */
-#people button.whisper.unread { position: relative; border-color: #c4b2e0; background: rgba(138, 115, 176, 0.55); }
-#people button.whisper.unread::after { content: ""; position: absolute; top: -3px; right: -3px; width: 8px; height: 8px; border-radius: 50%; background: #e3d4ff; box-shadow: 0 0 0 2px #8a73b0; }
+/* The violet dot means an unread whisper. It travels with the name,
+   so new mail cannot reflow the row or steal focus from the button. */
+#people .name.unread { position: relative; }
+#people .name.unread::after { content: ""; position: absolute; top: 0; left: calc(100% + 2px); width: 8px; height: 8px; border-radius: 50%; background: #e3d4ff; box-shadow: 0 0 0 2px #8a73b0; }
 
 /* The person's page, board A (the human behind this repository: "my web layer has made the image of the house too important rather than the chat").
    talk-first: the talk is the page's main column; on its right the house, drawn live and smaller, and under it Needs you and the fridge.
    house-open: the house as it was, whole and tall, with the talk and the shelf beside it, and nothing of it left out. */
-body.talk-first { grid-template-columns: minmax(420px, 1.8fr) minmax(300px, 1fr); grid-template-rows: auto minmax(260px, 44vh) minmax(0, 1fr); grid-template-areas: "out out" "talk stage" "talk shelf"; }
-body.house-open { grid-template-columns: minmax(420px, 1.75fr) minmax(300px, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "out out" "stage talk" "stage shelf"; }
+body.talk-first { grid-template-columns: minmax(420px, 1.8fr) minmax(300px, 1fr); grid-template-rows: auto minmax(200px, 40vh) minmax(0, 1fr); grid-template-areas: "out out" "talk stage" "talk side"; }
+body.house-open { grid-template-columns: minmax(420px, 1.75fr) minmax(300px, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "out out" "stage talk" "stage side"; }
+#side { grid-area: side; min-height: 0; min-width: 0; overflow-y: auto; scrollbar-gutter: stable; scrollbar-color: #93806b #241c15; scrollbar-width: thin; background: #2a221a; }
+body.house-open #side { max-height: 30vh; }   /* what the shelf alone had, so the box you type in is never pushed out */
 /* While you were out: a band across the top while anything from the household is unseen; gone when it's
    all seen, and the row it sat in closes with it. Warm paper on the dark shelf's colour, so it reads as a note left, not an alarm. */
 #whileout { grid-area: out; background: #3a2e20; color: #f4ecdb; border-bottom: 1px solid rgba(255, 255, 255, 0.14); padding: 12px 24px 10px; max-height: 34vh; overflow-y: auto; }
@@ -259,10 +265,9 @@ body.house-open { grid-template-columns: minmax(420px, 1.75fr) minmax(300px, 1fr
 #outearlier li.more button { font: italic calc(14px * var(--text-scale)) var(--text-font); color: inherit; background: none; border: 0; border-bottom: 1px dotted currentColor; padding: 0; cursor: pointer; justify-self: start; }
 #outearlier a { color: #f2c14e; }
 body.talk-first #talk, body.house-open #talk { grid-area: talk; height: auto; min-height: 0; }
-body.talk-first #shelf, body.house-open #shelf { grid-area: shelf; }
 body.talk-first #stage, body.house-open #stage { grid-area: stage; }
 body.talk-first #stage { height: auto; min-height: 0; border-left: 1px solid rgba(255, 255, 255, 0.08); }
-body.talk-first #shelf { display: flex; flex-direction: column; max-height: none; min-height: 0; overflow-y: auto; border-top: 0; }
+body.talk-first #shelf { display: flex; flex-direction: column; max-height: none; border-top: 0; }
 body.talk-first #shelf > div { max-height: none; flex: none; }
 body.talk-first #shelf > div + div { border-left: 0; border-top: 1px solid rgba(255, 255, 255, 0.12); }
 body.talk-first #talk .talkhead h2 { font-size: 28px; }
@@ -272,9 +277,34 @@ body.talk-first .talkhead { padding: 14px 24px 10px; }
 body.talk-first #say { padding-left: 24px; padding-right: 24px; }
 /* a small house keeps only what helps you see it; everything else is one button away */
 body.talk-first #stage :is(#wind, #sun, #help, #views, #ways, #source, #hover, #verdemere-card, #verdemere-toggle) { display: none; }
-#openhouse, #backtotalk { position: absolute; right: 14px; bottom: 14px; z-index: 2; font: 600 13px var(--sans); padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(20, 17, 13, 0.72); color: #f3ead8; cursor: pointer; backdrop-filter: blur(4px); }
-#openhouse:hover, #backtotalk:hover { background: rgba(20, 17, 13, 0.9); }
-body:not(.talk-first) #openhouse, body:not(.house-open) #backtotalk { display: none; }
+/* the small picture is the house, and nobody's name or sign lies over it; someone pointed at in the list under it is lit up on it */
+body.talk-first #tags :is(.tag.room, .tag.place, .tag.garden), body.talk-first .tag.person:not([data-called]) { visibility: hidden; }
+/* The weather has its own line above the small picture. The canvas
+   and the names must share exactly the same rectangle for projection. */
+body.talk-first #stage { container: picture / inline-size; display: grid; grid-template: fit-content(50%) minmax(0, 1fr) / minmax(0, 1fr); }
+body.talk-first #stage > header {
+  position: static; grid-area: 1 / 1; display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 16px;
+  max-width: none; min-height: 0; overflow: auto; padding: 9px 20px;
+  color: #f4ecdb; background: #241c15; text-shadow: none;
+}
+body.talk-first #stage h1 { font: 600 23px/1.2 var(--serif); letter-spacing: 0; }
+body.talk-first #stage :is(#sky, #lakewords) {
+  grid-column: 2; color: #d9cdb8; font: calc(13px * var(--text-scale))/1.36 var(--text-font);
+  padding-left: 16px; border-left: 1px solid #ffffff38; overflow-wrap: anywhere;
+}
+body.talk-first #stage > :is(#tags, #view) { grid-area: 2 / 1; }
+@container picture (max-width: 400px) {
+  body.talk-first #stage > header { display: block; padding: 6px 12px; line-height: 1.15; }
+  body.talk-first #stage h1 { display: inline; font-size: 18px; margin-right: .4em; }
+  body.talk-first #stage #sky { display: inline; border: 0; padding-left: 0; line-height: 1.2; }
+}
+#outearlier.quiet h3 { display: none; }
+body.talk-first #shelf > #outearlier.quiet { border-top: 0; padding-top: 0; }
+#openhouse, #watch-lake { font: 600 calc(13.5px * var(--text-scale)) var(--sans); padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.05); color: #f3ead8; cursor: pointer; text-decoration: none; }
+#openhouse:hover, #watch-lake:hover { background: rgba(255, 255, 255, 0.13); }
+#backtotalk { position: absolute; right: 14px; bottom: 14px; z-index: 2; font: 600 13px var(--sans); padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(20, 17, 13, 0.72); color: #f3ead8; cursor: pointer; backdrop-filter: blur(4px); }
+#backtotalk:hover { background: rgba(20, 17, 13, 0.9); }
+body:not(.talk-first) #doors, body:not(.house-open) #backtotalk { display: none; }
 #needs li.word .h::before { content: "Wants your word · "; }
 #needs li.more { grid-template-columns: 1fr; opacity: 0.75; font-style: italic; }
 #needs li.more .t { grid-column: 1; }
@@ -283,10 +313,12 @@ body:not(.talk-first) #openhouse, body:not(.house-open) #backtotalk { display: n
 /* a narrow screen: one column in the page's own order, talk, Needs you, the fridge, the house last */
 @media (max-width: 740px) {
   body.talk-first, body.house-open { grid-template-columns: 1fr; grid-template-rows: none; grid-template-areas: none; height: auto; overflow: auto; }
-  body.talk-first #talk, body.house-open #talk, body.talk-first #shelf, body.house-open #shelf, body.talk-first #stage, body.house-open #stage { grid-area: auto; }
+  body.talk-first #talk, body.house-open #talk, #side, body.talk-first #stage, body.house-open #stage { grid-area: auto; }
   body.talk-first #talk, body.house-open #talk { height: 72vh; }
   body.talk-first #stage, body.house-open #stage { height: 62vh; }
   body.talk-first #shelf, body.house-open #shelf { max-height: none; }
+  body.talk-first #side, body.house-open #side { max-height: none; overflow: visible; scrollbar-gutter: auto; }
+  #company { border-left: 0; padding: 10px 16px 14px; }
   #whileout { grid-area: auto; padding: 12px 16px 10px; max-height: none; }
   body.talk-first #lines, body.talk-first .talkhead, body.talk-first #say { padding-left: 16px; padding-right: 16px; }
   body.talk-first #lines p { font-size: 16.5px; }

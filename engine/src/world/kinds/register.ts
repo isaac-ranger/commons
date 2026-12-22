@@ -7,8 +7,8 @@
  */
 import { readFileSync } from "node:fs";
 import { oneLine } from "../../../../interaction/marks.ts";
-import { dayOf, names, NOTE_MAX, notebookWords, SOURCE, type Signature } from "../../../../tools/register-words.ts";
-import type { Kind, View } from "../core.ts";
+import { dayOf, entry, names, NOTE_MAX, notebookWords, SOURCE, type Signature } from "../../../../tools/register-words.ts";
+import type { Kind, Verb, View } from "../core.ts";
 
 const ID = "register";
 const ROOM = "ridge";
@@ -20,6 +20,31 @@ const notHere = (actor: View) => ({ ok: false, why: `the tin box is on the catwa
 /** start: what's been signed before, or null if it couldn't be read. Then no notebook comes in at all: seeded empty, "added once" would lose the old names for good. */
 export function registerKind(o: { start(): unknown[] | null }): Kind {
   const missing = { ok: false, why: "the notebook isn't in the box: the world couldn't read what's been signed, so it won't start a new one over it" };
+  const sign: Verb = {
+    seen: "acts",
+    run(actor, args, ctx) {
+      if (!atTheBox(actor)) return notHere(actor);
+      if (!ctx.entity(ID).kind) return missing;
+      const note = args.input && typeof args.input === "object" ? (args.input as Record<string, unknown>).note : args.note;
+      if (note !== undefined && (typeof note !== "string" || note.length > NOTE_MAX || !oneLine(note))) return { ok: false, why: `a note is one line, ${NOTE_MAX} characters at most` };
+      const signed = signedIn(ctx.entity(ID));
+      const at = new Date(ctx.now).toISOString();
+      if (signed.some((s) => s.by === actor.id && dayOf(s.at) === dayOf(at))) return { ok: false, why: `${actor.id} already signed today` };
+      const all = [...signed, { by: actor.id, at, ...(note ? { note } : {}) }];
+      ctx.update(ID, { signed: all });
+      return { ok: true, count: all.length, words: `Signed. The notebook has ${names(all.length)} in it now.` };
+    },
+  };
+  const read: Verb = {
+    seen: "none",
+    why: "reading a notebook changes nothing in it, so asking twice is only reading it twice",
+    run(actor, _args, ctx) {
+      if (!atTheBox(actor)) return notHere(actor);
+      if (!ctx.entity(ID).kind) return missing;
+      const signed = signedIn(ctx.entity(ID));
+      return { ok: true, signed, words: signed.length ? signed.map(entry).join("\n") : "No one has signed the register yet." };
+    },
+  };
   return {
     kind: "register",
     seeds: () => { const signed = o.start(); return signed ? [{ id: ID, room: ROOM, place: PLACE, data: { signed } }] : []; },
@@ -28,32 +53,20 @@ export function registerKind(o: { start(): unknown[] | null }): Kind {
       const signed = signedIn(e);
       return signed.length ? `${notebookWords(signed)} (${SOURCE})` : undefined;
     },
-    verbs: {
-      "trail.sign": {
-        seen: "acts",
-        run(actor, args, ctx) {
-          if (!atTheBox(actor)) return notHere(actor);
-          if (!ctx.entity(ID).kind) return missing;
-          const note = args.note;
-          if (note !== undefined && (typeof note !== "string" || note.length > NOTE_MAX || !oneLine(note))) return { ok: false, why: `a note is one line, ${NOTE_MAX} characters at most` };
-          const signed = signedIn(ctx.entity(ID));
-          const at = new Date(ctx.now).toISOString();
-          if (signed.some((s) => s.by === actor.id && dayOf(s.at) === dayOf(at))) return { ok: false, why: `${actor.id} already signed today` };
-          const all = [...signed, { by: actor.id, at, ...(note ? { note } : {}) }];
-          ctx.update(ID, { signed: all });
-          return { ok: true, count: all.length, words: `Signed. The notebook has ${names(all.length)} in it now.` };
-        },
-      },
-      "trail.read": {
-        seen: "none",
-        why: "reading a notebook changes nothing in it, so asking twice is only reading it twice",
-        run(actor, _args, ctx) {
-          if (!atTheBox(actor)) return notHere(actor);
-          if (!ctx.entity(ID).kind) return missing;
-          return { ok: true, signed: signedIn(ctx.entity(ID)) };
-        },
-      },
+    say: { sign: "Sign the register", read: "Read the register" },
+    share(e, viewer, ctx) {
+      if (viewer.place !== PLACE) return;
+      const signed = signedIn(e);
+      const today = dayOf(new Date(ctx.now).toISOString());
+      const canSign = !signed.some(s => s.by === viewer.who && dayOf(s.at) === today);
+      return {
+        state: { name: "The register", maxNote: NOTE_MAX },
+        detail: "The tin box holds the summit register. Sign once each day, with an optional note. Read it to see all the names.",
+        acts: canSign ? ["read", "sign"] : ["read"],
+      };
     },
+    // Keep the original trail commands and the ordinary house actions on one rule.
+    verbs: { "trail.sign": sign, "trail.read": read, "register.sign": sign, "register.read": read },
   };
 }
 

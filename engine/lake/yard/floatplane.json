@@ -1,0 +1,10 @@
+{"name": "Floatplane", "about": "a small high-wing plane on twin floats",
+ "home": "the south buoy",
+ "parts": [
+  {"part": "hull", "form": "planing", "mass": 330, "length": 5.2, "beam": 1.6, "draft": 0.3, "windage": 4, "drag_area": 0.45},
+  {"part": "wing", "span": 10.6, "area": 15.5, "mass": 110, "finish": 0.4},
+  {"part": "engine", "name": "flat-four", "medium": "air", "thrust": 2500, "top": 58, "mass": 110},
+  {"part": "rudder", "area": 0.1},
+  {"part": "crew", "mass": 80},
+  {"part": "hook"}
+ ]}

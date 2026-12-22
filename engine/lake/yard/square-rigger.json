@@ -1,0 +1,30 @@
+{
+ "name": "Square Rigger",
+ "about": "a 26 m ship, square-rigged on two masts, with a jib and a mizzen. Five stations, worked by five",
+ "home": "the Brow cove",
+ "parts": [
+  { "part": "hull", "form": "displacement", "mass": 95000, "length": 26, "beam": 7, "draft": 1.8, "windage": 70, "drag_area": 14},
+  { "part": "keel", "area": 24, "depth": 0.6, "mass": 20000},
+  { "part": "sail", "name": "jib", "rig": "fore-and-aft", "area": 55, "height": 9, "mass": 80, "arm": 11.5},
+  { "part": "sail", "name": "fore", "rig": "square", "area": 150, "height": 13, "mass": 400, "arm": 5.5},
+  { "part": "sail", "name": "main", "rig": "square", "area": 190, "height": 14, "mass": 450, "arm": -3},
+  { "part": "sail", "name": "mizzen", "rig": "fore-and-aft", "area": 60, "height": 9, "mass": 150, "arm": -9},
+  { "part": "rudder", "area": 2.2},
+  { "part": "crew", "mass": 400},
+  { "part": "anchor", "scope": 24},
+  { "part": "sounder"},
+  { "part": "hook"}
+ ],
+ "stations": {
+  "helm": [ "steer", "helm"
+  ],
+  "navigator": [ "chart", "anchor", "sound"
+  ],
+  "fore_sheets": [ "jib", "fore"
+  ],
+  "main_braces": [ "main", "mizzen"
+  ],
+  "lookout": [ "glass"
+  ]
+ }
+}

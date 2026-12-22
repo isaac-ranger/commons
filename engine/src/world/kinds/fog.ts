@@ -7,7 +7,7 @@
  * that's what the boat reads today from the tick's fog file. The world's own weather, further from the house (the human behind this repository: "not
  * on earth"), is a choice for later, made on purpose. Off unless COMMONS_WORLD_FOG=live.
  */
-import { bandOf, fogOf } from "../../../../tools/island.ts";
+import { bandOf, fogOf, houseFeeds } from "../../../../tools/island.ts";
 import type { Kind } from "../core.ts";
 import { airportReport } from "./airport.ts";
 import { feed } from "./feed.ts";
@@ -60,7 +60,7 @@ export function fogKind(o: { get(): unknown; told(): boolean; deadlineMs?: numbe
 
 function fogFeed(o: { get(): unknown; told(): boolean; deadlineMs?: number }): Kind {
   return feed({
-    kind: "fog", get: o.get, told: o.told, everyMs: EVERY_MS, retryMs: RETRY_MS, deadlineMs: o.deadlineMs ?? DEADLINE_MS,
+    kind: "fog", source: () => houseFeeds().weather.station ?? "", get: o.get, told: o.told, everyMs: EVERY_MS, retryMs: RETRY_MS, deadlineMs: o.deadlineMs ?? DEADLINE_MS,
     // Only the visibility and the report's own time. An answer with no visibility, or from ahead of now, is no reading: throwing keeps
     // the last good one (feed.ts), which ages out by fogOf's rule rather than being written over with a blank.
     shape: (raw, now) => {

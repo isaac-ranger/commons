@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""What the house's telescope asks (engine/src/world/kinds/far-eye.ts): `telescope --print` asks any feed whose reading has gone stale,
+then prints one JSON object: `lines`, the sky in the slit, in words, for each place under it; `frames`, the far eye's own view for each
+way the telescope can be turned; and `watch`, the day's earthquakes and fires for the lookout's map. `--here` leaves the slow solar-system
+feeds alone, for a quick look at what's overhead.
+
+What was read for a place the house has left is let go here, before anything else.
+A feed that doesn't answer darkens its own layer and nothing else.
+"""
+import json, os, re, sys, time
+if sys.version_info < (3, 9):
+    sys.exit("The far eye needs Python 3.9 or later, and this is " + sys.version.split()[0])
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import near, pull_sky, spectrum, store, view
+
+UNDER = ["hatch", "telescope", "orrery", "bench"]
+WIDE = {"N": "north", "S": "south", "E": "east", "W": "west"}
+SKY_STALE_S = 25 * 60       # the house asks each half hour
+SKY_TOO_OLD_S = 24 * 3600   # past this, nothing is named as tonight's
+TIME_S = 120                # the house stops waiting at 170 seconds and keeps nothing: say what's been read well before then
+GLARE = 15                  # nearer the Sun than this, a telescope isn't turned to it
+
+
+def toward(az):
+    return "-".join(WIDE[c] for c in near.compass(az))
+
+
+def bodies(now):
+    """The Moon and planets, their places turned to now, from the newest reading of each."""
+    fixes, _ = view.read_layer("wander", now)
+    out = []
+    for b in store.CFG["wanderers"]:
+        f = fixes.get("horizons-obs:" + b["id"])
+        if not f:
+            continue
+        try:
+            o = view.parse_obs_csv(f["raw"]["block"], has_illu=b["id"] == "moon")
+            o["id"], o["old"] = b["id"], store.age_s(f, now)
+            stands = view.turn_stand(o, now)
+        except Exception as e:                                        # one table that can't be read costs that one
+            print(f"telescope: {b['id']}: {type(e).__name__}: {e}", file=sys.stderr)
+            continue
+        if stands:
+            o["name"] = "The Moon" if b["id"] == "moon" else b["name"].title()
+            o["rises"] = view.next_crossing(fixes, b["id"], now, "r")
+            out.append(o)
+    return out
+
+
+def slit(now):
+    """-> the lines, one for everywhere under the slit and one for the eyepiece."""
+    say = lambda words, places=UNDER: {"words": words, "places": places, "observed_at": store.iso(now)}
+    if store.PLACE is None:
+        return [say("The slit shows a plain dark: this house hasn't been told where it stands, so there's no telling whose sky it is. "
+                    "Nothing is drawn there as tonight's. (`./house place` tells it.)")]
+    all_ = bodies(now)
+    old = min((b["old"] for b in all_), default=None)
+    over = or_else("overhead", lambda: overhead(now), "")
+    if old is None or old > SKY_TOO_OLD_S:
+        why = "nothing has come yet from the almanac it asks" if old is None else f"the almanac's last answer is {near.age(old)} old"
+        return [say(f"The Moon and planets are unread: {why}. The fixed stars need nobody's answer, and the telescope can still turn to them.{over}")]
+    day = view.deep_mod.sun_altaz(now, store.PLACE)[0] > 0
+    up = sorted((b for b in all_ if b["el"] > 0 and b["id"] != "moon" and (b["apmag"] or 99) < 6), key=lambda b: b["apmag"])
+    moon = next((b for b in all_ if b["id"] == "moon"), None)
+    aim = next((b for b in ([moon] if moon and moon["el"] > 0 else []) + up if (b["elong"] or 0) >= GLARE), None)
+    words = [f"The dome has turned its open quarter to the {toward(aim['az'])}, toward {aim['name'].replace('The ', 'the ')}." if aim
+             else "The dome rests with its open quarter to the north: nothing's up and clear of the Sun's glare."]
+    if up:
+        words.append(f"{'It is daylight; behind it stand' if day and len(up) > 1 else 'It is daylight; behind it stands' if day else 'Up in the slit:'} {up[0]['name']}, "
+                     f"the brightest, {up[0]['el']:.0f}° up in the {toward(up[0]['az'])}" + (", and " + ", ".join(b["name"] for b in up[1:]) if up[1:] else "") + ".")
+    else:
+        words.append("No planet an eye could see is above the horizon.")
+    if moon:
+        lit = "its phase unread" if moon.get("illu") is None else f"{moon['illu']:.0f}% lit" + ("" if moon.get("illu_next") is None or moon["illu_next"] == moon["illu"] else " and waxing" if moon["illu_next"] > moon["illu"] else " and waning")
+        words.append(f"The Moon is {moon['el']:.0f}° up in the {toward(moon['az'])}, {lit}." if moon["el"] > 0
+                     else f"The Moon is down, {lit}" + (f"; it rises at {view.clock_str(store.local(moon['rises']))}." if moon["rises"] else "."))
+    words = " ".join(words) + over
+    if old > 5400:
+        words += f" (The almanac last answered {near.age(old)} ago; these places are that answer, turned to the clock.)"
+    if not aim:
+        return [say(words), say("The telescope rests level.", ["telescope"])]
+    away = "" if aim["id"] == "moon" or not aim["delta_au"] else f" It's {aim['delta_au']:.1f} times as far from us as the Sun."
+    left = view.light_str((aim["delta_au"] or 0) * view.AU_LIGHT_S)
+    left = left.replace("min", " minutes") if left.endswith("min") else left.replace("h", " hours") if left.endswith("h") else left.replace("s", " seconds")
+    return [say(words), say(f"Through the eyepiece: {aim['name'].replace('The ', 'the ')}, {aim['el']:.0f}° up in the {toward(aim['az'])}. The light you see left it {left} ago.{away}"
+                            + (" In daylight it's there behind the blue, and hard to find." if day else ""), ["telescope"])]
+
+
+def overhead(now):
+    """What's passing over, for the slit: only from a reading fresh enough to still be true."""
+    air, _ = store.newest("air", now)
+    f = air.get("adsb.lol")
+    if not f or store.age_s(f, now) > 300:
+        return ""
+    n = sum(1 for a in f["raw"].get("ac") or [] if a.get("alt_baro") != "ground" and near.num(a.get("lat")) is not None)
+    return f" {'No planes are' if not n else 'One plane is' if n == 1 else f'{n} planes are'} up within {store.CFG['air_radius_nm']} nautical miles."
+
+
+def frames(now):
+    if store.PLACE is None:
+        return {}
+    def show(scope, layers, n):
+        said = view.percept(layers, n, None, now, view.SCOPES[scope])
+        # the hints about far-view's own words are for a shell; at the telescope there's nothing to type them into
+        return "\n".join(re.sub(r" · the whole foot: truth \w+$", "", l) for l in said.split("\n") if not l.startswith("next: "))
+
+    out = {}
+    for name, scope, layers, n in (("overhead", "here", near.LAYERS, 6), ("planets", "sol", ["wander", "sun", "envoy", "rock"], 9),
+                                   ("stars", "sol", ["deep"], 12), ("galaxy", "galaxy", view.GALAXY_LAYERS, 6)):
+        try:
+            out[name] = show(scope, layers, n)
+        except Exception as e:                                        # one view that can't be drawn leaves the others standing
+            print(f"telescope: {name}: {type(e).__name__}: {e}", file=sys.stderr)
+    return out
+
+
+def watch(now):
+    """The lookout's lines: the day's earthquakes at the map and the water glass, and the heat seen from orbit at the map."""
+    out = []
+    for layer, places in (("quake", ["firefinder", "stool"]), ("fire", ["firefinder"])):
+        frag, lines, *_ = or_else(layer, lambda: view.near_mod.__dict__["render_" + layer](now, 3, store.PLACE), ("?", []))
+        if frag.endswith("?"):
+            continue
+        fix = min((store.age_s(f, now) for f in store.newest(layer, now)[0].values()), default=0)
+        what = (f"The map has {frag}" if layer == "quake" else f"On the map, {frag}") + "."
+        if lines and not frag.startswith("no "):
+            parts = [p.strip() for p in lines[0].split("|")]
+            what += f" The {'strongest' if layer == 'quake' else 'nearest'}: {parts[0].split('[')[1].split(']')[0].split(' · ')[0]}, {parts[1].split(' · ')[0].replace(' off', ' to the')}."
+        what += " It's a list of what was seen, and it can miss one." if layer == "fire" else ""
+        out.append({"words": what, "places": places, "observed_at": store.iso(now - view.datetime.timedelta(seconds=fix))})
+    return out
+
+
+def or_else(what, fn, otherwise):
+    """One part, or what stands in for it: a feed that answers in a strange shape darkens its own part and nothing else."""
+    try:
+        return fn()
+    except Exception as e:
+        print(f"telescope: {what}: {type(e).__name__}: {e}", file=sys.stderr)
+        return otherwise
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    if "--print" not in sys.argv:
+        print(__doc__)
+        return
+    store.UNTIL = time.monotonic() + TIME_S
+    store.forget_other_places()
+    if store.PLACE is not None:
+        near.pull()
+        old = store.capture_age("wander", pull_sky.planet_feeds())     # all of them: a look cut short leaves some unasked
+        if "--here" not in sys.argv and (old is None or old > SKY_STALE_S):
+            pull_sky.pull()
+    now = store.utcnow()
+    air = store.newest("air", now)[0].get("adsb.lol") if store.PLACE else None
+    unread = [{"words": "The Moon and planets are unread: what came back can't be made out. The telescope can still turn to the fixed stars.", "places": UNDER, "observed_at": store.iso(now)}]
+    print(json.dumps({"lines": or_else("slit", lambda: slit(now), unread), "frames": frames(now), "watch": watch(now) if store.PLACE else [], "overhead_at": air["fetched_at"] if air else None}, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

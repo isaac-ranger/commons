@@ -678,6 +678,16 @@ export function makeBody(name, color, opts = {}) {
         return true;
       } catch (e) { body.figure = null; console.warn(`body ${name}: ${fig.url} didn't load, so a peg: ${e.message}`); return false; }
     },
+    /** Back to the plain peg it began as, when there's no figure for them any more. Clearing `figure` first also sends any
+     *  figure still loading away when it lands (dress checks it). */
+    undress() {
+      if (!body.figure) return false;
+      body.figure = null;
+      const next = pegRig(color, opts.peg);
+      root.remove(rig.obj); rig.dispose(); rig = next; root.add(rig.obj);
+      rig.settle(posture, seatH, seatTop); rig.setDusk?.(dusk); if (where) rig.setWhere?.(where);
+      return true;
+    },
     dispose() { rig.dispose(); root.removeFromParent(); },
   };
   return body;

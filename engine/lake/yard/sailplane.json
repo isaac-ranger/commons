@@ -1,0 +1,9 @@
+{"name": "Sailplane", "about": "a 15 m single-seat sailplane with airbrakes. No engine: the air is the engine",
+ "home": "the Brow",
+ "parts": [
+  {"part": "hull", "form": "fuselage", "mass": 110, "length": 6.6, "beam": 0.62, "windage": 1.5},
+  {"part": "wing", "span": 15, "area": 10.5, "mass": 140, "finish": 0.95, "brakes": 1},
+  {"part": "wheels", "brake": 0.3},
+  {"part": "crew", "mass": 80},
+  {"part": "hook"}
+ ]}

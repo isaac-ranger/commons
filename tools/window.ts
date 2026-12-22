@@ -46,7 +46,8 @@ if (!process.env.WINDOW_CHILD) {
   const start = () => {
     const c = Bun.spawn([process.execPath, ...process.argv.slice(1)], { env: { ...process.env, WINDOW_CHILD: "1" }, stdin: "inherit", stdout: "inherit", stderr: "inherit" });
     child = c;
-    void c.exited.then((code) => { if (restarting && child !== c) return; if (!restarting) process.exit(stopping ? 0 : code ?? 0); });
+    // Only the window that is up can end this by ending. One being replaced can't, however late it goes.
+    void c.exited.then((code) => { if (child === c && !restarting) process.exit(stopping ? 0 : code ?? 0); });
   };
   const restart = async () => {
     if (stopping || restarting || !child) return;
@@ -54,7 +55,10 @@ if (!process.env.WINDOW_CHILD) {
     console.log("the window's own code changed: it restarts itself (the page reconnects)");
     const old = child;
     old.kill("SIGTERM");
-    await Promise.race([old.exited, Bun.sleep(3000).then(() => old.kill("SIGKILL"))]);
+    const slow = setTimeout(() => old.kill("SIGKILL"), 3000);
+    await old.exited;
+    clearTimeout(slow);
+    if (stopping) process.exit(0);   // asked to stop meanwhile: a window started now would have nobody to end it
     start();
     restarting = false;
   };
@@ -67,7 +71,7 @@ if (!process.env.WINDOW_CHILD) {
       else watch(dirname(path), (_e, f) => { if (f && String(f) === basename(path)) changed(); });
     } catch (e) { console.error(`the window can't watch ${path} (${(e as Error).message}); a change there needs a restart by hand`); }
   }
-  for (const sig of ["SIGINT", "SIGTERM"] as const) process.on(sig, () => { stopping = true; child?.kill(sig); setTimeout(() => process.exit(0), 3000).unref(); });
+  for (const sig of ["SIGINT", "SIGTERM"] as const) process.on(sig, () => { stopping = true; child?.kill(sig); setTimeout(() => { child?.kill("SIGKILL"); process.exit(0); }, 3000).unref(); });
   start();
   await new Promise(() => {}); // the keeper only keeps: everything below is the child's
 }
@@ -257,7 +261,7 @@ const fridgeModule = () => new Response(Bun.file(FRIDGE_MODULE), { headers: { "c
 const asks = asksRoute(asksStore(process.env)); // COMMONS_ASKS, the talk's own name for the store
 // Their yes or no from the page: the same store and setting as the
 // list above, so what they read and what they answer are one store; their own account only, as the whisper is.
-const askAnswer = askAnswerRoute({ ...asksStore(process.env), owner });
+const askAnswer = askAnswerRoute({ ...asksStore(process.env), owner, by: CLAIM });
 // While you were out: the household's lines for them, read from their store; their seen mark is this window's own file.
 const whileOut = whileOutRoute({ ...whileOutStore(process.env), owner });   // their signed-in browser only
 // A file a sibling shows them, opened from one link (the human behind this repository: "A way to open a file for [the person] to see in the browser itself";

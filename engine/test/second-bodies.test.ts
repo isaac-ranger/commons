@@ -14,8 +14,8 @@ test("a second figure is its owner's alone, and is left ashore where hands are w
   expect(figureFor("ann", cat, "ann-lamp")).toBe(second);
   expect(figureFor("ann", cat, null)).toBe(own);
   expect(figureFor("ann", cat, "ann-lamp", { hands: true })).toBe(own);
-  expect(figureFor("bob", cat, "ann-lamp")).toBe(generic);
-  expect(figureFor("ann-lamp", cat)).toBe(generic);   // nor by being called it
+  expect(figureFor("bob", cat, "ann-lamp")).toBeNull();   // not hers for him, and nobody chooses another for him either
+  expect(figureFor("ann-lamp", cat)).toBeNull();   // nor by being called it
 });
 
 test("the circles keep a light where the body is, all the way along a walk that bends and then goes on further", () => {

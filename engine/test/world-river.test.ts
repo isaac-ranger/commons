@@ -221,3 +221,67 @@ test("riverKind holds: past the gauge bridge (upper-dam, gorge-crossing) upriver
   expect(core.holdsFor("birch")["upriver"]).toBe("ungauged");
   expect(core.holdsFor("ash")["upriver"]).toBe("ungauged");
 });
+
+test("a restart keeps the same readings and drops only those whose station changed or went off", async () => {
+  const { windKind } = await import("../src/world/kinds/wind.ts");
+  const { fogKind } = await import("../src/world/kinds/fog.ts");
+  const dir = mkdtempSync(join(tmpdir(), "weather-move-")); made.push(dir);
+  const homes = join(dir, "homes.json");
+  writeFileSync(homes, JSON.stringify({ homes: { ash: "river/bank" } }));
+  let now = T0, calls = 0;
+  const restart = (station: string, site: string, enabled = true) => {
+    withHouseFeeds({ weather: { station }, river: { site } });
+    const obs = () => {
+      calls++;
+      return { properties: { timestamp: new Date(now).toISOString(), visibility: { value: 200 }, windSpeed: { value: 19 }, windDirection: { value: 10 } } };
+    };
+    const told = () => enabled;
+    const kinds = [lantern, windKind({ get: obs, seed: told }), fogKind({ get: obs, told }),
+      riverKind({ get: () => { calls++; return gauge(now, 23.2); }, told })];
+    const c = new WorldCore({ folder: join(dir, "db"), walks: WALKS, homes, now: () => now, kinds });
+    open.push(c);
+    c.start();
+    return c;
+  };
+  const read = async (core: WorldCore) => { now += RETRY_MS + 1; core.advanceTo(now); await Bun.sleep(30); };
+  const keys = ["wind", "fog", "river-gauge"];
+  const loaded = (core: WorldCore) => keys.map(k => Boolean(core.entity(k)?.data.reading));
+  const close = () => open.pop()!.close();
+  let c = restart("TEST", "90001000");
+  await read(c);
+  expect(loaded(c)).toEqual([true, true, true]); close();
+  c = restart("TEST", "90001000");
+  expect(loaded(c)).toEqual([true, true, true]); close();
+  c = restart("TEST", "90001009");
+  expect(loaded(c)).toEqual([true, true, false]);
+  expect(c.describeFor("ash", { room: "river", place: "bank" }).find(x => x.kind === "lantern")!.words).not.toContain("23.2");
+  await read(c); expect(loaded(c)).toEqual([true, true, true]); close();
+  c = restart("WEST", "90001009");
+  expect(loaded(c)).toEqual([false, false, true]);
+  await read(c); expect(loaded(c)).toEqual([true, true, true]); close();
+  const previous = calls;
+  c = restart("WEST", "90001009", false);
+  expect(loaded(c)).toEqual([false, false, false]);
+  await read(c); expect(calls).toBe(previous); close();
+  c = restart("WEST", "90001009");
+  expect(loaded(c)).toEqual([false, false, false]);
+  await read(c); expect(loaded(c)).toEqual([true, true, true]);
+});
+
+test("a moved house cannot see a former reading or accept a late answer for a former source", async () => {
+  withHouseFeeds({ river: { site: "90001000" } });
+  let finish!: (v: unknown) => void;
+  let count = 0;
+  const w = world([riverKind({
+    told: () => true,
+    get: () => ++count === 1 ? gauge(T0, 5) : new Promise(resolve => { finish = resolve; }),
+  }), lantern]);
+  await w.advance(RETRY_MS); await w.advance(1);
+  expect(w.seen("wren", "river/bank")).toContain("5 cubic feet");
+  await w.advance(EVERY_MS);
+  withHouseFeeds({ river: { site: "90001999" } });
+  expect(w.seen("wren", "river/bank")).toContain("burns cool and dim");
+  finish(gauge(T0, 81));
+  await w.advance(1);
+  expect(w.core.entity("river-gauge")!.data.reading).toBeUndefined();
+});

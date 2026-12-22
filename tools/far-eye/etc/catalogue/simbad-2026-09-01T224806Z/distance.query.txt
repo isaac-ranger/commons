@@ -1,0 +1,18 @@
+output console=off script=off
+format object "ASKED=%IDLIST(1)|DIST=%MEASLIST(distance)"
+query id M 8
+query id M 17
+query id NGC 3372
+query id NGC 869
+query id NGC 5139
+query id M 13
+query id NAME LMC
+query id NAME SMC
+query id M 33
+query id M 81
+query id NGC 5128
+query id M 104
+query id M 87
+query id ACO 3627
+query id ACO 1656
+query id 3C 273

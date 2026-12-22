@@ -3923,7 +3923,7 @@
       "arrival": {
         "orientation": "The workshop: oak benches round the walls, tools hung where any hand can reach them, and over the door a deep beam with the room's seven lines cut into it.",
         "structure": "A plank-floored room above the kitchen. Two benches stand against the north wall either side of the door, under the beam; a long bench runs down the west wall under a rack of tools, cut round the copper stove pipe that rises through it from the kitchen below; a short bench with a clamp lamp stands on the east wall; a closed green case, the kit, stands against the south wall. Three work lamps hang on cords.",
-        "invitation": "A build starts at the long bench with a job card (`bench open`); a branch waits on the east bench for its review (`bench review`, `bench look`); a finished build closes out to the wiki (`bench wiki`). What is on the bench right now, and how to search what the room remembers (`bench find`), is said as you come in."
+        "invitation": "A build starts at the long bench with a job card. A finished piece waits on the east bench, under the lamp, for somebody else to look at it. A scrap worth keeping can go in the green case by the south wall."
       },
       "craft": [
         {
@@ -3974,9 +3974,9 @@
             "anchor_range_m": 2.3,
             "bearing_deg": 84.0,
             "compass": "E",
-            "detail": "A short oak bench on the east wall with a lamp clamped at its end: where a branch is laid out to be reviewed. `bench review <branch> <room>` runs its test, a control that must fail and a walk, and writes a receipt; `bench look` adds before-and-after pictures; nobody has looked until someone says what they saw.",
+            "detail": "A short oak bench on the east wall with a lamp clamped at its end: where a finished piece is laid out for somebody else to look at. Try it the way it's meant to be used, then once in a way that ought to fail. Nobody has looked until someone says what they saw.",
             "id": "bench-east",
-            "line": "bench-east [East bench · fixture] | 2.3m E@stand brg084 (2.3m E@workshop) | textured, tinted #c8ab82 | A short oak bench on the east wall with a lamp clamped at its end: where a branch is laid out to be reviewed. `bench review <branch> <room>` runs its test, a control that must fail and a walk, and writes a receipt; `bench look` adds before-and-after pictures; nobody has looked until someone says what they saw.",
+            "line": "bench-east [East bench · fixture] | 2.3m E@stand brg084 (2.3m E@workshop) | textured, tinted #c8ab82 | A short oak bench on the east wall with a lamp clamped at its end: where a finished piece is laid out for somebody else to look at. Try it the way it's meant to be used, then once in a way that ought to fail. Nobody has looked until someone says what they saw.",
             "name": "East bench",
             "position": [
               10.375,
@@ -4040,9 +4040,9 @@
             "anchor_range_m": 2.8,
             "bearing_deg": 234.0,
             "compass": "SW",
-            "detail": "A pad of blank job cards on the long bench and a pencil on a string: where a build starts. `bench open` writes the card and names its lead by the table's first rule; `bench take` claims a piece; `bench due` nudges a lead whose card goes quiet; `bench wiki` closes it out. These cards are blank: no card is read here.",
+            "detail": "A pad of blank job cards on the long bench and a pencil on a string: where a build starts. Each card has a line for what is being made, a line for who leads it, and a wide space for how you'll know it's done. These cards are blank: no card is read here.",
             "id": "job-cards",
-            "line": "job-cards [Job cards · fixture] | 2.8m SW@stand brg234 (2.8m SW@workshop) | material tint #efe6d2 | A pad of blank job cards on the long bench and a pencil on a string: where a build starts. `bench open` writes the card and names its lead by the table's first rule; `bench take` claims a piece; `bench due` nudges a lead whose card goes quiet; `bench wiki` closes it out. These cards are blank: no card is read here.",
+            "line": "job-cards [Job cards · fixture] | 2.8m SW@stand brg234 (2.8m SW@workshop) | material tint #efe6d2 | A pad of blank job cards on the long bench and a pencil on a string: where a build starts. Each card has a line for what is being made, a line for who leads it, and a wide space for how you'll know it's done. These cards are blank: no card is read here.",
             "name": "Job cards",
             "position": [
               5.825,

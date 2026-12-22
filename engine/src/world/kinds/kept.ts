@@ -265,7 +265,11 @@ export function keptKind(places: KeepingPlace[] | (() => KeepingPlace[])): Kind 
       // Its menu is the same whatever is inside: each act refuses for itself when there is nothing it could reach (the
       // door's things.act checks this menu, so take and replace have to be on it for a visitor to reach their own thing).
       if (k.shut && !close) return kp.retired ? { state: { ...head, shut: true, retired: RETIRED }, acts: ["shake", "open", "take", "replace"] } : { state: { ...head, shut: true, how: k.how }, acts: ["shake", "open", "leave", "take", "replace"] };
-      const acts = [...(full || kp.retired ? [] : ["leave"]), ...(theirs.length ? ["take", "replace"] : [])];
+      // Take and change are offered to someone they'd reach something for: change, only what they left; take, that, or anything here if
+      // the room or the house is theirs. Someone else's pebble alone puts neither in a visitor's list.
+      const keepers = ctx.keepersOf(kp.room), humans = ctx.humans();
+      const acts = [...(full || kp.retired ? [] : ["leave"]), ...(theirs.some((p) => mayTake(p, viewer.who, keepers, humans)) ? ["take"] : []),
+        ...(theirs.some((p) => p.by === viewer.who) ? ["replace"] : [])];
       return {
         state: {
           ...head,

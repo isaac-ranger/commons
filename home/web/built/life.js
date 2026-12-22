@@ -46,7 +46,9 @@ export function createLife(world, house, tagsEl, spot) {
   let lastPeople = null;
   const preferredOf = (w) => (preferredAvatars.has(w.name) ? preferredAvatars.get(w.name) : (w.avatar ?? null));
   // Once a figure is on, lay everyone out again: what it is decides whether it takes a seat (a stack of stones gives its seat back).
-  const dressIn = (p) => { const fig = figureFor(p.w.name, figures, preferredOf(p.w)); if (fig && p.body.figure !== fig.url) p.body.dress(fig).then((ok) => { if (ok) { placeLights(p); if (lastPeople) setPeople(...lastPeople); } world.wake(); }); };
+  const dressIn = (p) => { const fig = figureFor(p.w.name, figures, preferredOf(p.w));
+    if (!fig) { if (p.body.undress?.()) { placeLights(p); world.wake(); } return; }   // no figure for them at all: back to their light
+    if (p.body.figure !== fig.url) p.body.dress(fig).then((ok) => { if (ok) { placeLights(p); if (lastPeople) setPeople(...lastPeople); } world.wake(); }); };
   function setAvatar(name, id) {
     if (!name) return;
     const next = typeof id === "string" && id ? id : null;
@@ -313,10 +315,12 @@ export function createLife(world, house, tagsEl, spot) {
     for (const k in sigs) sigs[k] = sigs[k].sort().join(",");
     // Seats and standing spots go in name order, so every page puts the same person in the same chair: the owner's overview and
     // a visitor's page list people in different orders, and seated Ellis and Jo the other way round.
-    // One glow to a spot: a lit room's is laid over the whole room and drawn adding to what is under it, so two people in one room
-    // (or on one place outside) made it twice as bright, and white by four. The first in name order carries it; the rest show by their dots.
-    const glowing = new Set();
-    for (const w of [...walkers].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
+    const ordered = [...walkers].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+    // One glow to a spot. A lit room's is laid over the whole room and adds to what's under it, so five people in one room made it five
+    // times as bright, a white blaze on the front of the house after dark. The first one awake there carries it; everyone keeps their own light.
+    const glowAt = (w, s) => (s?.room ? `room:${w.at.room}` : keyOf(w.at)), carries = new Map();
+    for (const w of ordered) { const k = glowAt(w, spotOf(w.at)), c = carries.get(k); if (!c || (c.asleep && !w.asleep)) carries.set(k, w); }
+    for (const w of ordered) {
       const s = spotOf(w.at); if (!s || seen.has(w.name)) continue;
       seen.add(w.name);
       let p = bodies.get(w.name), fresh = false;
@@ -355,7 +359,7 @@ export function createLife(world, house, tagsEl, spot) {
         const serverAv = w.avatar ?? null;
         if (preferredAvatars.has(w.name) && preferredAvatars.get(w.name) === serverAv) preferredAvatars.delete(w.name);
         const want = figureFor(w.name, figures, preferredOf(w));
-        if (want && p.body.figure !== want.url) dressIn(p);
+        if ((want?.url ?? null) !== (p.body.figure ?? null)) dressIn(p);
       }
       p.body.settle(rest.posture, at?.face ?? spread?.face, rest.seat?.h, rest.seat?.top); p.body.setWhere({ room: w.at.room, place: w.at.place, outside: !!s.outside || inScene, peg: s.outside || inScene ? null : pegBy(w.at.room, s, x, z) });
       const lit = s.room && !inScene;
@@ -363,12 +367,10 @@ export function createLife(world, house, tagsEl, spot) {
       p.glow.position.set(lit ? s.room.x + s.room.w / 2 : x, y + 1.85, lit ? s.room.z + s.room.d / 2 : z);
       p.beam.geometry.setFromPoints([new THREE.Vector3(0, 1.25, 0), new THREE.Vector3(0, p.lift, 0)]);
       placeLights(p);
-      const glowKey = lit ? `room:${w.at.room}` : keyOf(w.at), first = !glowing.has(glowKey); glowing.add(glowKey);
-      if (opts.quiet) { p.glow.visible = false; p.beam.visible = false; } else p.glow.visible = first;
+      if (opts.quiet) { p.glow.visible = false; p.beam.visible = false; } else p.glow.visible = !!inScene || carries.get(glowAt(w, s))?.name === w.name;
       const cls = `tag person${w.asleep ? " asleep" : ""}${w.name === me ? " me" : ""}`, html = `<i></i>${safe(nameOf(w.name))}${w.asleep ? " <small>asleep</small>" : ""}`;
       if (p.tag.className !== cls) p.tag.className = cls;
       if (p.tag.innerHTML !== html) p.tag.innerHTML = html;
-      const named = `${nameOf(w.name)}${w.asleep ? ", asleep" : ""}`; if (p.tag.title !== named) p.tag.title = named;   // the dot's name, beside the talk
       p.tag.dataset.room = w.at.room;
     }
     for (const [name, p] of bodies) if (!seen.has(name)) { p.body.dispose(); group.remove(p.obj); p.tag.remove(); bodies.delete(name); }
@@ -666,14 +668,13 @@ export function createLife(world, house, tagsEl, spot) {
     smokes.push({ id, x, y, z, puffs, strength, wobble: Math.random() * 6, lit: false, on: 0 });
   }
 
-  /** What the stage lays over the picture: its header (the name, the sky line, the buttons), the list of who is here, the open button.
+  /** What the stage lays over the picture: its header (the name, the sky line, the buttons).
    *  A flag gives way to these rather than sitting on their words (at about 1280 wide "The hammock" ran into "Jo (you)
    *  The Commons"). Read once a frame, before any tag moves. */
-  const OVER = ":scope > header, :scope > #people > li, :scope > #openhouse";
-  const SMALL_OVER = OVER + ", :scope > #draw-report, :scope > #watch-lake";
-  function overBoxes(small) {
+  const OVER = ":scope > header";
+  function overBoxes() {
     const s = tagsEl.getBoundingClientRect(), out = [];
-    for (const e of tagsEl.parentElement?.querySelectorAll(small ? SMALL_OVER : OVER) ?? []) {
+    for (const e of tagsEl.parentElement?.querySelectorAll(OVER) ?? []) {
       const h = e.getBoundingClientRect(); if (!h.width || !h.height) continue;
       out.push({ l: h.left - s.left - 6, t: h.top - s.top - 6, r: h.right - s.left + 6, b: h.bottom - s.top + 6 });
     }
@@ -692,48 +693,30 @@ export function createLife(world, house, tagsEl, spot) {
   }
   let lifeWas = null;
   function update(t) {
-    const small = document.body.classList.contains("talk-first");
-    const W = tagsEl.clientWidth, H = tagsEl.clientHeight, taken = [], over = overBoxes(small);
-    if (small) for (const p of people) p.nameWidth = p.tag.offsetWidth || 80;
+    const W = tagsEl.clientWidth, H = tagsEl.clientHeight, taken = [], over = overBoxes(), small = document.body.classList.contains("talk-first");   // small: one name shows at a time, so none makes room for another
     const dt = Math.min(0.5, Math.max(0, t - (lifeWas ?? t))); lifeWas = t;   // a slow page still walks someone there in about the time it takes
     for (const p of people) {
       p.body.setDusk(dusk); p.body.setEye(world.camera.position); if (p.body.idle(t, dt)) world.wake();
       const breath = p.w.asleep ? 0.5 + 0.1 * Math.sin(t * 0.5 + p.phase) : 1 + 0.12 * Math.sin(t * 1.3 + p.phase);
       const near = focus && p.w.at.room === focus;   // looking into their room, the name sits by the person; from outside it rides above the roof
       p.glow.material.opacity = near ? 0 : (p.w.asleep ? 0.1 : 0.2 + 0.3 * dusk) * breath; p.core.scale.setScalar((p.quiet ? 0.45 : near ? 0.9 : p.w.asleep ? 1.2 : 1.9) * breath); p.white.scale.setScalar(p.quiet ? 0.2 : near ? 0.4 : p.w.asleep ? 0.5 : 0.95);
-      p.beam.visible = !near && !p.quiet;
+      // The line up to a name: on the small picture, where one name shows at a time, only that person's.
+      p.beam.visible = !near && !p.quiet && (!small || p.tag.hasAttribute("data-called"));
+      // Lights within three metres of each other lie on one another from here, and add up to white: they share one light's brightness.
+      const spotNow = p.body.root.position, beside = near || p.quiet ? 1 : people.reduce((n, o) => n + (o === p || o.body.root.position.distanceTo(spotNow) < 3 ? 1 : 0), 0);
+      p.core.material.opacity = 1 / beside; p.white.material.opacity = 0.9 / beside;
       // Looking into their room, someone who has a figure on is seen as themselves: their light, a glow two metres wide up close,
       // steps aside (as when several sit at the kitchen table). From across the house the light still finds them.
       p.core.visible = p.white.visible = !((near || p.inScene) && p.body.figure);   // in a room's own scene, the same
       const at = p.body.root.position;
       const q = world.project(at.x, near ? at.y + p.body.height + 1.0 : at.y + p.lift, at.z);
       const far = world.view.dist > 420 && !p.outside;   // from far off, everyone indoors is one count on the Home flag
-      let x = q.x, y = q.y - 6, placed = !small;
-      if (!small && p.w.asleep) {
-        // Opened whole, a sleeper is a dot (named on hover) in a row at the roof line, side by side, so a full room isn't a column of names.
-        y = q.y + 6;
-        for (const o of taken) if (o.dot && Math.abs(o.x - x) < 15 && Math.abs(o.y - y) < 15) x = o.x + 16;
-        taken.push({ x, y, dot: true });
-      } else if (!small) {
-        for (const o of taken) if (!o.dot && Math.abs(o.x - x) < 90 && Math.abs(o.y - y) < 24) y = o.y - 25;
+      let x = q.x, y = q.y - 6;
+      if (!small) {
+        for (const o of taken) if (Math.abs(o.x - x) < 90 && Math.abs(o.y - y) < 24) y = o.y - 25;
         taken.push({ x, y });
-      } else if (!far && q.front && x > -40 && x < W + 40 && y > -20 && y < H + 20) {
-        // Beside the talk a column of six names can climb right out of the pane. Try neighbours
-        // on both sides of the light, staying clear of the top, the header and the controls.
-        const w = p.nameWidth, half = w / 2, cx = Math.min(W - half - 4, Math.max(half + 4, x));
-        places: for (const dy of [0, -24, 24, -48, 48, -72, 72, 96, 120]) {
-          const ny = y + dy;
-          if (ny < 24 || ny > H - 50) continue;
-          for (const nx of [cx, cx - w - 6, cx + w + 6]) {
-            if (nx - half < 3 || nx + half > W - 3) continue;
-            if (over.some(o => nx + half > o.l && nx - half < o.r && ny > o.t && ny - 20 < o.b)) continue;
-            if (taken.some(o => Math.abs(o.x - nx) < (o.w + w) / 2 + 3 && Math.abs(o.y - ny) < 23)) continue;
-            taken.push({ x: nx, y: ny, w }); x = nx; y = ny; placed = true;
-            break places;
-          }
-        }
-      }
-      const on = placed && !far && q.front && x > -40 && x < W + 40 && y > -20 && y < H + 20;
+      }   // beside the talk one name shows at a time, so none makes room for another
+      const on = !far && q.front && x > -40 && x < W + 40 && y > -20 && y < H + 20;
       p.beam.visible = p.beam.visible && !far;
       p.tag.style.display = on ? "" : "none";
       if (on) p.tag.style.transform = `translate(-50%, -100%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;

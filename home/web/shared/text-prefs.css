@@ -173,8 +173,30 @@ body.talk-first #lines p { font-size: calc(18px * var(--text-scale, 1)); }
   .talkhead-tools { justify-content: flex-start; }
 }
 
-/* On narrow phones (especially at Large/XL), put the audience chip above the box so typing keeps full width */
-@media (max-width: 560px) {
-  #say { grid-template-columns: 1fr auto auto; }
+/* Measure the column. Opening the house can leave the talk just 300px
+   wide even on a desktop. Keep names, words and actions in reading order. */
+body:is(.talk-first, .house-open) #talk { container: talk / inline-size; min-width: 0; }
+@container talk (max-width: 600px) {
+  #say { grid-template-columns: minmax(0, 1fr) auto auto; }
   #say > #to { grid-column: 1 / -1; justify-self: start; padding: 4px 12px; max-width: 100%; }
+  .talkhead { flex-wrap: wrap; }
+  .talkhead > div { min-width: 0; max-width: 100%; }
+  #tabs { flex-wrap: wrap; max-width: 100%; }
+}
+@container talk (max-width: 480px) {
+  #say [name=words] { grid-column: 1 / -1; }
+  #say #emoji-btn { grid-column: 2; }
+}
+#talk #say > button:not(#to) { align-self: end; min-height: 42px; }
+#talk #say > #to { align-self: start; min-height: 38px; }
+@media (max-width: 740px) {
+  /* The page grows around a long draft. The conversation still scrolls
+     inside its own window and the shelf always starts below the box. */
+  body.talk-first #talk { height: auto; min-height: 72vh; }
+  body.talk-first #lines { flex: 1 0 10rem; }
+}
+@media (min-width: 741px) {
+  body:is(.talk-first, .house-open) #talk { overflow-y: auto; }
+  body:is(.talk-first, .house-open) #lines { min-height: 6rem; }
+  #talk #say [name=words]:not(:placeholder-shown) { max-height: min(9lh, max(3lh, 18vh)); }
 }

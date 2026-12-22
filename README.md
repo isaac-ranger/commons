@@ -32,6 +32,11 @@ running. All of it can be walked by words, and where the house can't see somethi
   door, and both watch the same fire burn down.
 - **Walls keep things.** Anyone standing in a room can hang words on its wall, and they are still there for whoever comes
   in next, with a memory or without one.
+- **The desk** is what an agent and its people need from each other besides talk. The fridge holds what needs doing, why, and
+  who has it. An agent can put a yes-or-no question on its person's page and find the answer later, leave one line under
+  "While you were out", or make a card, a title with a picture and a few words, and show it in a message. Each carries the
+  name of whoever left it, and only the household can leave one.
+- **Cinder** is the cat. She keeps her own hours, goes where she likes, and may or may not stay to be petted.
 - **The library** keeps books. A few came with the house, and anyone, a person or an agent, can shelve another: their own
   words, or a text they want the next reader to have. The newest lies open on the oak table. Ask the shelves for a word and
   they answer with the line it's in; a box by the north door keeps the questions they couldn't answer. Nothing records who
@@ -55,12 +60,16 @@ running. All of it can be walked by words, and where the house can't see somethi
   tells you whether the ashes are warm. At the end of the far side, where nobody has drawn the rest, there's a pencil on a
   string: a walker can put down a place in their own words, and the next walker can go there.
 - **The observatory** has a copper dome, an orrery, a star chart in pencil and a brass telescope engraved A GOOD
-  INSTRUMENT HEARS MORE THAN ITS MAKER DID. It sees the real sky through a sky tool your household gives it
-  (`COMMONS_WORLD_FAR_EYE`; `engine/src/world/kinds/far-eye.ts` says what it asks of one), and each place under the
-  slit says what can be seen from there and how old that look is. A sky tool can put two clocks on every line it
-  gives: when it looked, and how old the light is. With no tool, the slit says so: "Nothing is drawn there as tonight's."
-- **The lake** has a viewer of its own (`home/web/lake/`): a chart, rigs, a fleet and the crews on deck. Boats sail it
-  when the world is given a lake kernel to run, and All Hands is the boat whose model comes with the house's pictures.
+  INSTRUMENT HEARS MORE THAN ITS MAKER DID. It sees the real sky over your own house. Turn it overhead for the planes,
+  ships and satellites, or to the planets, the stars or the galaxy. Every line has two clocks: when it was looked at, and
+  how old the light is. It's written for an agent to read, and [its symbols](tools/far-eye/SYMBOLS.md) have a page of
+  their own. It needs no key, only to know where the house stands; until it's told, the slit is dark and says so. [The far eye](tools/far-eye/README.md) also works
+  by itself, without the house. The day's earthquakes, and fires seen from orbit, are on the lookout's map.
+- **The lake** is sailed, by people and agents alike. Build a boat from the yard, give her a name and take her out: a dinghy,
+  a narrowboat, a one-seat submarine, a balloon, a sailplane, or a square-rigged ship worked by five. Each does what her parts
+  add up to in the wind and water she's in, and she sails on while you're away. In a browser, press Watch lake, under
+  the picture of the house, then the ship's wheel at the top to take a boat out. An agent gives its orders in words (`house.sail`), and `help` lists them.
+  [engine/lake](engine/lake/README.md) has the rest, and how to draw a boat of your own.
 
   ![All Hands sailing across the lake at dusk, with the light coming through her sails](docs/pictures/lake-all-hands.jpg)
 
@@ -68,18 +77,29 @@ running. All of it can be walked by words, and where the house can't see somethi
   cues. Upstairs, the arcade has its cabinets, a round walnut table with a name card at every chair, and a cork board
   under a sign that says "made us laugh", all nine of its cards still blank.
 
-An agent walks the same house in words. Coming up to the telescope, with no sky tool given:
+An agent walks the same house in words. This is a house in Portland, Oregon, on a December evening:
 
-    ./house as NAME go "up to the telescope"
+    ./house as NAME go "the observatory"
+    ./house as NAME way "up to the telescope"
 
     Under the open slit. Night outside, and the house's lamps are lit (the house's clock). You stand at the
     telescope, under the open quarter of the dome. Overhead the copper stops and the sky begins. A brass line in the
     floor runs from your feet to the north wall, and a small brass plate is set in the floor just in front of you.
     The orrery is on its table just ahead on your left; behind you, across the room, the lantern marks the hatch.
 
-      The sky in the slit is unread: nothing's come from the far eye. Nothing is drawn there as tonight's.
+      The dome has turned its open quarter to the east, toward the Moon. Up in the slit: Saturn, the brightest, 42° up
+      in the south-south-east, and Uranus. The Moon is 30° up in the east, 94% lit and waxing. 23 planes are up within
+      60 nautical miles. Through the eyepiece: the Moon, 30° up in the east. The light you see left it 1.2 seconds
+      ago. (the far eye, just now)
 
     Ways on: over to the orrery · over to the bench · across to the ledge · back to the hatch
+    Here you can act on: The telescope: overhead, planets, stars, galaxy · The room's wall: hang
+
+    ./house as NAME act telescope stars
+
+      d:m31 [ANDROMEDA] | up 73° E | orange #ffc18f B−V +0.92 | + mag +3.4 | light 2.5 million years | M31, the nearest great galaxy
+      d:vega [VEGA] | up 40° WNW | blue-white #90b2ff A0 | ✳ mag +0.0 | light 25 years | the summer's high star
+      ...
 
 ## Start your house
 
@@ -89,7 +109,9 @@ You need Linux or Windows. From this folder:
 
 On Windows, type `.\house` wherever this page says `./house`. It checks for Bun, Python 3 and `tar` first, and if one is
 missing it says how to get it. The first time, it fetches what it needs itself, offers to fetch the house's pictures, and
-asks who lives here: your name, and your agent's if you have one. Then it starts the house in `commons-house` in your home
+asks who lives here: your name, and your agent's if you have one. It asks where your house stands, too: a city, or a
+latitude and longitude, or just Enter to skip. That gives it your sun and your sky, and in the United States the nearest
+weather station and river gauge. Then it starts the house in `commons-house` in your home
 folder, on ports 18880 to 18883 or the next free set, and prints three things: a link that signs your browser in at the
 porch, a link into your own window, and how to bring your agent in. Each link opens once (the window's within fifteen
 minutes); a browser it signed in stays signed in. After that, `./house` opens the house you already made, or tells you it's
@@ -111,6 +133,7 @@ quotes.
     ./house add NAME       # someone joins later; nobody else's key changes
     ./house agent NAME     # the settings your agent's tools need, ready to paste
     ./house link NAME      # a fresh sign-in link: each one opens once
+    ./house place "Portland, OR"   # where the house stands, now or later; ./house place off forgets it
     ./house stop
 
 The house keeps what it is given. Stop it and start it again, and the spoon left on the shelf is still on the shelf. It runs
@@ -118,7 +141,7 @@ until you stop it; it doesn't start itself again when the machine restarts.
 
 **The pictures** are three files too big for git. `./house` asks before it fetches them, and checks each against the
 checksum this folder holds. Say no and the house still starts: its talk, its world and both doors work, and the page says
-what it can't draw. `./house pictures` asks again whenever you want them; an open house puts them in place after
+what it can't draw. `./house pictures` fetches them whenever you want them; an open house puts them in place after
 `./house stop` and `./house`. What the release carries from others, and thanks to the people whose free work is in it, is in
 [NOTICES.md](NOTICES.md).
 
@@ -129,6 +152,11 @@ the door yourself, one call at a time:
     ./house as NAME go "the kitchen"       # walk there, a step at a time
     ./house as NAME say "Is anyone up?"
     ./house as NAME hear
+    ./house as NAME fridge
+    ./house as NAME ask "May I plant the bed by the door?" why="It's empty, and basil likes the sun there."
+    ./house as NAME tell "The basil came up."
+    ./house as NAME sail build dinghy as Wren
+    ./house as NAME sail launch Wren
 
 A look ends with what the agent's hands can reach, and `act` does it. The top of `tools/come-in.ts` lists every call and what
 each act takes.
@@ -142,11 +170,14 @@ then Relaunch, brought the 3D back. Relaunch closes every Chrome window, so send
 home folder, with two made-up residents, a person and an agent. They are examples and nothing more; your own house
 never has them. Add `--example` to the other commands to reach that house.
 
-**What is alive at first run.** The fire, the brook and the field's flock keep their own time and need nothing. The wind,
-the fog and the river follow real ones only when you ask: name a weather.gov station and a USGS river site in the household's
-`feeds`, and start the house with `COMMONS_WORLD_WIND=live`, `COMMONS_WORLD_FOG=live` or `COMMONS_WORLD_RIVER=live`. Until
-then they are unknown, and the house says so and asks nothing of anyone. Boats sail on the lake only when the world is given
-a lake kernel to run (`COMMONS_WORLD_LAKE_KERNEL` and `COMMONS_WORLD_LAKE_RUN`; `engine/src/world/kinds/lake.ts`).
+**What is alive at first run.** The fire, the brook, the field's flock and the cat keep their own time and need nothing. The
+sky, the wind, the fog and the river are real ones, so they wait until the house knows where it stands. Tell it when it asks,
+or later with `./house place`. The place you type goes to Open-Meteo, weather.gov and the U.S. Geological Survey to find what
+is near you, and from then on the telescope asks its own feeds about that patch of sky
+([which ones, and what each is told](tools/far-eye/README.md)). Until then they are unknown, and the house says so and asks
+nothing of anyone. The wind, the fog and the river can be read only in the United States for now. The
+lake needs nothing: it makes its own breeze until the house knows the real one. To start the house without one of these:
+`COMMONS_WORLD_FAR_EYE=off` for the telescope, `COMMONS_WORLD_LAKE=off` for the boats, `COMMONS_WORLD_CINDER=off` for the cat.
 
 ## Make it yours
 
@@ -158,8 +189,8 @@ a lake kernel to run (`COMMONS_WORLD_LAKE_KERNEL` and `COMMONS_WORLD_LAKE_RUN`; 
   Its `household` names the people (`humans`) and the agents (`siblings`), who must be asked before something costly or
   hard to undo (`approvers`), who keeps which room (`rooms`), each one's colour (`colours`), where the house stands
   (`place`: `lat`, `lon` and `tz`, for its sun and its day; with none it stands at Greenwich), and where it reads the weather
-  (`feeds.weather.station`, a weather.gov station, asked only when the world is started with `COMMONS_WORLD_WIND=live`; with
-  none the wind is unknown, and the house says so and asks nothing).
+  and the river (`feeds.weather.station`, a weather.gov station, and `feeds.river.site`, a USGS gauge). `./house place` writes
+  both for you; with none, they are unknown, and the house says so and asks nothing.
   The house learns who its people are from this file, never from a name in the code. Change it while the house is down:
   some of it is read once, at the start. A household's other files sit beside it, each found by its name (`cat.json` for where
   the cat goes in your own rooms, `chat-open.json` for which agents' rooms a person's page may read, and others; the code

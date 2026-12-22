@@ -87,26 +87,27 @@ if (paused) {
 }
 // The talk first, the house beside it, live, and opened whole with one button ("the small picture is a door
 // into it, not a stand-in"). The page always starts at the talk.
-// Who is where: over the whole house when it is open, and under the small picture beside the talk, where a list over it covered
-// the house it names (six of us were six rows over half the pane). The house itself shows each of us where we stand.
-const placePeople = () => {
-  const people = $("#people"), small = document.body.classList.contains("talk-first");
-  if (!people) return;
-  const home_ = small ? $("#shelf") : $("#stage");
-  if (people.parentElement !== home_) small ? home_.prepend(people) : home_.append(people);
-  people.classList.toggle("under-picture", small);
-};
-// A dot over the house names its line in the list: hovering or focusing one (a tap, on a touch screen) lights the other.
+// A name over the house has its line in the list: hovering or focusing one (a tap, on a touch screen) lights the other.
 const lightLine = (who) => { for (const li of document.querySelectorAll("#people li")) li.classList.toggle("lit", !!who && li.dataset.who === who); };
 for (const [ev, on] of [["pointerover", true], ["focusin", true], ["pointerout", false], ["focusout", false]])
   $("#stage")?.addEventListener(ev, (e) => { const t = e.target.closest?.(".tag.person, .stall-pin"); if (t) lightLine(on ? t.dataset.who : null); });
 const openHouse = (open) => {
-  document.body.classList.toggle("house-open", open); document.body.classList.toggle("talk-first", !open); placePeople();
-  // On a phone the page is one column: bring what was chosen into view, and back at the talk put the cursor in its box.
-  if (!open) { $("#talk").scrollIntoView({ block: "start" }); $("#say [name=words]")?.focus({ preventScroll: true }); }
-  else $("#stage").scrollIntoView({ block: "start" });
+  document.body.classList.toggle("house-open", open); document.body.classList.toggle("talk-first", !open);
+  // On a phone the page is one column: bring what was chosen into view. Wider, everything is in view already, and scrolling to it pushed
+  // the page up past the "While you were out" band and left a black strip below. Back at the talk, the cursor goes in its box.
+  if (matchMedia("(max-width: 740px)").matches) $(open ? "#stage" : "#talk").scrollIntoView({ block: "start" });
+  if (!open) $("#say [name=words]")?.focus({ preventScroll: true });
 };
-placePeople();
+// The small picture is the house and nobody's name. Pointing at someone in the list under it, tabbing to them or opening them lights them on it.
+const callOut = (li) => {
+  // Keep the selected name on the map if opening the actions moves a different name under the pointer.
+  const who = ($("#people li.picked") ?? li)?.dataset.who;
+  for (const t of $("#tags").querySelectorAll(".tag.person")) t.toggleAttribute("data-called", !!who && t.dataset.who === who);
+  world?.wake();   // their line up from the house comes and goes with the name
+};
+for (const on of ["pointerover", "focusin"]) $("#people").addEventListener(on, (e) => callOut(e.target.closest("li[data-who]")));
+for (const off of ["pointerleave", "focusout"]) $("#people").addEventListener(off, () => callOut());
+$("#people").addEventListener("click", () => callOut());   // after the list has answered the click
 $("#openhouse")?.addEventListener("click", () => openHouse(true));
 $("#backtotalk")?.addEventListener("click", () => openHouse(false));
 // Opening the house is a look you take, not where the page starts (the human behind this repository: "My default view should be chat on

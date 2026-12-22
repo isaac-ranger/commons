@@ -1,0 +1,48 @@
+output console=off script=off
+format object "ASKED=%IDLIST(1)|RA=%COO(d;A)|DEC=%COO(d;D)|SP=%SP(S)|PLX=%PLX(V)|PLXERR=%PLX(E)|RV=%RV(V)|Z=%RV(Z)|V=%FLUXLIST(V;F)|B=%FLUXLIST(B;F)|PMRA=%PM(A)|PMDEC=%PM(D)"
+query id GJ 551
+query id * alf Cen
+query id GJ 699
+query id WISE J104915.57-531906.1
+query id WISE J085510.83-071442.5
+query id GJ 406
+query id GJ 411
+query id * alf CMa
+query id GJ 65
+query id GJ 729
+query id GJ 905
+query id * eps Eri
+query id GJ 887
+query id GJ 447
+query id GJ 866
+query id * 61 Cyg A
+query id * alf CMi
+query id GJ 725A
+query id GJ 15A
+query id GJ 1111
+query id * eps Ind
+query id * tau Cet
+output console=off script=off
+format object "ASKED=%IDLIST(1)|RA=%COO(d;A)|DEC=%COO(d;D)|SP=%SP(S)|PLX=%PLX(V)|PLXERR=%PLX(E)|RV=%RV(V)|Z=%RV(Z)|V=%FLUXLIST(V;F)|B=%FLUXLIST(B;F)|PMRA=%PM(A)|PMDEC=%PM(D)"
+query id GJ 1061
+query id GJ 54.1
+query id GJ 273
+query id GAT 1370
+query id GJ 191
+query id GJ 825
+query id M 8
+query id M 17
+query id NGC 3372
+query id NGC 869
+query id NGC 5139
+query id M 13
+query id NAME LMC
+query id NAME SMC
+query id M 33
+query id M 81
+query id NGC 5128
+query id M 104
+query id M 87
+query id ACO 3627
+query id ACO 1656
+query id 3C 273

@@ -4,7 +4,7 @@
 .lake-control { display: inline-flex; align-items: stretch; }
 #views .lake-control button { border-radius: 999px 0 0 999px; padding-right: 8px; }
 #lake-menu { position: relative; }
-#lake-menu summary, #watch-lake {
+#lake-menu summary {
   color: #f3ead8; cursor: pointer; background: rgba(20, 17, 13, .72); backdrop-filter: blur(5px);
   border: 1px solid rgba(255, 255, 255, .22); font: 13px var(--sans);
 }
@@ -14,8 +14,5 @@
 .lake-choices a { display: block; padding: 9px 13px; border-radius: 8px; font: 14px var(--sans); color: #f3ead8; text-decoration: none; overflow-wrap:anywhere; }
 .lake-choices > a:first-child { font-weight: 600; color: #f7d79f; }
 #lake-follows:not(:empty) { display: block; margin-top: 4px; padding-top: 4px; border-top: 1px solid #faebcb33; }
-#watch-lake { position: absolute; bottom: 14px; left: 14px; z-index: 2; padding: 7px 14px; border-radius: 999px; font-weight: 600; text-decoration: none; }
-body.house-open #watch-lake { display: none; }
-#watch-lake:hover, #lake-menu summary:hover, #lake-menu[open] summary { background: #171713ed; color: #f7d79f; }
+#lake-menu summary:hover, #lake-menu[open] summary { background: #171713ed; color: #f7d79f; }
 .lake-choices a:hover, .lake-choices a:focus-visible { background: #f7d79f1c; }
-@media(max-width: 360px) { #watch-lake { padding: 7px 9px; left: 7px; } }

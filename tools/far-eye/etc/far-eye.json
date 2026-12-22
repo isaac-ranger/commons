@@ -1,0 +1,27 @@
+{
+  "cadence_min": 30,
+  "envoys": [
+    {"id": "vgr1", "name": "VOYAGER 1", "horizons": "-31", "launched": 1977},
+    {"id": "vgr2", "name": "VOYAGER 2", "horizons": "-32", "launched": 1977},
+    {"id": "nh",   "name": "NEW HORIZONS", "horizons": "-98", "launched": 2006},
+    {"id": "jwst", "name": "JWST", "horizons": "-170", "launched": 2021},
+    {"id": "psp",  "name": "PARKER SOLAR PROBE", "horizons": "-96", "launched": 2018}
+  ],
+  "wanderers": [
+    {"id": "moon",    "name": "MOON",    "horizons": "301"},
+    {"id": "mercury", "name": "MERCURY", "horizons": "199"},
+    {"id": "venus",   "name": "VENUS",   "horizons": "299"},
+    {"id": "mars",    "name": "MARS",    "horizons": "499"},
+    {"id": "jupiter", "name": "JUPITER", "horizons": "599"},
+    {"id": "saturn",  "name": "SATURN",  "horizons": "699"},
+    {"id": "uranus",  "name": "URANUS",  "horizons": "799"},
+    {"id": "neptune", "name": "NEPTUNE", "horizons": "899"},
+    {"id": "pluto",   "name": "PLUTO",   "horizons": "999"}
+  ],
+  "rock_window_days": [-7, 60],
+  "rock_dist_max": "10LD",
+  "air_radius_nm": 60,
+  "ship_radius_km": 60,
+  "quake_radius_km": 500,
+  "fire_radius_km": 150
+}

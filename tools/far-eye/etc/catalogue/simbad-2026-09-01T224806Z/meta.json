@@ -1,0 +1,21 @@
+{
+ "fetched_at": {
+  "basic": "2026-09-01T22:48:06Z",
+  "distance": "2026-09-01T22:48:20Z"
+ },
+ "service": "https://simbad.cds.unistra.fr/simbad/sim-script",
+ "latency_ms": {
+  "basic": [
+   1998,
+   3260
+  ],
+  "distance": [
+   2631
+  ]
+ },
+ "asked": {
+  "basic": 44,
+  "distance": 16
+ },
+ "clean": "no ::error block, no stack trace, begins with an answer, one answer per query \u2014 checked before saving"
+}

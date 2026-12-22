@@ -3,7 +3,8 @@ import * as T from 'three';
 import { GLTFLoader } from '../built/vendor/loaders/GLTFLoader.js';
 import { V, xyz, group, rad, mesh, clamp, box, oval, spar, glint, ease, paint, wheelHub } from './core.js';
 import {rigging} from './rig.js';
-import {crew} from './hands.js';
+import {crew,PEOPLE} from './hands.js';
+import {smallCraft} from '../shared/small-craft.js';
 import {table} from './table.js';
 
 const loader=new GLTFLoader();
@@ -73,27 +74,29 @@ function wheel(parent) {
   return wheel;
 }
 
-function sternName(parent) {
+function sternName(parent,name) {
   const canvas=document.createElement('canvas');
   canvas.width=1024;canvas.height=144;
   const ctx=canvas.getContext('2d');
   ctx.fillStyle='#ffda85';ctx.font='bold 86px Georgia, serif';
   ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.fillText('A L L   H A N D S',512,77);
+  const words=[...name.toUpperCase()].join(' ');
+  ctx.font=`bold ${Math.min(86,86*960/ctx.measureText(words).width)}px Georgia, serif`;
+  ctx.fillText(words,512,77);
   const map=new T.CanvasTexture(canvas);
   map.colorSpace=T.SRGBColorSpace;
   mesh(parent,new T.PlaneGeometry(3.52,.54),
     new T.MeshStandardMaterial({map,transparent:true,depthWrite:false,roughness:.52}),xyz(0,-12.31,1.107),false);
 }
 
-function detailed(parent,assets,sky,survey){
+function detailed(parent,assets,sky,survey,name){
   parent.add(assets.brig.clone());
   const rig=group(parent);
   const rigUpdate=rigging(rig,sky);
   const steering=wheel(parent);
   const hands=crew(parent);
   const drawTrack=table(parent,survey);
-  sternName(parent);
+  sternName(parent,name);
   const lights=[];
   for(const [s,f,h] of [[-2.04,-11.94,4.02],[2.04,-11.94,4.02],[0,12.55,3.66]]){
     const p=xyz(s,f,h);
@@ -121,31 +124,25 @@ function detailed(parent,assets,sky,survey){
 function simple(parent,c,assets){
   const key=c.name.toLowerCase().trim().replace(/\s+/g,'-');
   const spec=assets.manifest[key];
-  const mark=group(parent);
-  const L=clamp(c.length||6,1.2,48);
-  if(c.kind==='balloon'){
-    oval(mark,V(0,8.5,0),V(4.1,5.9,4.1),0xc37d40);
-    box(mark,V(0,1.,0),V(1.92,1.18,1.76),0x795031);
-  }else if(c.span && c.span>1){
-    oval(mark,V(0,.52,0),V(.61,.67,L/2),0xf1deac);
-    oval(mark,V(0,.88,-.3),V(c.span/2,.12,1.05),0xe6d6b4);
-    oval(mark,V(0,1.38,L*.4),V(.15,1.1,.97),0xa03f2b);
-  }else{
-    oval(mark,V(0,.16,0),V(L*.16,.12*L,L*.5),0x0c4542);
-    oval(mark,V(0,L*.12,0),V(L*.12,.04*L,L*.43),0xa46a48);
-    if(c.kind==='sailing boat')spar(mark,V(),V(0,L,0),.04,0x7a4722);
-  }
+  const boat=smallCraft(T,c,'#'+(PEOPLE[c.owner]?.light??0xffdda1).toString(16).padStart(6,'0'));
+  parent.add(boat.root);
   if(spec) {
     model(spec.glb).then(m=>{
       if(!parent.parent)return;
-      mark.visible=false;
+      boat.root.visible=false;
       m.position.y=-spec.draft_m;
       m.rotation.y=Math.PI;
       m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
       parent.add(m);
-    }).catch(()=>{mark.visible=true;});
+    }).catch(()=>{boat.root.visible=true;});
   }
+  return (state,t,dt)=>{
+    if(boat.root.visible)boat.pose({hdg:state.hdg,from:state.from,wind:state.wind,speed:state.speed,climb:state.vy,lamp:state.lamp},dt);
+  };
 }
+
+// A ship with stations and these four sails is drawn whole: her canvas, wheel and crew follow the lake.
+const rigged=c=>!!(c.rig||c.hands)||c.name.toLowerCase()==='all hands'||(c.kind==='sailing boat'&&c.length>=20);
 
 export class Fleet {
   constructor(scene,assets,sky,survey) {
@@ -161,12 +158,13 @@ export class Fleet {
     }
     for(const c of frame.craft){
       let view=this.vessels.get(c.id);
+      if(view&&!view.ship&&rigged(c)){this.scene.remove(view.parent);this.vessels.delete(c.id);view=null;}
       if(!view) {
         const parent=group(this.scene);
         parent.name=c.name;
-        const isBrig=c.name.toLowerCase()==='all hands';
-        const update=isBrig ? detailed(parent,this.assets,this.sky,this.survey) : simple(parent,c,this.assets);
-        view={parent,update,heel:(c.heel||0),roll:0};
+        const ship=rigged(c);
+        const update=ship ? detailed(parent,this.assets,this.sky,this.survey,c.name) : simple(parent,c,this.assets);
+        view={parent,update,ship,heel:(c.heel||0),roll:0};
         this.vessels.set(c.id,view);
       }
       const {heave,pitch,roll}=ride(frame,c,t);

@@ -20,10 +20,13 @@
   <ol id="lines"></ol>
   <p id="replying" hidden></p><form id="say"><textarea name="words" rows="1" placeholder="Say something here…  (↑ to answer a line, Shift+Enter for a new line, Esc then Tab to move on)" autocomplete="off"></textarea><button>Say</button><p id="saynote"></p></form>
 </aside>
+<div id="side">
+<section id="company" aria-label="Who is where"><ul id="people"></ul></section>
 <section id="shelf">
   <div id="needs"><h3>Needs you</h3><ul></ul></div>
   <div id="fridge"><h3>The fridge</h3><ul></ul></div>
 </section>
+</div>
 <main id="stage">
   <div id="board"><img id="plate" alt="The house"><img id="plate2" alt=""><svg id="over"></svg><div id="pins"></div></div>
   <header>
@@ -32,7 +35,6 @@
     <nav id="ways"><a href="../built/index.html">Built</a><a href="../voxel/index.html" data-way="voxel">Voxel</a><a class="on">Thin</a></nav>
     <nav id="views"><button data-view="home">The house</button><button data-view="land">The land</button><button data-view="turn-left" title="See it from the next side">⟲ Turn</button><button data-view="turn-right" title="See it from the other side">Turn ⟳</button><button id="back" data-view="home" hidden>← Step back out</button></nav>
   </header>
-  <ul id="people"></ul>
   <nav id="sun"><button data-sun="live" class="on">The real sun</button><button data-sun="day">Day</button><button data-sun="dusk">Dusk</button><button data-sun="night">Night</button></nav>
   <p id="notice"></p>
   <p id="hover"></p>

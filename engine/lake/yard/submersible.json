@@ -1,0 +1,13 @@
+{"name": "Submersible", "about": "a one-seat boat that goes under. Slow and quiet, with a window, a lamp, a hydrophone and a sounder",
+ "home": "the Strand",
+ "parts": [
+  {"part": "hull", "form": "displacement", "mass": 320, "length": 2.6, "beam": 1.2, "draft": 0.5, "windage": 0.4},
+  {"part": "rudder", "area": 0.1},
+  {"part": "crew", "mass": 80},
+  {"part": "engine", "name": "electric motor", "medium": "water", "thrust": 90, "top": 1.0, "mass": 30},
+  {"part": "ballast", "depth": 8, "height": 0.9},
+  {"part": "lamp", "reach": 4},
+  {"part": "hydrophone"},
+  {"part": "sounder"},
+  {"part": "hook"}
+ ]}

@@ -3,10 +3,11 @@ body.thin #stage { background: #14110d; }
 /* The talk on the left and large; on its right the house, and under it Needs you and the fridge (the human behind this repository: "chat on the left,
    large, with the smaller items on the right"). Wide screens only: a phone keeps the shared one-column order (390 px). */
 @media (min-width: 741px) {
-  body.thin.house-open { grid-template-columns: minmax(420px, 1.6fr) minmax(300px, 1fr); grid-template-rows: auto minmax(260px, 50vh) minmax(0, 1fr);
-    grid-template-areas: "out out" "talk stage" "talk shelf"; }
+  body.thin.house-open { grid-template-columns: minmax(420px, 1.6fr) minmax(300px, 1fr); grid-template-rows: auto minmax(200px, 46vh) minmax(0, 1fr);
+    grid-template-areas: "out out" "talk stage" "talk side"; }
+  body.thin.house-open #side { max-height: none; }
   body.thin.house-open #stage { height: auto; min-height: 0; }
-  body.thin.house-open #shelf { display: flex; flex-direction: column; max-height: none; min-height: 0; overflow-y: auto; border-top: 0; }
+  body.thin.house-open #shelf { display: flex; flex-direction: column; max-height: none; border-top: 0; }
   body.thin.house-open #shelf > div { max-height: none; flex: none; }
   body.thin.house-open #shelf > div + div { border-left: 0; border-top: 1px solid rgba(255, 255, 255, 0.12); }
 }

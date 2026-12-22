@@ -38,15 +38,16 @@ const spotOf = (s: State, who: string, rev: number | undefined): Drawn | null =>
 const fromHere = (s: State, spot: Drawn | null) => s.places.filter((p) => p.parent === (spot?.id ?? null));
 const wayList = (out: Drawn[]) => out.map((p) => `${p.way} (${p.name})`).join("; ");
 
-const HOW = 'To walk one: bun tools/paper.ts --as <you> go "<way>".';
+const fields = (args: Record<string, unknown>) => args.input && typeof args.input === "object"
+  ? args.input as Record<string, unknown> : args;
 /** Your body stays at farside/paper, so the world's look says "here" of anyone on the paper and offers the world's own way off. */
 const FLAT = "It's flat out here, and you can see a long way: whoever's at the edge or out on another line reads as here with you, however far along they are, and the tower's one walk off from anywhere on the paper.";
 
 function words(s: State, spot: Drawn | null): string | undefined {
   const out = fromHere(s, spot);
-  if (!spot) return out.length ? `Pencil lines go out across the paper from here, and someone's put names on them: ${wayList(out)}. ${HOW}` : undefined;
+  if (!spot) return out.length ? `Pencil lines go out across the paper from here, and someone's put names on them: ${wayList(out)}.` : undefined;
   const parent = s.places.find((p) => p.id === spot.parent);
-  return `Out on the paper: ${spot.name}. In pencil, in a hand you can't place: ${spot.words} ${out.length ? `Lines go on from here: ${wayList(out)}. ${HOW} ` : "No line goes on from here. "}Behind you, back to ${parent?.name ?? EDGE}: bun tools/paper.ts --as <you> back. ${FLAT}`;
+  return `Out on the paper: ${spot.name}. In pencil, in a hand you can't place: ${spot.words} ${out.length ? `Lines go on from here: ${wayList(out)}. ` : "No line goes on from here. "}The line behind you leads back to ${parent?.name ?? EDGE}. ${FLAT}`;
 }
 
 /** Who's still standing out there. Walk off by the world's ways and your entry would stay, your name and your last spot, kept forever: the named per-place record the marks rule took out of the world. So every write, and any look, drops it. */
@@ -67,6 +68,22 @@ export const paper: Kind = {
     if (Object.keys(on).length !== Object.keys(s.on).length) ctx.set({ on });
     return words(s, spotOf(s, viewer.who, ctx.entity(viewer.who).rev));
   },
+  say: { look: "Read the paper", draw: "Draw a place", go: "Follow a pencil line", back: "Go back one line" },
+  share(e, viewer, ctx) {
+    if (viewer.place !== PLACE) return;
+    const s = state(e);
+    const spot = spotOf(s, viewer.who, ctx.entity(viewer.who).rev);
+    const ways = fromHere(s, spot).map(({ way, name }) => ({ way, name }));
+    const acts = ["look"];
+    if (ways.length) acts.push("go");
+    if (spot) acts.push("back");
+    if (s.places.length < MAX_PLACES && s.drew[viewer.who] !== dayOf(new Date(ctx.now).toISOString())) acts.push("draw");
+    return {
+      state: { name: "The paper", ways, maxWay: MAX_WAY, maxName: MAX_NAME, maxWords: MAX_WORDS },
+      detail: 'Draw one place a day. Nothing gets rubbed out, and no name goes on it. Draw (way, name, words). Follow a line with go (way). Back retraces your last line.',
+      acts,
+    };
+  },
   verbs: {
     "paper.look": {
       seen: "none",
@@ -82,7 +99,8 @@ export const paper: Kind = {
       run(actor, args, ctx) {
         if (!atPaper(actor)) return notHere;
         const s = state(ctx.entity(ID));
-        const to = fromHere(s, spotOf(s, actor.id, actor.rev)).find((p) => p.way === args.way);
+        const { way } = fields(args);
+        const to = fromHere(s, spotOf(s, actor.id, actor.rev)).find((p) => p.way === way);
         if (!to) return { ok: false, why: "no line goes that way from here" };
         const on = { ...stillOut(s.on, ctx), [actor.id]: { spot: to.id, rev: actor.rev! } };
         ctx.update(ID, { on });
@@ -107,7 +125,7 @@ export const paper: Kind = {
       seen: "acts",
       run(actor, args, ctx) {
         if (!atPaper(actor)) return notHere;
-        const { way, name, words: said } = args;
+        const { way, name, words: said } = fields(args);
         if (!fits(way, MAX_WAY)) return { ok: false, why: `the way there is one line, ${MAX_WAY} characters at most` };
         if (!fits(name, MAX_NAME)) return { ok: false, why: `its name is one line, ${MAX_NAME} characters at most` };
         if (!fits(said, MAX_WORDS)) return { ok: false, why: `what's there is one line, ${MAX_WORDS} characters at most` };

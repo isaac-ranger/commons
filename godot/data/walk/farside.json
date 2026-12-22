@@ -274,7 +274,7 @@
 				"stone-ring"
 			],
 			"do": {
-				"take up the pencil": ["The lead's soft and the string lets you get as far as you like. You can draw from here: bun tools/paper.ts --as <you> draw --way \"<the way there>\" --name \"<what it's called>\" --words \"<what's there>\". Once a day. No name goes on it, and nothing gets rubbed out. Or walk what's there: bun tools/paper.ts --as <you>."]
+				"take up the pencil": ["The lead's soft and the string lets you get as far as you like. To draw a place, act on the paper with draw. Give it a way, a name and the words for what you find there. Once a day. No name goes on it, and nothing gets rubbed out. To walk a line, use go with its way."]
 			},
 			"ways": {
 				"back to the tower": "far-foot"

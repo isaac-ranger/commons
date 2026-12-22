@@ -52,6 +52,19 @@ test("a household file that names the place gives the same rows, with nothing ha
   expect(heldTo((ms) => sunOverYard(ms))).toEqual([]);
 });
 
+test("the sun never says where the house stands more closely than a tenth of a degree", () => {
+  // A height and a bearing with every decimal can be worked back to the spot they were worked out from, and visitors are sent both.
+  const sunAt = (lat: number, lon: number) => {
+    const dir = mkdtempSync(join(tmpdir(), "sun-fixture-")); dirs.push(dir);
+    writeFileSync(join(dir, "house.json"), JSON.stringify({ rooms: {}, household: { place: { lat, lon } } }));
+    process.env.COMMONS_HOUSE = join(dir, "house.json");
+    return { place: homePlace(), sun: sunOverYard(Date.UTC(2026, 5, 21, 9, 30)) };
+  };
+  const one = sunAt(-38.5123, -24.4871), other = sunAt(-38.4688, -24.5212);
+  expect(one.place).toEqual({ lat: -38.5, lon: -24.5 });
+  expect(other).toEqual(one);
+});
+
 test("the place matters: the same moments at the unset place are another sky", () => {
   expect(heldTo((ms) => sunOverYard(ms, undefined, GREENWICH)).length).toBeGreaterThan(fx.rows.length / 2);
 });

@@ -10,7 +10,7 @@
  * With no reading it burns cool and dim.
  */
 import { seasonOf, type Step } from "../../../../interaction/season.ts";
-import { coveOf, FLOOD_CFS, flowOf, GAUGE_STALE_MIN, houseFeeds, RISEN_CFS, riverLines } from "../../../../tools/island.ts";
+import { coveOf, dischargeUrl, FLOOD_CFS, flowOf, GAUGE_STALE_MIN, houseFeeds, RISEN_CFS, riverLines } from "../../../../tools/island.ts";
 import type { Ctx, Kind, View } from "../core.ts";
 import { feed } from "./feed.ts";
 
@@ -21,21 +21,11 @@ const DEADLINE_MS = 20_000;
 /** Where the water and the lantern can be seen from, as the walk's river line has it (riverLines' places). */
 const SEEN_FROM = new Set(riverLines(coveOf(null, 0))[0]!.places);
 
-const siteOf = (t: any): string | undefined => t?.sourceInfo?.siteCode?.[0]?.value;
-
-/** Primary river gauge series alone, in the shape coveOf reads. A reply that names no sites is the single-site shape: its one series is ours. */
-function primarySeries(raw: any, primarySite: string | null): unknown {
-  const all: any[] = Array.isArray(raw?.value?.timeSeries) ? raw.value.timeSeries : [];
-  const mine = (primarySite ? all.find((t) => siteOf(t) === primarySite) : undefined)
-    ?? (all.every((t) => siteOf(t) === undefined) ? all[0] : undefined);
-  return { value: { timeSeries: mine ? [mine] : [] } };
-}
-
 async function latestGauge(): Promise<unknown> {
-  const { site, url, walk } = houseFeeds().river;
-  if (!url || !site) throw new Error("no river gauge configured");
-  const sites = [site, ...walk.map((g) => g.site).filter(Boolean)];
-  const r = await fetch(`${url.replace(`sites=${encodeURIComponent(site)}`, `sites=${sites.map(encodeURIComponent).join(",")}`)}&period=PT3H`, { headers: { "User-Agent": "commons3d-river", Accept: "application/json" }, signal: AbortSignal.timeout(15_000) });
+  const { site, walk } = houseFeeds().river;
+  const url = site && dischargeUrl([site, ...walk.map(g => g.site)]);
+  if (!url) throw new Error("no river gauge configured");
+  const r = await fetch(url, { headers: { "User-Agent": "commons3d-river", Accept: "application/json" }, signal: AbortSignal.timeout(15_000) });
   if (!r.ok) throw new Error(`the gauge answered ${r.status}`);
   return r.json();
 }
@@ -44,14 +34,18 @@ export function riverKind(o: { get(): unknown; told(): boolean; deadlineMs?: num
   return {
     ...feed({
       kind: "river-gauge", get: o.get, told: o.told, everyMs: EVERY_MS, retryMs: RETRY_MS, deadlineMs: o.deadlineMs ?? DEADLINE_MS,
+      source: () => {
+        const { site, walk } = houseFeeds().river;
+        return JSON.stringify([site, ...walk.map(g => g.site)]);
+      },
       // Only the flow and the gauge's own time are kept: whether it's still worth anything is worked out when someone looks.
       // An answer with no flow in it is no reading: throwing lets the feed keep the last one and ask again (feed.ts), rather than
       // writing a blank over a good reading.
       // The walk's two gauges ride along: each kept as its own last value and time, or null when that gauge said nothing this time,
       // so upriver.ts ages them at look time and an absent one reads as "nothing recent", never as the last good number.
       shape: (raw, now) => {
-        const { site, walk: walkList } = houseFeeds().river;
-        const c = coveOf(primarySeries(raw, site), now);
+        const { walk: walkList } = houseFeeds().river;
+        const c = coveOf(raw, now);
         if (c.cfs === null || !c.observed_at) throw new Error("the gauge's answer had no flow in it");
         const walk: Record<string, { cfs: number; observed_at: string } | null> = {};
         for (const g of walkList) {

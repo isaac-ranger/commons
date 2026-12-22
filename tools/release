@@ -160,6 +160,25 @@ function resolveWithExistingAncestor(target: string): string {
   return tail.length ? join(base, ...tail) : base;
 }
 
+/** Loaded by a path the page server answers from another folder, and shipped there. */
+const SERVED_FROM: Record<string, string> = { "home/web/shared/fridge.js": "messaging/engine/web/fridge.js" };
+/** "a -> b" for each relative import in the staged scripts whose file isn't among the entries. A script that doesn't parse is a
+ *  test's own broken example, and is left out. */
+function importsNotShipped(dir: string, entries: string[]): string[] {
+  const has = new Set(entries), out: string[] = [], reader = new Bun.Transpiler({ loader: "ts" });
+  for (const f of entries) {
+    if (!/\.(ts|js|mjs|cjs)$/.test(f)) continue;
+    let found: { path: string }[];
+    try { found = reader.scanImports(readFileSync(join(dir, f), "utf8").replace(/^#!.*/, "")); } catch { continue; }
+    for (const i of found) {
+      if (!/^\.\.?\//.test(i.path)) continue;
+      const at = join(dirname(f), i.path.split("?")[0]!).split(sep).join("/"), real = SERVED_FROM[at] ?? at;
+      if (!["", ".ts", ".js", ".mjs", ".json", "/index.ts"].some((x) => has.has(real + x))) out.push(`${f} -> ${i.path}`);
+    }
+  }
+  return out;
+}
+
 type Args = {
   out?: string;
   words?: string;
@@ -547,6 +566,10 @@ async function main(): Promise<void> {
       copyFileSync(srcFile, dstFile);
       chmodSync(dstFile, mode);
     }
+
+    // 2b. Every file a shipped script loads by a relative path ships too: one left off the list is a house that can't start.
+    const unshipped = importsNotShipped(stageDir, entries);
+    if (unshipped.length) stop(2, `these load a file that isn't in the manifest; nothing was written to OUT:\n  ${unshipped.join("\n  ")}`);
 
     // 3. Run public-check over the staged tree before anything touches OUT.
     const checkRes = await runChild([CHECK, stageDir, wordsReal], { env: childEnv });

@@ -2,8 +2,8 @@
 // where I can see the ships and vehicles you all drive as you drive them").
 //
 // The lake's rule (lake-craft.js) says where each craft is this frame, from the fixes the lake tells the world (state.lake_craft); this
-// draws her there. Her model is in craft/ (bow +z, keel at y 0), by her name; a craft with no model there is a
-// plain hull of her own length. From far up a 4 m boat is a speck on a lake 2.5 km across, so each also has, on the water round
+// draws her there. Her model is in craft/ (bow +z, keel at y 0), by her name; a craft with no model there is
+// drawn by her kind and size (shared/small-craft.js). From far up a 4 m boat is a speck on a lake 2.5 km across, so each also has, on the water round
 // her, a ring in her owner's colour (the household's light for them, as the rest of the page draws it), her name
 // beside it, and behind her the last two minutes of her track. Close to, those fade and she is only herself.
 //
@@ -12,6 +12,7 @@
 import { frame } from "./lake-craft.js";
 import { GLTFLoader } from "./vendor/loaders/GLTFLoader.js";
 import { lightOf } from "../shared/common.js";
+import { smallCraft } from "../shared/small-craft.js";
 const TRACK_S = 120, TRACK_EVERY_S = 1;   // how much of her way stays drawn behind her, and how often a point of it is laid
 const slug = (name) => name.toLowerCase().trim().replace(/\s+/g, "-");
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -27,7 +28,8 @@ export function createCraft(THREE, { scene, camera }) {
 
   /** Her model, loaded once for all who share it; a plain hull of her size where there is none. */
   function modelFor(c) {
-    const key = slug(c.name);
+    const ship = c.kind === "sailing boat" && c.length_m >= 20;         // a square-rigger under any name has the ship's model
+    const key = ship ? "all-hands" : slug(c.name);
     if (!models.has(key)) models.set(key, records.then((rec) => {
       const r = rec[key];
       if (!r) return null;
@@ -36,10 +38,9 @@ export function createCraft(THREE, { scene, camera }) {
     return models.get(key);
   }
   function standIn(c, colour) {
-    const len = c.length_m ?? 4, wide = Math.max(1, len * 0.3);
-    const m = new THREE.Mesh(new THREE.BoxGeometry(wide, 0.7, len), new THREE.MeshStandardMaterial({ color: colour, roughness: 0.8 }));
-    m.position.y = 0.35; m.castShadow = true;
-    const g = new THREE.Group(); g.add(m); return { scene: g, draft: 0.3 };
+    const boat = smallCraft(THREE, { id: c.id, name: c.name, kind: c.kind, length: c.length_m, span: c.span_m }, colour), g = new THREE.Group();
+    boat.root.rotation.y = Math.PI; g.add(boat.root);                 // the models here point their bows the other way
+    return { scene: g, draft: 0, pose: boat.pose };
   }
   function label(text, colour) {
     const c = document.createElement("canvas"), x = c.getContext("2d"), px = 28;
@@ -64,10 +65,10 @@ export function createCraft(THREE, { scene, camera }) {
     track.renderOrder = 18; track.frustumCulled = false; overlay.add(track);
     const d = { root, ring, tag, track, colour, points: [], laid: 0, model: null };
     modelFor(c).then((m) => {
-      const got = m ?? standIn(c, colour), inst = got.scene.clone(true);
+      const got = m ?? standIn(c, colour), inst = m ? got.scene.clone(true) : got.scene;
       inst.position.y = -got.draft;   // her waterline on the water's surface (a craft in the air has no draft)
       inst.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-      if (drawn.get(c.id) === d) { d.model = inst; root.add(inst); }
+      if (drawn.get(c.id) === d) { d.model = inst; d.pose = got.pose; root.add(inst); }
     });
     return d;
   }
@@ -89,6 +90,7 @@ export function createCraft(THREE, { scene, camera }) {
       let d = drawn.get(p.id); if (!d) { d = make(p); drawn.set(p.id, d); }
       const y = level + p.up;
       d.root.position.set(p.x, y, p.z); d.root.rotation.y = Math.PI - (p.heading_deg * Math.PI) / 180;
+      d.pose?.({ hdg: p.heading_deg, from: lc.wind?.from_deg, wind: Number.isFinite(lc.wind?.speed_kn) ? lc.wind.speed_kn * 0.514444 : undefined, speed: Math.hypot(p.east_m_s, p.south_m_s), climb: p.up_m_s, lamp: p.lamp }, dt);
       const far = camera.position.distanceTo(v.set(p.x, y, p.z)), seen = THREE.MathUtils.smoothstep(far, 90, 260);
       // the ring: about 25 pixels across wherever the eye is, never inside her own length; on the water under her, or under a craft aloft
       const r = Math.max((p.length_m ?? p.span_m ?? 4) * 0.8, far * 0.0065);

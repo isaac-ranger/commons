@@ -1,0 +1,9 @@
+{"name": "Waymark", "about": "a lighter 15 m sailplane, one seat, airbrakes. She gets one go at the Long Field",
+ "home": "the Brow",
+ "parts": [
+  {"part": "hull", "form": "fuselage", "mass": 105, "length": 6.6, "beam": 0.6, "windage": 1.5},
+  {"part": "wing", "span": 15, "area": 10.2, "mass": 135, "finish": 0.95, "brakes": 1},
+  {"part": "wheels", "brake": 0.3},
+  {"part": "crew", "mass": 75},
+  {"part": "hook"}
+ ]}

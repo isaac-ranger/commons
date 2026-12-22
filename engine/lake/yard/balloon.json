@@ -1,0 +1,7 @@
+{"name": "Balloon", "about": "a 2200 m3 hot-air balloon. One control that matters: heat. She goes where the air at her height goes",
+ "home": "the Field's north end",
+ "parts": [
+  {"part": "envelope", "volume": 2200, "mass": 240, "burner": 2500, "fuel": 40},
+  {"part": "crew", "mass": 80},
+  {"part": "hook"}
+ ]}

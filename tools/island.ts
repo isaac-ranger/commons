@@ -23,6 +23,14 @@ export type HouseFeeds = {
 
 const STATION_RE = /^[A-Z0-9]{3,6}$/;
 const USGS_SITE_RE = /^\d{6,15}$/;
+/** The latest observation for each series. Use station identifiers only, never the house coordinates. */
+export function dischargeUrl(sites: readonly string[]): string | null {
+  const unique = [...new Set(sites.filter(site => USGS_SITE_RE.test(site)))];
+  if (!unique.length) return null;
+  const ids = unique.map(site => `USGS-${site}`).join(",");
+  return `https://api.waterdata.usgs.gov/ogcapi/v0/collections/latest-continuous/items?monitoring_location_id=${ids}&parameter_code=00060&limit=100&f=json`;
+}
+
 const DEFAULT_OBS_SOURCE = "coastal visibility";
 const DEFAULT_WIND_SOURCE = "coastal wind report";
 const DEFAULT_GAUGE_SOURCE = "the river gauge";
@@ -69,10 +77,10 @@ export function houseFeeds(env: Record<string, string | undefined> = process.env
     },
     river: {
       site: riverSite,
-      url: riverSite ? `https://waterservices.usgs.gov/nwis/iv/?format=json&sites=${riverSite}&parameterCd=00060` : null,
+      url: riverSite ? dischargeUrl([riverSite]) : null,
       source: riverSource,
       walk,
-      walk_url: walkSites.length ? `https://waterservices.usgs.gov/nwis/iv/?format=json&sites=${walkSites.join(",")}&parameterCd=00060` : null,
+      walk_url: dischargeUrl(walkSites),
     },
   };
 }
@@ -138,14 +146,39 @@ export function legWords(edge: { name: string; bearing?: number; fog_words?: Rec
   return band ? edge.fog_words[band] : `The fog is unread, so this is only the chart: ${edge.name}, ${edge.bearing}°.`;
 }
 
-export function coveOf(usgs: any, nowMs: number, source = houseFeeds().river.source): Cove {
-  // A reply of the wrong shape (a string or an object where a list should be) is no reading, not a throw.
-  const list = (x: any): any[] => (Array.isArray(x) ? x : []);
-  const values: any[] = list(list(list(usgs?.value?.timeSeries)[0]?.values)[0]?.value);
-  const good = values.filter((v) => Number(v?.value) >= 0 && typeof v?.dateTime === "string");
-  const last = good.at(-1);
-  const at = last?.dateTime ?? null, age = ageOf(at, nowMs);
-  const cfs = last ? Number(last.value) : null;
+/** Today's USGS replies are GeoJSON. Older saved replies and the house's own stored readings
+ * still use timeSeries. A missing primary must never borrow the first upstream gauge. */
+function discharge(raw: any, site: string | null, nowMs: number, primary: boolean): { cfs: number | null; at: string | null } {
+  let newest = -Infinity, cfs: number | null = null, at: string | null = null;
+  function consider(value: unknown, time: unknown) {
+    if (typeof time !== "string" || (typeof value !== "number" && (typeof value !== "string" || !value.trim()))) return;
+    const n = Number(value), ms = Date.parse(time);
+    if (!Number.isFinite(n) || n < 0 || !Number.isFinite(ms) || ms <= newest || ms > nowMs + 5 * 60_000) return;
+    newest = ms; cfs = n; at = time;
+  }
+  if (Array.isArray(raw?.features)) {
+    for (const f of raw.features) {
+      const p = f?.properties;
+      if (!site || p?.monitoring_location_id !== `USGS-${site}` || p.parameter_code !== "00060" || p.unit_of_measure !== "ft^3/s") continue;
+      consider(p.value, p.time);
+    }
+  } else if (Array.isArray(raw?.value?.timeSeries)) {
+    const series: any[] = raw.value.timeSeries;
+    const anonymous = primary && series.length === 1 && series[0]?.sourceInfo?.siteCode?.[0]?.value === undefined;
+    for (const s of series) {
+      if (!anonymous && (!site || s?.sourceInfo?.siteCode?.[0]?.value !== site)) continue;
+      const values = s?.values?.[0]?.value;
+      if (Array.isArray(values)) for (const v of values) consider(v?.value, v?.dateTime);
+    }
+  }
+  return { cfs, at };
+}
+
+export function coveOf(usgs: any, nowMs: number, source?: string): Cove {
+  const river = houseFeeds().river;
+  source ??= river.source;
+  const { cfs, at } = discharge(usgs, river.site, nowMs, true);
+  const age = ageOf(at, nowMs);
   const base = { source, observed_at: at, age_min: age, cfs };
   if (cfs === null || age === null || age > GAUGE_STALE_MIN)
     return { ...base, known: false, said: COVE_USUAL, words: `The cove's water is unread (${source} is ${age === null ? "missing" : `${age} minutes old`}); it shows its usual clear green.` };
@@ -187,10 +220,8 @@ export type Flow = { site: string; name: string; place: string; label?: string; 
 /** One walk gauge out of a USGS reply that may hold several. Old, empty or missing is not known, by the same rule as the cove. */
 export function flowOf(usgs: any, g: WalkGauge, nowMs: number): Flow {
   if (!g.site) return { ...g, known: false, cfs: null, observed_at: null, age_min: null };
-  const series = (usgs?.value?.timeSeries ?? []).find((t: any) => t?.sourceInfo?.siteCode?.[0]?.value === g.site);
-  const values: any[] = series?.values?.[0]?.value ?? [];
-  const last = values.filter((v) => Number(v?.value) >= 0 && typeof v?.dateTime === "string").at(-1);
-  const at = last?.dateTime ?? null, age = ageOf(at, nowMs), cfs = last ? Number(last.value) : null;
+  const { cfs, at } = discharge(usgs, g.site, nowMs, false);
+  const age = ageOf(at, nowMs);
   return { ...g, known: cfs !== null && age !== null && age <= GAUGE_STALE_MIN, cfs, observed_at: at, age_min: age };
 }
 
@@ -227,7 +258,10 @@ if (import.meta.main) {
   const feeds = houseFeeds();
   const load = async (flag: string, url: string | null, accept: string) => {
     const i = args.indexOf(flag);
-    return i >= 0 ? JSON.parse(readFileSync(args[i + 1], "utf8")) : await get(url, accept);
+    if (i < 0) return get(url, accept);
+    const path = args[i + 1];
+    if (!path || path.startsWith("--")) throw new Error(`${flag} needs a saved reply file`);
+    return JSON.parse(readFileSync(path, "utf8"));
   };
   const obs = await load("--obs", feeds.weather.url, "application/geo+json");
   const gauge = await load("--gauge", feeds.river.url, "application/json");
@@ -236,7 +270,9 @@ if (import.meta.main) {
   const leg = args.indexOf("--leg");
   if (leg >= 0) {
     const chart = JSON.parse(readFileSync(baseHouse().seaChart, "utf8"));
-    console.log(legWords(chart.edges[args[leg + 1]], fog) ?? `${args[leg + 1]} has no words for the fog.`);
+    const name = args[leg + 1];
+    if (!name || name.startsWith("--")) throw new Error("--leg needs a leg name");
+    console.log(legWords(chart.edges[name], fog) ?? `${name} has no words for the fog.`);
     process.exit(0);
   }
   for (const r of [fog, cove]) console.log(r.words);

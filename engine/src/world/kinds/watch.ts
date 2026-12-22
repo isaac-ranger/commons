@@ -1,19 +1,20 @@
 /**
- * The fire and quake watch. The room's timer reads the Family Eye's fire and quake lanes and leaves
- * the lines in a file beside the yard report, in a folder the world can already read. So the eye stays out of the world: no new door, no new
- * fetch, and the room's line and the map can't disagree, because they're the one reading. `watch` is the feed; `pencil` says it.
+ * The fire and quake watch. The far eye (far-eye.ts) reads the fire and quake lists with the rest of the sky, and `pencil` says
+ * them here. A house may have a watch of its own instead: `watch` is that feed, a file of lines COMMONS_WORLD_WATCH names.
  *
  * Only someone standing there hears it: the map's line at the firefinder, the water's at the firefinder and the stool. With nothing read it says
  * so, never that there's no fire. The age is the file's own, so a stopped timer reads stale however often the world looks.
  */
 import type { Kind, View } from "../core.ts";
+import { watchedFrom } from "./far-eye.ts";
 import { ageWords, feed } from "./feed.ts";
 import { STALE_MIN as YARD_STALE_MIN, type YardReading } from "../../../../tools/yard-report.ts";
 
 export const EVERY_MS = 10 * 60_000; // the room's timer's own pace; a file read costs nothing
 export const RETRY_MS = 5 * 60_000;
 export const STALE_MIN = 30;
-const SOURCE = "the lookout's own watch, the Family Eye's fire and quake lanes";
+const FAR_EYE_STALE_MIN = 4 * 60; // the hot spots are asked for every three hours
+const SOURCE = "the lookout's own watch: the USGS list of earthquakes, and heat seen from orbit";
 const FUTURE_MS = 5 * 60_000;
 
 type Line = { words: string; places: string[] };
@@ -55,7 +56,7 @@ export const pencil: Kind = {
    *  A reading past its stale line holds nothing, so the catwalk says nothing rather than a wind that has gone. */
   holds(_e: View, _viewer, ctx) {
     const out: Record<string, string> = {};
-    const w = ctx.entity("watch").data?.reading as Reading | undefined;
+    const w = ctx.entity("watch")?.data?.reading as Reading | undefined;
     if (w?.holds && (ctx.now - Date.parse(w.observed_at)) / 60_000 <= STALE_MIN) Object.assign(out, w.holds);
     const y = ctx.entity("yard").data?.reading as YardReading | undefined;
     if (!y || !((ctx.now - Date.parse(y.observed_at)) / 60_000 <= YARD_STALE_MIN)) return out;
@@ -66,8 +67,17 @@ export const pencil: Kind = {
   },
   describe(_e: View, viewer, ctx) {
     if (!PLACES.includes(viewer.place)) return undefined;
-    const r = ctx.entity("watch").data?.reading as Reading | undefined;
-    if (!r) return "The watch is unread: nothing's come from the Family Eye's lanes. Nothing is marked on the map as if it were known.";
+    // The far eye's own lines, each with its own age: the two lists are asked at different times.
+    const seen = watchedFrom(ctx);
+    if (seen.length) {
+      const said = seen.filter((l) => l.places.includes(viewer.place)).map((l) => {
+        const min = Math.max(0, Math.round((ctx.now - Date.parse(l.observed_at)) / 60_000));
+        return `${l.words} (${min > FAR_EYE_STALE_MIN ? "stale: " : ""}read ${ageWords(min)})`;
+      });
+      return said.length ? `${said.join(" ")} (${SOURCE})` : undefined;
+    }
+    const r = ctx.entity("watch")?.data?.reading as Reading | undefined;
+    if (!r) return "The watch is unread: nothing's come from the earthquake or fire lists. Nothing is marked on the map as if it were known.";
     const here = r.lines.filter((l) => l.places.includes(viewer.place)).map((l) => l.words);
     if (!here.length) return undefined;
     const age = Math.max(0, Math.round((ctx.now - Date.parse(r.observed_at)) / 60_000));

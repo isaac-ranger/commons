@@ -13,7 +13,8 @@
  * Off unless told how to start the kernel: COMMONS_WORLD_LAKE_KERNEL (a command line, JSON array) and COMMONS_WORLD_LAKE_RUN (the folder
  * the world gives it, as run/ is the lake's today).
  */
-import { homeFormat } from "../../../../interaction/house-clock.ts";
+import { homeDate, homeFormat, homeZone } from "../../../../interaction/house-clock.ts";
+import { homePlace } from "../../../../interaction/sun.ts";
 import type { Ctx, Kind, View } from "../core.ts";
 import { LakeWorker, type Answer } from "../lake-worker.ts";
 import { atTheWheel, dressDecks, visibleDecks } from "../lake-deck.ts";
@@ -29,7 +30,7 @@ const UNDER_WAY_MS = 250, ORDER_MS = 50, IDLE_LOAD_MS = 1_000, CHECKPOINT_MS = 6
 type Order = { order_id: string; who: string; words?: string; verb?: string; args?: Record<string, unknown>; req_id?: string; at: number };
 /** A caller waiting at the pilots' door (kernel.py's `peek`, and `door` in every step). */
 type DoorLine = { req_id: string; who: string; verb: string; args: Record<string, unknown> };
-type Answered = { order_id: string; ok: boolean; refused: boolean | null; words: unknown; applied: unknown; at: number; req_id?: string; answer?: unknown; replied?: boolean };
+type Answered = { order_id: string; who?: string; ok: boolean; refused: boolean | null; words: unknown; applied: unknown; at: number; req_id?: string; answer?: unknown; replied?: boolean };
 type Got =
   | { nothing: true }
   | { failure: string; at: number }
@@ -65,7 +66,7 @@ export function lakeKind(o: LakeOpts): Kind {
       const w = workerOf(), d = e.data, now = Date.now();
       try {
         if (!w.alive || w.epoch !== loaded) {
-          const l = await w.ask({ op: "load", run_dir: o.runDir(), checkpoint: d.checkpoint ?? null, ...(door() ? { door: true } : {}) });
+          const l = await w.ask({ op: "load", run_dir: o.runDir(), checkpoint: d.checkpoint ?? null, place: housePlace(now), ...(door() ? { door: true } : {}) });
           if (!l.ok) return { failure: `the lake's kernel wouldn't load: ${l.why}`, at: now };
           loaded = w.epoch;
         }
@@ -90,7 +91,7 @@ export function lakeKind(o: LakeOpts): Kind {
         if (stepping) {
           // the wind as the house's other boats take it: a report over two hours old is unread (a three-hour-old east wind
           // still drove the lake), aged here, at the step, not when it was copied into the row
-          step = await w.ask({ op: "step", to_ms: now, hour: houseHour(now), weather: want.weather?.known !== undefined ? agedWind(want.weather, now) : { known: false }, ground: o.ground?.() ?? null, level: want.level ?? null, ...(want.tarn ? { tarn: want.tarn } : {}) });
+          step = await w.ask({ op: "step", to_ms: now, hour: houseHour(now), place: housePlace(now), weather: want.weather?.known !== undefined ? agedWind(want.weather, now) : { known: false }, ground: o.ground?.() ?? null, level: want.level ?? null, ...(want.tarn ? { tarn: want.tarn } : {}) });
           if (!step.ok) return { failure: `the lake's kernel couldn't step: ${step.why}`, at: now };
           doorLines = (step.door as DoorLine[] | undefined) ?? [];
         } else if (door()) {
@@ -135,7 +136,7 @@ export function lakeKind(o: LakeOpts): Kind {
       // `ok` is the pipe's (the kernel heard it); `refused` is the lake's (it heard and said no: a tack with no boat). Both are kept,
       // so a refusal is never committed as done
       const answered: Answered[] = [...((d.answered as Answered[]) ?? []).map((a) => (a.req_id && sent.has(a.req_id) ? { ...a, replied: true } : a)),
-        ...got.answers.map((a) => { const q = asked.get(a.order_id); return { order_id: a.order_id, ok: a.ok, refused: a.ok ? a.refused === true : null, words: a.ok ? a.words : a.why, applied: a.applied ?? null, at: got.at,
+        ...got.answers.map((a) => { const q = asked.get(a.order_id); return { order_id: a.order_id, ...(q ? { who: q.who } : {}), ok: a.ok, refused: a.ok ? a.refused === true : null, words: a.ok ? a.words : a.why, applied: a.applied ?? null, at: got.at,
           ...(q?.req_id ? { req_id: q.req_id, answer: a.ok ? (a.answer ?? { lines: [String(a.words ?? "")] }) : { refused: a.why ?? "the lake couldn't take it" }, replied: false } : {}) }; })].slice(-40);
       // a line at the door becomes the world's own order, its id the caller's and the door's request; one already
       // taken (waiting, or answered and not yet told) is not taken twice: a world that died between its commit and its reply tells it then
@@ -147,7 +148,7 @@ export function lakeKind(o: LakeOpts): Kind {
         ctx.set({ want, orders: [...((d.orders as Order[] | undefined) ?? []).filter((x) => !done.has(x.order_id)), ...fromDoor], answered: answeredOut });
         return;
       }
-      const s = got.step as Answer & { tarn?: unknown; out?: number; due_ms?: number | null; fixes?: unknown[]; works?: unknown; events?: unknown[]; hour?: number; rate?: number };
+      const s = got.step as Answer & { tarn?: unknown; out?: number; due_ms?: number | null; fixes?: unknown[]; works?: unknown; events?: unknown[]; hour?: number; rate?: number; wind?: { from_deg: number; speed_kn: number } };
       const frame = lakeFrame();
       let reading: Reading | null = d.reading ?? null, refused: string | null = null;
       if (frame) {
@@ -157,7 +158,7 @@ export function lakeKind(o: LakeOpts): Kind {
       ctx.set({
         want, failure: refused, loaded_epoch: got.loaded, stepped_at: got.at, seq: (d.seq ?? 0) + 1,
         out: s.out ?? 0, due_ms: s.due_ms ?? null, fixes: s.fixes ?? [], works: s.works ?? {}, reading,
-        decks: refused ? [] : visibleDecks(s.fixes, s.decks, got.at),
+        decks: refused ? [] : visibleDecks(s.fixes, s.decks, got.at), wind: s.wind ?? null,
         orders: [...((d.orders as Order[] | undefined) ?? []).filter((x) => !done.has(x.order_id)), ...fromDoor], answered: answeredOut,
         events: [...((d.events as unknown[]) ?? []), ...((s.events as unknown[]) ?? []).map((ev) => ({ ...(ev as object), at: got.at }))].slice(-40),
         // the tarn's answer beside the checkpoint that holds it, and the instant it stood at: what the world's waters take (waters.ts takeDraws)
@@ -182,6 +183,18 @@ export function lakeKind(o: LakeOpts): Kind {
         const r = ctx.update(LAKE_ID, { orders: [...((lake.data.orders as Order[] | undefined) ?? []), { order_id, who: actor.id, words, at: ctx.now }] });
         return r.ok ? { ok: true, order_id } : { ok: false, why: r.why ?? "the lake couldn't take the order" };
       } },
+      // What the lake said to one of your own orders. The kernel answers on the world's next step, so whoever asked looks again here;
+      // nobody is told what someone else asked of it.
+      "lake.answer": { seen: "none", why: "a read of your own order's answer; it changes nothing", run(actor: View, args: Record<string, unknown>, ctx: Ctx) {
+        const id = typeof args.order_id === "string" ? args.order_id : "";
+        const lake = ctx.entity(LAKE_ID);
+        if (!lake) return { ok: false, why: "the world isn't holding the lake" };
+        const a = ((lake.data.answered as (Answered & { who?: string })[] | undefined) ?? []).find((x) => x.order_id === id && x.who === actor.id);
+        if (a) return { ok: true, answered: true, refused: a.refused === true || !a.ok, words: String(a.words ?? "") };
+        if (((lake.data.orders as Order[] | undefined) ?? []).some((x) => x.order_id === id && x.who === actor.id))
+          return { ok: true, answered: false, ...(lake.data.failure ? { failure: String(lake.data.failure) } : {}) };
+        return { ok: false, why: "the lake has no such order of yours" };
+      } },
     },
     // Pages see the craft as lake-craft gave them, and the lake is never shut while the world holds it: fresh while the worker answers.
     beyondItsRoom: true,
@@ -193,7 +206,8 @@ export function lakeKind(o: LakeOpts): Kind {
       const fresh_until_ms = live ? now + freshFor(BEAT_S) : Date.parse(r.observed_at) + freshFor(BEAT_S);
       const craft = live && viewer.figureOf && Array.isArray(e.data.decks)
         ? dressDecks(r.craft, e.data.decks, viewer.figureOf) : r.craft;
-      return { state: { lake_craft: { known: true, open: live, observed_at: r.observed_at, fresh_until_ms, carry: live, hour: r.hour, rate: r.rate, craft, works: r.works ?? {} } }, acts: [] };
+      return { state: { lake_craft: { known: true, open: live, observed_at: r.observed_at, fresh_until_ms, carry: live, hour: r.hour, rate: r.rate, craft, works: r.works ?? {},
+        ...(live && e.data.wind ? { wind: { from_deg: e.data.wind.from_deg, speed_kn: e.data.wind.speed_kn } } : {}) } }, acts: [] };
     },
   } as Kind;
 }
@@ -205,6 +219,15 @@ export function houseHour(ms: number): number {
   const p = clockParts().formatToParts(ms);
   const n = (t: string) => Number(p.find((x) => x.type === t)?.value ?? 0);
   return n("hour") + n("minute") / 60;
+}
+
+/** Where the house stands and which date it is there, so the lake's sun rises and sets when the house's does (kernel.py's `place`). The clock's
+ *  distance from Greenwich is taken at the date's noon, when a change of clocks is already made. */
+export function housePlace(ms: number): { lat: number; lon: number; date: [number, number, number]; offset_h: number } {
+  const { y, m, d } = homeDate(ms), noon = Date.UTC(y, m - 1, d, 12);
+  const at = new Intl.DateTimeFormat("en-US", { timeZone: homeZone(), year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(noon);
+  const n = (t: string) => Number(at.find((x) => x.type === t)?.value ?? 0);
+  return { ...homePlace(), date: [y, m, d], offset_h: (Date.UTC(n("year"), n("month") - 1, n("day"), n("hour"), n("minute")) - noon) / 3_600_000 };
 }
 
 // Named but unreadable is said once: an installed world's unit lost the command's quotes to systemd, and the lake slept without a

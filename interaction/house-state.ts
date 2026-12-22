@@ -50,16 +50,18 @@
  * Nothing here writes the while-out store; a line is put there by the household's own command.
  */
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { CHAT_CLIENT } from "./chat.ts";
 import { findPython } from "./python.ts";
 
-/** Unset, the ask store is in the house's own folder in its home, as the door's state is (tools/come-in.ts). The store's helper is a
- *  program the house doesn't carry, so it has no default: unnamed, the asks answer 503 and say so. */
+/** Unset, the ask store is in the house's own folder in its home, as the door's state is (tools/come-in.ts). */
 export const ASKS_DIR = join(homedir(), ".commons", "asks");
-const ASK_HELPER = () => process.env.COMMONS_ASK_HELPER || null;
-const NO_ASK_HELPER = "no ask store helper is named here (COMMONS_ASK_HELPER)";
+/** A helper that ships with the house, when it's there (tools/papers/). An installation may name its own. */
+const shipped = (file: string) => { const p = join(import.meta.dir, "..", "tools", "papers", file); return existsSync(p) ? p : null; };
+const ASK_HELPER = () => process.env.COMMONS_ASK_HELPER || shipped("ask_store.py");
+const NO_ASK_HELPER = "the program that keeps the requests isn't here (tools/papers/ask_store.py, or COMMONS_ASK_HELPER)";
 const NO_PYTHON = "this machine has no Python 3 to run the helper with";
 
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { "cache-control": "no-store" } });
@@ -205,7 +207,7 @@ export function asksRoute(o: AsksOpts = {}) {
   };
 }
 
-export type AskAnswerOpts = AsksOpts & { owner: (req: Request) => boolean; helper?: string };
+export type AskAnswerOpts = AsksOpts & { owner: (req: Request) => boolean; helper?: string; /** the person whose page this is */ by?: string };
 
 /** The /api/asks/answer handler the launcher serves: their yes or no to one ask, from their own page, through the store's helper. */
 export function askAnswerRoute(o: AskAnswerOpts) {
@@ -231,7 +233,7 @@ export function askAnswerRoute(o: AskAnswerOpts) {
       const python = findPython();
       if (!python) return json({ ok: false, unknown: true, why: NO_PYTHON }, 503);
       const proc = Bun.spawn([...python, "-I", helper, dir], { stdin: "pipe", stdout: "pipe", stderr: "ignore" });
-      proc.stdin.write(JSON.stringify({ action: "answer", id: b.id, version: b.version, choice: b.choice, note: typeof b.note === "string" ? b.note : null }));
+      proc.stdin.write(JSON.stringify({ action: "answer", actor: o.by, id: b.id, version: b.version, choice: b.choice, note: typeof b.note === "string" ? b.note : null }));
       proc.stdin.end();
       const [out, code] = await Promise.all([new Response(proc.stdout).text(), proc.exited]);
       if (code !== 0) return json({ ok: false, unknown: true, why: `the ask store's helper stopped (${code}); refresh before trying again` }, 503);
@@ -243,7 +245,7 @@ export function askAnswerRoute(o: AskAnswerOpts) {
   };
 }
 
-/** Unset, the store is in the house's own folder in its home; its helper, like the asks', has no default. */
+/** Unset, the store is in the house's own folder in its home. */
 export const WHILE_OUT_DIR = join(homedir(), ".commons", "while-you-were-out");
 const EARLIER = 30;
 /** owner: whether this call comes from their own account (the window's kernel-read owner check, interaction/caller.ts). Both routes
@@ -253,7 +255,7 @@ export type WhileOutOpts = { store?: string; seen: string; helper?: string; owne
 /** Where the lines come from and where their seen mark is kept: COMMONS_WHILE_OUT (the name the household's own command reads too) and
  *  COMMONS_WHILE_OUT_SEEN, else the household's store and a file in the window's own home. */
 export function whileOutStore(env: Record<string, string | undefined>): Omit<WhileOutOpts, "owner"> {
-  return { store: env.COMMONS_WHILE_OUT, seen: env.COMMONS_WHILE_OUT_SEEN ?? join(env.HOME ?? homedir(), ".commons-while-out-seen.json"), helper: env.COMMONS_WHILE_OUT_HELPER };
+  return { store: env.COMMONS_WHILE_OUT, seen: env.COMMONS_WHILE_OUT_SEEN ?? join(env.HOME ?? homedir(), ".commons-while-out-seen.json"), helper: env.COMMONS_WHILE_OUT_HELPER || (shipped("while_out.py") ?? undefined) };
 }
 
 /** The /api/while-out and /api/while-out/seen handler the launcher serves. */

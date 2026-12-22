@@ -36,5 +36,5 @@ test("the sea kit travels with the chosen figure", async () => {
   const atWheel = (name, choice) => figureFor(name, catalog, choice, {hands:true});
   expect(atWheel("ellis").seaKit).toBe(true);
   expect(atWheel("ellis", "plain").seaKit).toBeUndefined();
-  expect(atWheel("jo").seaKit).toBeUndefined();
+  expect(atWheel("jo")).toBeNull();   // nobody chose for jo, so no figure and no kit
 });

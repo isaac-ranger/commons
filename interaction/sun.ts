@@ -7,9 +7,11 @@
 import { readFileSync } from "node:fs";
 
 /** Where the house stands: `household.place` { lat, lon } in the file COMMONS_HOUSE names (the zone beside them is season.ts's),
- *  else Greenwich's, as an unset place is. Read once for each file named. */
+ *  else Greenwich's, as an unset place is. Read once for each file named, and handed out to a tenth of a degree (about 11 km) and never
+ *  closer: the sun's height and bearing go to every page, a visitor's too, and with every decimal they can be worked back to the spot. */
 export type Place = { lat: number; lon: number };
 export const GREENWICH: Place = { lat: 51.48, lon: 0.0 };
+const tenth = (d: number) => Math.round(d * 10) / 10;
 let placeRead: { file: string; place: Place } | null = null;
 export function homePlace(env: Record<string, string | undefined> = process.env): Place {
   const file = env.COMMONS_HOUSE?.trim() ?? "";
@@ -19,7 +21,7 @@ export function homePlace(env: Record<string, string | undefined> = process.env)
     try {
       const p = JSON.parse(readFileSync(file, "utf8"))?.household?.place;
       const lat = p?.lat, lon = p?.lon;
-      if (Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180) place = { lat, lon };
+      if (Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180) place = { lat: tenth(lat), lon: tenth(lon) };
     } catch { /* no household file, or no place in it: Greenwich */ }
   }
   placeRead = { file, place };

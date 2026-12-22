@@ -97,10 +97,16 @@ export function createWorld(canvas) {
   /** The sun where the sky says it is: elevation above the horizon and azimuth from north through east, in degrees. Returns 0 (night) to 1 (day). */
   let envMap = null, houseExposure = renderer.toneMappingExposure, lastNight = 0, lastDay = 1;
   let privateSky = false;
+  const sunDir = new THREE.Vector3(0, 1, 0), houseAim = new THREE.Vector3();   // where the light comes from, and the ground its shadows are drawn round
+  function aimSun() {
+    const at = SHADED.get(activePocket) ?? houseAim;
+    sun.position.copy(sunDir).multiplyScalar(220).add(at); sun.target.position.copy(at); sun.target.updateMatrixWorld();
+  }
   function setSun(elevation, azimuth) {
     const e = THREE.MathUtils.degToRad(elevation < -4 ? 38 : Math.max(elevation, 6)), a = THREE.MathUtils.degToRad(elevation < -4 ? azimuth + 150 : azimuth);
     const dir = new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e));
-    sun.position.copy(dir).multiplyScalar(220).add(view.target); sun.target.position.copy(view.target);
+    sunDir.copy(dir); if (activePocket === null) houseAim.copy(view.target);   // only from the house itself: any room's own scene is kilometres off
+    aimSun();
     const day = THREE.MathUtils.clamp((elevation + 6) / 16, 0, 1), low = 1 - THREE.MathUtils.clamp(Math.abs(elevation - 2) / 14, 0, 1);
     // by night the same lamp is the moon: lower, bluer, and the house still stands in it
     const night = 1 - day; lastNight = night; lastDay = day;
@@ -138,14 +144,28 @@ export function createWorld(canvas) {
   const AFTER_RAIN = "World_after-rain";
   const pockets = new Map();
   let activePocket = null;
+  // A room open to the sky, whose own timbers shade its own floor. A pocket stands kilometres from the house, outside the ground the sun's
+  // shadows are drawn on, so the scaffold had real sun on its posts and no shadow under them. While someone is in one of these the sun is
+  // aimed at the middle of it, and at the house again when they leave. Only the rooms whose keeper has said so: one word to add yours.
+  // (The scaffold's lanterns are a noon line: at noon each one's shadow crosses the middle of the walk.)
+  // (The lookout stands 18 m over its ground, so a low sun lays the tower a long way out across the trees, and its cab is glass on four
+  // sides: whatever can be seen through lets the sun through too, or the panes would shade the cab like boards.)
+  const SHADED = new Map([["World_scaffold", null], ["World_river", null], ["World_lookout", null], ["World_trailhead", null]]);
+  const seeThrough = (o) => [o.material].flat().some((m) => m?.transparent);
+  // A room with a country of its own puts the house's away while someone is in it. The lookout's forest floor is 18 m down and its
+  // tallest crown stops at -1.9; the house's far sea lies at -1.4 out to 8 km, so all 900 trees and the freeway were under half a metre
+  // of water and more (12-21). The sun and the sky are the same ones for everybody and stay.
+  const OWN_COUNTRY = new Set(["World_lookout"]);
   function showPocket(name) {
     if (activePocket === name) return false;
     activePocket = name;
     // After Rain's blue hour belongs to the room, at any hour in the house.
     privateSky = name === AFTER_RAIN;
     for (const outside of [sky.dome, sun, hemi, scene.getObjectByName("country"), scene.getObjectByName("sea"), scene.getObjectByName("world-ground"), verdemere?.group, verdemere?.overlay]) if (outside) outside.visible = !privateSky;
+    if (OWN_COUNTRY.has(name)) for (const land of ["country", "sea", "world-ground"]) { const o = scene.getObjectByName(land); if (o) o.visible = false; }
     scene.environment = privateSky ? null : envMap;
     renderer.toneMappingExposure = privateSky ? 1.05 : houseExposure;
+    aimSun();
     for (const [id, room] of pockets) room.visible = id === name;
     renderer.shadowMap.needsUpdate = true;
     mirror.stale();
@@ -584,6 +604,22 @@ export function createWorld(canvas) {
         dusk.dome.material.depthWrite = true;
         room.add(dusk.dome, new THREE.HemisphereLight("#c3d3dd", "#879296", 1.8));
       }
+      if (room.name === "World_river") {
+        // bank_south was mirrored across Z in river.glb without flipping faces (0/19,200 triangles upward, mean normal.y -0.984),
+        // so backface culling hid the whole south bank and left its trees standing over the house's sea. Flip it right-side-up if inverted.
+        const south = room.getObjectByName("bank_south");
+        const g = south?.geometry, idx = g?.index, nrm = g?.attributes?.normal;
+        if (idx && nrm && nrm.getY(0) < 0) {
+          for (let i = 0; i < idx.count; i += 3) { const b = idx.getX(i + 1); idx.setX(i + 1, idx.getX(i + 2)); idx.setX(i + 2, b); }
+          for (let i = 0; i < nrm.count; i++) nrm.setXYZ(i, -nrm.getX(i), -nrm.getY(i), -nrm.getZ(i));
+          idx.needsUpdate = true; nrm.needsUpdate = true;
+        }
+      }
+      if (SHADED.has(room.name)) {
+        room.traverse((o) => { if (o.isMesh) { o.castShadow = !seeThrough(o); o.receiveShadow = true; } });
+        SHADED.set(room.name, new THREE.Box3().setFromObject(room).getCenter(new THREE.Vector3()).setY(0));
+        if (room.name === activePocket) aimSun();
+      }
       if (HALOED.has(room.name)) haloLamps(room);
       room.visible = room.name === activePocket;
       pockets.set(room.name, room);
@@ -699,7 +735,7 @@ export function createWorld(canvas) {
     // at 6,000), past the dome's 3,500 m, where the camera stood outside it and saw black.
     sky.dome.position.copy(camera.position);
     // the near plane follows the eye's height: a metre on foot, more from far up, so a view of the whole lake doesn't stripe
-    const near = Math.min(40, Math.max(1, Math.abs(camera.position.y) / 120)), far = Math.max(6000, Math.abs(camera.position.y) * 4);
+    const near = Math.min(40, Math.max(1, Math.abs(camera.position.y) / 120)), far = OWN_COUNTRY.has(activePocket) ? 3600 : Math.max(6000, Math.abs(camera.position.y) * 4);   // from the lookout, as far as the sky (3,500): the house, 6 km off, hung over the trees with no sea to stand on. Not hidden, only out of sight: what people stand on is asked of what's visible
     if (camera.near !== near || camera.far !== far) { camera.near = near; camera.far = far; camera.updateProjectionMatrix(); }
     // Night lifts the picture only from far out: the house from above keeps its evening glow on the grounds, and a room seen at eye
     // level keeps its own dim corners (the lift is gone within 30 m of what the camera looks at, whole from 90 m).

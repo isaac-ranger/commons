@@ -107,7 +107,7 @@ function body(parent,station,name){
   mesh(trunk,new T.CylinderGeometry(.201,.22,.077,12),boots,V(0,.166,0)).scale.z=.81;
   for(let j=0;j<3;j++) oval(trunk,V(0,.26+j*.091,-.176),V(.016,.016,.01),brass);
   oval(head,V(0,.10,0),V(.143,.172,.143),cap);
-  oval(head,V(0,.115,-.112),V(.122,.118,.092),0x493126);
+  oval(head,V(0,.115,-.112),V(.122,.118,.092),0xeec3a2);
   oval(head,V(0,.128,.041),V(.166,.178,.159),oilskin);
   oval(head,V(0,.19,-.023),V(.226,.032,.229),oilskin);
   mesh(head,new T.CylinderGeometry(.144,.181,.104,32),coat,V(0,.25,0));

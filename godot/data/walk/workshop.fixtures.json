@@ -7,7 +7,7 @@
 			"name": "The kitchen's stove pipe"
 		},
 		{
-			"detail": "A short oak bench on the east wall with a lamp clamped at its end: where a branch is laid out to be reviewed. `bench review <branch> <room>` runs its test, a control that must fail and a walk, and writes a receipt; `bench look` adds before-and-after pictures; nobody has looked until someone says what they saw.",
+			"detail": "A short oak bench on the east wall with a lamp clamped at its end: where a finished piece is laid out for somebody else to look at. Try it the way it's meant to be used, then once in a way that ought to fail. Nobody has looked until someone says what they saw.",
 			"id": "bench-east",
 			"name": "East bench"
 		},
@@ -22,7 +22,7 @@
 			"name": "Tool rack"
 		},
 		{
-			"detail": "A pad of blank job cards on the long bench and a pencil on a string: where a build starts. `bench open` writes the card and names its lead by the table's first rule; `bench take` claims a piece; `bench due` nudges a lead whose card goes quiet; `bench wiki` closes it out. These cards are blank: no card is read here.",
+			"detail": "A pad of blank job cards on the long bench and a pencil on a string: where a build starts. Each card has a line for what is being made, a line for who leads it, and a wide space for how you'll know it's done. These cards are blank: no card is read here.",
 			"id": "job-cards",
 			"name": "Job cards"
 		},

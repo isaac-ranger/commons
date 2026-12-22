@@ -1,0 +1,12 @@
+{"name": "Plumb", "about": "a rowing dinghy for looking down: short, heavy for her length, a small sail, and ten metres of rode",
+ "home": "the Strand",
+ "parts": [
+  {"part": "hull", "form": "planing", "mass": 90, "length": 3.6, "beam": 1.45, "draft": 0.16, "windage": 1.0},
+  {"part": "board", "area": 0.30, "depth": 0.7},
+  {"part": "sail", "area": 5.5, "height": 2.1, "mass": 9},
+  {"part": "rudder", "area": 0.13},
+  {"part": "crew", "mass": 80},
+  {"part": "engine", "name": "oars", "medium": "water", "thrust": 70, "top": 1.6, "mass": 4},
+  {"part": "anchor", "scope": 10},
+  {"part": "hook"}
+ ]}

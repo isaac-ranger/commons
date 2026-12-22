@@ -6,8 +6,10 @@
  *   ./house add robin       someone joins: asks person or agent, and nobody else's key changes
  *   ./house link sam        a fresh sign-in link for a person (each link opens once)
  *   ./house agent kit       the settings an agent's tools need, ready to paste
- *   ./house as kit look     act as an agent from this shell: look, go "the kitchen", say "hello", hear, who, places
+ *   ./house as kit look     act as an agent from this shell: look, go "the kitchen", say "hello", hear, who, places,
+ *                           fridge, ask "May I ...?" why="...", tell "...", card
  *   ./house stop            stop it
+ *   ./house place [where]   set where your house stands (sun, sky, US weather & river); "off" forgets it
  *   ./house pictures        fetch the house's pictures, if you said no the first time
  *   ./house start --example a separate example house with two made-up people, Jo and Ellis
  *
@@ -35,6 +37,7 @@ import { createConnection } from "node:net";
 import { homedir, platform, uptime } from "node:os";
 import { basename, dirname, isAbsolute, join, parse, relative, resolve } from "node:path";
 import { addMember, castLine, findMember, lookup, peopleOf, writeKeys } from "./house-cast.ts";
+import { applyHousePlace, feedEnvFromConf, looksLikeCoordinates, lookupHousePlace, parseLatLon, type HousePlacePatch } from "./house-place.ts";
 import { findPython } from "../interaction/python.ts";
 
 const ROOT = resolve(import.meta.dir, "..");
@@ -227,7 +230,7 @@ const DEFAULT_PAIR = "jo:Jo:human:commons/porch,ellis:Ellis:agent:commons/middle
  * agent; room/spot is where they stand first). Their throwaway tokens (0600), the principals, where each stands or arrives, and the
  * house file the engines and the page read, which keeps the rooms of the checkout's own and names the cast.
  */
-export async function writeSandboxCast(sb: string, root: string, castText: string | undefined) {
+export async function writeSandboxCast(sb: string, root: string, castText: string | undefined, placePatch?: HousePlacePatch) {
   const names = (castText || DEFAULT_PAIR).split(",").map((s) => s.trim().split(":"));
   for (const n of names) if (n.length < 3 || n.length > 4 || !/^[a-z][a-z0-9-]*$/.test(n[0]!) || !["human", "agent"].includes(n[2]!))
     stop("sandbox", "a cast entry is name:Display:kind[:room/spot], kind human or agent; got " + n.join(":"), 2);
@@ -258,6 +261,8 @@ export async function writeSandboxCast(sb: string, root: string, castText: strin
   const colours = Object.fromEntries(Object.entries((house.household && house.household.colours) || {}).filter(([who, c]) => cast.has(who) && typeof c === "string"));
   // The cast decides who is who; everything else the base household says (where the house stands, its feeds) carries over.
   house.household = { ...(house.household || {}), about: "This sandbox cast, written by tools/sandbox.sh.", siblings: agents, humans, approvers: { resources: humans, irreversible: humans }, rooms, colours };
+  if (placePatch?.place) house.household.place = placePatch.place;
+  if (placePatch?.feeds) house.household.feeds = { ...(house.household.feeds || {}), ...placePatch.feeds };
   await Bun.write(join(sb, "house.json"), JSON.stringify(house, null, 1));
   await Bun.write(join(sb, "tokens.json"), JSON.stringify(tokens, null, 2));
   await Bun.write(join(sb, "principals.json"), JSON.stringify({ principals }, null, 2));
@@ -280,7 +285,11 @@ async function sandbox(env: Record<string, string>) {
     stop("sandbox", "COMMONS_SANDBOX_WORLD=off was the old talk-only engine, and it is gone: this starts the world. The talk is messaging/ (the starter starts both).", 2);
   installIfMissing("engine");
   mkdirSync(sb, { recursive: true });
-  if (!existsSync(join(sb, "tokens.json"))) await writeSandboxCast(sb, ROOT, env.COMMONS_SANDBOX_CAST);
+  let placePatch: HousePlacePatch | undefined;
+  if (env.COMMONS_SANDBOX_PLACE) {
+    try { placePatch = JSON.parse(env.COMMONS_SANDBOX_PLACE) as HousePlacePatch; } catch { /* ignore malformed override */ }
+  }
+  if (!existsSync(join(sb, "tokens.json"))) await writeSandboxCast(sb, ROOT, env.COMMONS_SANDBOX_CAST, placePatch);
   // The sandbox keeps a world of its own: the repo's walks, the cast's homes, an empty world.db in a folder only we can write.
   mkdirSync(join(sb, "world"), { recursive: true }); if (!WIN) chmodSync(join(sb, "world"), 0o700);
   const out: Record<string, string> = {
@@ -371,7 +380,7 @@ async function trial(argv: string[]) {
   // Closed to others: the folder itself, and only what the starter makes inside it, never anything else that may be there.
   const closeOwn = () => {
     closeToOthers(DIR);
-    for (const x of ["world", "talk", "empty", "shown", "cards", "standing", "while-out"]) closeToOthers(join(DIR, x), true);
+    for (const x of ["world", "talk", "empty", "asks", "shown", "cards", "standing", "while-out"]) closeToOthers(join(DIR, x), true);
     for (const n of existsSync(DIR) ? readdirSync(DIR) : []) if (/\.(pid|log)$/.test(n) || n === "while-out-seen.json") closeToOthers(join(DIR, n));
   };
 
@@ -393,6 +402,11 @@ async function trial(argv: string[]) {
           for (let i = 0; i < 20 && alive(pid); i++) await sleep(250);
           if (alive(pid)) console.error(`${s}: still running after 5 s (pid ${pid}); left as it is`); else say(`${s}: stopped`);
         } else if (pid !== null && alive(pid)) say(`${s}: wasn't running (its old pid now belongs to another program, which was left alone)`);
+        else if (pid !== null && groupOf(pid).some((p) => belongs(p, pidFile(s)))) {   // it ended and left what it had started
+          killTree(pid);
+          for (let i = 0; i < 20 && groupOf(pid).length; i++) await sleep(250);
+          if (groupOf(pid).length) console.error(`${s}: what it had started is still running after 5 s; left as it is`); else say(`${s}: had ended by itself; what it had started is stopped`);
+        }
         else say(`${s}: wasn't running`);
         rmSync(pidFile(s), { force: true });
       }
@@ -422,7 +436,7 @@ async function trial(argv: string[]) {
 
   // The trial's own folders can be written by nobody but their owner: the world won't keep its state under a folder someone else
   // could write, and a shell whose umask is 002 (many are) makes them group-writable. Only these folders, by name.
-  for (const d of ["world", "talk", "empty/asks/open", "empty/asks/answered", "empty/asks/closed", "empty/seats", "empty/rooms", "empty/paper", "shown", "cards", "standing", "while-out/items"])
+  for (const d of ["world", "talk", "asks/open", "asks/answered", "asks/closed", "empty/seats", "empty/rooms", "empty/paper", "shown", "cards", "standing", "while-out/items"])
     mkdirSync(join(DIR, d), { recursive: true });
   closeOwn();
   // What is said in the talk, whispers too, and what the world keeps are the trial's own: closed to everyone else.
@@ -439,9 +453,26 @@ async function trial(argv: string[]) {
     for (let n = 1; n <= 12; n++) castText += `,visitor-${n}:A visitor:human`;
   }
   KEEP.COMMONS_SANDBOX_CAST = castText;
-  for (const v of ["COMMONS_SANDBOX_WORLD", "COMMONS_HOUSEHOLD_AVATARS", "COMMONS_WORLD_WIND", "COMMONS_WORLD_FOG", "COMMONS_WORLD_RIVER", "COMMONS_WORLD_LAKE_FIXES",
+  for (const v of ["COMMONS_SANDBOX_WORLD", "COMMONS_SANDBOX_PLACE", "COMMONS_HOUSEHOLD_AVATARS", "COMMONS_WORLD_WIND", "COMMONS_WORLD_FOG", "COMMONS_WORLD_RIVER", "COMMONS_WORLD_LAKE_FIXES",
     "COMMONS_WORLD_LAKE_KERNEL", "COMMONS_WORLD_LAKE_RUN", "COMMONS_WORLD_LAKE_DOOR", "COMMONS_WORLD_GROUND_PACK", "COMMONS_WORLD_CINDER", "COMMONS_WORLD_FAR_EYE"])
     if (process.env[v]) KEEP[v] = process.env[v]!;
+  KEEP.COMMONS_WORLD_CINDER ??= "seed";   // the house has its cat; COMMONS_WORLD_CINDER=off starts one without her
+  // The far eye looks at the real sky over the house (tools/far-eye/README.md): it's on unless it's told `off`, and it asks nobody anything
+  // until the house has a place. Its readings are this house's own.
+  KEEP.COMMONS_WORLD_FAR_EYE ??= join(ROOT, "tools", "far-eye", "telescope");
+  KEEP.FAR_EYE_DIR = join(DIR, "far-eye");
+  // The lake's boats: their engine ships with the house (engine/lake/) and starts with the world, in a folder of its own beside the
+  // rest of what this house keeps. COMMONS_WORLD_LAKE=off leaves the lake still; naming another kernel puts that one in its place.
+  if (process.env.COMMONS_WORLD_LAKE !== "off" && !KEEP.COMMONS_WORLD_LAKE_KERNEL) {
+    const python = findPython();
+    if (python) {
+      const run = join(DIR, "lake");
+      mkdirSync(run, { recursive: true });
+      if (!WIN) chmodSync(run, 0o700);
+      KEEP.COMMONS_WORLD_LAKE_KERNEL = JSON.stringify([...python, "-I", join(ROOT, "engine/lake/kernel.py")]);
+      KEEP.COMMONS_WORLD_LAKE_RUN = run;
+    }
+  }
   // The room rule is on here, both halves (the human behind this repository: "You must be in the workshop to read workshop messages,
   // full stop, no teleport peeking"; and, their condition on keeping the chat apart: "the walk-to-a-room requirement"): the world
   // publishes where each body stands into DIR/standing (engine/src/world/standing.ts), and the talk reads it there (room-gate.ts).
@@ -466,7 +497,8 @@ async function trial(argv: string[]) {
     COMMONS_PRINCIPALS: join(DIR, "world/principals.json"), COMMONS_HOUSE: join(DIR, "world/house.json"), COMMONS_GLANCE: "http://127.0.0.1:9/none",
     COMMONS_YARD: join(DIR, "empty/yard.md"), COMMONS_ROOM_SENSE: join(DIR, "empty/rooms"), COMMONS_PAPER_DIR: join(DIR, "empty/paper"),
     COMMONS_WINDOW_SHELF: join(DIR, "empty/window-shelf.jsonl"), COMMONS_QUIET_WINDOWS: join(DIR, "empty/world-windows.jsonl"),
-    COMMONS_SEATS: join(DIR, "empty/seats"), COMMONS_ASKS: join(DIR, "empty/asks"), ...RULE, ...ASKS_WORLD, COMMONS_ROOMS: ROOMS,
+    COMMONS_SEATS: join(DIR, "empty/seats"), COMMONS_ASKS: join(DIR, "asks"),
+    COMMONS_WHILE_OUT: join(DIR, "while-out"), COMMONS_CARDS_DIR: join(DIR, "cards"), ...RULE, ...ASKS_WORLD, COMMONS_ROOMS: ROOMS,
     COMMONS_LOGS: join(DIR, "talk/logs"),
   });
   if (!(await waitFor(TALK))) stop(T, `the talk didn't come up; see ${join(DIR, "talk.log")}`, 1);
@@ -479,7 +511,7 @@ async function trial(argv: string[]) {
   if (!PAGE_AS) PAGE_AS = Object.keys(await Bun.file(join(DIR, "world/tokens.json")).json())[0] ?? "";   // no person in this house: the cast's first
   startService(DIR, "page", ROOT, ["tools/window.ts", "--page", join(ROOT, "home"), "--port", String(PAGE)], {
     ...KEEP, COMMONS_WORLD_URL: `http://127.0.0.1:${WORLD}`, COMMONS_WORLD_TOKENS: join(DIR, "world/tokens.json"), COMMONS_CHAT_URL: `http://127.0.0.1:${TALK}`,
-    WINDOW_AS: PAGE_AS, COMMONS_HOUSE: join(DIR, "world/house.json"), COMMONS_ASKS: join(DIR, "empty/asks"), COMMONS_SHOWN_DIR: join(DIR, "shown"),
+    WINDOW_AS: PAGE_AS, COMMONS_HOUSE: join(DIR, "world/house.json"), COMMONS_ASKS: join(DIR, "asks"), COMMONS_SHOWN_DIR: join(DIR, "shown"),
     COMMONS_CARDS_DIR: join(DIR, "cards"), COMMONS_WHILE_OUT: join(DIR, "while-out"), COMMONS_WHILE_OUT_SEEN: join(DIR, "while-out-seen.json"),
   });
   if (!(await waitFor(PAGE))) stop(T, `the page didn't come up; see ${join(DIR, "page.log")}`, 1);
@@ -528,6 +560,13 @@ function killTree(pid: number) {
   try { process.kill(-pid, "SIGTERM"); } catch { try { process.kill(pid, "SIGTERM"); } catch { /* already gone */ } }
 }
 
+/** Who is still in the group this pid led, whether or not it is there itself. (Windows has no groups.) */
+function groupOf(pid: number): number[] {
+  if (WIN) return [];
+  const r = spawnSync("ps", ["-A", "-o", "pid=,pgid=,stat="], { encoding: "utf8" });
+  return (r.stdout ?? "").split("\n").map((l) => l.trim().split(/\s+/)).filter(([, g, stat]) => Number(g) === pid && !stat?.startsWith("Z")).map(([p]) => Number(p));
+}
+
 /** Is this pid a Bun? (Where the system doesn't show a process's environment: a Mac, Windows.) */
 function isBun(pid: number) {
   if (WIN) {
@@ -553,6 +592,7 @@ async function house(argv: string[]) {
     else if (a === "--port") PORT = argv.shift() ?? "";
     else if (a === "--person") KIND = "person";
     else if (a === "--agent") KIND = "agent";
+    else if (a === "--help" && CMD === "start") CMD = "help";   // ./house --help is a question, never a start
     else ARGS.push(a);
   }
   if (["help", "-h", "--help"].includes(CMD)) {
@@ -570,6 +610,8 @@ async function house(argv: string[]) {
   if (samePath(DIR, home) || aboveHomes(DIR)) stop(H, `${DIR} is a home or above one; give the house a folder of its own, e.g. --dir ~/my-house.`);
   if (inside(home, DIR)) stop(H, `${DIR} holds your home; give the house a folder of its own.`);
   const defaultBase = EXAMPLE ? 18890 : 18880;
+  /** What a command printed here needs so that it means this house and not another: nothing at all, for a house where one usually is. */
+  const AT = (EXAMPLE ? " --example" : "") + (samePath(DIR, realpathM(join(HOME, EXAMPLE ? "commons-house-example" : "commons-house"))) ? "" : ` --dir ${/^[\w./\\:~-]+$/.test(DIR) ? DIR : JSON.stringify(DIR)}`);
 
   /** What this machine needs, said in one line each, before anything is made. */
   const need = () => {
@@ -609,10 +651,12 @@ async function house(argv: string[]) {
     return null;
   };
 
-  /** The starter, its words kept in a log of this house's. withCast: the first cast (only the first start has one). */
-  const starter = (args: string[], log: string, withCast?: string) => {
+  /** The starter, its words kept in a log of this house's. withCast/withPlace: only the first start has them. */
+  const starter = (args: string[], log: string, withCast?: string, withPlace?: HousePlacePatch) => {
     const env: Record<string, string | undefined> = { ...process.env, COMMONS_V35_BAKE_STORE: ART };
+    for (const [k, v] of Object.entries(feedEnvFromConf(conf()))) if (env[k] === undefined) env[k] = v;
     if (withCast === undefined) delete env.COMMONS_SANDBOX_CAST; else env.COMMONS_SANDBOX_CAST = withCast;
+    if (withPlace === undefined) delete env.COMMONS_SANDBOX_PLACE; else env.COMMONS_SANDBOX_PLACE = JSON.stringify(withPlace);
     const fd = openSync(join(DIR, log), "w");
     try {
       return spawnSync(BUN, [import.meta.path, "trial", ...args, "--dir", DIR, "--port", String(base())], { cwd: ROOT, env: env as SpawnSyncOptions["env"], stdio: ["ignore", fd, fd] }).status === 0;
@@ -672,7 +716,9 @@ async function house(argv: string[]) {
     if (!missing.length) return;
     // A "no" is remembered: a later start doesn't ask again, and ./house pictures asks when you want them.
     if (!asked && /^pictures=no$/m.test(conf() ?? "")) return;
-    const answer = ask(`Fetch the house's pictures now? (${missing.length} files) [Y/n] `) ?? "n";
+    // ./house pictures is already the yes; asked twice, an agent with nobody at its keyboard would wait here for good.
+    if (asked) say(`Fetching the house's pictures (${missing.length} ${missing.length === 1 ? "file" : "files"}).`);
+    const answer = asked ? "y" : ask(`Fetch the house's pictures now? (${missing.length} files) [Y/n] `) ?? "n";
     if (answer && !/^[Yy]/.test(answer)) {
       picturesNo = true; setConf((l) => !l.startsWith("pictures="), "pictures=no");
       say(`The house will start without them, and its page will say what it can't draw. ${ME} pictures fetches them later.`); return;
@@ -740,7 +786,8 @@ async function house(argv: string[]) {
       mkdirSync(DIR, { recursive: true }); if (!existsSync(join(DIR, ".house"))) writeFileSync(join(DIR, ".house"), ""); closeToOthers(DIR);
       await libraries();
       await pictures();
-      let first = false, castText: string | undefined;
+      let first = false, castText: string | undefined, placePatch: HousePlacePatch | undefined;
+      let liveFeeds: Array<"wind" | "fog" | "river"> = [];
       if (!made()) {
         first = true;
         if (EXAMPLE) {
@@ -753,16 +800,37 @@ async function house(argv: string[]) {
           if (!person!.trim()) stop(H, `a house needs its person's name. Run ${ME} again.`);
           const agent = ask("  Your agent's name (Enter for none): ") ?? "";
           castText = castLine(person!, agent);
+          say("Where is your house? (city or lat,lon — Enter to skip)");
+          say("  Sets the sun, sky, and (in the US) nearest weather station and river gauge. The house keeps it to about 11 km.");
+          say("  If you enter a place, it is sent to Open-Meteo, weather.gov, and api.waterdata.usgs.gov.");
+          say("  The observatory's telescope also asks about it (to ~11 km): adsb.lol for planes, NASA's JPL for planets, and the rest in tools/far-eye/README.md.");
+          const where = (ask("  Place (Enter to skip): ") ?? "").trim();
+          if (where) {
+            if (!parseLatLon(where) && looksLikeCoordinates(where)) {
+              say("  Those look like coordinates, but I can't read them. Try 45.5, -122.7 or a city's name.");
+              say("  The house will start without a location for now.");
+            } else {
+              const found = await lookupHousePlace(where);
+              if (found) {
+                placePatch = found.patch;
+                liveFeeds = found.liveFeeds;
+                say(`  Set to ${found.label} (${found.patch.place.lat}, ${found.patch.place.lon}, ${found.patch.place.tz}).`);
+                for (const note of found.notes) say(`  ${note}`);
+              } else {
+                say("  Couldn't find that place; the house will start without a location for now.");
+              }
+            }
+          }
         }
         const want = Number(PORT || defaultBase);
         const b = await freePort(want);
         if (b === null) stop(H, `no four free ports were found from ${PORT || 18880}. Choose a start with --port.`);
         if (b !== want) say(`  (Those ports were taken; this house uses ${b} to ${b! + 3}.)`);
-        writeFileSync(CONF, `port=${b}\n${picturesNo ? "pictures=no\n" : ""}`);
+        writeFileSync(CONF, `port=${b}\n${picturesNo ? "pictures=no\n" : ""}${liveFeeds.length ? `feeds=${liveFeeds.join(",")}\n` : ""}`);
       } else {
         for (const p of portsOf(base())) if (await listening(p)) stop(H, `port ${p}, one of this house's, is being used by something else. Stop that, or start your house elsewhere with --dir and --port.`);
       }
-      if (!starter(["up"], "start.log", castText)) { whyFailed(); stop(H, "the house didn't start."); }
+      if (!starter(["up"], "start.log", castText, placePatch)) { whyFailed(); stop(H, "the house didn't start."); }
       writeKeys(DIR);
       const whose = EXAMPLE || existsSync(join(DIR, "example")) ? "The example house" : "Your house";
       if (EXAMPLE && first) writeFileSync(join(DIR, "example"), "");
@@ -774,14 +842,48 @@ async function house(argv: string[]) {
     case "stop":
       if (!made()) stop(H, `there's no house in ${DIR} to stop.`);
       starter(["down"], "stop.log");
-      say(`Your house is stopped. ${ME} opens it again.`);
+      for (const p of portsOf(base())) if (await listening(p))
+        stop(H, `the house was asked to stop, but something still answers on port ${p}. If that isn't another program of yours, ${join(DIR, "stop.log")} says how each part ended.`, 1);
+      say(`Your house is stopped. ${ME}${AT} opens it again.`);
       return;
     case "pictures":
       need();
       if (!made()) stop(H, `there's no house yet. Start yours with ${ME} first.`);
       await pictures(true);
-      say(`If the house is open, ${ME} stop and ${ME} again put them in place.`);
+      say(`If the house is open, ${ME} stop${AT} and then ${ME}${AT} put them in place.`);
       return;
+    case "place": {
+      if (!made()) stop(H, `there's no house yet. Start it with ${ME}${AT} first.`);
+      let where = ARGS.join(" ").trim();
+      if (!where) {
+        say("Where is your house? (city or lat,lon — Enter to cancel, or \"off\" to forget)");
+        say("  Sets the sun, sky, and (in the US) nearest weather station and river gauge. The house keeps it to about 11 km.");
+        say("  If you enter a place, it is sent to Open-Meteo, weather.gov, and api.waterdata.usgs.gov.");
+        say("  The observatory's telescope also asks about it (to ~11 km): adsb.lol for planes, NASA's JPL for planets, and the rest in tools/far-eye/README.md.");
+        const ans = ask("  Place: ");
+        if (ans === null) stop(H, `say where: ${ME} place${AT} "City, State"   or   ${ME} place${AT} off`);
+        where = ans.trim();
+        if (!where) { say("Unchanged."); return; }
+      }
+      if (where.toLowerCase() === "off") {
+        applyHousePlace(DIR, null);
+        setConf((l) => !l.startsWith("feeds="));
+        say("Location forgotten: the house returns to Greenwich with wind and river unread.");
+        if (isOpen()) say(`Stop and start the house for this to take effect:  ${ME} stop${AT}  then  ${ME}${AT}`);
+        return;
+      }
+      if (!parseLatLon(where) && looksLikeCoordinates(where)) {
+        stop(H, "those look like coordinates, but I can't read them. Try 45.5, -122.7 or a city's name.", 1);
+      }
+      const found = await lookupHousePlace(where);
+      if (!found) stop(H, `couldn't find "${where}". Try a city name (like "Portland, OR") or lat,lon.`, 1);
+      applyHousePlace(DIR, found.patch);
+      setConf((l) => !l.startsWith("feeds="), found.liveFeeds.length ? `feeds=${found.liveFeeds.join(",")}` : undefined);
+      say(`Set to ${found.label} (${found.patch.place.lat}, ${found.patch.place.lon}, ${found.patch.place.tz}).`);
+      for (const note of found.notes) say(`  ${note}`);
+      if (isOpen()) say(`Stop and start the house for this to take effect:  ${ME} stop${AT}  then  ${ME}${AT}`);
+      return;
+    }
     case "link": {
       const name = ARGS[0]; if (!name) stop(H, `whose link? ${ME} link <name>`);
       if (!made() || !isOpen()) stop(H, `the house isn't open. Start it with ${ME} first.`);
@@ -821,6 +923,7 @@ async function house(argv: string[]) {
       say(`${m.display}'s tool settings: an MCP server, ready to paste into the agent's settings (its key stays in ${join(DIR, "keys", m.id)}):`);
       say(JSON.stringify({ mcpServers: { house: { command: "bun", args: ["run", join(ROOT, "engine/src/agent-door.ts")], env: {
         COMMONS_WORLD_URL: WORLD_URL(), COMMONS_CHAT_URL: TALK_URL(), COMMONS_HOUSE: join(DIR, "world/house.json"), COMMONS_TOKEN_FILE: join(DIR, "keys", m.id),
+        COMMONS_TOOL_NAMES: "underscore",   // house_look, not house.look: some harnesses refuse a tool with a dot in its name, and every one takes this
       } } } }, null, 2));
       return;
     }
@@ -837,7 +940,7 @@ async function house(argv: string[]) {
       throw new Stop("", r.status ?? 1);
     }
     default:
-      stop(H, `don't know '${CMD}'. ${ME}, ${ME} add <name>, ${ME} link <name>, ${ME} agent <name>, ${ME} as <agent> look, ${ME} stop`);
+      stop(H, `don't know '${CMD}'. ${ME}, ${ME} add <name>, ${ME} link <name>, ${ME} agent <name>, ${ME} as <agent> look, ${ME} place [where|off], ${ME} stop`);
   }
 }
 

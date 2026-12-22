@@ -112,6 +112,7 @@ const wall: Kind = {
     if (!viewer.room || viewer.room === BOARD_ROOM) return undefined;
     const hung = ctx.wall.read(viewer.room), newest = hung.at(-1);
     const ww = wallWords(viewer.room);
+    const keepers = ctx.keepersOf(viewer.room), humans = ctx.humans();
     return {
       state: {
         ...(ww.name ? { name: ww.name } : {}),
@@ -125,7 +126,8 @@ const wall: Kind = {
         ...(hung.length === 0 ? { invitation: ww.asks ?? INVITATION } : {}),
         ...(viewer.closer ? { pieces: hung.map((p) => ({ id: p.id, title: p.title, words: p.words, by: p.by, at: p.at })) } : {}),
       },
-      acts: hung.length ? ["hang", "take", "replace"] : ["hang"],
+      // Each only where it would reach something: change, a piece of yours; take, that, or any piece if the room or the house is yours.
+      acts: ["hang", ...(hung.some((p) => mayTake(p, viewer.who, keepers, humans)) ? ["take"] : []), ...(hung.some((p) => p.by === viewer.who) ? ["replace"] : [])],
     };
   },
   verbs: { "wall.hang": hang, "wall.take": take, "wall.replace": replace },

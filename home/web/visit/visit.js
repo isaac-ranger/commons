@@ -279,7 +279,7 @@ home.view = {
   setAir(air) { vis = air.vis; world?.wind.set(air.wind); life?.setAir(air); },
   setGarden(garden) { life?.setGarden(garden); },
   setBrook(brook) { life?.setBrook(brook); },
-  setThings(t) { things = t; life?.setTheatre(t); paintBoard(); inkTheBoard(); paintVerdemere(); paintNear(); if (t.live) { const at = home.mine()?.at; library.refresh(shelvesHere(), !at || at.room === "library"); } lookSoon(); },   // the bell rang, or a minute passed: who is with you may have changed
+  setThings(t, atKey) { thingsAt = atKey; things = t; life?.setTheatre(t); paintBoard(); inkTheBoard(); paintVerdemere(); paintNear(); if (t.live) { const at = home.mine()?.at; library.refresh(shelvesHere(), !at || at.room === "library"); } lookSoon(); },   // the bell rang, or a minute passed: who is with you may have changed
 };
 
 /** The picture is your own eyes: everyone with you is drawn, you are not. */
@@ -442,7 +442,7 @@ function paintNear() {
   const at = home.mine()?.at, ul = $("#near ul");
   const whole = String(look?.page?.text ?? look?.text ?? ""), words = look?.page?.words ?? whole.split("\n")[0];
   if (document.body.dataset.mode === "heard" && at && `${at.room}/${at.place}` !== heardAt) hearAgain(false);   // a new place: told as an agent arriving would be
-  if (state.live && at && lookKey !== `${at.room}/${at.place}`) return;   // the new place's words come all at once, with its look
+  if (state.live && at && lookKey !== `${at.room}/${at.place}`) { $("#near").hidden = true; return; }
   if (at && look?.page?.name) placeNames.set(`${at.room}/${at.place}`, look.page.name);
   paintPlace();
   if (words) $("#placewords").textContent = words;   // the keeper's paragraph for the place: prose, not a mark
@@ -498,16 +498,28 @@ thingsFile().then((l) => { placedList = l; if (look) paintNear(); });
 function recordOf(t) { return placedList.find((r) => r.lives_as === t.id || r.id === t.id || (t.room && r.id === `${t.room}/${t.id}`)) ?? null; }
 // A keeping place says the name its thing goes by ("The dory"), not its entity id ("dory-boat").
 function thingName(t) { if ((t.state?.fixture || t.state?.keeping) && t.state.name) return t.state.name; return recordOf(t)?.name ?? t.name ?? cap(String(t.id).replaceAll("-", " ")); }
+/** An act's own words: its keeper's, else its kind's. Taking with nothing of yours to change (take without replace, at a wall or an open
+ *  keeping place) is a household hand on someone else's thing, so its words never say you left it. */
+function actWords(t, act) {
+  const acts = t.acts ?? [];
+  if (act === "take" && ["kept", "wall"].includes(t.kind) && !t.state?.shut && !acts.includes("replace")) return t.kind === "wall" ? "Take down something hung here" : "Take something from {name}";
+  return t.state?.ask?.[act] ?? t.say?.[act];
+}
+/** The same words as a button, naming the thing: the list, the card you write on and the closer look all say it this way. */
+function actLabel(t, act, name = thingName(t)) {
+  const said = actWords(t, act), the = String(name).replace(/^The /, "the ");
+  return said ? cap(said.replaceAll("{name}", the)) : `${cap(act)} ${the}`;
+}
 function actsHere() {
-  if (!state.live && !things) return [];
+  // On a long walk the old choices can outlive the place. Wait for the things at this stop.
+  if (state.live ? thingsAt !== lookKey : !things) return [];
   return (things?.things ?? []).filter((t) => (t.acts ?? []).length && !OWN_TABLE.has(t.kind)).flatMap((t) => (t.kind === "shelves" ? [t.acts.includes("open") ? "open" : t.acts[0]] : t.acts).map((act) => {   // the shelves' panel has the rest of what they do
-    const name = thingName(t), said = t.state?.ask?.[act] ?? t.say?.[act];
+    const name = thingName(t);
     // An act's words are its whole button in this flat list, so a kind written for every room names its thing with {name} (for
     // keeping places and walls: "Give {name} a shake" says which place, where "Give it a shake" would not).
-    const the = name.replace(/^The /, "the ");
     if (t.kind === "shelves" && t.state?.at) return { id: t.id, act, label: "Browse the shelves", who: "The shelves: read a book, ask for one, or shelve your own" };
     if (t.kind === "shelves" && t.state?.table) return { id: t.id, act, label: "Read what's open here", who: "The book lying open on the table" };
-    return { id: t.id, act, label: said ? cap(said.replaceAll("{name}", the)) : `${cap(act)} ${the}`,
+    return { id: t.id, act, label: actLabel(t, act, name),
       who: t.perceived_by?.[act] ? `Who will know: ${t.perceived_by[act]}` : `${name}: ${act}` };
   }));
 }
@@ -517,6 +529,16 @@ function actsHere() {
  *  pane's trace takes the shape, a few words on one line (window-glass.ts). Every other act takes nothing and is done at once. */
 function actInput(t, act) {
   const st = t.state ?? {};
+  if (t.kind === "register" && act === "sign") return { kind: "fields", submit: "Sign the register",
+    lead: "The register keeps your name and today’s date. You can sign once a day.",
+    fields: [{ field: "note", prompt: "A line for the next climber (optional)", max: st.maxNote, optional: true }] };
+  if (t.kind === "paper" && act === "draw") return { kind: "fields", submit: "Draw this place",
+    lead: "You can draw one place each day. It stays on the paper for others to find, without your name.",
+    fields: [{ field: "way", prompt: "How do you get there from here?", max: st.maxWay },
+      { field: "name", prompt: "What is the place called?", max: st.maxName },
+      { field: "words", prompt: "What do you find there?", max: st.maxWords }] };
+  if (t.kind === "paper" && act === "go") return { kind: "choice", submit: "Walk there",
+    controls: [{ field: "way", prompt: "Which line?", choices: st.ways.map(w => ({ value: w.way, label: w.way + " — " + w.name })) }] };
   if (t.kind === "theatre" && act === "cue" && Array.isArray(st.controls) && st.controls.length && Number.isInteger(st.round))
     return { kind: "cue", round: st.round, controls: st.controls.filter((c) => c && typeof c.field === "string" && Array.isArray(c.choices) && c.choices.length) };
   // What you leave, hang or ask is yours to write: the same fields an agent's act carries (kept.ts, wall.ts, shelves.ts). Taking or
@@ -560,8 +582,7 @@ function actInput(t, act) {
 /** The act's own control, in the closer panel (the near list is repainted as the house moves, and would take a half-typed shape
  *  with it). Nothing is sent until the person says so; "Not yet" puts it down. */
 function askForAct(t, act, spec) {
-  const el = $("#closer"), name = thingName(t), said = t.state?.ask?.[act] ?? t.say?.[act];
-  const label = said ? cap(said.replaceAll("{name}", name.replace(/^The /, "the "))) : `${cap(act)} ${name.replace(/^The /, "the ")}`;
+  const el = $("#closer"), label = actLabel(t, act);
   const choiceHtml = (c) => `<fieldset class="act-choice"><legend>${safe(c.prompt ?? cap(c.field))}</legend>`
     + c.choices.map((w) => {
       const val = typeof w === "string" ? w : w.value, text = typeof w === "string" ? w : w.label;
@@ -612,18 +633,30 @@ async function doAct(id, act, button, input, refused = (w) => home.say(w)) {
   if (input === undefined && ["take", "replace"].includes(act) && ["kept", "wall", "slip-box"].includes(t.kind)) await nameWhatsHere(t);
   const spec = input === undefined ? actInput(t, act) : null;
   if (spec) return askForAct(t, act, spec);
+  const origin = framedAt;
   button.disabled = true;
-  let confirmed = false;
+  let confirmed = false, reading = false;
   try {
     const r = await fetch("/api/things", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, act, seen: t.seen ?? things.seen, input: input ?? {} }) });
     const j = await r.json().catch(() => null);
     confirmed = r.ok && j?.ok === true;
-    if (confirmed) home.say(j.words ?? "Done.");
+    // These are pages one can spend time reading. A brief notice would disappear halfway through.
+    if (confirmed && (t.kind === "paper" || t.kind === "far-eye" || (t.kind === "register" && act === "read"))) {
+      const el = $("#closer");
+      if (origin === framedAt && (el.hidden || el.contains(button))) {
+        el.innerHTML = `<button type="button" class="shut" title="Put it down (Esc)">×</button><h3>${safe(t.state?.name ?? thingName(t))}</h3>`
+          + `<p class="detail act-card${t.kind === "far-eye" ? " marks" : ""}">${safe(j.words ?? "")}</p>`;
+        el.hidden = false;
+        el.scrollTop = 0;
+        el.querySelector(".shut").focus();
+        reading = true;
+      }
+    } else if (confirmed) home.say(j.words ?? "Done.");
     else if (r.status >= 400 && r.status < 500) refused(j?.why ? cap(j.why) : "The house refused that act.");
     else refused("The house couldn’t confirm what happened. Look again before repeating the act.");
   } catch { refused("The house couldn’t confirm what happened. Look again before repeating the act."); }
   await home.refreshThings(); lookAgain(true);
-  return !confirmed;
+  return !confirmed || reading;
 }
 /** What rests, hangs or waits here, each by what a person would call it: the pieces of a wall, the things at a keeping place, the slips
  *  in the box. Whose it is stays the world's to judge: a hand on someone else's is refused in the world's own words. */
@@ -663,7 +696,7 @@ async function lookCloser(id) {
     + (nowWords ? `<p class="now">${safe(nowWords)}</p>` : "")
     + `<p class="detail">${detail ? safe(detail) : "The house has no more words for it yet."}</p>`
     + (ok && got.keeps ? `<p class="keeps">${safe(got.keeps)}</p>` : "")
-    + (acts.length ? `<p class="acts">${acts.map((a) => `<button type="button" class="act" data-act-id="${safe(liveId)}" data-act="${safe(a)}">${safe(live?.state?.ask?.[a] ? live.state.ask[a] : live?.say?.[a] ? cap(live.say[a].replaceAll("{name}", String(name).replace(/^The /, "the "))) : `${cap(a)} ${String(name).replace(/^The /, "the ")}`)}</button>`).join("")}</p>` : "")
+    + (acts.length ? `<p class="acts">${acts.map((a) => `<button type="button" class="act" data-act-id="${safe(liveId)}" data-act="${safe(a)}">${safe(actLabel(live, a, name))}</button>`).join("")}</p>` : "")
     ;   // where it is and how the house knows it are ours; a person is looking at it
   el.hidden = false;
 }
@@ -685,7 +718,7 @@ $("#near").addEventListener("click", async (e) => {
 // ---------------------------------------------------------------------------------------------------------------------------------
 // The noticeboard: nine cards in a cedar frame. From the rug you see that there is ink, not what it says; at the
 // board you can read every card, and write on a blank one. The audience is said before you pin.
-let things = null, boardShut = false, writing = null, boardWhy = "";
+let things = null, thingsAt = null, boardShut = false, writing = null, boardWhy = "";
 const boardOf = () => (things?.things ?? []).find((t) => t.id === "noticeboard" || t.kind === "noticeboard");
 /** Who signed each card, and what is kept off the board, come only on a closer read naming the board (the
  *  ordinary share at the board carries titles and words unsigned). On the page, standing at the board is that deliberate

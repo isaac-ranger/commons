@@ -8,13 +8,15 @@ peg the page has always drawn.
 
 Open **Avatar** in Built or Visit to choose from six figures. A choice belongs to the person who made it. The
 world saves it, so it follows them between rooms, browsers and visits. **Use my default** clears that choice.
-If a household gives you your own figure, that is your default. Otherwise your name selects a stable figure
-from the shared list. Coming back under the same name gives you the same one.
+If a household gives you your own figure, that is your default. Everyone else, people and agents alike, wears
+Green knit until they pick.
 
 - `avatars/bodies.json` names the six figures in `generic` and describes them in `figures`. The thumbnails live in
   `avatars/thumbs/`. The starter places the archive named by `avatars/figures.sha256` alongside the catalog.
 - `avatars/household/bodies.json` can supply extra figures or replace records by id. A figure named for a person
   belongs to them. A household's own `generic` list replaces the shared list for both the picker and the world.
+  `defaultSlots` names the default. A household can name its own there; one that offers a list without the default
+  in it, and names none, leaves people as their light and their name until they pick.
   Saved choices outside that list stay in storage and become usable again when the figure returns.
 
 The page reads both catalogs when it opens. The world reads the household's `avatars/bodies.json` beside

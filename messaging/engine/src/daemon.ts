@@ -14,6 +14,7 @@ import { homeZone } from "../../../interaction/house-clock.ts";
 import { initReceiving, receiveAction, receiver, observeTaskChange, receivingBrief, ReceivingRouteEnded, evaluateTimedRevisits } from "./house-receiving";
 import { keeperSeats, KEPT_SEATS } from "./seat-status";
 import { requests } from "./requests";
+import { card, tell } from "./papers";
 import { ASKS_VOICE, answeredAsks, noticeBody } from "./ask-notice";
 import { followed } from "./house-follow";
 import { ulid } from "./ulid";
@@ -3450,7 +3451,10 @@ async function handleApiPost(pathname: string, body: unknown, auth: AuthContext,
         : quiet.self(user);
       return Response.json(r, { status: "error" in r ? 400 : 200 });
     }
-    case "requests": return requests(auth, (body ?? {}) as Record<string, unknown>, household.humans);
+    // The household's papers (papers.ts): a question for a person, a line for when they come back, a picture for a post.
+    case "requests": return requests(auth, (body ?? {}) as Record<string, unknown>, household);
+    case "tell": return tell(auth, (body ?? {}) as Record<string, unknown>, household);
+    case "card": return card(auth, (body ?? {}) as Record<string, unknown>, household);
     // The house: hallway lines and the fridge. One tool, an action
     // inside it. The actor is the authenticated principal — never a field.
     case "house": {

@@ -123,5 +123,48 @@ test("one request asks all three sites", async () => {
     await (mod.default as any).read();
   } finally { globalThis.fetch = real; if (was === undefined) delete process.env.COMMONS_WORLD_RIVER; else process.env.COMMONS_WORLD_RIVER = was; }
   expect(seen.length).toBe(1);
-  expect(seen[0]).toContain("sites=90001000,90001001,90001002");
+  const url = new URL(seen[0]!);
+  expect(url.origin + url.pathname).toBe("https://api.waterdata.usgs.gov/ogcapi/v0/collections/latest-continuous/items");
+  expect(url.searchParams.get("monitoring_location_id")).toBe("USGS-90001000,USGS-90001001,USGS-90001002");
+  expect(url.searchParams.get("parameter_code")).toBe("00060");
+  expect(url.searchParams.get("f")).toBe("json");
+});
+
+
+// The current service returns a collection in no particular order and may include two series at one station.
+const fix = (site: string, value: unknown, when = T0, extra: object = {}) => ({
+  type: "Feature", properties: { monitoring_location_id: "USGS-" + site, parameter_code: "00060",
+    unit_of_measure: "ft^3/s", time: new Date(when).toISOString(), value, ...extra },
+});
+
+test("current gauges match by site, keep a real zero and date the flow by observation", async () => {
+  const features = [fix("90001002", "8.59"), fix("90001001", 0), fix("90001000", "29.6"),
+    fix("90001000", "500", T0 - HOUR, { last_modified: new Date(T0).toISOString() }),
+    fix("90001000", "400", T0 + HOUR), fix("90001000", "666", T0 + MIN, { parameter_code: "00065" }),
+    fix("90001002", "27", T0 + MIN, { unit_of_measure: "m^3/s" }), null, { properties: {} }];
+  const w = world(() => ({ type: "FeatureCollection", features }));
+  await w.advance(RETRY_MS); await w.advance(1);
+  expect(w.at("river", "bank", "lantern")).toContain("29.6 cubic feet a second");
+  expect(w.at("upriver", "creek-mouth")).toContain("0 cubic feet a second");
+  expect(w.at("upriver", "gauge-bridge")).toContain("8.59 cubic feet a second");
+});
+
+test("a missing primary or bad reading cannot put a zero or a different river on the bridge", async () => {
+  const w = world(() => ({ type: "FeatureCollection", features: [
+    fix("90001002", "60"), fix("90001000", "60", T0, { monitoring_location_id: "OTHER-90001000" }),
+    ...[null, false, Number.NaN, -1, "", " ", "Ice", "Infinity", []].map(v => fix("90001000", v))] }));
+  await w.advance(RETRY_MS); await w.advance(1);
+  expect(w.core.entity("river-gauge")!.data.reading).toBeUndefined();
+  expect(w.at("river", "bank", "lantern")).toContain("burns cool and dim");
+});
+
+test("a later bad primary reply leaves the last good flow and its original time intact", async () => {
+  let features = [fix("90001000", "3.25"), fix("90001001", "5.50")];
+  const w = world(() => ({ type: "FeatureCollection", features }));
+  await w.advance(RETRY_MS); await w.advance(1);
+  const original = w.core.entity("river-gauge")!.data.reading;
+  expect(original).toMatchObject({ cfs: 3.25, observed_at: new Date(T0).toISOString() });
+  features = [fix("90001001", "27", T0 + EVERY_MS), fix("90001000", "", T0 + EVERY_MS)];
+  await w.advance(EVERY_MS); await w.advance(1);
+  expect(w.core.entity("river-gauge")!.data.reading).toEqual(original);
 });

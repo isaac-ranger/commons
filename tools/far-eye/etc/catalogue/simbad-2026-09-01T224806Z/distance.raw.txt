@@ -1,0 +1,121 @@
+ASKED=M   8|DIST=distance  | distance Q unit|  err-        err+     | method |     reference     |
+distance  | 1272       pc  |  -8         +10       |plx     |2020A&A...633A..51Z|
+ASKED=NGC  6618|DIST=distance  | distance Q unit|  err-        err+     | method |     reference     |
+distance  | 1814       pc  |                       |        |2017AstBu..72..257L|
+distance  |    2.0     kpc |  -0.1        +0.1     |        |2011ApJ...733...25X|
+distance  | 1524       pc  | -24         +21       |plx     |2020A&A...633A..51Z|
+distance  | 1308       pc  |                       |        |2018MNRAS.473..849D|
+distance  | 1680       pc  |-110        +130       |paral   |2019ApJ...870...32K|
+distance  | 1814       pc  |                       |ST-L    |2005A&A...438.1163K|
+ASKED=NGC  3372|DIST=distance  | distance Q unit|  err-        err+     | method |     reference     |
+distance  | 2620       pc  |-250        +310       |paral   |2019ApJ...870...32K|
+ASKED=NGC   869|DIST=distance  | distance Q unit|  err-        err+     | method |     reference     |
+distance  | 2197.0     pc  |                       |paral   |2021A&A...651A.104P|
+distance  | 2094       pc  |                       |        |2017AstBu..72..257L|
+distance  | 2246       pc  | -64         +64       |paral   |2021MNRAS.504..356D|
+distance  | 2079       pc  |                       |ST-L    |2005A&A...438.1163K|
+ASKED=NGC  5139|DIST=distance  | distance Q unit|  err-        err+     | method |     reference     |
+distance  |    5.19    kpc |  -0.08       +0.07    |PM      |2015ApJ...812..149W|
+distance  |    5.20    kpc |                       |kin     |2018MNRAS.478.1520B|
+distance  |    0.005   Mpc |                       |        |2008MNRAS.389.1924F|
+ASKED=M  13|DIST=distance  | distance Q unit|  err-        err+     | method |     reference     |
+distance  |    0.008   Mpc |                       |        |2008MNRAS.389.1924F|
+ASKED=NAME LMC|DIST=distance  | distance Q unit|  err-        err+     | method |     reference     |
+distance  |    0.05    Mpc |                       |T-F     |2011ApJS..192....6L|
+distance  |   50.12    kpc |                       |Cep     |2010ApJ...715..277B|
+distance  |   50       kpc |                       |        |2020ApJ...893...47D|
+distance  |    0.05    Mpc |                       |redshift|2018MNRAS.479.4136K|
+distance  |    0.05    Mpc |                       |        |2016AJ....152...50T|
+distance  |    0.05    Mpc |  -0.06       +0.06    |        |2013AJ....146...86T|
+distance  |    0.05    Mpc |                       |Cep     |2008ApJ...676..184T|
+distance  |   50       kpc |                       |        |1999PASP..111..775F|
+ASKED=NAME SMC|DIST=distance  | distance Q unit|  err-        err+     | method |     reference     |
+distance  |    0.06    Mpc |                       |T-F     |2011ApJS..192....6L|
+distance  |   61.66    kpc |  -3.40       +3.40    |Cep     |2010ApJ...715..277B|
+distance  |   62       kpc |                       |        |2020ApJ...893...47D|
+distance  |    0.06    Mpc |                       |redshift|2018MNRAS.479.4136K|
+distance  |    0.06    Mpc |                       |Cep     |2017AJ....153....6K|
+distance  |    0.06    Mpc |                       |        |2016AJ....152...50T|
+distance  |    0.06    Mpc |  -0.06       +0.06    |        |2013AJ....146...86T|
+distance  |    0.06    Mpc |                       |Cep     |2008ApJ...676..184T|
+distance  |59156       pc  | -10         +10       |RRLyr   |2010MNRAS.402..691D|
+distance  |   60.6     kpc |  -1.0        +1.0     |        |2005MNRAS.357..304H|
+ASKED=M  33|DIST=distance  | distance Q unit|  err-        err+     | method |     reference     |
+distance  |  840       kpc | -11         +11       |Cep     |2023ApJ...951..118B|
+distance  |    0.8     Mpc |  -0.1        +0.1     |kin     |2018ApJ...861...49H|
+distance  |    0.75    Mpc |  -0.08       +0.08    |T-F     |2020ApJ...902..145K|
+distance  |    0.84    Mpc |                       |T-F     |2011ApJS..192....6L|
+distance  |  851.14    kpc | -39.15      +39.15    |Cep     |2010ApJ...715..277B|
+distance  |  820.35    kpc | -86.79      +86.79    |Cep     |2010ApJ...715..277B|
+distance  |  765.60    kpc | -45.78      +45.78    |Cep     |2010ApJ...715..277B|
+distance  |    0.93    Mpc |                       |redshift|2018MNRAS.479.4136K|
+distance  |    0.93    Mpc |                       |T-RDB   |2017AJ....153....6K|
+distance  |    0.91    Mpc |                       |        |2016AJ....152...50T|
+distance  |    0.91    Mpc |  -0.05       +0.05    |        |2013AJ....146...86T|
+distance  |  820       kpc | -19         +20       |T-RGB   |2012ApJ...758...11C|
+distance  |    0.9     Mpc |  -0.2        +0.1     |T-F     |2008ApJ...676..184T|
+distance  |    0.88    Mpc |                       |Cep     |2008ApJ...676..184T|
+distance  |    0.84    Mpc |                       |        |2007ApJS..173..185G|
+distance  |    4.11    Mpc |                       |redshift|2007ApJ...655..790C|
+ASKED=M  81|DIST=distance  | distance Q unit|  err-        err+     | method |     reference     |
+distance  |    4.90    Mpc |  -1.01       +1.01    |T-F     |2022MNRAS.511.6160K|
+distance  |    3.39    Mpc |  -0.30       +0.30    |T-F     |2020ApJ...902..145K|
+distance  |    3.63    Mpc |                       |T-F     |2011ApJS..192....6L|
+distance  |    3.89    Mpc |  -0.25       +0.25    |Cep     |2010ApJ...715..277B|
+distance  |    3.47    Mpc |  -0.33       +0.33    |Cep     |2010ApJ...715..277B|
+distance  |    3.55    Mpc |  -0.34       +0.34    |Cep     |2010ApJ...715..277B|
+distance  |    3.550   Mpc |  +0.130      +0.130   |Ceph    |2010ApJS..190..233M|
+distance  |    3.70    Mpc |                       |redshift|2018MNRAS.479.4136K|
+distance  |    3.5975  Mpc |                       |redshift|2019A&A...631A..38L|
+distance  |    3.70    Mpc |                       |T-RDB   |2017AJ....153....6K|
+distance  |    3.61    Mpc |                       |        |2016AJ....152...50T|
+distance  |    3.61    Mpc |  -0.06       +0.06    |        |2013AJ....146...86T|
+distance  |    3.64    Mpc |                       |redshift|2010ApJ...725.2270P|
+distance  |    4.3     Mpc |  -0.7        +0.7     |T-F     |2008ApJ...676..184T|
+distance  |    3.77    Mpc |                       |Cep     |2008ApJ...676..184T|
+distance  |    3.6     Mpc |                       |        |2007ApJS..173..185G|
+distance  |    4.11    Mpc |                       |redshift|2007ApJ...655..790C|
+ASKED=NAME Centaurus A|DIST=distance  | distance Q unit|  err-        err+     | method |     reference     |
+distance  |    3.66    Mpc |                       |T-F     |2011ApJS..192....6L|
+distance  |    3.22    Mpc |  -0.39       +0.39    |Cep     |2010ApJ...715..277B|
+distance  |    3.68    Mpc |                       |redshift|2018MNRAS.479.4136K|
+distance  |    3.6813  Mpc |                       |redshift|2019A&A...631A..38L|
+distance  |    3.66    Mpc |                       |        |2016AJ....152...50T|
+distance  |    3.66    Mpc |  -0.06       +0.06    |        |2013AJ....146...86T|
+distance  |    7.85    Mpc |                       |redshift|2010ApJ...725.2270P|
+distance  |    3.77    Mpc |                       |SBF     |2008ApJ...676..184T|
+distance  |    5.07    Mpc |                       |redshift|2007ApJ...655..790C|
+distance  |    3.8     Mpc |                       |        |2007ApJS..173..185G|
+distance  |    3.77    Mpc |  -0.38       +0.38    |T-RGB   |2007AJ....133..504K|
+distance  |    4.9     Mpc |                       |        |2004ApJ...602..231C|
+ASKED=M 104|DIST=distance  | distance Q unit|  err-        err+     | method |     reference     |
+distance  |   14.5     Mpc |  -2.8        +2.8     |T-F     |2022MNRAS.511.6160K|
+distance  |    9.55    Mpc |  -0.563      +0.563   |        |2025ApJ...978...77B|
+distance  |    9.30    Mpc |                       |T-F     |2011ApJS..192....6L|
+distance  |    9.330   Mpc |  +0.340      +0.340   |Mult    |2010ApJS..190..233M|
+distance  |    9.55    Mpc |                       |redshift|2018MNRAS.479.4136K|
+distance  |    8.5901  Mpc |                       |redshift|2019A&A...631A..38L|
+distance  |   11.27    Mpc |                       |        |2016AJ....152...50T|
+distance  |   18.7     Mpc |                       |        |2008MNRAS.389.1924F|
+distance  |   21.7     Mpc |                       |T-F     |2014MNRAS.444..527S|
+distance  |   11.27    Mpc |  -0.12       +0.12    |        |2013AJ....146...86T|
+distance  |   15.70    Mpc |                       |redshift|2010ApJ...725.2270P|
+distance  |   13       Mpc |  -2          +3       |T-F     |2008ApJ...676..184T|
+distance  |    9.77    Mpc |                       |SBF     |2008ApJ...676..184T|
+distance  |    9.1     Mpc |                       |        |2007ApJS..173..185G|
+distance  |   12.03    Mpc |                       |redshift|2007ApJ...655..790C|
+distance  |   13.7     Mpc |                       |        |2007AJ....133..791S|
+ASKED=M  87|DIST=distance  | distance Q unit|  err-        err+     | method |     reference     |
+distance  |   16.52    Mpc |                       |        |2016AJ....152...50T|
+distance  |   16.52    Mpc |  -0.14       +0.14    |        |2013AJ....146...86T|
+distance  |   17.2     Mpc |                       |redshift|2011MNRAS.413..813C|
+distance  |   17.00    Mpc |                       |redshift|2010ApJ...725.2270P|
+distance  |   17.22    Mpc |                       |SBF     |2008ApJ...676..184T|
+distance  |   17       Mpc |                       |        |2007ApJS..173..185G|
+distance  |   19.74    Mpc |                       |redshift|2007ApJ...655..790C|
+distance  |   19.73    Mpc |                       |redshift|2007ApJ...655..790C|
+ASKED=ACO  3627|DIST=
+ASKED=ACO  1656|DIST=
+ASKED=3C 273|DIST=distance  | distance Q unit|  err-        err+     | method |     reference     |
+distance  |  657.8     Mpc |                       |T-F     |2011PASP..123.1011A|
+

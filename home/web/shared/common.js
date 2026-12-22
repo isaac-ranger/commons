@@ -138,10 +138,31 @@ export function createHome(opts = {}) {
    *  where it sits) is understood without a line of its own. A house that names neither lists everyone. */
   const listedHere = (w) => { const h = state.house?.household, ours = [...(h?.humans ?? []), ...(h?.siblings ?? [])];
     return !ours.length || ours.includes(w.name) || w.name === state.me || !w.asleep; };
+  let picked = null;   // whose Visit and Whisper are open in the list
   function paintPeople() {
     if (opts.paintPeople) return opts.paintPeople(state, { whisperable, whisperUnread });
-    $("#people").innerHTML = state.walkers.filter(listedHere).map((w) => { const u = whisperable(w.name) && whisperUnread(w.name);
-      return `<li class="${w.asleep ? "asleep" : ""}" data-who="${safe(w.name)}" style="--who:${lightOf(w.name)}"><span class="dot"></span><span class="name">${safe(cap(w.name))}${w.name === state.me ? " (you)" : ""}</span><span class="where">${safe(roomLabel(w.at.room))}${w.asleep ? ", asleep" : ""}</span>${whisperable(w.name) ? `<button type="button" class="whisper${u ? " unread" : ""}" title="${u ? `${safe(cap(w.name))} whispered to you: open it here` : `Whisper to ${safe(cap(w.name))}: only they hear it, wherever they are`}">✉</button>` : ""}</li>`; }).join("");
+    // Each place once, with whoever is there: your own first, the rest in the order they come. The list is
+    // redrawn only when it changed, so a refresh never takes the pointer or the keyboard off a name.
+    const rooms = new Map(); for (const w of state.walkers.filter(listedHere)) rooms.set(w.at.room, [...(rooms.get(w.at.room) ?? []), w]);
+    const mine = state.walkers.find((w) => w.name === state.me)?.at.room;
+    // A name opens what you can do with them, on a line under that place so no name moves from under the pointer; by itself it moves
+    // nobody. An unread whisper marks the name. The envelope appears only on the action under the chosen name.
+    const person = (w) => {
+      const name = safe(cap(w.name)), who = safe(w.name), me = w.name === state.me;
+      const can = whisperable(w.name), unread = can && whisperUnread(w.name), open = !me && picked === w.name;
+      const light = `<span class="dot"></span><span class="name${unread ? " unread" : ""}">${name}${me ? " (you)" : ""}</span>${w.asleep ? `<span class="how">asleep</span>` : ""}`;
+      const mark = unread ? ` aria-label="${name}, unread whisper${w.asleep ? ", asleep" : ""}" title="${name} whispered to you"` : "";
+      const label = me ? `<span class="go">${light}</span>` : `<button type="button" class="go" aria-expanded="${open}"${mark}>${light}</button>`;
+      const row = `<li class="${w.asleep ? "asleep" : ""}${open ? " picked" : ""}" data-who="${who}" style="--who:${lightOf(w.name)}">${label}</li>`;
+      if (!open) return row;
+      const whisper = can ? `<button type="button" class="whisper" title="Only ${name} hears it, wherever they are"><span aria-hidden="true">✉ </span>Whisper to ${name}</button>` : "";
+      return row + `<li class="acts" data-who="${who}"><button type="button" class="visit">Visit ${name}</button>${whisper}</li>`;
+    };
+    const html = [...rooms].sort(([a], [b]) => (b === mine) - (a === mine)).map(([room, here]) => `<li class="at"><span class="where">${safe(roomLabel(room))}</span><ul>${here.map(person).join("")}</ul></li>`).join("");
+    const list = $("#people"); if (list.dataset.drawn === html) return;
+    const held = list.contains(document.activeElement) ? [document.activeElement.closest("li")?.dataset.who, document.activeElement.className] : null;
+    list.innerHTML = html; list.dataset.drawn = html;
+    if (held?.[0]) [...list.querySelectorAll("li[data-who] button")].find((b) => b.closest("li").dataset.who === held[0] && b.className === held[1])?.focus({ preventScroll: true });
   }
   const firstWords = (t) => { const one = String(t ?? "").split("\n").find((x) => x.trim()) ?? ""; return one.length > 70 ? `${one.slice(0, 70)}…` : one; };
   /** The line their next words answer, or none: marked in the talk, named above the box, kept in view. */
@@ -174,7 +195,7 @@ export function createHome(opts = {}) {
     const offset = anchor && anchor.getBoundingClientRect().top - top;
     lastTalk = key;
     $("#roomname").textContent = whispering ? `Whispers with ${nameOf(state.whisperTo)}` : state.tab === "here" ? roomLabel(room) : "The commons";
-    const there = state.walkers.filter((w) => w.at?.room === room).map((w) => nameOf(w.name));
+    const there = state.walkers.filter((w) => w.at?.room === room && listedHere(w)).map((w) => nameOf(w.name));   // as the list names them
     $("#roomwho").textContent = whispering ? `Only ${nameOf(state.whisperTo)} hears this, wherever you both are` : state.tab === "here" && room === deck ? "The ship keeps this chat for later crews." : state.tab === "here" ? (there.length ? `${there.join(", ")} ${there.length === 1 ? "is" : "are"} here` : "Nobody is here just now") : "The whole house hears this";
     // reactions sit under their line: each one a chip with its count (who, on hover); behind a window a click adds yours, and + offers a few
     const rx = (m) => { const r = m.reactions ?? []; return whispering ? "" : r.length || state.live ? `<span class="rx">${r.map((x) => `<button data-emoji="${safe(x.emoji)}" title="${safe((x.reactors ?? []).map(cap).join(", "))}"${(x.reactors ?? []).includes(state.me) ? ' class="mine"' : ""}>${safe(x.emoji)}${x.count > 1 ? ` ${x.count}` : ""}</button>`).join("")}${state.live ? `<button class="more" title="Add a reaction">+</button>` : ""}</span>` : ""; };
@@ -413,7 +434,7 @@ export function createHome(opts = {}) {
     const askRow = (i) => {
       const open = openAsk === i.id, can = state.live && typeof i.ask.version === "string";
       const yn = (c, label) => `<button type="button" data-answer="${c}"${can ? "" : " disabled"}>${label}</button>`;
-      return `<li class="ask${open ? " open" : ""}" data-ask="${safe(i.id)}" style="--who:${lightOf(i.from)}"><span class="dot"></span><span class="t" title="Why ${safe(cap(i.from))} asks">${safe(i.title)}</span><span class="h">${safe(cap(i.from))} asks · ${safe(i.ask.kind)}</span>`
+      return `<li class="ask${open ? " open" : ""}" data-ask="${safe(i.id)}" style="--who:${lightOf(i.from)}"><span class="dot"></span><span class="t" title="Why ${safe(cap(i.from))} asks">${safe(i.title)}</span><span class="h">${safe(cap(i.from))} asks${i.ask.kind ? " · " + safe(i.ask.kind) : ""}</span>`
         + (open ? `<span class="why">${safe(i.ask.why ?? "")}</span><input class="note" maxlength="300" placeholder="A note back (optional)" value="${safe(askNotes[i.id] ?? "")}">` : "")
         + `<span class="yn">${yn("yes", "Yes")}${yn("no", "No")}</span><span class="said"></span></li>`;
     };
@@ -457,13 +478,16 @@ export function createHome(opts = {}) {
     }
     if (!shelf) return;
     const earlier = w.unknown ? [] : w.earlier ?? [];
+    // With nothing new, Needs you has already said it: this keeps only the way to the earlier lines, and no heading or line of its own.
+    const quiet = !w.unknown && !fresh.length && !w.unreadable;
+    $("#outearlier").classList.toggle("quiet", quiet); $("#outearlier").hidden = quiet && !earlier.length;
     shelf.innerHTML = w.unknown ? `<li class="none"><span class="t">The household's lines didn't answer${w.why ? `: ${safe(w.why)}` : ""}.</span></li>`
       : (fresh.length ? `<li class="none"><span class="t">${fresh.length === 1 ? "One new line" : `${fresh.length} new lines`} at the top of the page.</span></li>`
         // a line that won't read may be a new one, so its silence is never "nothing new"
         : w.unreadable ? `<li class="none"><span class="t">Nothing new could be read: ${w.unreadable === 1 ? "one line" : `${w.unreadable} lines`} couldn't be, so something may be missing.</span></li>`
-        : `<li class="none"><span class="t">Nothing new since you last looked.</span></li>`)
+        : "")
         + (outEarlier ? earlier.map(outRow).join("") : "")
-        + (earlier.length ? `<li class="more"><button type="button" data-out="${outEarlier ? "fewer" : "earlier"}">${outEarlier ? "Hide the earlier lines" : `Earlier (${earlier.length})`}</button></li>` : "");
+        + (earlier.length ? `<li class="more"><button type="button" data-out="${outEarlier ? "fewer" : "earlier"}">${outEarlier ? "Hide the earlier lines" : quiet ? `Earlier lines from the household (${earlier.length})` : `Earlier (${earlier.length})`}</button></li>` : "");
   }
   $("#outearlier")?.addEventListener("click", (e) => {
     const b = e.target.closest("button[data-out]"); if (!b || !outLast) return;
@@ -884,7 +908,21 @@ export function createHome(opts = {}) {
   /** Go to where somebody is. */
   const goTo = (name) => { const w = state.walkers.find((x) => x.name === name); if (w) go(w.at.room, w.at.place); };
 
-  $("#people")?.addEventListener("click", (e) => { const li = e.target.closest("li"); if (!li) return; if (e.target.closest("button.whisper")) return void startWhisper(li.dataset.who); goTo(li.dataset.who); });
+  const pick = (name) => {
+    picked = name;
+    paintPeople();
+    if (picked) $("#people .acts")?.scrollIntoView({ block: "nearest" });
+  };
+  $("#people")?.addEventListener("click", (e) => {
+    const b = e.target.closest("button"), name = e.target.closest("li[data-who]")?.dataset.who; if (!b || !name) return;
+    if (b.classList.contains("go")) return pick(picked === name ? null : name);
+    pick(null); if (b.classList.contains("whisper")) return void startWhisper(name);
+    goTo(name);
+  });
+  $("#people")?.addEventListener("keydown", (e) => {   // Esc folds the name's buttons and nothing else
+    if (e.key !== "Escape" || !picked) return; e.stopPropagation(); e.preventDefault();
+    const name = picked; pick(null); [...$("#people").querySelectorAll("li[data-who]")].find((li) => li.dataset.who === name)?.querySelector("button.go")?.focus({ preventScroll: true });
+  });
   $("#tabs")?.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setTab(b.dataset.tab); });
   $("#say").prepend(Object.assign(document.createElement("button"), { type: "button", id: "to" }));
   $("#to").addEventListener("click", () => { turnAudience(); $("#say [name=words]").focus(); });

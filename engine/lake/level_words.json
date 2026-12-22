@@ -1,0 +1,132 @@
+{
+ "v": 1,
+ "stations": [
+  {
+   "id": "east mouth",
+   "lamp": "The east mouth: a ring of brick in the summit pound's hill side, a year cut in its keystone. The water goes in black and level. Her lamp finds ten metres of wet wall and a chain along it to haul by.",
+   "dark": "The east mouth, with no lamp: a cold breath out of the hill, and the pound's light giving out a boat's length in. There is a chain along the wall, by the sound of it.",
+   "dark_night": "The east mouth, with no lamp, by night: a cold breath out of the hill, and the little the stars lend the pound giving out before her stern is in. There is a chain along the wall, by the sound of it.",
+   "east": "Ahead the east mouth is a doorway of day, and through it the summit pound, with the gates across the water.",
+   "east_night": "Ahead the east mouth is a doorway of night, paler than the hill, and through it the summit pound holding its stars, with the gates black across the water.",
+   "boards": {
+    "lamp": "Inside the ring, on two iron hooks, hang a pair of legging boards, grey with handling: planks to lie on across her bow and walk her through on the walls.",
+    "dark": "Inside the ring your hand finds two planks hung on hooks, worn smooth where hands have lifted them down."
+   }
+  },
+  {
+   "id": "first dark",
+   "lamp": "The first dark. Astern the day is a coin, with the pound's light in it. The brick sweats under the lamp, and now and then a drop lets go of the crown: you hear it land before you see where.",
+   "dark": "The first dark. Astern the day is a coin; ahead there is nothing at all. Her gunwale finds the wall and follows it. Drops fall, some of them on you.",
+   "lamp_east": "The first dark, and going this way the last of it. Ahead the day is a coin, with the pound's light in it, and it is growing. The brick sweats under the lamp, and now and then a drop lets go of the crown: you hear it land before you see where.",
+   "dark_east": "The first dark, and going this way the last of it. Ahead the day is a coin, and it is growing; astern there is nothing at all. Her gunwale finds the wall and follows it. Drops fall, some of them on you.",
+   "east": "The coin of day ahead is growing.",
+   "lamp_night": "The first dark. Astern the mouth is a coin of night, paler than the hill's dark, and the lamp nearly puts it out. The brick sweats under the lamp, and now and then a drop lets go of the crown: you hear it land before you see where.",
+   "dark_night": "The first dark. Astern the night is a coin, paler than the dark you are in, with a star or two in it; ahead there is nothing at all. Her gunwale finds the wall and follows it. Drops fall, some of them on you.",
+   "lamp_night_east": "The first dark, and going this way the last of it. Ahead the mouth is a coin of night, paler than the hill's dark, and it is growing, though the lamp nearly puts it out. The brick sweats under the lamp, and now and then a drop lets go of the crown: you hear it land before you see where.",
+   "dark_night_east": "The first dark, and going this way the last of it. Ahead the night is a coin, paler than the dark you are in, with a star or two in it, and it is growing; astern there is nothing at all. Her gunwale finds the wall and follows it. Drops fall, some of them on you.",
+   "east_night": "The coin of night ahead is growing.",
+   "wear": [
+    {
+     "from": 0,
+     "lamp": "At boot height the brick on both walls is as the masons left it, sharp at every edge.",
+     "dark": "Where a boot would go, the brick is rough under your hand."
+    },
+    {
+     "from": 1,
+     "lamp": "At boot height, on both walls, there are scuffs in the sweat on the brick: somebody's boots, going one way or the other.",
+     "dark": "Where a boot would go the brick is rough, and a little fresh grit comes away on your fingers."
+    },
+    {
+     "from": 5,
+     "lamp": "At boot height a dull shine runs along both walls, where the brick has begun to take a polish from boots.",
+     "dark": "Where a boot would go, the brick is smoother than it is above or below."
+    },
+    {
+     "from": 20,
+     "lamp": "Two bands run along the walls at boot height, darker than the brick around them and shining under the lamp, worn a little into its face.",
+     "dark": "Where a boot would go a band is worn smooth into the brick, and your hand follows it without trying."
+    },
+    {
+     "from": 60,
+     "lamp": "At boot height the brick is worn bright in two bands a hand wide, hollowed like the nosing of an old stair, and the lamp runs along them like water.",
+     "dark": "Where a boot would go the brick is hollowed and glassy, worn as deep as a knuckle: in the dark it is the one thing that tells you which way the walls run."
+    }
+   ]
+  },
+  {
+   "id": "shaft",
+   "lamp": "Under the shaft. The crown opens into a round of dressed stone, and a ladder of iron staples climbs it out of the lamp's reach. Straight up, a very long way, {coin}. {rain} The air moves here: cold coming down, the lamp's smoke going up to look.",
+   "dark": "Under the shaft. You know it by the air on your face before you look up. Then {coin}, a very long way off: the one light in the hill. {rain} Somewhere up there is the top of the mountain, and people walking on it who have no idea you are here.",
+   "coin_day": "a coin of sky, no bigger than a thumbnail held at arm's length",
+   "coin_night": "a coin of night with one star crossing it, slow as an hour hand",
+   "rain_heavy": "The tarn's rain comes down it in a bright rope, the whole height of the hill, and drums on her deck.",
+   "rain_light": "A little rain falls the whole height of it. The drops come so far that they arrive one at a time, ticking on her deck.",
+   "rain_none": "It is dry: nothing falls, and the shaft is quiet all the way up."
+  },
+  {
+   "id": "niche",
+   "lamp": "The niche. The wall opens into a shelf as long as a boat, with a ring to make fast to. A slate register hangs on a nail, its pencil on a string. Two boats can pass here and nowhere else.",
+   "dark": "The niche, by touch: the wall falls away under your hand, there is an iron ring, and something flat on a nail that knocks when you find it. A slate. You could not read it without a light.",
+   "wear": [
+    {
+     "from": 0,
+     "lamp": "On the shelf there is a swept place the size of a hand, as if it were being kept for something.",
+     "dark": "The shelf is bare under your palm, and swept."
+    },
+    {
+     "from": 1,
+     "lamp": "One stone sits on the shelf, river-worn, brought here from some other water.",
+     "dark": "There is one stone on the shelf, smooth, and not from here."
+    },
+    {
+     "from": 3,
+     "lamp": "A small cairn stands on the shelf: a few stones, no two from the same water, each set down by a boat that came through.",
+     "dark": "A few stones are stacked on the shelf. They are all different under your fingers."
+    },
+    {
+     "from": 12,
+     "lamp": "The cairn on the shelf stands higher than the iron ring now, and somebody has chocked its foot with a wedge of slate so it will take more.",
+     "dark": "The stack of stones on the shelf is taller than your forearm. You find its top by reaching."
+    },
+    {
+     "from": 40,
+     "lamp": "The cairn has outgrown the shelf. It has been rebuilt on the niche's floor, waist high, and the lamp throws its shadow right across the crown of the tunnel.",
+     "dark": "The cairn stands on the floor of the niche now, as high as your belt. You know it by walking into it, gently, the way you would greet a dog."
+    }
+   ]
+  },
+  {
+   "id": "long reach",
+   "lamp": "The long reach. Straight brick for as far as the lamp goes, and the lamp does not go far: only your own light walking ahead of you on the water. Up on the crown, beyond its reach, something pricks and goes out. {tarn}",
+   "dark": "The long reach, with no lamp. Wait, and let your eyes come. The crown of the tunnel is not black: it is pricked all over with glow-worms, small cold blue lights, more of them the longer you look, and the still water under her keeps every one. You are going through the hill between two skies. {tarn}",
+   "tarn_full": "Through the south wall there is a steady hum, like a kettle a long way off: the tarn's feeder, running full.",
+   "tarn_mid": "Through the south wall you can hear the tarn's feeder running, with a catch in it now and then.",
+   "tarn_low": "Through the south wall the tarn's feeder is a trickle that stops and starts. The hill is nearly dry.",
+   "tarn_dry": "You listen at the south wall for the tarn's feeder, and there is nothing. The hill is dry, and the summit gates will be chained."
+  },
+  {
+   "id": "bend",
+   "lamp": "The bend. For a boat's length the only light is what you have brought. The wall gives way to a recess, just wide enough for one person. Hold the lamp over the side. Three steps show under the water, worn hollow down the middle. A little silt lifts from the lowest tread. The steps fade where the light gives out. The hand-groove goes on. Round the bend you hear the brook over stone.",
+   "dark": "The bend. The brick turns away under your hand. In the recess your fingers find a groove that runs down into the water. Then you hear the brook over stone.",
+   "lamp_east": "The bend. The brook is already astern. For a boat's length the only light is what you have brought. The wall gives way to a recess, just wide enough for one person, and close enough to put a hand on the groove. Hold the lamp over the side. Three steps show under the water, worn hollow down the middle. A little silt lifts from the lowest tread. The steps fade where the light gives out. The hand-groove goes on.",
+   "dark_east": "The bend. The brook is already astern. The brick turns away under your hand, and in the recess the groove is there, close, running down into the water.",
+   "east": "The brook's voice falls astern. Far ahead a coin of day comes out of the dark."
+  },
+  {
+   "id": "west mouth",
+   "lamp": "The west mouth. Light: green first, from the ferns on the portal, and then the whole day. The brook is loud on your left hand, leaving over its weir.",
+   "dark": "The west mouth. Light: green first, from the ferns on the portal, and then the whole day. The brook is loud on your left hand, leaving over its weir.",
+   "night": "The west mouth. The dark changes: stars in an arch, and air that smells of rosemary. The brook is loud on your left hand, leaving over its weir.",
+   "lamp_east": "The west mouth, from the day side. The ferns on the portal are the last green, and inside them the brick ring is black. The brook is loud on your right hand, leaving over its weir. The ring takes her in again, out of the day.",
+   "dark_east": "The west mouth, from the day side. The ferns on the portal are the last green, and inside them the brick ring is black. The brook is loud on your right hand, leaving over its weir. The ring takes her in again, out of the day.",
+   "night_east": "The west mouth, by night. Behind you the stars and the smell of rosemary; ahead the ring is blacker than the dark round it. The brook is loud on your right hand, leaving over its weir. The ring takes her in.",
+   "east": "The brick ring takes her in again, out of the day."
+  },
+  {
+   "id": "landing",
+   "lamp": "The landing. A small basin under the hill's west side, a timber wharf and a ring. Below you a dry-stone wall with a gap in it, rosemary growing in the gap, and the house; past its roof, the river. You can make fast here.",
+   "dark": "The landing. A small basin under the hill's west side, a timber wharf and a ring. Below you a dry-stone wall with a gap in it, rosemary growing in the gap, and the house; past its roof, the river. You can make fast here.",
+   "night": "The landing, by night. A small basin, a wharf, a ring. Below you a lit window, and the wall with the gap in it by the smell of the rosemary. The river is a paler line beyond the roof."
+  }
+ ]
+}

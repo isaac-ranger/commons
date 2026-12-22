@@ -24,6 +24,7 @@
       </div>
     </div>
     <nav id="tools" aria-label="Display">
+      <button data-icon="helm" id="sail" title="Take a boat out (B)" aria-label="Take a boat out" aria-controls="helm" aria-expanded="false"></button>
       <button data-icon="crew" id="crew" title="Visit a station (C)" aria-label="Visit a station" aria-controls="seats" aria-expanded="false" hidden></button>
       <button data-icon="sun" id="light" title="Change the light" aria-label="Change the light" aria-controls="hours" aria-expanded="false"></button>
       <button data-icon="mute" id="sound" title="Sound on (M)" aria-label="Sound on"></button>
@@ -45,7 +46,20 @@
   </aside>
   <div id="call" aria-live="polite"><div id="station"></div><div id="action"></div>
     <button id="arrive" hidden>Come in to watch</button>
+    <button id="embark" hidden>Take a boat out</button>
   </div>
+  <section id="helm" aria-label="Your boat" hidden>
+    <div class="panel-head"><h2>Your boat</h2><button id="stow" title="Close" aria-label="Close" data-icon="close"></button></div>
+    <form id="build">
+      <div id="shelf"></div>
+      <label for="design">A new one</label>
+      <div class="row"><select id="design"></select><input id="called" maxlength="24" autocomplete="off" spellcheck="false" placeholder="her name" aria-label="Her name"><button>Build and launch</button></div>
+      <p id="about"></p>
+    </form>
+    <div id="quick"></div>
+    <div id="said" role="log" aria-live="polite" tabindex="0" aria-label="What the lake said"></div>
+    <form id="order"><input id="words" maxlength="400" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Give an order, or type help" aria-label="Give the lake an order"><button>Give</button></form>
+  </section>
   <div id="instruments" hidden>
     <div id="numbers"><span id="altitude" title="Above lake level" hidden></span><span id="speed"></span><span id="hdg"></span></div>
     <canvas id="compass" width="228" height="228" title="Heading and wind"></canvas>

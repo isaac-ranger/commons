@@ -399,6 +399,7 @@ body[data-mode="heard"] #view, body[data-mode="heard"] #tags, body[data-mode="he
 #closer .acts { margin: 0 0 10px; display: flex; gap: 8px; flex-wrap: wrap; }
 /* An act that takes something (the cue desk's choices, the pane's traced shape): its own small form in the closer panel. */
 #closer .act-card { white-space: pre-line; }
+#closer .act-card.marks { white-space: pre-wrap; overflow-wrap: anywhere; font: calc(13px * var(--text-scale, 1))/1.55 ui-monospace, "DejaVu Sans Mono", monospace; }   /* the telescope's view: one mark to a line, each under the last */
 #closer form.act-input .why { color: #ffc49a; margin: 0 0 10px; }
 #closer form.act-input .why:empty { display: none; }
 #closer form.act-input fieldset { min-width: 0; border: 1px solid rgba(240, 179, 87, 0.4); border-radius: 8px; margin: 0 0 10px; padding: 6px 10px 8px; }

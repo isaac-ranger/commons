@@ -1,0 +1,14 @@
+{"name": "Lantern", "about": "a very small boat for going under: one seat, a round window forward, a lamp on the bow, slow enough to stop beside a thing",
+ "home": "the Brow cove",
+ "parts": [
+  {"part": "hull", "form": "displacement", "mass": 300, "length": 2.4, "beam": 1.15, "draft": 0.5, "windage": 0.4},
+  {"part": "rudder", "area": 0.1},
+  {"part": "crew", "mass": 80},
+  {"part": "engine", "name": "electric motor", "medium": "water", "thrust": 70, "top": 1.0, "mass": 28},
+  {"part": "ballast", "depth": 8, "height": 0.9},
+  {"part": "lamp", "reach": 4},
+  {"part": "hydrophone"},
+  {"part": "sounder"},
+  {"part": "anchor", "scope": 8},
+  {"part": "hook"}
+ ]}

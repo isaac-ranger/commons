@@ -27,11 +27,20 @@
   <ol id="lines"></ol>
   <p id="replying" hidden></p><form id="say"><textarea name="words" rows="1" placeholder="Say something here…  (↑ to answer a line, Shift+Enter for a new line, Esc then Tab to move on)" autocomplete="off"></textarea><button>Say</button><p id="saynote"></p></form>
 </main>
+<!-- One column beside the talk, under the picture, and one scroll for all of it: a short window never lets the list push an ask out of reach. -->
+<div id="side">
+<!-- Who is where, once, in a strip of its own under the picture. -->
+<section id="company" aria-label="Who is where">
+  <ul id="people"></ul>
+  <nav id="doors"><button id="openhouse" type="button">Open the house ↗</button>
+    <a id="watch-lake" href="../lake/index.html" target="_blank" rel="noopener" title="Watch the shared lake in a new tab">Watch lake ↗</a></nav>
+</section>
 <section id="shelf" aria-label="What waits on you, and the fridge">
   <div id="needs"><h3>Needs you</h3><ul></ul></div>
   <div id="outearlier"><h3>While you were out</h3><ul></ul></div>
   <div id="fridge"><h3>The fridge</h3><ul></ul></div>
 </section>
+</div>
 <section id="stage" aria-label="The house">
   <p id="view-paused" role="status" hidden>
     3D view interrupted. <a href="../thin/index.html" target="_blank" rel="noopener">Open Thin in a new tab ↗</a>
@@ -55,7 +64,7 @@
         <details id="lake-menu">
           <summary aria-label="Lake views" title="Watch the lake live">▾</summary>
           <span class="lake-choices">
-            <a href="../lake/index.html" target="_blank" rel="noopener">Watch live ↗</a>
+            <a href="../lake/index.html" target="_blank" rel="noopener">Sail or watch ↗</a>
             <a href="../lake/index.html?camera=chart" target="_blank" rel="noopener">Live chart ↗</a>
             <span id="lake-follows"></span>
           </span>
@@ -64,7 +73,6 @@
       <button data-view="verdemere">Verdemere</button><button id="back" data-view="home" hidden>← Step back out</button>
     </nav>
   </header>
-  <ul id="people"></ul>
   <nav id="wind"><button data-wind="live" class="on">The real wind</button><button data-wind="calm">Calm</button><button data-wind="breeze">Breeze</button><button data-wind="gale">Gale</button></nav>
   <nav id="sun"><button data-sun="live" class="on">The real sun</button><button data-sun="day">Day</button><button data-sun="dusk">Dusk</button><button data-sun="night">Night</button></nav>
   <p id="notice"></p>
@@ -74,8 +82,6 @@
   <p id="source"></p>
   <aside id="verdemere-card" hidden aria-label="Verdemere atlas"></aside>
   <button id="verdemere-toggle" type="button" hidden>Verdemere chart</button>
-  <button id="openhouse" type="button">Open the house ↗</button>
-  <a id="watch-lake" href="../lake/index.html" target="_blank" rel="noopener" title="Watch the shared lake in a new tab">Watch lake ↗</a>
   <button id="backtotalk" type="button">← Back to the talk</button>
 </section>
 <!-- This part must still work when the drawing code or one of its imports never arrives. -->

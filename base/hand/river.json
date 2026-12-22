@@ -51,8 +51,7 @@
 				"flood": [
 					"A dark, full channel roars west under the timbers, eddies boiling past the bank.",
 					"The river is up to the undersides of the jetty planks, heavy and brown and fast."
-				],
-				"unread": "The river moves west under its rain; the gauge has not spoken lately, so the water keeps its height to itself."
+				]
 			}
 		},
 		"river/jetty-lantern": {
@@ -62,8 +61,7 @@
 				"trickle": "The jetty lantern burns warm over clear shallows, its reflection barely broken on the slow water.",
 				"steady": "The jetty lantern burns warm above the moving channel, throwing a steady copper ribbon across the rain rings.",
 				"risen": "The jetty lantern burns warm over risen brown water hurrying past its post.",
-				"flood": "The jetty lantern burns bright over a dark roar under the jetty planks, the channel running full.",
-				"unread": "The jetty lantern burns cool and dim; the gauge has not spoken lately, so the post keeps watch on memory alone."
+				"flood": "The jetty lantern burns bright over a dark roar under the jetty planks, the channel running full."
 			}
 		},
 		"river/bridgehead-lantern": {

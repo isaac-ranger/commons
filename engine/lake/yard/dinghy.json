@@ -1,0 +1,12 @@
+{"name": "Dinghy", "about": "a 4.2 m dinghy with one sail and a pair of oars. The one to start with",
+ "home": "the Strand",
+ "parts": [
+  {"part": "hull", "form": "planing", "mass": 75, "length": 4.2, "beam": 1.5, "draft": 0.15, "windage": 1.2},
+  {"part": "board", "area": 0.32, "depth": 0.8},
+  {"part": "sail", "area": 7.5, "height": 2.4, "mass": 12},
+  {"part": "rudder", "area": 0.14},
+  {"part": "crew", "mass": 80},
+  {"part": "engine", "name": "oars", "medium": "water", "thrust": 70, "top": 1.6, "mass": 4},
+  {"part": "anchor", "scope": 6},
+  {"part": "hook"}
+ ]}

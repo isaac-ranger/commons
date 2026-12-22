@@ -1,0 +1,50 @@
+{
+ "name": "the Brow cove",
+ "note": "The cove's slow life as data for life.py, three layers deep. Weed grows by light. The weed carries the roach and the snails: it sets how many there can be, and nothing is debited for them. The pike eats roach. Units: weed is metres of canopy, snails a normalized quantity, roach heads, the pike one animal. Roach: 200 is the cove's whole stock. Carried by weed at 187.5 a metre of canopy, that is 300 at the bed's full 1.6 m: chosen, not measured. A diver meets one shoal, visible_share 0.4 of the stock: chosen, not a density finding; the host reads it, the step does not, and nothing refills the stock. gain_day and loss_day are chosen. Pike: days between meals by period, 2.75 summer, 25 winter and 59 April, are the summaries of Table XIII in the FAO pike synopsis (Diana 1979a, Lac Sainte Anne, 1976-78). Averaging the sexes, and mapping summer to May-October, winter to November-March and April to April, are this lake's choices. One roach a meal is chosen (the table's meals are kcal per kg of pike; there is no prey-size or energy model here). starves_days is a guess. Snails are life on the leaves: nothing eats them and nothing balances on them. Three layers held for ten years from every start month and from 200 rough starts; a fourth, with the roach eating the snails, lost its snails on day 105.",
+ "kinds": {
+  "weed": {
+   "is": "store",
+   "start": 0.9,
+   "cap": 1.6,
+   "grows_day": 0.0126,
+   "by_light": true
+  },
+  "snails": {
+   "is": "band",
+   "start": 0.6,
+   "carried_by": {
+    "of": "weed",
+    "per": 0.625
+   },
+   "gain_day": 0.2,
+   "gone_below": 0.005
+  },
+  "roach": {
+   "is": "band",
+   "start": 200,
+   "carried_by": {
+    "of": "weed",
+    "per": 187.5
+   },
+   "gain_day": 0.004,
+   "loss_day": 0.004,
+   "keep": 0.5,
+   "gone_below": 2,
+   "visible_share": 0.4
+  },
+  "pike": {
+   "is": "individual",
+   "start_hunger": 0.4,
+   "starves_days": 60,
+   "eats": {
+    "of": "roach",
+    "meal_days": {
+     "summer": 2.75,
+     "winter": 25,
+     "april": 59
+    },
+    "takes": 1
+   }
+  }
+ }
+}

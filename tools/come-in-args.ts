@@ -22,7 +22,7 @@
  */
 
 export const RESTS = ["working", "idle", "resting", "away"] as const;
-export const VERBS = ["look", "places", "go", "way", "say", "whisper", "hear", "who", "act", "knock", "rest", "avatar"] as const;
+export const VERBS = ["look", "places", "go", "way", "say", "whisper", "hear", "who", "act", "knock", "rest", "avatar", "fridge", "ask", "tell", "card", "sail"] as const;
 const GLOBALS = ["--trial", "--port", "--as"];
 
 export type ComeIn =
@@ -167,6 +167,12 @@ export function parseComeIn(shellWords: readonly string[]): ComeIn {
       return yes("house.act", { thing: rest[0], act: rest[1], ...(t.input ? { input: t.input } : {}) });
     }
     case "knock": return wordless("house.knock");
+    case "sail": {
+      // Every word after it is the order, in the lake's own words: sail build dinghy as Wren. No options of its own.
+      const stray = rest.find(trialHead);
+      if (stray) return no(beforeVerb("--trial", verb));
+      return yes("house.sail", rest.length ? { order: rest.join(" ") } : {});
+    }
     case "rest": {
       // rest [--room NAME] [state] [--room NAME] [--] [a note]. The note's words are never read as options.
       const a = leading(rest);
@@ -193,6 +199,23 @@ export function parseComeIn(shellWords: readonly string[]): ComeIn {
       if (rest.length === 0) return yes("house.avatar", {});
       if (rest.length > 1) return no(`avatar takes one form id ("mind", "walking", or e.g. "wren-flight"), and got "${rest.join(" ")}"`);
       return yes("house.avatar", { avatar: rest[0]! });
+    }
+    case "fridge": case "ask": case "card": {
+      // What these take is named, name="value", as an act's is. A card's own name comes first, since every card has one, and a
+      // question may be asked bare: ask "May I plant the bed by the door?" why="..."
+      const stray = rest.find((w) => GLOBALS.includes(w));
+      if (stray) return no(beforeVerb(stray, verb));
+      const words = [...rest], first = verb !== "fridge" && words[0] !== undefined && !/^[A-Za-z_][\w-]*:?=/.test(words[0]) ? words.shift()! : undefined;
+      const t = taken(words);
+      if (!t.ok) return no(`${verb} takes what it wants as name="value". Like: ${verb === "fridge" ? 'fridge title="Mend the gate" why="It bangs in the wind"' : verb === "ask" ? 'ask "May I plant the bed by the door?" why="It is empty"' : 'card garden-plan title="The bed by the door" image=plan.png caption="Four rows of basil"'}`);
+      return yes(`house.${verb}`, { ...(first !== undefined ? { [verb === "ask" ? "what" : "name"]: first } : {}), ...Object.fromEntries(Object.entries(t.input ?? {}).map(([k, v]) => [k, typeof v === "number" ? String(v) : v])) });
+    }
+    case "tell": {
+      const asTheyAre = rest[0] === "--";
+      if (!asTheyAre && rest.some(trialHead)) return no(beforeVerb("--trial", verb) + orSaid);
+      const line = (asTheyAre ? rest.slice(1) : rest).join(" ").trim();
+      if (!line) return no(`tell wants the line to leave for when they're back`);
+      return yes("house.tell", { line });
     }
     default:
       return no(`no "${verb}". Try: ${VERBS.join(", ")}.`);

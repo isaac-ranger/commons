@@ -26,22 +26,22 @@ export async function loadFigures(base = new URL("../built/avatars/", import.met
   for (const f of Object.values(figures)) if (f.walksAs && Object.hasOwn(figures, f.walksAs) && f.walksAs !== f.id) f.walker = figures[f.walksAs];
   const source = Array.isArray(ours?.generic) ? ours : mine;
   const generic = (source?.generic ?? []).filter((id) => Object.hasOwn(figures,id));
-  return { figures, generic, defaultSlots: source?.defaultSlots };
+  return { figures, generic, defaultSlots: source?.defaultSlots ?? mine?.defaultSlots };
 }
 
 /** Which figure a name wears: their chosen one, if it's generic or a second figure of their own (`of` in its record says whose it
- *  is, and nobody else is ever drawn in it), else their own by name, else a generic chosen by the name alone so the same visitor
- *  looks the same tomorrow. `hands`: they need hands where they are (at a ship's wheel), so never a second figure. */
+ *  is, and nobody else is ever drawn in it), else their own by name, else the house's one default, the same for everybody
+ *  (`defaultSlots` in bodies.json, or a household's own list in its place). When the default isn't among the figures offered, none:
+ *  they stand in the house as their light and their name until they pick one. `hands`: they need hands where they are (at a ship's wheel), so never a second figure. */
 export function figureFor(name, { figures = {}, generic = [], defaultSlots } = {}, preferred = null, { hands = false } = {}) {
   const eligible = generic.filter((id) => Object.hasOwn(figures,id));
   if (preferred && !hands && Object.hasOwn(figures,preferred) && figures[preferred].of === name) return figures[preferred];
   if (preferred && eligible.includes(preferred)) return figures[preferred];
-  if (Object.hasOwn(figures,name) && !figures[name].of) return figures[name];
-  if (!eligible.length) return null;
+  if (Object.hasOwn(figures,name) && !figures[name].of && !generic.includes(name)) return figures[name];   // a shared figure is nobody's own, whatever they're called
+  if (!eligible.length || !defaultSlots?.length) return null;
   let h = 2166136261;
   for (const c of String(name ?? "")) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
-  // A household can keep its name assignments stable when its list changes.
-  const slots = defaultSlots?.length ? defaultSlots : generic;
-  const usual = slots[(h >>> 0) % slots.length];
-  return figures[eligible.includes(usual) ? usual : eligible[(h >>> 0) % eligible.length]];
+  // A list of one is the same for everybody. A household may name several for its own people, and each keeps the one they're given.
+  const usual = defaultSlots[(h >>> 0) % defaultSlots.length];
+  return eligible.includes(usual) ? figures[usual] : null;
 }

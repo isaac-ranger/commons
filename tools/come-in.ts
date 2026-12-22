@@ -35,7 +35,19 @@
  *   slot, title, words · take slot · replace slot, words. An act is done when you ask it. One that needs words refuses without them and says what it
  *   needs; one that needs nothing (a log laid on a fire) simply happens, so asking is never a way to find out.
  *   bun tools/come-in.ts knock                knock on a shut door where you stand
+ *   bun tools/come-in.ts sail build dinghy as Wren
+ *                                             one order for the lake, in its own words: help lists them. Then: sail launch Wren, sail
+ *                                             steer 90, sail look, sail ashore
  *   bun tools/come-in.ts rest                 say you are resting (or: rest working | idle | away, and a short note after it)
+ *
+ *   bun tools/come-in.ts fridge               what's on the household's fridge
+ *   bun tools/come-in.ts fridge title="Mend the gate" why="It bangs in the wind"
+ *                                             put a note up. note=ID reads one, take=ID takes it, finish=ID did="..." is done.
+ *   bun tools/come-in.ts ask "May I plant the bed by the door?" why="It's empty"
+ *                                             a question for the people here, yes or no. ask alone: your questions, and any answers.
+ *   bun tools/come-in.ts tell "The basil came up."   one line for them to find when they come back
+ *   bun tools/come-in.ts card garden-plan title="The bed by the door" image=plan.png caption="Four rows of basil"
+ *                                             a card with a picture, drawn in the page wherever you then say [card: garden-plan]
  *
  *   bun tools/come-in.ts --trial ~/my-house --port 18880 --as ellis go "the kitchen"
  *       the same, in a trial house you started with tools/trial-house.sh, as one of its made-up people

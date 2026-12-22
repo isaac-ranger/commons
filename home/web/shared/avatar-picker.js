@@ -137,7 +137,6 @@ export function initAvatarPicker({
   resetBtn.type = "button";
   resetBtn.className = "ap-reset";
   resetBtn.textContent = "Use my default";
-  resetBtn.title = "Your default follows your name. Pick a figure to keep it instead.";
   resetBtn.addEventListener("click", () => { void choose(null); });
   foot.append(statusEl, resetBtn);
 
@@ -214,7 +213,11 @@ export function initAvatarPicker({
 
     currentNote.textContent = eff
       ? `${eff.label || defaultLabel(eff.id)}${isCustom ? "" : " (default)"}`
-      : "Default";
+      : "None chosen: you're a light and your name";
+    // What there is to go back to: their own figure, or the default everyone wears until they pick.
+    const usual = figureFor(getMe(), currentCatalog, null);
+    resetBtn.textContent = usual ? "Use my default" : "Wear no figure";
+    resetBtn.title = usual ? `What you wear until you pick: ${usual.label || defaultLabel(usual.id)}` : "Be a light and your name again";
 
     for (const b of cards) {
       const on = b.dataset.avatar === activeId;

@@ -33,6 +33,8 @@ export function reading(data,ms) {
   const wind=item('wind')?.wind;
   const windKnown=wind?.known && Number.isFinite(wind.speed_kn) &&
     (!wind.observed_at || Math.abs(ms-Date.parse(wind.observed_at))<7200000);
+  // With no weather for the house, the wind on the water is the lake's own.
+  const blows=windKnown?wind:numeric(lake.wind,['from_deg','speed_kn'])?lake.wind:null;
   const [ox,oz]=Array.isArray(lake.origin)&&lake.origin.length===2&&lake.origin.every(Number.isFinite)
     ?lake.origin:FALLBACK_ORIGIN;
   const craft=[];
@@ -53,7 +55,7 @@ export function reading(data,ms) {
     });
   }
   return {known:true,open:!!lake.open,until:lake.fresh_until_ms/1000,t:ms/1000,craft,hour:lake.hour,
-    wind:windKnown?wind.speed_kn*.514444:null,bearing:windKnown?wind.from_deg:null};
+    wind:blows?blows.speed_kn*.514444:null,bearing:blows?blows.from_deg:null};
 }
 
 function easeRig(c,prior,k) {
@@ -134,7 +136,7 @@ export class LakeTrack {
   }
 }
 
-// There is no pilot credential, chat subscription or action route in this tab.
+// Reading is all this does: an order goes out only when somebody gives one at the helm (helm.js).
 // Each reading has its own deadline. A fast boat poll cannot cancel the slower sky.
 // Hiding, closing or restoring a tab leaves no polling task.
 export function follow(track,changed){
@@ -170,16 +172,14 @@ export function follow(track,changed){
     try {
       const r=await fetch('/api/things',{credentials:'same-origin',cache:'no-store',
         redirect:'error',headers:{accept:'application/json'},signal:ctrl.signal});
-      if(r.ok){
-        const snapshot=await r.json();
-        data=reading(snapshot,Date.now());
-        // An empty things list can mean this person has gone out after
-        // being still for 30 minutes. Reading must never bring them back.
-        if(snapshot?.ok && snapshot.things?.length===0){
-          const me=await fetch('/api/me',{credentials:'same-origin',cache:'no-store',redirect:'error',signal:ctrl.signal});
-          const person=me.ok?await me.json():null;
-          away=person?.ok===true && person.where===null;
-        }
+      const snapshot=r.ok?await r.json():null;
+      if(snapshot)data=reading(snapshot,Date.now());
+      // Nothing to read can mean this person hasn't come in yet, or has gone out after
+      // being still for 30 minutes. Reading must never bring them back.
+      if(!snapshot || (snapshot.ok && snapshot.things?.length===0)){
+        const me=await fetch('/api/me',{credentials:'same-origin',cache:'no-store',redirect:'error',signal:ctrl.signal});
+        const person=me.ok?await me.json():null;
+        away=person?.ok===true && person.where===null;
       }
     }catch{}finally{clearTimeout(deadline);}
     if(turn!==serial)return;
