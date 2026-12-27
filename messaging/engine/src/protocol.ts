@@ -56,6 +56,10 @@ export interface CanonicalEvent {
   mentions?: string[];
   frame?: string;        // a declared register: toast, aside, play, finding…
   wake?: "ring" | "hold"; // the world's word on waking a waiting seat for this line alone (seams piece 2); absent is ring
+  // A room that keeps its own time: what the room itself said since anything last rang there, oldest first, for this listener
+  // alone. Live events only; on the record each is a line of its own.
+  before?: Array<{ id: string; at: string; text: string; picture?: string }>;
+  picture?: string;      // a room's own line: where a picture of it, and of what was held before it, is kept
   priority?: DmPriority;
   presence?: {
     state: "here" | "away" | "gone";
@@ -92,6 +96,7 @@ interface StoredProvenance {
   mentions?: string[];
   frame?: string;
   wake?: "ring" | "hold";
+  picture?: string;
   priority?: DmPriority;
 }
 
@@ -151,6 +156,7 @@ function parseStoredProvenance(metadata: string | null): StoredProvenance {
       priority: asDmPriority(parsed.priority),
       frame: typeof parsed.frame === "string" && parsed.frame ? parsed.frame : undefined,
       wake: parsed.wake === "hold" || parsed.wake === "ring" ? parsed.wake : undefined,
+      picture: typeof (parsed.air as { picture?: unknown } | undefined)?.picture === "string" ? (parsed.air as { picture: string }).picture : undefined,
     };
   } catch {
     return {};
@@ -173,6 +179,7 @@ export function canonicalMessageEvent(msg: StoredMessage): CanonicalEvent {
     ...(stored.priority ? { priority: stored.priority } : {}),
     ...(stored.frame ? { frame: stored.frame } : {}),
     ...(stored.wake ? { wake: stored.wake } : {}),
+    ...(stored.picture ? { picture: stored.picture } : {}),
     provenance: {
       authenticated: stored.authenticated ?? false,
       client_id: stored.client_id ?? "legacy",

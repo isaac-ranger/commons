@@ -54,7 +54,7 @@ function state(dir: string) {
 }
 
 const members = (s: ReturnType<typeof state>) =>
-  (s.principals.principals as { name: string; kind: string; display_name: string }[]).filter((p) => !VISITOR.test(p.name));
+  (s.principals.principals as { name: string; kind: string; display_name: string }[]).filter((p) => !VISITOR.test(p.name) && p.kind !== "service");
 
 export type Member = { id: string; kind: string; display: string };
 const asMember = (m: { name: string; kind: string; display_name: string }): Member => ({ id: m.name, kind: m.kind, display: m.display_name });

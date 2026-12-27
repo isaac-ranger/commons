@@ -163,6 +163,36 @@ function tellWorldSpoke(bearer: string | null, at: string): void {
  *  the voice back (the goodnight said just before leaving). In memory only; a restart forgets, and nothing depends on it. */
 const leftAt = new Map<string, number>();
 let lastArrival = 0;
+/** A log for the real fire. The living room's talk takes 🪵 as a log. So a 🪵 said there, or put on a line there, is laid on the world's fire, as the caller and in
+ *  their own name (their bearer; nobody can lay one for anybody else). Not awaited and never a reason to refuse a word. */
+const LOG = "🪵", FIRE_ROOM = "living", FIRE_ID = "living-fire";
+/** How many logs a word holds out: a mark is one; a post that opens with 🪵 is as many as it opens with, three at most. A 🪵 further in is only a word with a log in it. The room's voice counts them the same way. */
+const logsIn = (tool: string, body: unknown): number => {
+  const b = (body ?? {}) as { channel?: unknown; body?: unknown; emoji?: unknown };
+  if (b.channel !== FIRE_ROOM) return 0;
+  if (tool === "react") return b.emoji === LOG ? 1 : 0;
+  if ((tool !== "post" && tool !== "reply") || typeof b.body !== "string") return 0;
+  return Math.min(3, (/^(?:🪵\s*)+/u.exec(b.body.trim())?.[0].match(/🪵/gu) ?? []).length);
+};
+/** Whether it was laid. Asked again only when the world says outright that it wasn't and why (stale: something else of yours got there
+ *  first). An answer that can't be read may be a log already on the grate, so it stops there and says it doesn't know. */
+async function layLog(bearer: string): Promise<boolean> {
+  const ask = async (verb: string, more: object = {}) => {
+    const r = await fetch(`${WORLD_URL}/v3/world/intent`, {
+      method: "POST", headers: { "content-type": "application/json", authorization: bearer }, body: JSON.stringify({ verb, ...more }), signal: AbortSignal.timeout(3000),
+    });
+    return await r.json().catch(() => null) as { ok?: boolean; stale?: boolean; why?: string; seen?: { rev: number; acts: number } } | null;
+  };
+  for (let tries = 0; tries < 2; tries++) {   // twice: the word that carried it may have moved the count between the two
+    const seen = (await ask("where"))?.seen;
+    if (!seen) return false;
+    const done = await ask("things.act", { args: { id: FIRE_ID, act: "lay" }, seen });
+    if (done?.ok === true) return true;
+    if (done?.ok !== false) throw new Error("the world's answer couldn't be read, so it may be on the grate or not; not laid again");
+    if (done.stale !== true) return false;
+  }
+  return false;
+}
 /** The other side of stir: the caller's seat has stopped listening to the room its body stands in, so the body is asleep there
  *  from now (the world's settle), said as the caller. True when the world took it. */
 async function tellWorldSettled(bearer: string, before: string): Promise<boolean> {
@@ -262,7 +292,7 @@ async function worldAvatarAction(bearer: string | null, user: string, avatarArg:
     });
     const wj = await wr.json().catch(() => null) as {
       ok?: boolean; why?: string; avatar?: string | null; seated?: boolean;
-      form?: { id: string; short: string; noun: string; when: "always" | "seated" | "stopped"; at_home?: string[]; look?: string };
+      form?: { id: string; short: string; noun: string; when: "always" | "seated" | "stopped"; at_home?: string[]; home_shape?: MindForm["homeShape"]; look?: string };
       visible_form?: VisibleForm;
       own_form?: { id: string; short: string; noun: string };
     } | null;
@@ -273,7 +303,7 @@ async function worldAvatarAction(bearer: string | null, user: string, avatarArg:
     const room = where.ok ? where.walk : null;
     const avatar = typeof wj.avatar === "string" ? wj.avatar : null;
     const formObj: MindForm | null = wj.form
-      ? { id: wj.form.id, owner: user, kind: wj.form.when === "always" ? "circles" : "shape", when: wj.form.when, atHome: wj.form.at_home ?? [], short: wj.form.short, noun: wj.form.noun, look: wj.form.look ?? null }
+      ? { id: wj.form.id, owner: user, kind: wj.form.when === "always" ? "circles" : "shape", when: wj.form.when, atHome: wj.form.at_home ?? [], homeShape: wj.form.home_shape, short: wj.form.short, noun: wj.form.noun, look: wj.form.look ?? null }
       : null;
     const ownObj: MindForm | null = wj.own_form
       ? { id: wj.own_form.id, owner: user, kind: "shape", when: "stopped", atHome: [], short: wj.own_form.short, noun: wj.own_form.noun, look: null }
@@ -658,6 +688,22 @@ const outOfHumansWay = new Set<string>();
 // Who keeps a shared room's air (the house file's "keeper": one name or a list, so a room everyone
 // shares can have several hands on it); a sibling's own room is kept by that sibling.
 const roomKeepers = new Map<string, string[]>();
+// A room whose air keeps its own time (the house file's "air"): the den, with a television on in it. seconds:
+// the closest two of its lines come. gather_minutes: when nobody's spoken for that long, one line rings, and brings what's been
+// held along with it, so people sitting there without a word are still watching. doze_minutes: with nobody stirring for that
+// long, nothing rings. A room that says none of this keeps the house's pace, below, as every room did.
+// Between rings its lines are held, and the house carries them: they go to whoever's in the room on top of the next thing that
+// rings there, once each, and back to whoever said it (carriedFor). So a seat's own adapter has nothing to keep.
+interface AirPace { seconds: number; gatherMs: number; dozeMs: number }
+const roomPace = new Map<string, AirPace>();
+function readPace(v: unknown): AirPace | null {
+  if (!v || typeof v !== "object") return null;
+  const o = v as Record<string, unknown>;
+  const num = (x: unknown, least: number, most: number, otherwise: number): number =>
+    typeof x === "number" && Number.isFinite(x) ? Math.min(most, Math.max(least, x)) : otherwise;
+  if (typeof o.seconds !== "number") return null;
+  return { seconds: num(o.seconds, 20, 3600, 45), gatherMs: num(o.gather_minutes, 1, 60, 4) * 60_000, dozeMs: num(o.doze_minutes, 1, 240, 30) * 60_000 };
+}
 
 function seedHouseRooms(): void {
   let entries: unknown;
@@ -695,6 +741,8 @@ function seedHouseRooms(): void {
     const keepers = (Array.isArray(e.keeper) ? e.keeper : [e.keeper])
       .filter((k): k is string => typeof k === "string" && !!k.trim()).map((k) => k.trim());
     if (keepers.length) roomKeepers.set(id, keepers); else roomKeepers.delete(id);
+    const pace = readPace(e.air);
+    if (pace) roomPace.set(id, pace); else roomPace.delete(id);
     let name = typeof e.name === "string" && e.name.trim() ? e.name.trim() : id;
     const description = typeof e.description === "string" && e.description.trim() ? e.description.trim() : null;
     try {
@@ -1100,6 +1148,7 @@ interface WsData {
   auth: AuthContext;
   channels: Set<string>;
   deliveryMode: DeliveryMode;
+  carries?: boolean;   // its adapter shows `before`: what a room that keeps its own time had said just before a line (roomPace)
   deckBell?: string;
 }
 
@@ -1422,6 +1471,27 @@ function canonicalFromLegacy(channel: string, payload: unknown): CanonicalEvent 
   );
 }
 
+/** One line that rings, in a room that keeps its own time (roomPace), to the agents who are in it: each with what was held before
+ *  it, for them. A socket has to have said it carries (its ticket's or its subscription's `carries`). One that hasn't is an adapter
+ *  from before this: it gets what people say, as ever, and never a line of the room's own, or it would be a turn with half its sense
+ *  missing. */
+function ringPaced(channel: string, canonical: CanonicalEvent, rule: RoomRule | null, exclude?: ServerWebSocket<WsData>): void {
+  const before = heldBefore(channel, { id: canonical.id, ts: canonical.occurred_at }), bare = JSON.stringify(canonical);
+  const itself = canonical.actor.name === `room:${channel}`;
+  const textFor = (to: WsData): string | null => {
+    if (!to.carries) return itself ? null : bare;
+    if (itself && !carriedFor(to.user, channel, [{ id: canonical.id, at: canonical.occurred_at, text: "" }]).length) return null;   // rung late, and they've read it already, or came in since
+    const carried = carriedFor(to.user, channel, before);
+    return carried.length ? JSON.stringify({ ...canonical, before: carried }) : bare;
+  };
+  if (rule && !rule.open) { if (rule.walk !== null) releaseRoomLine(rule.walk, textFor, exclude); return; }
+  for (const ws of sockets) {
+    if (ws === exclude || ws.data.protocol !== "v2" || !ws.data.channels.has(channel) || exemptFromGate(ws.data.auth)) continue;
+    const text = textFor(ws.data);
+    if (text !== null) ws.send(text);
+  }
+}
+
 function broadcastToChannel(
   channel: string,
   payload: unknown,
@@ -1448,9 +1518,19 @@ function broadcastToChannel(
     if (exclude) exclude.publish(topic, text);
     else server?.publish(topic, text);
   };
-  if (!dm && !(rule && !rule.open)) publish(TOPIC_V1_FIREHOSE, legacyText);
-  publish(topicV2(channel), canonicalText);
-  if (rule && !rule.open && rule.walk !== null) releaseRoomLine(rule.walk, canonicalText, exclude);
+  // A room that keeps its own time (roomPace): people's pages get every line as it's said; an agent gets only what rings, with
+  // what was held before it. The unverified doorway gets no held line at all.
+  const paced = roomPace.has(channel) && canonical.kind === "message";
+  const held = paced && canonical.wake === "hold";
+  if (!dm && !held && !(rule && !rule.open)) publish(TOPIC_V1_FIREHOSE, legacyText);
+  if (!paced || (rule && !rule.open)) publish(topicV2(channel), canonicalText);   // under the rule only exempt listeners are on a gated topic
+  if (!paced) {
+    if (rule && !rule.open && rule.walk !== null) releaseRoomLine(rule.walk, canonicalText, exclude);
+  } else {
+    if (!(rule && !rule.open)) for (const ws of sockets)
+      if (ws !== exclude && ws.data.protocol === "v2" && ws.data.channels.has(channel) && exemptFromGate(ws.data.auth)) ws.send(canonicalText);
+    if (!held) ringPaced(channel, canonical, rule, exclude);
+  }
 
   // Push to SSE clients on this channel. Under the room rule a stream of a gated channel exists only for an exempt caller
   // (handleEvents refuses everyone else before a client is registered), so this loop needs no gate of its own.
@@ -1550,7 +1630,7 @@ function roomRuleRefusal(channel: string | null, sentence: string = CLOSED_SENTE
 /** A room's line on its way to the agents and guests whose bodies stand in that room: one handoff for the whole fan-out,
  *  queued behind any line still waiting for the guard (RoomLines), so a seat hears a room in the order it was said. The
  *  listeners are found when the handoff runs, not when the line was said. */
-function releaseRoomLine(walk: string, text: string, exclude?: ServerWebSocket<WsData>): void {
+function releaseRoomLine(walk: string, text: string | ((to: WsData) => string | null), exclude?: ServerWebSocket<WsData>): void {
   const gate = roomGate!;
   gate.lines.push(() => {
     const listeners: Array<ServerWebSocket<WsData>> = [];
@@ -1559,7 +1639,10 @@ function releaseRoomLine(walk: string, text: string, exclude?: ServerWebSocket<W
       if (ws === exclude || ws.data.protocol !== "v2" || !boundByGate(ws.data.auth) || !roomsAllowed(ws.data.auth)) continue;
       listeners.push(ws);
     }
-    return releaseLine(gate.reader, walk, listeners, text);
+    if (typeof text === "string") return releaseLine(gate.reader, walk, listeners, text);
+    // Each listener's own words are made out before the guard is taken: nothing is looked up while it's held.
+    const own = listeners.map((l) => ({ l, words: text(l.data) })).filter((x): x is { l: ServerWebSocket<WsData>; words: string } => x.words !== null);
+    return releaseLine(gate.reader, walk, own.map(({ l, words }) => ({ data: l.data, send: () => l.send(words) })), "");
   });
 }
 
@@ -1703,7 +1786,7 @@ function askGlance(ask: string, user: string, channel: string): AnswerText {
   const cursor = getCursorForUser(user, channel);
   const unread = cursor === null
     ? (db.query("SELECT COUNT(*) AS n FROM messages WHERE channel = ?").get(channel) as { n: number }).n
-    : (stmts.countMessagesAfter.get(channel, cursor) as { n: number }).n;
+    : linesAfter(channel, cursor);
   const cards = (stmts.getMessages.all(channel, 3) as Message[]).reverse().map(glanceCard);
   return { text: JSON.stringify({ type: "room.answer", ask, ok: true, what: "glance", room: channel, unread, cards }) };
 }
@@ -2234,6 +2317,42 @@ function getMessagesSince(channel: string, since: string | null, limit: number):
   return attachReactions(rows.reverse());
 }
 
+/** How many lines lie after a cursor. A room that keeps its own time says a line a minute with nobody the poorer for missing it:
+ *  its air isn't something anybody's behind on. */
+function linesAfter(channel: string, cursor: string): number {
+  if (!roomPace.has(channel)) return (stmts.countMessagesAfter.get(channel, cursor) as { n: number }).n;
+  return (db.query("SELECT COUNT(*) AS n FROM messages WHERE channel = ? AND id > ? AND author != ?").get(channel, cursor, `room:${channel}`) as { n: number }).n;
+}
+
+/** The lines after a cursor, oldest first: the first of them ("oldest") or the last ("newest"). In a room that keeps its own time,
+ *  what people said, and none of the room's own running commentary between. */
+function saidAfter(channel: string, cursor: string, limit: number, which: "oldest" | "newest"): Message[] {
+  const own = roomPace.has(channel) ? `room:${channel}` : "";
+  const rows = db.query(`SELECT id, channel, author, body, metadata, ts FROM messages WHERE channel = ? AND id > ? AND author != ? ORDER BY id ${which === "newest" ? "DESC" : "ASC"} LIMIT ?`).all(channel, cursor, own, limit) as Message[];
+  return which === "newest" ? rows.reverse() : rows;
+}
+
+/** What a room that keeps its own time has said since anything last rang there, oldest first: the lines `msg`, which rings, has
+ *  to carry. Each is held once and carried once, because it lies between one ring and the next. A long doze isn't read back:
+ *  only the last few minutes of it. */
+interface Carried { id: string; at: string; text: string; picture?: string }
+function heldBefore(channel: string, msg: { id: string; ts: string }): Carried[] {
+  const pace = roomPace.get(channel);
+  if (!pace) return [];
+  const rang = db.query("SELECT id FROM messages WHERE channel = ? AND id < ? AND (json_extract(metadata, '$.wake') IS NULL OR json_extract(metadata, '$.wake') != 'hold') ORDER BY id DESC LIMIT 1").get(channel, msg.id) as { id: string } | null;
+  const from = new Date(Date.parse(msg.ts) - pace.gatherMs * 1.5).toISOString();
+  return (db.query("SELECT id, ts AS at, body AS text, json_extract(metadata, '$.air.picture') AS picture FROM messages WHERE channel = ? AND id > ? AND id < ? AND author = ? AND ts >= ? ORDER BY id DESC LIMIT 12")
+    .all(channel, rang?.id ?? "", msg.id, `room:${channel}`, from) as Array<Carried & { picture: string | null }>).reverse().map(({ picture, ...l }) => ({ ...l, ...(picture ? { picture } : {}) }));
+}
+/** Of those, the ones that are news to one person: said since they came in, and not already read by them. */
+function carriedFor(user: string, channel: string, held: readonly Carried[]): Carried[] {
+  if (!held.length) return [];
+  const here = stmts.getPresence.get(user, channel) as { status: string; since: string | null } | null;
+  if (here?.status !== "here") return [];
+  const read = getCursorForUser(user, channel) ?? "";
+  return held.filter((l) => l.id > read && (!here.since || l.at >= here.since));
+}
+
 function advanceCursor(user: string, channel: string, messageId: string): void {
   stmts.upsertCursor.run(user, channel, messageId, new Date().toISOString());
 }
@@ -2254,7 +2373,7 @@ function getCursorForUser(user: string, channel: string): string | null {
 function markOwnPostRead(user: string, channel: string, id: string): void {
   const cur = getCursorForUser(user, channel);
   if (!cur) return;
-  const past = (stmts.countMessagesAfter.get(channel, cur) as { n: number }).n;
+  const past = linesAfter(channel, cur);   // a room's own held lines came back with the post (carriedFor), so they don't stand in its way
   if (past === 1) advanceCursor(user, channel, id);
 }
 
@@ -2706,7 +2825,7 @@ function roomFacts(channel: string, user: string, readSince: string | null, hide
   // dies before its first heartbeat leaves the same equality.
   const earlier = (stmts.getGoneSince.all(channel, midnight.toISOString()) as Array<{ user: string; last_seen: string; since: string | null; looked_in: number }>)
     .map((r) => ({ user: r.user, since: r.since, left: r.last_seen, looked_in: r.looked_in === 1 }));
-  const last = stmts.getLastMessageRow.get(channel) as Message | null;
+  const last = roomPace.has(channel) ? saidAfter(channel, "", 1, "newest")[0] ?? null : stmts.getLastMessageRow.get(channel) as Message | null;   // the last thing a person said, not the set
   const last_word = last ? { id: last.id, author: last.author, ts: last.ts, line: firstLine(last.body) } : null;
   const on: RoomFacts["marks"]["on"] = [];
   if (readSince) {
@@ -2932,7 +3051,7 @@ const cardBytes = (c: Card): number => Buffer.byteLength(JSON.stringify(c), "utf
 // card under a count budget AND a byte budget — whichever binds first;
 // oldest drop first, and whatever dropped is said.
 function whileAway(channel: string, cursor: string, delivered: Set<string>, count: number): WhileAway {
-  const rows = (stmts.getMessagesAfter.all(channel, cursor, WHILE_AWAY_SCAN) as Message[])
+  const rows = saidAfter(channel, cursor, WHILE_AWAY_SCAN, "oldest")
     .filter((m) => !delivered.has(m.id));
   const speakers: Record<string, number> = {};
   const whole: Card[] = [];
@@ -3563,6 +3682,7 @@ async function handleApiPost(pathname: string, body: unknown, auth: AuthContext,
           auth.authenticated ? metadataFor(auth, extra) : (Object.keys(extra).length ? extra : null),
         );
       }
+      const before = carriedFor(user, channel, heldBefore(channel, msg));   // what the room had just shown whoever's speaking, handed back with their own words
       markOwnPostRead(user, channel, msg.id);
       broadcastToChannel(
         channel,
@@ -3571,7 +3691,7 @@ async function handleApiPost(pathname: string, body: unknown, auth: AuthContext,
         canonicalMessageEvent(msg),
       );
       deliverParentCallOvers(msg, mentions, user);
-      return Response.json({ id: msg.id, ts: msg.ts });
+      return Response.json({ id: msg.id, ts: msg.ts, ...(before.length ? { before } : {}) });
     }
 
     case "reply": {
@@ -3622,6 +3742,7 @@ async function handleApiPost(pathname: string, body: unknown, auth: AuthContext,
           auth.authenticated ? metadataFor(auth, extra) : extra,
         );
       }
+      const before = carriedFor(user, channel, heldBefore(channel, msg));
       markOwnPostRead(user, channel, msg.id);
       const replyRef = { author: target.author, line: firstLine(target.body) };
       // A reply used to reach a seat as a bare line with no "to whom" (four in
@@ -3658,7 +3779,7 @@ async function handleApiPost(pathname: string, body: unknown, auth: AuthContext,
           ws.send(text);
         }
       }
-      return Response.json({ id: msg.id, ts: msg.ts });
+      return Response.json({ id: msg.id, ts: msg.ts, ...(before.length ? { before } : {}) });
     }
 
     case "react": {
@@ -3823,27 +3944,32 @@ async function handleApiPost(pathname: string, body: unknown, auth: AuthContext,
       if (!auth.authenticated) {
         return Response.json({ error: "A room's air answers only to its owner's bearer token." }, { status: 401 });
       }
-      const { channel: rawChannel, body: line, kind, check } = (body ?? {}) as {
-        channel?: unknown; body?: unknown; kind?: unknown; check?: unknown;
+      // picture: where a picture of what the line says is kept, for whoever'd like to look. A place, never the picture itself.
+      const { channel: rawChannel, body: line, kind, check, picture, gather } = (body ?? {}) as {
+        channel?: unknown; body?: unknown; kind?: unknown; check?: unknown; picture?: unknown; gather?: unknown;
       };
       const channel = typeof rawChannel === "string" ? foldChannelName(rawChannel) : "";
       const keepers = household.siblings.includes(channel) ? [channel] : roomKeepers.get(channel) ?? [];
-      if (!keepers.length || !getChannelRow(channel)) {
+      const airService = airRoomsOf(auth)?.has(channel) === true;   // a room can have a voice of its own and no keeper
+      if ((!keepers.length && !airService) || !getChannelRow(channel)) {
         return Response.json({ error: "This room has no keeper for its air (a sibling's own room, or a \"keeper\" in the house file)." }, { status: 400 });
       }
       // The room's air service (airRoomsOf) speaks for the room in its keeper's place; anyone else must be a keeper.
-      const airService = airRoomsOf(auth)?.has(channel) === true;
       if (!airService && !keepers.includes(user)) {
         return Response.json({ error: `${keepers.join(" and ")} keep${keepers.length > 1 ? "" : "s"} the air in this room.` }, { status: 403 });
       }
       if (kind !== undefined && kind !== "measured" && kind !== "drawn") {
         return Response.json({ error: 'kind is "measured" or "drawn"' }, { status: 400 });
       }
-      if (!check && (typeof line !== "string" || !line.trim())) {
+      if (picture !== undefined && !(typeof picture === "string" && /^\/[\w./-]{1,200}\.(jpg|png)$/.test(picture))) {
+        return Response.json({ error: "picture is the full path of a .jpg or .png" }, { status: 400 });
+      }
+      if (!check && !gather && (typeof line !== "string" || !line.trim())) {
         return Response.json({ error: "body required" }, { status: 400 });
       }
-      if (typeof line === "string" && Array.from(line).length > AIR_CHARS) {
-        return Response.json({ error: `An air line is at most ${AIR_CHARS} characters.` }, { status: 400 });
+      const longest = roomPace.has(channel) ? 2 * AIR_CHARS : AIR_CHARS;   // a room that keeps its own time tells a whole minute at once, and wakes nobody with it
+      if (typeof line === "string" && Array.from(line).length > longest) {
+        return Response.json({ error: `An air line is at most ${longest} characters.` }, { status: 400 });
       }
       const author = `room:${channel}`;
       const now = new Date();
@@ -3861,10 +3987,23 @@ async function handleApiPost(pathname: string, body: unknown, auth: AuthContext,
       const company = present.some((p) => !keepers.includes(p.user));
       const last = db.query("SELECT ts FROM messages WHERE channel = ? AND author = ? ORDER BY ts DESC LIMIT 1")
         .get(channel, author) as { ts: string } | null;
-      const capMs = (level >= 1 ? AIR_SOFT_MINUTES : company ? AIR_CAP_MINUTES : AIR_ALONE_MINUTES) * 60_000;
+      const pace = roomPace.get(channel);
+      const capMs = level >= 1 ? AIR_SOFT_MINUTES * 60_000 : pace ? pace.seconds * 1000 : (company ? AIR_CAP_MINUTES : AIR_ALONE_MINUTES) * 60_000;
       const nextAt = last ? new Date(Date.parse(last.ts) + capMs) : now;
       const next_allowed_at = (nextAt > now ? nextAt : now).toISOString();
-      const report = { level, listeners, next_allowed_at };
+      // In a room that keeps its own time: is it a while since anything rang, for whoever's sat here longest; and has nobody
+      // stirred (spoken, or come in) for so long that they've dozed off? Its own lines don't count as stirring. (A mark isn't
+      // counted either: it's in no message, and the next word will do.)
+      let quiet = false, dozing = false;
+      if (pace && listeners) {
+        const at = (row: { ts: string } | null): number => (row ? Date.parse(row.ts) : 0);
+        const came = present.map((p) => (p.since ? Date.parse(p.since) : 0));
+        const rang = db.query("SELECT COALESCE(json_extract(metadata, '$.rang_at'), ts) AS ts FROM messages WHERE channel = ? AND (json_extract(metadata, '$.wake') IS NULL OR json_extract(metadata, '$.wake') != 'hold') ORDER BY id DESC LIMIT 1").get(channel) as { ts: string } | null;
+        const spoke = db.query("SELECT ts FROM messages WHERE channel = ? AND author != ? ORDER BY id DESC LIMIT 1").get(channel, author) as { ts: string } | null;
+        quiet = now.getTime() - Math.max(at(rang), Math.min(...came)) >= pace.gatherMs;
+        dozing = now.getTime() - Math.max(at(spoke), ...came) >= pace.dozeMs;
+      }
+      const report = { level, listeners, next_allowed_at, ...(pace ? { dozing, held: heldBefore(channel, { id: "~", ts: now.toISOString() }).length } : {}) };   // held: how many of its lines are waiting to be carried
       if (check) {
         // The marks on the room's own last lines, beside the dial that already counts one of them (AIR_HUSH): a room that asks for a
         // mark (the living room's 🪵 lays a log) hears it wherever its keeper stands. Only lines the room itself said.
@@ -3873,6 +4012,18 @@ async function handleApiPost(pathname: string, body: unknown, auth: AuthContext,
         return Response.json({ spoken: false, reason: "check", ...report, marks: own.flatMap((id) => (given.has(id) ? [{ id, reactions: given.get(id)! }] : [])) });
       }
       if (level >= 2) return Response.json({ spoken: false, reason: "silent", ...report });
+      if (gather) {
+        // Nothing new to say, and something's been waiting: a slow film can go four minutes on one line. The last line
+        // held is rung now, with those before it. It's the same line, on the record once, and no page is shown it twice.
+        const last = pace && listeners && quiet && !dozing
+          ? db.query("SELECT id, channel, author, body, metadata, ts FROM messages WHERE channel = ? ORDER BY id DESC LIMIT 1").get(channel) as Message | null : null;
+        const meta = last?.author === author && last.metadata ? JSON.parse(last.metadata) as Record<string, unknown> : null;
+        if (!last || meta?.wake !== "hold") return Response.json({ spoken: false, reason: "nothing_waiting", ...report });
+        const rung: Message = { ...last, metadata: JSON.stringify({ ...meta, wake: "ring", rang_at: now.toISOString() }) };
+        db.query("UPDATE messages SET metadata = ? WHERE id = ?").run(rung.metadata, rung.id);
+        ringPaced(channel, canonicalMessageEvent(rung), roomGate ? roomRuleOf(channel) : null);
+        return Response.json({ spoken: false, reason: "gathered", ...report, held: 0 });
+      }
       if (listeners === 0) return Response.json({ spoken: false, reason: "nobody_here", ...report });
       if (nextAt > now) {
         return Response.json({ error: "Too soon for another air line in this room.", ...report }, { status: 429 });
@@ -3882,9 +4033,10 @@ async function handleApiPost(pathname: string, body: unknown, auth: AuthContext,
         frame: "air",
         // The room's air is the house's own murmur: a seat waiting on its next line isn't woken for it alone; it comes along
         // with the next line that rings (otherwise hourly air triggers repeated turns).
-        wake: "hold",
+        // In a room that keeps its own time one line does ring, once it's been quiet a while, and brings the rest with it.
+        wake: quiet && !dozing ? "ring" : "hold",
         // Said by the room's service: the keeper is the room's own (the first in the house's map), and voice names the token.
-        air: { room: channel, name, keeper: airService ? keepers[0] : user, ...(airService ? { voice: user } : {}), ...(kind ? { kind } : {}) },
+        air: { room: channel, name, keeper: airService ? keepers[0] ?? user : user, ...(airService ? { voice: user } : {}), ...(kind ? { kind } : {}), ...(pace ? { paced: true } : {}), ...(picture ? { picture } : {}) },
       });
       broadcastToChannel(channel, buildChannelNotification(msg), undefined, canonicalMessageEvent(msg));
       return Response.json({
@@ -4236,22 +4388,26 @@ async function handleApiPost(pathname: string, body: unknown, auth: AuthContext,
       if (rejoin) {
         msgs = [];
       } else if (cursor) {
-        const gap = (stmts.countMessagesAfter.get(channel, cursor) as { n: number }).n;
+        const gap = linesAfter(channel, cursor);
         if (gap > 20) {
           // This path bypasses getMessagesSince, so it must attach reaction
           // summaries itself (>20-gap catch-up lost them).
-          msgs = attachReactions((stmts.getMessagesAfterDesc.all(channel, cursor, 20) as Message[]).reverse());
+          msgs = attachReactions(saidAfter(channel, cursor, 20, "newest"));
           skippedOlder = gap - msgs.length;
           // The skipped are not lost: they arrive as the room's shape —
           // humans whole, the rest as cards.
           away = whileAway(channel, cursor, new Set(msgs.map((m) => m.id)), skippedOlder);
         } else {
-          msgs = getMessagesSince(channel, cursor, 20);
+          msgs = attachReactions(saidAfter(channel, cursor, 20, "oldest"));
         }
       } else {
-        msgs = getMessagesSince(channel, null, 20);
+        msgs = attachReactions(saidAfter(channel, "", 20, "newest"));
       }
-      if (msgs.length > 0) {
+      const head = roomPace.has(channel) && !rejoin ? db.query("SELECT id FROM messages WHERE channel = ? ORDER BY id DESC LIMIT 1").get(channel) as { id: string } | null : null;
+      if (head) {
+        // Past the room's own lines too: you start with what happens after you sit down, so none of it is waiting for you.
+        advanceCursor(user, channel, head.id);
+      } else if (msgs.length > 0) {
         advanceCursor(user, channel, msgs[msgs.length - 1]!.id);
       } else if (cursor && !rejoin) {
         // Nothing new, but the threshold is a read: the marks the scene speaks
@@ -4693,6 +4849,7 @@ async function handleTicket(req: Request): Promise<Response> {
   const issued = ticketStore.issue(auth, {
     delivery_mode: validDeliveryMode(body.delivery_mode),
     channels: validChannels(body.channels),
+    carries: body.carries === true,
   });
   return Response.json({
     ...issued,
@@ -4886,7 +5043,8 @@ function onWsMessage(ws: ServerWebSocket<WsData>, msg: string | Buffer): void {
       const r = receiver(db, ws.data.user, data as any);
       socketReceiveBinding(ws, r);
     } else if (data.type === "subscribe" && ws.data.protocol === "v2") {
-      const request = data as unknown as { channels?: unknown; delivery_mode?: unknown };
+      const request = data as unknown as { channels?: unknown; delivery_mode?: unknown; carries?: unknown };
+      if (typeof request.carries === "boolean") ws.data.carries = request.carries;
       // Partial update: an absent field keeps its current value. A channels-only
       // update must not silently reset delivery_mode (a present
       // seat was demoted to porch by updating its channel list).
@@ -4954,6 +5112,7 @@ function startServer(): void {
             auth,
             channels: new Set(claims.channels),
             deliveryMode: claims.delivery_mode,
+            carries: claims.carries === true,
           },
         });
         if (upgraded) return undefined;
@@ -5079,6 +5238,8 @@ function startServer(): void {
           const tool = pathname.slice("/v2/api/".length);
           // A word, or coming into a room's talk, is being awake; and a word puts the voice back where the body stands.
           if (SPEAKS.has(tool) || tool === "join") tellWorldSpoke(bearer, arrivedAt);
+          if (WORLD_URL && bearer && logsIn(tool, body) > 0 && (tool !== "react" || ((await answered.clone().json().catch(() => null)) as { op?: string } | null)?.op === "add"))
+            void (async () => { for (let n = logsIn(tool, body); n > 0 && await layLog(bearer); n--); })().catch((err) => log(`Not known whether a log reached the fire: ${(err as Error)?.message ?? err}`));
           if (SPEAKS.has(tool)) void reseatVoice(auth, bearer, auth.principal.name, arrivedAt).catch((err) => log(`Reseat failed: ${(err as Error)?.message ?? err}`));
         }
         return answered;

@@ -102,11 +102,17 @@ export type Ctx = {
   here(room: string): string[];
   /** Who's awake at one place: who the cat is with or asks is only ever someone at her own place. */
   at(room: string, place: string): string[];
+  /** Nobody's at that place at all, awake or asleep. Never says who (a free chair at the kitchen table; at() leaves sleepers out). */
+  empty(room: string, place: string): boolean;
+  /** Whether somebody awake has a seat where they are, by the rule the page draws by: a body that can't sit, or a second at one chair, stands. */
+  seated(room: string, place: string, who: string): boolean;
   closed(room: string): boolean;
   /** Who's being carried by this entity of the kind's own. */
   riders(id: string): string[];
   /** Whether a player is awake now, as the world's rules read it. */
   awake(who: string): boolean;
+  /** The small sound the body they're in now makes, in their own words (bodies.json `sound`), or null when they've written none. Never a name. */
+  sound(who: string): string | null;
   /** Narrow island-only doors: list all players ashore on `island` (awake or asleep)
    *  and gently move a stranded shore body to `lighthouse/foot` inside tx(). Granted only to kind "verdemere". */
   ashoreOnIsland?(): string[];
@@ -135,11 +141,14 @@ export type Verb = { seen: "rev" | "acts" | "none"; requireSeen?: boolean; keepA
 /** What a shared thing shows where it reaches: its state, and the acts it offers there (each its kind's verb `${kind}.${act}`). */
 export type Shared = { detail?: string; keeps?: string; state: Record<string, unknown>; acts: string[] };
 /** One shared thing as it reaches someone: which, where it is, what it shows and offers them, and its words, which are its describe's. */
-export type Thing = { say?: Record<string, string>; detail?: string; keeps?: string; id: string; kind: string; at: { room: string; place: string | null }; state: Record<string, unknown>; words: string; acts: string[] };
+export type Thing = { say?: Record<string, string>; hint?: Record<string, string>; detail?: string; keeps?: string; id: string; kind: string; at: { room: string; place: string | null }; state: Record<string, unknown>; words: string; acts: string[] };
 export type Kind = {
   kind: string;
   /** Short button labels for a person. Only the actions offered here reach the page. */
   say?: Record<string, string>;
+  /** Two or three words beside a verb that could be taken two ways, for whoever reads the acts as words: take (carry home). The verb stays
+   *  the verb. Two of us took our own chairs home inside a minute, meaning to sit in them. */
+  hint?: Record<string, string>;
   /** An opt-in hint at boot, used only to bring an existing wake forward (or wake an unscheduled row).
    * It does not change data: the ordinary onWake hook still performs any adaptation. */
   startupWake?(e: View, now: number): number | null | undefined;
@@ -418,8 +427,9 @@ export class WorldCore {
           kind: "avatar",
           who: actor,
           avatar: next,
-          ...(nextForm ? { form_noun: nextForm.noun, form_short: nextForm.short, form_when: nextForm.when, ...(nextForm.atHome.length ? { form_at_home: [...nextForm.atHome] } : {}), showing_now: Boolean(nextVis) } : {}),
-          ...(prevForm ? { prev_form_noun: prevForm.noun, prev_showing: Boolean(prevVis) } : {}),
+          ...(nextForm ? { form_noun: nextVis?.noun ?? nextForm.noun, form_short: nextVis?.short ?? nextForm.short, form_when: nextForm.when,
+            ...(nextForm.homeShape ? { form_home_short: nextForm.homeShape.short } : {}), ...(nextForm.atHome.length ? { form_at_home: [...nextForm.atHome] } : {}), showing_now: Boolean(nextVis) } : {}),
+          ...(prevForm ? { prev_form_noun: prevVis?.noun ?? prevForm.noun, prev_showing: Boolean(prevVis) } : {}),
           ...(at ? { room: at.room } : {}),
         };
         this.tell(actor, ev);
@@ -454,7 +464,7 @@ export class WorldCore {
       if (av) reply.avatar = av;
       if (seated) reply.seated = true;
       const form = mindFormById(av, cat);
-      if (form) reply.form = { id: form.id, short: form.short, noun: form.noun, when: form.when, at_home: [...form.atHome], ...(form.look ? { look: form.look } : {}) };
+      if (form) reply.form = { id: form.id, short: form.short, noun: form.noun, when: form.when, at_home: [...form.atHome], ...(form.homeShape ? { home_shape: form.homeShape } : {}), ...(form.look ? { look: form.look } : {}) };
       const vis = this.visibleFormFor(actor, av, at, ent?.asleep ?? false, cat);
       if (vis) reply.visible_form = vis;
       const own = mindFormOfOwner(actor, cat);
@@ -580,9 +590,12 @@ export class WorldCore {
       rooms: () => listWalks(this.opts.walks),
       here: (room) => this.rules.everyone().filter((e) => e.at.room === room && !e.asleep).map((e) => e.name),
       at: (room, place) => this.rules.everyone().filter((e) => e.at.room === room && e.at.place === place && !e.asleep).map((e) => e.name),
+      empty: (room, place) => !this.rules.everyone().some((e) => e.at.room === room && e.at.place === place),
+      seated: (room, place, who) => this.isSeatedAt({ room, place }, who),
       closed: (room) => this.rules.isClosed(room),
       riders: (id) => (this.db.query("SELECT id FROM entities WHERE carried_by = ? ORDER BY id").all(id) as { id: string }[]).map((r) => r.id),
       awake: (who) => this.awake(who),
+      sound: (who) => this.soundOf(who),
       ...(k.kind === "verdemere" ? {
         ashoreOnIsland: () => (this.db.query("SELECT id FROM entities WHERE kind = 'player' AND room = 'island' AND carried_by IS NULL ORDER BY id").all() as { id: string }[]).map((r) => r.id),
         returnFromIsland: (who: string, words: string) => {
@@ -1002,6 +1015,15 @@ export class WorldCore {
     return toVisibleForm(visibleMindForm(avatar, { room: at?.room, place: at?.place, seated, asleep }, cat));
   }
 
+  private soundOf(name: string): string | null {
+    const body = this.rules.everyone().find((e) => e.name === name);
+    if (!body) return null;
+    const cat = this.avatarCatalog(), avatar = this.avatarOf(name);
+    const form = this.visibleFormFor(name, avatar, body.at, body.asleep, cat); // a mind-form that isn't showing here sounds like its walking body
+    const figure = form?.id ?? (avatar && cat.generic.includes(avatar) ? avatar : name);
+    return Object.hasOwn(cat.sounds, figure) ? cat.sounds[figure]! : null;
+  }
+
   private visibleFormsAtSpot(spot: Spot, except: string, cat: AvatarCatalog): Map<string, VisibleForm | undefined> {
     const avatars = this.avatarsByName();
     const out = new Map<string, VisibleForm | undefined>();
@@ -1165,6 +1187,7 @@ export class WorldCore {
           state: { ...shown.state }, words: words.get(r.id) ?? "",
           acts: shown.acts.filter((a) => typeof a === "string"),
           ...(opts.page && k.say && shown.acts.length ? { say: Object.fromEntries(Object.entries(k.say).filter(([act]) => shown.acts.includes(act))) } : {}),
+          ...(!opts.page && k.hint && shown.acts.some((a) => k.hint![a]) ? { hint: Object.fromEntries(Object.entries(k.hint).filter(([act]) => shown.acts.includes(act))) } : {}),
         });
       } catch (e) {
         this.log(`world: ${r.id} (${r.kind}) failed to say what it shares, and is left out: ${(e as Error).message}`);

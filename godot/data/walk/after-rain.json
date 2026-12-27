@@ -6,6 +6,20 @@
   "out": "the hall",
   "places": {
     "threshold": {
+      "footfall": {
+        "mark": "rain-mat",
+        "from": {
+          "north-vault": {
+            "entering": true,
+            "says": "The mat takes one footfall whole. The next one sounds the cedar."
+          },
+          "rain-eaves": {
+            "carry": true,
+            "with_drop": "The warmth finds your fingers first. One line across your palm stays cold.",
+            "with_wet_sole": "A small squeak where the wet sole meets the dry board."
+          }
+        }
+      },
       "name": "Just inside After Rain",
       "words": "Cedar floorboards lead toward a wide rain window. Warm pendant light falls beside the tea ledge; a slatted screen shelters the bed. The hall is behind you. The wall beside the hall door is bare.",
       "unseen": ["leaf-boat-card"],
@@ -49,6 +63,14 @@
       }
     },
     "tea-ledge": {
+      "footfall": {
+        "mark": "tea-ledge",
+        "from": {
+          "rain-mat": {
+            "with_drop": "In the crease of your hand, the pendant is the size of a pinhead."
+          }
+        }
+      },
       "name": "At the walnut tea ledge",
       "seasons": {
         "winter": "The tea has left an amber crescent inside the pale cup. Where the cup meets the walnut there is a ring the width of your smallest finger. The linen is folded with a dry corner to the front."
@@ -71,6 +93,18 @@
       }
     },
     "veranda": {
+      "footfall": {
+        "mark": "rain-eaves",
+        "from": {
+          "rain-mat": {
+            "says": "A board gives a little under you. Out here the cedar smells of pencil shavings."
+          },
+          "rain-stones": {
+            "wets_sole": true,
+            "says": "A dark heel on the first board. Half a heel on the next."
+          }
+        }
+      },
       "name": "Under the veranda roof",
       "seasons": {
         "winter": "Rain beads along the tips of the cedar slats. At the open end of the veranda the drops have worn a hollow in the moss. One drop hangs much longer than the others. From this side you can watch it let go."
@@ -83,7 +117,7 @@
         "blue-hour"
       ],
       "do": {
-        "catch a drop from the eave": {"only_in": ["winter"], "says": ["You put your palm under the lowest bead. It lands hard enough to make your fingers close. When you open them again the water has found the long crease across your hand."]}
+        "catch a drop from the eave": {"catch_drop": true, "only_in": ["winter"], "says": ["You put your palm under the lowest bead. It lands hard enough to make your fingers close. When you open them again the water has found the long crease across your hand."]}
       },
       "ways": {
         "back through the east doorway": "threshold",
@@ -91,6 +125,14 @@
       }
     },
     "rain-court": {
+      "footfall": {
+        "mark": "rain-stones",
+        "from": {
+          "rain-eaves": {
+            "says": "For half a step your toes are in the rain and your head is still under the roof."
+          }
+        }
+      },
       "name": "At the veranda end of the rain court",
       "seasons": {
         "winter": "The ferns lie close to the dark stones. Along the little wall one copper beech leaf stands on its edge, held up by the moss. A drop gathers on the point. Across the court the window stays blue."

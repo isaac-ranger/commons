@@ -22,6 +22,7 @@ import { seasonOf, seasonWords, type Hand } from "./season.ts";
 import { allThings } from "./things.ts";
 import { readWalkFixtures } from "./walks.ts";
 import type { SharedThing } from "./world-open.ts";
+import { actsSaid } from "./acts-said.ts";
 import type { Spot } from "./whereabouts.ts";
 
 /** house-thing/1 (base/schema/house-thing-1.schema.json). Every other field a record carries comes through as it is. */
@@ -176,7 +177,10 @@ export function lookAtThing(o: {
   const given = o.arrival.in_view.find((t) => t.id === id)?.label;
   // the arrival's own name for it, the one its near line carries; a keeper's or household's own name for it, when it has one, is the
   // name, so the look never credits the keeper with the room's label (the coat rack)
-  const label = (byHouseholdRecord("name") || byHouseholdFixture("name") || byHand("name")) && name ? name : given && given !== id ? given : name ?? given ?? id;
+  // A live thing the room has no fixture or record for, but which says its own name (the coffee pot, the seat you brought),
+  // goes by that name, and where it stands is in its own words rather than on the plan.
+  const ownName = !fixture && !record && !given && st ? said(st.state?.name) : null;
+  const label = ownName ?? ((byHouseholdRecord("name") || byHouseholdFixture("name") || byHand("name")) && name ? name : given && given !== id ? given : name ?? given ?? id);
   const unknown: Unknown[] = [];
 
   // From you: the near list's own entry when it's in view; otherwise measured the same way, for this one id.
@@ -192,7 +196,7 @@ export function lookAtThing(o: {
   const mine = elsewhere ? undefined : found;
   if (mine) from_you = { from: "you", known: KNOWN, roles: mine.roles, fixes: mine.fixes, ...(mine.all_round ? { all_round: true as const } : {}), ...(mine.along ? { along: true as const } : {}), ...(mine.beyond ? { beyond: mine.beyond } : {}) };
   // A reading has no place to ask after: no row, and nothing unknown about where it is (see roomDistances).
-  else if (isReading(o.walks, o.arrival.at.room, id, o.things)) from_you = { reading: true };
+  else if (ownName || isReading(o.walks, o.arrival.at.room, id, o.things)) from_you = { reading: true };
   else if (near.state === "on" && near.around.some((x) => x.id === id)) from_you = { range: "?", because: "it has no one position: it is all around" };
   else if (elsewhere) from_you = { range: "?", because: "it has no one position, and it does not run along where you stand" };
   else from_you = { range: "?", because: near.state === "unknown" ? near.why : "the house's plan doesn't place it" };
@@ -205,6 +209,7 @@ export function lookAtThing(o: {
   // A room nobody has measured has no distances at all: its things are looked at without a question mark each.
   const unmeasured = !mine && ("reading" in from_you || (from_you as { because: string }).because === "this place has no measured position");
   if (!unmeasured) lines.push(mine ? `${farEyeLine(mine)}   (from your feet, @you; ${KNOWN})` : `[${label}] | ? because ${(from_you as { because: string }).because}`);
+  if (ownName) lines.push(`[${ownName}]`);
   if (detail) lines.push(detail);
   const purpose = said(record?.for);
   if (purpose && !(detail ?? "").includes(purpose)) lines.push(`For: ${purpose}`);
@@ -213,7 +218,7 @@ export function lookAtThing(o: {
   const nowSaid = now ? now.detail ?? said(now.words) : null;
   if (nowSaid) lines.push(`Now: ${nowSaid}`);
   if (keeps) lines.push(`It keeps: ${keeps}`);
-  if (st?.acts?.length) lines.push(`You can: ${st.acts.join(", ")}.`);
+  if (st?.acts?.length) lines.push(`You can: ${actsSaid(st)}.`);
 
   return {
     ok: true, id, name: label, detail,

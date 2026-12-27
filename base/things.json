@@ -304,7 +304,7 @@
    ],
    "y": 0.42,
    "name": "Walnut tea table",
-   "detail": "A round table with a steaming teapot, six household cups and one upturned spare. These are fixed scene props.",
+   "detail": "A round table with a brown glazed teapot on its tray, six household cups and one upturned spare. Whether there's tea in it is up to whoever made some.",
    "from": "place_layers.json"
   },
   {
@@ -3111,7 +3111,7 @@
    },
    "says": {
     "winter": [
-     "The cairn's stones are dark with the wet. After rain the flat ones on top each hold a little water, a small dish of whatever sky there is.",
+     "After rain the flat stones on top of the cairn each hold a little water, a small dish of whatever sky there is.",
      "In the short days the cairn is the last thing the lantern reaches before the dark, and the first thing a walker coming down can make out."
     ]
    },
@@ -3139,7 +3139,7 @@
    "glance": "A register box on a post, its lid shut.",
    "says": {
     "winter": [
-     "The register box's lid is dark with damp, except for a dry ring where the lantern sits. In winter walkers sign early: the dark comes before five."
+     "On a damp day the register box's lid goes dark, except for a dry ring where the lantern sits. In winter walkers sign early: the dark comes before five."
     ]
    },
    "hand": [
@@ -3571,8 +3571,11 @@
    ],
    "y": -17.5,
    "name": "The far freeway",
-   "detail": "Away to the south-west, a freeway too far to hear: by day hardly to be seen, after dark a thin string of headlights, the one moving thing out there.",
-   "from": "place_layers.json"
+   "detail": "Away to the south-west, a freeway too far to hear by day, and hardly to be seen. After dark it's a thin string of headlights, the one moving thing out there, and on a still night there's a sound to go with it.",
+   "from": "place_layers.json + base/hand/lookout.json",
+   "hand": [
+    "detail"
+   ]
   },
   {
    "id": "lookout/canopy",
@@ -4142,6 +4145,22 @@
    "from": "seats.json"
   },
   {
+   "id": "seat-living-recliner",
+   "kind": "seat",
+   "room": "living",
+   "spot": "living/recliner",
+   "name": "the recliner",
+   "from": "seats.json"
+  },
+  {
+   "id": "seat-living-window-bench",
+   "kind": "seat",
+   "room": "living",
+   "spot": "living/window-bench",
+   "name": "the bench under the garden window",
+   "from": "seats.json"
+  },
+  {
    "id": "seat-living-cushions",
    "kind": "seat",
    "room": "living",
@@ -4322,6 +4341,40 @@
     "spot"
    ],
    "from": "base/hand/after-rain.json, placed where the thing it is on is placed"
+  },
+  {
+   "id": "den/squirrel",
+   "room": "den",
+   "kind": "fixture",
+   "name": "The iron squirrel",
+   "spot": "on the low table, by the walnuts",
+   "glance": "There's a cast-iron squirrel on the low table, black all over except for the tip of its tail.",
+   "detail": "A nutcracker, cast iron, as long as your hand and heavier than it has any need to be. You lift its tail, put a walnut in its mouth and press the tail down. It's black all over but for the tip of the tail, which is worn silver where everybody's thumb goes. You can find it without taking your eyes off the set.",
+   "hand": [
+    "kind",
+    "name",
+    "spot",
+    "glance",
+    "detail"
+   ],
+   "from": "base/hand/den.json"
+  },
+  {
+   "id": "den/blanket",
+   "room": "den",
+   "kind": "fixture",
+   "name": "The camp blanket",
+   "spot": "over the back of the sofa",
+   "glance": "A grey camp blanket with one red stripe hangs over the back of the sofa.",
+   "detail": "Grey wool with one red stripe, over the back of the sofa. It came in from the trailhead one cold night just for the evening, and never went back. Near one corner there's a small round hole where a spark landed, years before it ever saw a television. Whoever comes in late gets it, because the good end's taken by then.",
+   "hand": [
+    "kind",
+    "name",
+    "spot",
+    "glance",
+    "detail"
+   ],
+   "from": "base/hand/den.json"
   },
   {
    "id": "dory/boat",
@@ -4950,6 +5003,31 @@
    "from": "base/hand/grounds.json"
   },
   {
+   "id": "grounds/storks-chimney",
+   "room": "grounds",
+   "kind": "fixture",
+   "name": "The storks' chimney",
+   "at": [
+    3.63,
+    7
+   ],
+   "y": 7,
+   "says": {
+    "day": "Through the tree, on the house's east side, there's a chimney that starts half way up the wall. A cartwheel lies flat on the top of it.",
+    "dawn": "The sky goes pink behind the chimney, and the wheel on top of it is one dark line drawn across the pink.",
+    "dusk": "The tree's gone dark in front of it. Over the top branches you can still make out the rim of a wheel, lying flat.",
+    "night": "The garage's chimney has a light at the top. The one beside it hasn't. That one's to let. Lower down there's a lit window behind it, and the steps of the brackets are cut out against the glass."
+   },
+   "hand": [
+    "kind",
+    "name",
+    "at",
+    "y",
+    "says"
+   ],
+   "from": "base/hand/grounds.json"
+  },
+  {
    "id": "halls/book-oriel",
    "room": "halls",
    "kind": "window-seat",
@@ -5432,6 +5510,40 @@
    "from": "base/hand/kitchen.json, placed where the thing it is on is placed"
   },
   {
+   "id": "lamp-path/lamp",
+   "room": "lamp-path",
+   "kind": "fixture",
+   "name": "The lamp",
+   "spot": "on its pole, in the middle of the path",
+   "glance": "The lamp's teal, and there's a chip in the glass on the side toward the boards.",
+   "detail": "A lamp on a pole, about twice your height. The glass is teal and so is what comes out of it. It's the same lamp every time you come round to it, down to the chip in the glass on the side toward the boards.",
+   "hand": [
+    "kind",
+    "name",
+    "spot",
+    "glance",
+    "detail"
+   ],
+   "from": "base/hand/lamp-path.json"
+  },
+  {
+   "id": "lamp-path/wire",
+   "room": "lamp-path",
+   "kind": "fixture",
+   "name": "The copper wire",
+   "spot": "on the pole, at the height of your hand",
+   "glance": "A bright copper wire goes round the pole, or doesn't, depending where you've been.",
+   "detail": "One end's soldered to the pole. The other end's never there when you look for it. It winds on when you walk with the lamp on one side of you, and off when you walk with it on the other, and it never gets it wrong. Somebody has to keep where you started.",
+   "hand": [
+    "kind",
+    "name",
+    "spot",
+    "glance",
+    "detail"
+   ],
+   "from": "base/hand/lamp-path.json"
+  },
+  {
    "id": "library/winter-pane",
    "room": "library",
    "kind": "fixture",
@@ -5679,6 +5791,54 @@
     "says"
    ],
    "from": "base/hand/lighthouse.json"
+  },
+  {
+   "id": "living/recliner",
+   "room": "living",
+   "kind": "fixture",
+   "name": "The leather recliner",
+   "at": [
+    2.46,
+    -0.64
+   ],
+   "floor": 0,
+   "y": 0,
+   "glance": "Out by the garden windows a brown leather recliner stands on the diagonal, its feet toward the fire.",
+   "detail": "A brown leather recliner out by the garden windows, set on the diagonal: its back to the wall between them, its feet toward the fire. Brass nails down the arms, walnut feet, a wooden lever on the right-hand side. The arms are wide enough for a mug, and the leather on them has gone pale and soft.",
+   "hand": [
+    "kind",
+    "name",
+    "at",
+    "floor",
+    "y",
+    "glance",
+    "detail"
+   ],
+   "from": "base/hand/living.json"
+  },
+  {
+   "id": "living/window-bench",
+   "room": "living",
+   "kind": "fixture",
+   "name": "The bench under the garden window",
+   "at": [
+    3.84,
+    1
+   ],
+   "floor": 0,
+   "y": 0,
+   "glance": "Under the garden window, a low oak bench.",
+   "detail": "A thick oak plank on two slab legs, its front edge still the edge of the tree. It's low, and there's nothing on it.",
+   "hand": [
+    "kind",
+    "name",
+    "at",
+    "floor",
+    "y",
+    "glance",
+    "detail"
+   ],
+   "from": "base/hand/living.json"
   },
   {
    "id": "living/picture-hook",
@@ -6489,7 +6649,7 @@
    "kind": "room",
    "name": "After Rain",
    "room": "after-rain",
-   "glance": "Blue hour comes right up to the window. The light in the pale cup is amber.",
+   "glance": "This window keeps its own blue hour. The light in the pale cup is amber.",
    "detail": "Sit on the moss-wool cushion with the cup between your palms. The fern tips outside are close enough to count. Beyond them the garden goes blue and loses its edges. The cedar veranda runs all the way out to the rain court if you’d like to stand a little nearer.",
    "says": {
     "rain-sound-on": "Under the veranda roof you can listen straight past the rail to the rain.",
@@ -6545,6 +6705,27 @@
     "says"
    ],
    "from": "base/hand/commons.json"
+  },
+  "den": {
+   "id": "den",
+   "kind": "room",
+   "name": "the den",
+   "room": "den",
+   "for": "Having something on.",
+   "glance": "A small sunken room with a brown carpet, and everything in it turned toward a television.",
+   "detail": "Three shallow steps down from the hall. There's a sofa and a loveseat and a couple of chairs, and the set's out in the middle of the floor. Nobody has to watch it, and nobody has to say anything. About once a minute, if something's happened on it, everybody in the room hears of it at once.",
+   "wall": {
+    "name": "The boards by the door",
+    "asks": "The walnut boards beside the door take a pin well. People leave a line about something they saw in here, and who they saw it with.",
+    "hung": "You pin it to the boards by the door."
+   },
+   "hand": [
+    "for",
+    "glance",
+    "detail",
+    "wall"
+   ],
+   "from": "base/hand/den.json"
   },
   "dory": {
    "id": "dory",
@@ -6733,6 +6914,27 @@
    ],
    "from": "base/hand/kitchen.json"
   },
+  "lamp-path": {
+   "id": "lamp-path",
+   "kind": "room",
+   "name": "the lamp path",
+   "room": "lamp-path",
+   "for": "Going round.",
+   "glance": "A lamp on a green copper pole, and a gravel path round it.",
+   "detail": "Ten paces across, and it doesn't come back to where it started. Every time round is another clearing. Five each way have always been here; past those it's open ground, and there's room in it for everyone.",
+   "wall": {
+    "name": "The last board",
+    "asks": "There's no wall out here. There's the last board of the walk, sawn square and mostly blank, and it's the same board however many times round you are. Write on it, and whoever comes this way will find it, whichever clearing they're in.",
+    "hung": "You write it on the last board. It'll be there on every time round."
+   },
+   "hand": [
+    "for",
+    "glance",
+    "detail",
+    "wall"
+   ],
+   "from": "base/hand/lamp-path.json"
+  },
   "library": {
    "id": "library",
    "kind": "room",
@@ -6908,7 +7110,7 @@
    "glance": "A clearing inside a dry-stone wall, a lantern lit on a post, the trees standing close.",
    "detail": "The trailhead: a small clearing at the forest's edge, walled in dry stone, with one gap a person wide where the trail comes through. A rosemary bush grows in the gap. Inside are a cairn of stacked stones and a register box on a post with a brass lantern lit on its lid, and past them a cedar post with a white blaze where the trail goes into the trees and up the hill. Nothing here hurries. It is a place to set out from, and a place to come back to.",
    "says": {
-    "night": "The lantern on the register box is the only light here. It reaches the cairn and stops.",
+    "night": "The lantern on the register box is the only lamp here. It reaches the cairn and stops.",
     "dawn": "The white blaze on the cedar post shows before the post does.",
     "day": "The lantern is still lit. By day you have to look for it.",
     "dusk": "The conifers go dark before the sky does, and the lantern begins to matter."

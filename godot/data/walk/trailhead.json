@@ -4,7 +4,8 @@
 	"outside": true,
 	"about": "The trailhead, walked by words. A small clearing inside a dry-stone wall, ringed by conifers. Fixture words come from the room's export (trailhead.fixtures.json), except the sky's and the rain's, which are this file's. An export is made with no feed, so it can only say the room isn't hearing one; these words are true whether a feed is on or off. What the sky is right now is the engine's trailhead-sky kind, said where you stand. Otherwise this file adds only where you stand and how you move.",
 	"fixtures": [
-		{"id": "sky", "name": "Sky", "detail": "The sky over the trailhead follows the light sensor staked beside the rosemary, from daylight down to a dim moon over the cairn. What it is now is said where you stand, whenever the sensor has a reading to give."},
+		{"id": "flask", "name": "The flask", "detail": "An old cream flask with a brick-red cup for a lid, dented in two or three places, on the ground where whoever sits on the step stone can reach it."},
+		{"id": "sky", "name": "Sky", "detail": "The sky over the trailhead follows the light sensor staked beside the rosemary, from daylight down to dark. The moon keeps her own hours. What the sky is now is said where you stand, whenever the sensor has a reading to give."},
 		{"id": "rain", "name": "Rain", "detail": "When the house's rain feed is on, rain over the trailhead is drawn from the rain report of the station the household names: streaks falling when it rains there, none when the report says dry. With the feed off, or with no report, none is drawn, which isn't a reading of dry. The walk by words carries no rain reading for this clearing, so which it is now isn't said here."}
 	],
 	"start": "gap",
@@ -28,7 +29,23 @@
 			"posture": "sit",
 			"seats": [{"at": [-14.8, -2.65], "face": -57.6, "h": 0.3, "top": 0.01}],
 			"words": "You sit on the step stone, just in from the gap. The cairn is close, the trail goes up into the trees, and nothing here needs you to start walking yet.",
-			"see": ["cairn", "gap", "rosemary", "register-box", "lantern", "treeline", "sky", "rain"],
+			"do": {
+				"pour a cup": {
+					"says": [
+						"You unscrew the red cup and pour. It's black tea, a good deal stronger than when it was made.",
+						"You pour a cup and get the stopper back in quickly, the way everybody does. It's hot enough that you have to hold it by the rim.",
+						"The flask gives you about half a cup, with a leaf in it. There always seems to be a bit left for somebody."
+					],
+					"seasons": {
+						"winter": [
+							"You pour a cup and don't drink it yet. It's better to hold first.",
+							"You pour, and for a moment you can't see the cairn for steam. It's black tea, a good deal stronger than when it was made.",
+							"The flask gives you about half a cup, with a leaf in it. There always seems to be a bit left for somebody."
+						]
+					}
+				}
+			},
+			"see": ["flask", "cairn", "gap", "rosemary", "register-box", "lantern", "treeline", "sky", "rain"],
 			"ways": {"up, and out to the cairn": "cairn", "up, and back to the gap": "gap"}
 		},
 		"register": {
@@ -45,7 +62,7 @@
 			"beside": "cairn",
 			"pocket_at": [1000, 0, 0],
 			"words": "Stones stacked knee-high, flat ones laid across round ones. The trail runs past them toward the trees. Looking back: the lantern on the register box, and the gap in the wall with the rosemary in it.",
-			"see": ["cairn", "blaze", "treeline", "lantern", "register-box", "gap", "sky", "rain"],
+			"see": ["flask", "cairn", "blaze", "treeline", "lantern", "register-box", "gap", "sky", "rain"],
 			"ways": {"on toward the trees": "trees", "back to the register box": "register", "back to the gap": "gap"}
 		},
 		"trees": {

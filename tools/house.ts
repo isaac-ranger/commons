@@ -272,6 +272,32 @@ export async function writeSandboxCast(sb: string, root: string, castText: strin
   }
 }
 
+/** Rooms the base house has gained since this house was made (its file is written once, and is the household's own after that): added at the
+ *  end, as the base has them. Nothing the household has written is touched. */
+export function addNewRooms(houseFile: string, baseFile: string): string[] {
+  const own = JSON.parse(readFileSync(houseFile, "utf8")), base = JSON.parse(readFileSync(baseFile, "utf8"));
+  if (!Array.isArray(own.rooms) || !Array.isArray(base.rooms)) return [];
+  const has = new Set(own.rooms.map((r: { id: string }) => r?.id)), fresh = base.rooms.filter((r: { id: string }) => !has.has(r.id));
+  if (!fresh.length) return [];
+  own.rooms.push(...fresh);
+  const tmp = `${houseFile}.new-${process.pid}`, mode = statSync(houseFile).mode & 0o777;
+  writeFileSync(tmp, JSON.stringify(own, null, 1), { mode }); if (!WIN) chmodSync(tmp, mode); renameSync(tmp, houseFile);
+  return fresh.map((r: { id: string }) => r.id);
+}
+
+/** The key the den's voice speaks with (tools/den-voice.ts): one the talk lets say the den's air and do nothing else. Made once. */
+function denKey(sb: string): string {
+  const file = join(sb, "den-voice.token"), list = join(sb, "principals.json");
+  if (!existsSync(file)) writeFileSync(file, crypto.randomUUID() + crypto.randomUUID(), { mode: 0o600 });
+  const sha = new Bun.CryptoHasher("sha256").update(readFileSync(file, "utf8").trim()).digest("hex"), all = JSON.parse(readFileSync(list, "utf8"));
+  const mine = all.principals.find((p: { id: string }) => p.id === "service:den-voice");
+  if (mine?.token_sha256 === sha) return file;
+  all.principals = [...all.principals.filter((p: { id: string }) => p.id !== "service:den-voice"), { id: "service:den-voice", name: "den-voice", display_name: "The den", kind: "service", token_sha256: sha, air_for: ["den"] }];
+  const tmp = `${list}.new-${process.pid}`, mode = statSync(list).mode & 0o777;
+  writeFileSync(tmp, JSON.stringify(all, null, 2), { mode }); if (!WIN) chmodSync(tmp, mode); renameSync(tmp, list);
+  return file;
+}
+
 /**
  * The house's world (engine/): its own principals with throwaway tokens, and its own port (18897, or COMMONS_SANDBOX_PORT).
  * An installed talk on 18810 is never contacted, and neither is an installed world on 18899. Returns how to start it.
@@ -290,6 +316,8 @@ async function sandbox(env: Record<string, string>) {
     try { placePatch = JSON.parse(env.COMMONS_SANDBOX_PLACE) as HousePlacePatch; } catch { /* ignore malformed override */ }
   }
   if (!existsSync(join(sb, "tokens.json"))) await writeSandboxCast(sb, ROOT, env.COMMONS_SANDBOX_CAST, placePatch);
+  else if (existsSync(join(sb, "house.json"))) addNewRooms(join(sb, "house.json"), join(ROOT, "engine/house.json"));
+  if (env.COMMONS_WORLD_TELEVISION && existsSync(join(sb, "principals.json"))) denKey(sb);
   // The sandbox keeps a world of its own: the repo's walks, the cast's homes, an empty world.db in a folder only we can write.
   mkdirSync(join(sb, "world"), { recursive: true }); if (!WIN) chmodSync(join(sb, "world"), 0o700);
   const out: Record<string, string> = {
@@ -444,7 +472,7 @@ async function trial(argv: string[]) {
   }
   KEEP.COMMONS_SANDBOX_CAST = castText;
   for (const v of ["COMMONS_SANDBOX_WORLD", "COMMONS_SANDBOX_PLACE", "COMMONS_HOUSEHOLD_AVATARS", "COMMONS_WORLD_WIND", "COMMONS_WORLD_FOG", "COMMONS_WORLD_RIVER", "COMMONS_WORLD_LAKE_FIXES",
-    "COMMONS_WORLD_LAKE_KERNEL", "COMMONS_WORLD_LAKE_RUN", "COMMONS_WORLD_LAKE_DOOR", "COMMONS_WORLD_GROUND_PACK", "COMMONS_WORLD_CINDER", "COMMONS_WORLD_FAR_EYE"])
+    "COMMONS_WORLD_LAKE_KERNEL", "COMMONS_WORLD_LAKE_RUN", "COMMONS_WORLD_LAKE_DOOR", "COMMONS_WORLD_GROUND_PACK", "COMMONS_WORLD_CINDER", "COMMONS_WORLD_FAR_EYE", "COMMONS_WORLD_TELEVISION", "COMMONS_WORLD_TELEVISION_DIAL", "TV_HOME", "TV_SETTINGS"])
     if (process.env[v]) KEEP[v] = process.env[v]!;
   KEEP.COMMONS_WORLD_CINDER ??= "seed";   // the house has its cat; COMMONS_WORLD_CINDER=off starts one without her
   // The far eye looks at the real sky over the house (tools/far-eye/README.md): it's on unless it's told `off`, and it asks nobody anything
@@ -510,6 +538,7 @@ async function trial(argv: string[]) {
   startService(DIR, "door", ROOT, ["tools/door.ts", "serve", "--dir", DIR, "--port", String(DOOR)], {
     ...KEEP, COMMONS_WORLD_URL: `http://127.0.0.1:${WORLD}`, COMMONS_CHAT_URL: `http://127.0.0.1:${TALK}`,
     COMMONS_HOUSE: join(DIR, "world/house.json"), COMMONS_CARDS_DIR: join(DIR, "cards"),
+    ...(KEEP.COMMONS_WORLD_TELEVISION ? { COMMONS_DEN_TOKEN_FILE: join(DIR, "world/den-voice.token") } : {}),   // with a set in it, the den has a voice (tools/den-voice.ts)
   });
   if (!(await waitFor(DOOR))) stop(T, `the door didn't come up; see ${join(DIR, "door.log")}`, 1);
 

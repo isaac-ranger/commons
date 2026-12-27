@@ -4,7 +4,7 @@
     "glance": "A clearing inside a dry-stone wall, a lantern lit on a post, the trees standing close.",
     "detail": "The trailhead: a small clearing at the forest's edge, walled in dry stone, with one gap a person wide where the trail comes through. A rosemary bush grows in the gap. Inside are a cairn of stacked stones and a register box on a post with a brass lantern lit on its lid, and past them a cedar post with a white blaze where the trail goes into the trees and up the hill. Nothing here hurries. It is a place to set out from, and a place to come back to.",
     "says": {
-      "night": "The lantern on the register box is the only light here. It reaches the cairn and stops.",
+      "night": "The lantern on the register box is the only lamp here. It reaches the cairn and stops.",
       "dawn": "The white blaze on the cedar post shows before the post does.",
       "day": "The lantern is still lit. By day you have to look for it.",
       "dusk": "The conifers go dark before the sky does, and the lantern begins to matter."
@@ -81,7 +81,7 @@
       },
       "says": {
         "winter": [
-          "The cairn's stones are dark with the wet. After rain the flat ones on top each hold a little water, a small dish of whatever sky there is.",
+          "After rain the flat stones on top of the cairn each hold a little water, a small dish of whatever sky there is.",
           "In the short days the cairn is the last thing the lantern reaches before the dark, and the first thing a walker coming down can make out."
         ]
       }
@@ -91,7 +91,7 @@
       "detail": "A trail register box on a post at chest height, the kind walkers sign before they set out, its lid shut. It stands a few steps from the cairn: the stones keep no names, and the box keeps nothing but names. What is written inside stays unread here.",
       "says": {
         "winter": [
-          "The register box's lid is dark with damp, except for a dry ring where the lantern sits. In winter walkers sign early: the dark comes before five."
+          "On a damp day the register box's lid goes dark, except for a dry ring where the lantern sits. In winter walkers sign early: the dark comes before five."
         ]
       }
     },

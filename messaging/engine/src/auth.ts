@@ -23,6 +23,7 @@ export interface PrincipalRegistry {
 export interface TicketClaims extends AuthContext {
   delivery_mode: DeliveryMode;
   channels: string[];
+  carries?: boolean;
   expires_at: number;
 }
 
@@ -81,7 +82,7 @@ export class TicketStore {
 
   issue(
     auth: AuthContext,
-    options: { delivery_mode: DeliveryMode; channels: string[]; ttl_ms?: number },
+    options: { delivery_mode: DeliveryMode; channels: string[]; carries?: boolean; ttl_ms?: number },
   ): { ticket: string; expires_at: string } {
     this.sweep();
     const bytes = new Uint8Array(24);
@@ -92,6 +93,7 @@ export class TicketStore {
       ...auth,
       delivery_mode: options.delivery_mode,
       channels: options.channels,
+      carries: options.carries === true,
       expires_at: expiresAt,
     });
     return { ticket, expires_at: new Date(expiresAt).toISOString() };

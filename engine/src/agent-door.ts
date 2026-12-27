@@ -36,19 +36,21 @@ import { carry, MAX_STEPS, type Walker as CarryWalker } from "../../interaction/
 import { railFor } from "../../interaction/rail.ts";
 import { householdRoomsFile, loadRoomsMap, type RoomsMap } from "../../interaction/rooms.ts";
 import { roomNamed, routeTo } from "../../interaction/route.ts";
-import { readWalk, readWalkFixtures } from "../../interaction/walks.ts";
+import { allWalks, readWalk, readWalkFixtures } from "../../interaction/walks.ts";
+import { caughtDrop, footfall, type Footing } from "../../interaction/footfall.ts";
 import { paperTool } from "./agent-papers.ts";
 import { findPlaceAct, offeredName, placeActs, sayOne, type PlaceAct } from "../../interaction/place-acts.ts";
 import { seasonOf } from "../../interaction/season.ts";
 import type { Companion, Look, Pending, Spot, Where } from "../../interaction/whereabouts.ts";
 import type { SharedThing } from "../../interaction/world-open.ts";
+import { actMeant } from "../../interaction/acts-said.ts";
 import { resolveCloser } from "../../interaction/closer-name.ts";
 import { companionLabelWithForm, mindFormById, selfAvatarSummary, type MindForm, type VisibleForm } from "../../interaction/mind-forms.ts";
 import { buildKeptChoices, extractKeptItems, keptKeysOf, resolveKeptChoice, type KeptChoice } from "../../interaction/kept-door.ts";
 import { houseRenames, readRenames, resolveId, type Renames } from "../../interaction/room-renames.ts";
 import { listWalks } from "../../interaction/walks.ts";
 import { wallSeenOf, type WallSeen } from "../../interaction/wall-line.ts";
-import { isKeptPlaceQuery, renderArrivingFrame, renderCloser, resolveCloserRequest, formatClock, foldNewsFrames, sharedThingDisplayName, type PreviousLook, type RenderedFrame } from "./agent-frame.ts";
+import { isKeptPlaceQuery, renderArrivingFrame, stepOpening, renderCloser, resolveCloserRequest, formatClock, foldNewsFrames, sharedThingDisplayName, type PreviousLook, type RenderedFrame } from "./agent-frame.ts";
 import { WorldBell, worldLine, type WorldFrame } from "./world-bell.ts";
 
 /** What speech says with no talk to speak in: the world's program carries none, and a word never goes to the world's address. */
@@ -107,6 +109,7 @@ type PersistedState = {
   world_since: number | null;
   seen: { rev: number; acts: number } | null;
   last_spot: Spot | null;
+  footing?: Footing;
   room_cursors: Record<string, string>;
   visited_sigs: Record<string, string>;
   visited_items: Record<string, string[]>;
@@ -493,6 +496,7 @@ export class AgentDoorClient {
       world_since: typeof loaded?.world_since === "number" ? loaded.world_since : null,
       seen: loaded?.seen && Number.isInteger(loaded.seen.rev) && Number.isInteger(loaded.seen.acts) ? loaded.seen : null,
       last_spot: loaded?.last_spot?.room && loaded?.last_spot?.place ? remapSpot(loaded.last_spot) : null,
+      footing: loaded?.footing,
       door_deal: loaded?.door_deal && typeof loaded.door_deal === "object" ? (loaded.door_deal as Deal) : null,
       // Chat channel ids stay fixed when walk room ids rename (e.g. `library` walks still talk in channel `ellis`).
       room_cursors: loaded?.room_cursors && typeof loaded.room_cursors === "object" ? { ...loaded.room_cursors } : {},
@@ -796,6 +800,7 @@ export class AgentDoorClient {
     const captured = { frames: [] as WorldFrame[], gap: false, view: null as { id: string; rev: number } | null };
     const walker = this.makeWalker(id.name, captured);
 
+    const before = this.lastArrival;
     const arriving = () => arrive({
       walks: this.cfg.walksDir,
       walker,
@@ -971,7 +976,10 @@ export class AgentDoorClient {
     // Inside a hex the island room's own words are the shore's ("Grey shingle curves around a small cove", two hexes inland): none of
     // them is said there, and the walker's deal is kept as it was for when they come back out.
     if (inland) dealt.words = { glance: null, now: [], living: dealt.words.living };
+    const motion = mode === "step" && before && !cameIn
+      ? footfall(allWalks(this.cfg.walksDir).rooms, before, arr, this.state.footing) : undefined;
     const rendered: RenderedFrame = renderArrivingFrame({
+      footfall: motion?.words,
       principal: id.name,
       role: this.role,
       arrival: arr,
@@ -1007,6 +1015,7 @@ export class AgentDoorClient {
       await Promise.resolve(walker.ack(captured.view)).catch(() => {});
     }
     await this.closeShown(rendered.text, captured.view?.id);
+    if (motion) this.state.footing = motion.next;
     this.state.last_spot = arr.at;
     this.state.door_deal = dealt.deal;
     this.state.visited_sigs[spotKey] = rendered.signature;
@@ -1204,8 +1213,11 @@ export class AgentDoorClient {
       if (!targetRoom) {
         // A way the door has just named is a way `go` takes. "Ways on: on up the trail into the trees" answered `to` with "no place
         // called". Only a way's own words, whole, so a misspelt place never wanders off.
+        // Whole, or whole as far as its comma: "get up, back beside the stool" reads as two ways, and "get up" alone was refused.
         const asWay = opts.to.trim().toLowerCase();
-        if (arr.ways.some((w) => w.label.toLowerCase() === asWay)) return this.go({ way: opts.to, quiet: opts.quiet });
+        const upToComma = arr.ways.filter((w) => w.label.toLowerCase().split(",")[0] === asWay);
+        const way = arr.ways.find((w) => w.label.toLowerCase() === asWay) ?? (upToComma.length === 1 ? upToComma[0] : undefined);
+        if (way) return this.go({ way: way.label, quiet: opts.quiet });
         const rail = railFor({
           walks: this.cfg.walksDir,
           me: id.name,
@@ -1296,6 +1308,18 @@ export class AgentDoorClient {
 
       const looks = carried.arrivals.filter((a) => Boolean(a?.ok));
       const last = looks[looks.length - 1] ?? null;
+      // The initial observation isn't a step. Advance through the actual arrivals,
+      // never through the proposed path. Keep brief pass-throughs brief.
+      const sensations = new Map<Arrival, string | undefined>();
+      if (["complete", "stopped", "budget"].includes(carried.status)) {
+        const rooms = allWalks(this.cfg.walksDir).rooms;
+        for (let i = 1; i < looks.length; i++) {
+          const a = looks[i]!;
+          const motion = footfall(rooms, looks[i - 1]!, a, this.state.footing);
+          this.state.footing = motion.next;
+          sensations.set(a, motion.words);
+        }
+      }
       const between = looks.slice(1, -1);
       const crossed = between.map((a) => a.name);
       const stepCount = `${carried.steps} step${carried.steps === 1 ? "" : "s"}`;
@@ -1306,7 +1330,7 @@ export class AgentDoorClient {
       // so a long hall is one telling. The place the walk ends at is not told here: it is the frame below.
       // A room on the way is told briefly (stepWords below; the human behind this repository: "Don't clog context on a life story
       // while walking through the room"): its one line, who is in it, a voice, what is there by name. The rest is a look's.
-      const ambient = (a: Arrival) => stepWords(a);
+      const ambient = (a: Arrival) => stepWords(a, { footfall: sensations.get(a) });
       const passed: string[] = [];
       let inRoom = looks[0]?.at.room ?? null, through: string[] = [];
       const flush = () => { if (through.length) { passed.push(`On through: ${through.join(" · ")}.`); through = []; } };
@@ -1384,7 +1408,7 @@ export class AgentDoorClient {
         this.saveState();
         return {
           ok: carried.status === "complete" || carried.status === "stopped" || carried.status === "budget",
-          text: `${told}${summaryLine}\n\n${stepWords(last, { ways: true })}`,
+          text: `${told}${summaryLine}\n\n${stepWords(last, { ways: true, footfall: sensations.get(last) })}`,
           facts: { ok: true, at: last.at, name: last.name, brief: true, walk: walkFacts },
         };
       }
@@ -1404,6 +1428,7 @@ export class AgentDoorClient {
           principal: id.name,
           role: this.role,
           arrival: last,
+          footfall: sensations.get(last),
           doorWords: dealt.words,
           seen,
           sharedThings,
@@ -1517,7 +1542,11 @@ export class AgentDoorClient {
       // Asked again while still lying there: told so, and nothing is done twice.
       return { ok: true, text: lying.stays, facts: { ok: true, act, place: at, still: true, seen: this.state.seen } };
     }
-    if (this.lastWhere) await this.worldIntent("notice", { from: this.lastWhere }).catch(() => null);
+    const notice = this.lastWhere && await this.worldIntent("notice", { from: this.lastWhere }).catch(() => null);
+    if (a.catch_drop && this.lastArrival?.verified && notice?.ok && notice.seen?.rev === this.lastWhere?.rev) {
+      this.state.footing = caughtDrop(notice.seen.rev, this.cfg.now?.() ?? Date.now(), this.state.footing);
+      this.saveState();
+    }
     if (at && a.stays) {
       // Another act at the same spot leaves you as you were; only a step ends it, or an act that stays in its own way.
       this.state.posture = { room: at.room, place: at.place, act, stays: a.stays };
@@ -1551,6 +1580,7 @@ export class AgentDoorClient {
         const dNoThe = dname.replace(/^the\s+/, "");
         return dname === asked || dNoThe === askedNoThe || t.kind.toLowerCase() === askedNoThe || dname.includes(askedNoThe);
       });
+    opts = { ...opts, act: actMeant(resolved, opts.act) };
     // A place's own acts, from its walk file, as this season offers them (interaction/place-acts.ts): what the offline walk's do and
     // press do, from where you stand, chosen the same way. The walk's own come first, as offline, unless the thing named is a
     // shared thing here that offers this very act (previously the door offered an agent none of them:
@@ -2127,7 +2157,12 @@ export class AgentDoorClient {
     const parts: string[] = [];
     if (awake.length) parts.push(`In ${roomLabel} with you: ${awake.join(", ")}.`);
     if (asleep.length) parts.push(`Asleep here: ${asleep.join(", ")}.`);
-    if (!parts.length) parts.push(`Nobody else is in ${roomLabel}.`);
+    // Company is only whoever shares your very place, so "Nobody else is in the kitchen" was said with five people sitting there.
+    // A voice carries one step and has no name; past that nobody can tell, so what's said is what you can hear, never "nobody's in".
+    const voices = (Array.isArray(lookRes.look.nearby) ? lookRes.look.nearby as { spot: Spot; awake: number }[] : []).filter((n) => n.spot?.room === room).reduce((sum, n) => sum + (n.awake || 0), 0);
+    const heard = voices > 1 ? "other people" : "somebody else";
+    if (parts.length) { if (voices) parts.push(`You can hear ${heard} in ${roomLabel} too.`); }
+    else parts.push(voices ? `Nobody's right beside you, but you can hear ${heard} in ${roomLabel}.` : `Nobody's right beside you, and you can't hear anybody else in ${roomLabel}.`);
     const companyFacts = others.map((c) => {
       const visForm = c.visible_form;
       const shownAvatar = visForm ? visForm.id : (c.avatar && !mindFormById(c.avatar) ? c.avatar : undefined);
@@ -2164,9 +2199,9 @@ export class AgentDoorClient {
     }
     const room = await this.standingRoom();
     const cur = typeof whoRes.avatar === "string" ? whoRes.avatar : null;
-    const rawForm = whoRes.form as { id: string; short: string; noun: string; when: "always" | "seated" | "stopped"; at_home?: string[]; look?: string } | undefined;
+    const rawForm = whoRes.form as { id: string; short: string; noun: string; when: "always" | "seated" | "stopped"; at_home?: string[]; home_shape?: MindForm["homeShape"]; look?: string } | undefined;
     const formObj: MindForm | null = rawForm
-      ? { id: rawForm.id, owner: id.name, kind: rawForm.when === "always" ? "circles" : "shape", when: rawForm.when, atHome: rawForm.at_home ?? [], short: rawForm.short, noun: rawForm.noun, look: rawForm.look ?? null }
+      ? { id: rawForm.id, owner: id.name, kind: rawForm.when === "always" ? "circles" : "shape", when: rawForm.when, atHome: rawForm.at_home ?? [], homeShape: rawForm.home_shape, short: rawForm.short, noun: rawForm.noun, look: rawForm.look ?? null }
       : null;
     const vis = (whoRes.visible_form as VisibleForm | undefined) ?? null;
     const rawOwn = whoRes.own_form as { id: string; short: string; noun: string } | undefined;
@@ -2875,12 +2910,12 @@ if (import.meta.main) {
  *  in a clause; a voice; a call; and, where the walker stops, the ways on. The place's whole prose, the light, the things in
  *  view (in a hall they are the vault, the lanterns and the windows, every time), the wall's invitation, what can be done
  *  there and what changed are a look's, when the walker chooses one. */
-export function stepWords(a: Arrival, opts: { ways?: boolean } = {}): string {
+export function stepWords(a: Arrival, opts: { ways?: boolean; footfall?: string } = {}): string {
   const firstSentence = (s: string): string => (s.match(/^[\s\S]*?[.!?](?=\s|$)/)?.[0] ?? s).trim();
   // The first clause: a place's opening sentence can run to five lines round its semicolons.
   const firstClause = (s: string): string => { const c = (s.match(/^[^.;:!?]*/)?.[0] ?? "").trim(); return c ? `${c}.` : ""; };
   const first = firstClause(a.words ?? "");
-  const lines = [first ? `${a.name}. ${first}` : `${a.name}.`];
+  const lines = [stepOpening(a.name, first, opts.footfall)];
   const awake = a.here.filter((c) => !c.asleep).map((c) => companionLabelWithForm(c.displayName ?? c.name, c.visible_form));
   const asleep = a.here.filter((c) => c.asleep).map((c) => companionLabelWithForm(c.displayName ?? c.name, c.visible_form));
   if (awake.length) lines.push(`Here with you: ${awake.join(", ")}.`);

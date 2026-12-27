@@ -235,9 +235,10 @@ class Engine:
             self.at_open.append(f"the Flight's file could not be believed ({type(e).__name__}: {e}): it is kept beside the new one as "
                                 f"{os.path.basename(aside)}, and the flight starts set for a boat going up")
             return
-        # A file with no close written in it is what a kill leaves (it was once called "as the last close left it")
+        # Under the world nothing writes a close: a clean stop and a kill leave the same file, so without one these words
+        # say only what is known, that this is how the water was last written.
         how = ("the Flight stands as the last close left it, " if closed else
-               "the lake was not closed last time (killed, or the power went): the Flight stands as it was last written, a moment before it stopped, ")
+               "the Flight stands as it was last written, ")
         setting = stairs.quietly(self.w, "the open's word", "its setting not told", lambda: stairs.setting(self.w).split(":")[0])
         self.at_open.append(how + setting + (" · the paddles left up at " + " and ".join(stairs.gates_name(j) for j in up) + " were dropped by the keeper" if up else " · every paddle was down"))
 

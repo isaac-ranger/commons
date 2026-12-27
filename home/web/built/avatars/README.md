@@ -88,6 +88,12 @@ or with none listed, a body stands rather than sit on air.
 A place that says sit may also list `stands` in the same shape: where someone who can't sit (a stack of stones) stands at it,
 in turn. Only a figure that can sit takes a seat.
 
+For a standing place with a particular footing, set `"posture": "stand"` and list its `stands` in the same way.
+The first awake visitor takes the first mark, facing its `face`. The two ends of the living room hearth have
+one mark apiece on the granite. The third coordinate in the place's `at` is 0.05 of a 3.6 m storey, or 18 cm.
+Give bends on the way back down an explicit height in metres so the walk returns to the floor.
+Extra visitors and anyone lying down use the open floor beside the step.
+
 `at` is the seat's middle on the plan (x, z); `face` is the way a sitter faces, in degrees (0 toward +z, 90 toward +x). A
 seated skeleton slides so its hips, not its feet, are over the seat (`hips` in a figure's record names the bone if it isn't
 called Hips), and is set down toward the seat's height, but never so far that a foot goes through the floor: a tall figure on
@@ -112,6 +118,19 @@ can't disagree.
 - `when: "seated"`: worn only in a seat; on their feet, or asleep, they are the figure that walks. `atHome` names rooms where
   they wear it whenever they've stopped. With neither, it's worn wherever they stop. Nobody changes in the halls or on the stairs,
   and nobody changes in the first second of standing still, so a walk said a step at a time stays a walk.
+- `homeShape` gives an optional appearance at rest in the rooms in `atHome`. It belongs inside a seated
+  shape whose `walksAs` is its owner. Keep the lamp above and add this to its record to put the light on
+  a tree in the attic. The same lamp is still the saved choice and the only one offered.
+
+  ```json
+  "homeShape": { "file": "tree.glb", "as": "a tree", "look": "A lamp hangs on one bough." }
+  ```
+
+  Put the GLB beside the main shape in the household figure archive. It uses its own size and origin.
+  `lift` and `facing` both default to zero. A seat puts its base on the cushion. Include a plain GLB
+  filename and the short name in `as`. Without either field both readers keep the ordinary shape.
+  If a valid file is missing from the page, the page warns and falls back to the ordinary shape.
+  The words can still describe the home shape, so check the archive before installing it.
 - `as`, `look`: what it's called after their name, and the sentence for a longer look.
 - `kind: "circles"`: circles of lamplight that do walk (`circles.js`): each way is one growth curve, the next circle lights where
   they're about to be and the last goes out. `file` is one circle, with parts named `glass`, `rim`, `inner` and `light`.

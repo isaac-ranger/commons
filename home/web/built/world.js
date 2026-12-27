@@ -11,9 +11,11 @@ import { createSway } from "./sway.js";
 import { createWater } from "./water.js";
 import { createWaterside, leafMaterial } from "./waterside.js";
 import { createMirror } from "./mirror.js";
+import { createRail } from "./lamp-rail.js";
 import { createAirLeaves } from "./air-leaves.js";
 import { buildLand, groundMaterial, asCountry } from "./land.js";
 import { createCraft } from "./craft.js";
+import { createThings } from "./things.js";
 import { createVerdemere } from "./verdemere.js";
 const apart = new URLSearchParams(location.search).has("apart");   // ?apart leaves every mesh its own draw, to compare
 
@@ -45,6 +47,9 @@ export function createWorld(canvas) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.localClippingEnabled = true;
+  // three.js stops at each program's first use to ask the driver for its build log, and the page waits: 1.8 s of one walk through the house
+  // (on the GPU). A house that is served has no use for the log; open the page with ?shaders to have it read again.
+  renderer.debug.checkShaderErrors = new URLSearchParams(location.search).has("shaders");
   renderer.shadowMap.autoUpdate = false;          // the house stands still: its shadows are drawn again only when the sun moves
 
   const scene = new THREE.Scene();
@@ -68,19 +73,92 @@ export function createWorld(canvas) {
   // like a bare bulb at noon: the kitchen at night read as an interrogation room. Measured at Eye level in the kitchen at night (frame mean 0.36, of which
   // these lamps were all but 0.07), they are a third as strong and fall off with the square of the distance within 14 m, so a room
   // has a pool of light and dim corners (0.15).
-  const LAMP_SCALE = 0.35;
-  // (The last field says a lamp stands out of doors: in no room of the bake. Those keep their first strength and reach, so the
-  // grounds still have their pools of lamplight at night; the change is the lamps inside the rooms.)
-  const lamps = [[-9.6, 2.9, -7.2, "#ffc983", 70], [-0.6, 1.5, 0.4, "#ff9a4a", 60], [-9.6, 4.5, -0.6, "#ffd9a0", 60], [8.1, 2.2, -0.6, "#ffe2b0", 19], [-1.8, 5.6, -0.6, "#ffd08a", 34],
-    [-7.5, 2.2, 13.3, "#ffc983", 40, true], [-9.6, 2.8, -18.2, "#ffb347", 40, true], [22.8, 1.2, -1.2, "#ff8a3a", 55, true], [12.9, 2.2, 8.1, "#ffd9a0", 28], [-15.6, 2.2, 8.1, "#9fd0e6", 28]]
-    .map(([x, y, z, col, base, out]) => {
+  const LAMP_SCALE = 0.35, rail = createRail(THREE, scene);
+  // (`out` says a lamp stands out of doors: in no room of the bake. Those keep their first strength and reach, so the grounds still
+  // have their pools of lamplight at night. `room` says whose lamp it is.)
+  const OUT = { out: true }, LIVING = { room: "living" };
+  const lamps = [[-9.6, 2.9, -7.2, "#ffc983", 70], [-0.6, 1.5, 0.4, "#ff9a4a", 60, LIVING], [-9.6, 4.5, -0.6, "#ffd9a0", 60], [8.1, 2.2, -0.6, "#ffe2b0", 19], [-1.8, 5.6, -0.6, "#ffd08a", 34, LIVING],
+    [-7.5, 2.2, 13.3, "#ffc983", 40, OUT], [-9.6, 2.8, -18.2, "#ffb347", 40, OUT], [22.8, 1.2, -1.2, "#ff8a3a", 55, OUT], [12.9, 2.2, 8.1, "#ffd9a0", 28], [-15.6, 2.2, 8.1, "#9fd0e6", 28]]
+    .map(([x, y, z, col, base, { out, room } = {}]) => {
       const l = out ? new THREE.PointLight(col, 0, 30, 1.7) : new THREE.PointLight(col, 0, 14, 2);
-      l.position.set(x, y, z); l.userData.base = out ? base : base * LAMP_SCALE; scene.add(l); return l;
+      l.position.set(x, y, z); const home = { at: l.position.clone(), color: l.color.clone(), reach: l.distance, decay: l.decay };
+      Object.assign(l.userData, { base: out ? base : base * LAMP_SCALE, room, out, full: 0, dim: 1, home, here: home, loan: null, share: 1 }); scene.add(l); return rail.hang(l);
     });
+  // They light the house for someone looking at it from the garden, and they go through walls. Looked at from inside, two of them hung
+  // in the middle of the living room over a bare 48 at the ceiling. Inside,
+  // the living room's own two go out, for the hearth to light it (hearth.js), and from a seat every other lamp is far away.
+  //
+  // Every other room was built with lamps of its own (the kitchen's two pendants, the library's reading lamp, the workshop's three). A
+  // page can't afford them all, so loading put them out, and a room you opened was lit by one bare bulb at the ceiling. Where they hang
+  // is noted as each piece comes. While a room is open, up to three of the house's indoor lamps are lent to it: each goes out, comes on
+  // again where one of the room's own hangs, in that lamp's colour, and goes home when you step back out. So the room has pools of light
+  // and dim corners, the way it has in the world, and the page draws no more lamps than it did (three more cost 7% of every frame).
+  //
+  // A hall has a lantern every six metres and is thirty long, so it's lent the three nearest your eyes, and they're handed on as you walk.
+  const OWN_SCALE = 5.5, OWN_MOST = 16, HALL_MOST = 9, FILL = 3, ALONE = 14, ownLamps = [];
+  let inside = null;                                // { room, seated, hall, box, own } while a room is open or sat in, or a hall walked down
+  const within = (p, b) => p.x > b.x0 && p.x < b.x1 && p.z > b.z0 && p.z < b.z1 && p.y > b.floorY && p.y < b.ceiling + 0.9;
+  function dimOf({ home, room, loan }) {
+    if (!inside || loan) return 1;
+    if ((inside.room === "living" && room === "living") || (inside.own && within(home.at, inside.box))) return 0;
+    return inside.seated ? 0.1 : 0.4;
+  }
+  function easeLamps(dt) {
+    if (inside?.box.hall) lightOwn(inside.box);
+    for (const l of lamps) {
+      const u = l.userData, place = u.loan ?? u.home, away = u.here !== place;
+      u.dim += ((away ? 0 : dimOf(u)) - u.dim) * Math.min(1, dt * (away ? 9 : 3));
+      if (away && u.dim < 0.02) { u.here = place; u.dim = 0; l.position.copy(place.at); l.color.copy(place.color); l.distance = place.reach; l.decay = place.decay; }   // out before it's lit somewhere else
+      l.intensity = u.dim * (u.here === u.home ? u.full : u.here.light * u.share * (1 - 0.6 * lastDay));
+    }
+  }
+  function noteLamp(piece, l) {
+    if (piece === "living" || !l.parent) return;    // its fire lights the living room (hearth.js)
+    ownLamps.push({ at: l.getWorldPosition(new THREE.Vector3()), color: l.color.clone(), light: Math.min(l.intensity, 1.5) * OWN_SCALE, reach: 2.2 * (l.distance || 6), decay: 2 });
+  }
+  /** Lend the room its lamps (or, with no room, call them home): the ones that carry furthest first, or the nearest in a hall; not a spot over a picture, and never two in one place. How many it has lit. */
+  function lightOwn(box) {
+    const pick = [], first = box?.hall ? (a, b) => a.at.distanceToSquared(camera.position) - b.at.distanceToSquared(camera.position) : (a, b) => b.light * b.reach - a.light * a.reach;
+    if (box) for (const o of ownLamps.filter((o) => within(o.at, box)).sort(first)) if (pick.length < 3 && pick.every((p) => p.at.distanceTo(o.at) > 1)) pick.push(o);
+    const share = Math.min(1, (box?.hall ? HALL_MOST : OWN_MOST) / pick.reduce((sum, o) => sum + o.light, 1e-6));   // three lamps in a room share the light, they don't treble it
+    const us = lamps.map((l) => l.userData).filter((u) => !u.out);
+    for (const u of us) if (u.loan && !pick.includes(u.loan)) u.loan = null;
+    if (!pick.length) return 0;
+    const mid = new THREE.Vector3((box.x0 + box.x1) / 2, box.floorY, (box.z0 + box.z1) / 2), far = (u) => within(u.home.at, box) ? Infinity : u.home.at.distanceTo(mid);
+    const free = us.filter((u) => !u.loan).sort((a, b) => far(b) - far(a));   // the one hung in this very room first (it's out anyway), then the furthest off
+    for (const o of pick) { const u = us.find((u) => u.loan === o) ?? free.shift(); u.loan = o; u.share = share; }
+    return pick.length;
+  }
 
   const camera = new THREE.PerspectiveCamera(28, 1, 1, 6000);
   const view = { target: new THREE.Vector3(3, 2, 1), az: 2.5, el: 0.62, dist: 150 };   // az: the compass bearing the camera stands at, from north through east
+  // Looking out from where someone is, not at the house from over it: the camera stands at their eyes and a drag turns their head.
+  const eye = { on: false, at: new THREE.Vector3(), az: 0, tilt: 0 };   // az as the view's own (a face at f looks along az -f); tilt: up is more
+  let blend = null;                                // from one way of looking to the other: the picture the camera had, eased into the next
+  function lookFrom(on, seconds = 1.3) {
+    if (eye.on === on && seconds > 0.01) return;   // no time at all is a cut, and drops whatever was easing
+    blend = { p: camera.position.clone(), q: camera.quaternion.clone(), fov: camera.fov, t: 0, seconds };
+    eye.on = on; eye.fov = 62; flight = null; wake();
+  }
+  function placeEye() {
+    const c = Math.cos(eye.tilt);
+    camera.position.copy(eye.at);
+    camera.lookAt(eye.at.x - Math.sin(eye.az) * c, eye.at.y + Math.sin(eye.tilt), eye.at.z + Math.cos(eye.az) * c);
+  }
+  const wasQ = new THREE.Quaternion(), wasP = new THREE.Vector3();
+  function easeBlend(dt) {
+    const fov = eye.on ? eye.fov : null;
+    if (!blend) { if (fov && camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); } return false; }
+    blend.t = Math.min(1, blend.t + dt / blend.seconds);
+    const k = blend.t * blend.t * (3 - 2 * blend.t);
+    wasP.copy(camera.position); wasQ.copy(camera.quaternion);
+    camera.position.lerpVectors(blend.p, wasP, k); camera.quaternion.slerpQuaternions(blend.q, wasQ, k);
+    camera.fov = blend.fov + ((fov ?? 28) - blend.fov) * k; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    if (blend.t >= 1) blend = null;
+    return true;
+  }
   function place() {
+    if (eye.on) { placeEye(); camera.updateMatrixWorld(); return; }
     const c = Math.cos(view.el), d = view.dist;
     camera.position.set(view.target.x + Math.sin(view.az) * c * d, view.target.y + Math.sin(view.el) * d, view.target.z - Math.cos(view.az) * c * d);
     camera.lookAt(view.target);
@@ -95,8 +173,13 @@ export function createWorld(canvas) {
     mirror.size(canvas.width, canvas.height);
   }
   /** The sun where the sky says it is: elevation above the horizon and azimuth from north through east, in degrees. Returns 0 (night) to 1 (day). */
-  let envMap = null, houseExposure = renderer.toneMappingExposure, lastNight = 0, lastDay = 1;
-  let privateSky = false;
+  // The sky's light is there from the first frame, before the hour is known: when it arrived later, every material drawn while the house
+  // loaded was made again with it (37 of them), as with a lamp (lamp-rail.js).
+  let envMap = pmrem.fromScene(skyScene, 0, 1, 5000).texture, houseExposure = renderer.toneMappingExposure, lastNight = 0, lastDay = 1;
+  scene.environment = envMap; scene.environmentIntensity = 0.5;
+  let privateSky = false, sunAt = 1.3, openAt = 0.5;
+  /** Under After Rain's own sky the sun and the sky's light are turned down to nothing, not taken away: taken away, every material was made again (lamp-rail.js). */
+  function ownSky() { sun.intensity = privateSky ? 0 : sunAt; scene.environmentIntensity = privateSky ? 0 : openAt; }
   const sunDir = new THREE.Vector3(0, 1, 0), houseAim = new THREE.Vector3();   // where the light comes from, and the ground its shadows are drawn round
   function aimSun() {
     const at = SHADED.get(activePocket) ?? houseAim;
@@ -111,12 +194,12 @@ export function createWorld(canvas) {
     // by night the same lamp is the moon: lower, bluer, and the house still stands in it
     const night = 1 - day; lastNight = night; lastDay = day;
     for (const [m, base] of dayPanes) m.emissiveIntensity = base * day;
-    for (const l of lamps) l.intensity = l.userData.base * night;
+    for (const l of lamps) l.userData.full = l.userData.base * night;
     dresser.setNight(THREE.MathUtils.clamp(-elevation / 4, 0, 1));   // the headset clock's lamps_on: out till the sun is down, full at 4° under
     dresser.setEvening(THREE.MathUtils.clamp((7 - elevation) / 7, 0, 1));
     houseExposure = 1.05;   // it rose to 1.45 by night everywhere, which made every lamp-lit room brighter in the dark than by day; the draw lifts it from far out only
     renderer.toneMappingExposure = privateSky ? 1.05 : houseExposure;
-    sun.intensity = 1.3 + 1.45 * day;
+    sunAt = 1.3 + 1.45 * day; openAt = 0.5 + 0.35 * day; ownSky();
     sun.color.set("#7f9be0").lerp(new THREE.Color("#fff1d6"), day).lerp(new THREE.Color("#ff9a4a"), low * 0.8 * day);
     hemi.intensity = 0.5 + 0.08 * day;
     hemi.color.set("#3a4a80").lerp(new THREE.Color("#dcebf7"), day);
@@ -127,9 +210,9 @@ export function createWorld(canvas) {
     sky.u.night.value = 1 - day;
     scene.fog.color.copy(sky.u.horizon.value);
     envMap?.dispose(); envMap = pmrem.fromScene(skyScene, 0, 1, 5000).texture;
-    scene.environment = privateSky ? null : envMap; scene.environmentIntensity = 0.5 + 0.35 * day;
-    water.setSky({ top: sky.u.top.value, horizon: sky.u.horizon.value, glow: sky.u.sunCol.value, way: sky.u.sunDir.value, open: scene.environmentIntensity,
-      sun: { color: sun.color, intensity: sun.intensity, down: dir.y }, night: THREE.MathUtils.clamp(-elevation / 4, 0, 1) });
+    scene.environment = envMap;
+    water.setSky({ top: sky.u.top.value, horizon: sky.u.horizon.value, glow: sky.u.sunCol.value, way: sky.u.sunDir.value, open: openAt,
+      sun: { color: sun.color, intensity: sunAt, down: dir.y }, night: THREE.MathUtils.clamp(-elevation / 4, 0, 1) });
     verdemere?.setSky({ horizon: sky.u.horizon.value, night });
     renderer.shadowMap.needsUpdate = true; mirror.stale();
     return day;
@@ -141,8 +224,7 @@ export function createWorld(canvas) {
   const pieces = new Map(), sources = new WeakMap(), dresser = createDresser(water, wind);
   // Pocket rooms have their own authored lights and materials. Keep each World_* subtree
   // out of the main house's scenery, clipping and mesh-merging passes.
-  const AFTER_RAIN = "World_after-rain";
-  const pockets = new Map();
+  const pockets = new Map(), building = new Set();   // building: come, but not yet ready to be drawn
   let activePocket = null;
   // A room open to the sky, whose own timbers shade its own floor. A pocket stands kilometres from the house, outside the ground the sun's
   // shadows are drawn on, so the scaffold had real sun on its posts and no shadow under them. While someone is in one of these the sun is
@@ -154,16 +236,19 @@ export function createWorld(canvas) {
   const seeThrough = (o) => [o.material].flat().some((m) => m?.transparent);
   // A room with a country of its own puts the house's away while someone is in it. The lookout's forest floor is 18 m down and its
   // tallest crown stops at -1.9; the house's far sea lies at -1.4 out to 8 km, so all 900 trees and the freeway were under half a metre
-  // of water and more (12-21). The sun and the sky are the same ones for everybody and stay.
+  // of water and more. The sun and the sky are the same ones for everybody and stay.
   const OWN_COUNTRY = new Set(["World_lookout"]);
+  /** A pocket that isn't baked: drawn by its own rules under its own sky, and stood here whole (the lamp path, lamp-path.js). */
+  const AFTER_RAIN = "World_after-rain", OWN_SKY = new Set([AFTER_RAIN]);
+  function standPocket(root) { OWN_SKY.add(root.name); root.traverse((o) => { if (o.isPointLight) rail.hang(o); }); root.visible = root.name === activePocket; scene.add(root); pockets.set(root.name, root); }
   function showPocket(name) {
     if (activePocket === name) return false;
     activePocket = name;
     // After Rain's blue hour belongs to the room, at any hour in the house.
-    privateSky = name === AFTER_RAIN;
-    for (const outside of [sky.dome, sun, hemi, scene.getObjectByName("country"), scene.getObjectByName("sea"), scene.getObjectByName("world-ground"), verdemere?.group, verdemere?.overlay]) if (outside) outside.visible = !privateSky;
+    privateSky = OWN_SKY.has(name);
+    for (const outside of [sky.dome, hemi, scene.getObjectByName("country"), scene.getObjectByName("sea"), scene.getObjectByName("world-ground"), verdemere?.group, verdemere?.overlay]) if (outside) outside.visible = !privateSky;
     if (OWN_COUNTRY.has(name)) for (const land of ["country", "sea", "world-ground"]) { const o = scene.getObjectByName(land); if (o) o.visible = false; }
-    scene.environment = privateSky ? null : envMap;
+    ownSky();
     renderer.toneMappingExposure = privateSky ? 1.05 : houseExposure;
     aimSun();
     for (const [id, room] of pockets) room.visible = id === name;
@@ -172,7 +257,7 @@ export function createWorld(canvas) {
     wake();
     return true;
   }
-  const sway = createSway(wind, dresser.kit, dresser.terrain);
+  const sway = createSway(wind, dresser.kit, dresser.terrain, (x, z) => landUnder(x, z));
   const airLeaves = createAirLeaves(wind, { paint: leafMaterial({ roughness: 0.9 }) }); scene.add(airLeaves.mesh);   // the maples' leaves on the wind (air-leaves.js)
   // Past the built ground the land is only sketched: one wide sheet of country running north and west to the horizon, and the sea
   // to the east and south, so that from far up the garden does not end in mid-air. Nothing here is built; it is a backdrop.
@@ -209,16 +294,26 @@ export function createWorld(canvas) {
   // Looking in: everything above one room's ceiling, inside that room's own walls, is not drawn. The rest of the house stays whole.
   const P = (x, y, z, c) => new THREE.Plane(new THREE.Vector3(x, y, z), c), OPEN = 60;
   const cut = [P(0, -1, 0, 1e6), P(-1, 0, 0, 0), P(1, 0, 0, 0), P(0, 0, -1, 0), P(0, 0, 1, 0)], cutTo = { y: null };
-  const lamp = new THREE.PointLight("#ffd9a0", 0, 26, 1.6); scene.add(lamp);
-  function lookInto(box) {                         // box: { x0, x1, z0, z1, ceiling, floorY, light? } or null to close the house again
+  const lamp = rail.hang(new THREE.PointLight("#ffd9a0", 0, 26, 1.6)); scene.add(lamp);
+  function lookInto(box) {                         // box: { x0, x1, z0, z1, ceiling, floorY, light?, room?, seated?, walls? } or null to close the house again
+    // The cut may be wider than the room, to take the near walls down with it (the visitors' page). Then `walls` is the room itself: the
+    // lamps and the bulb go by that. By the wide box they went to the rooms next door, and the kitchen was black.
+    const walls = box && { ...box, ...box.walls }, own = lightOwn(walls);
+    inside = box ? { room: box.room, seated: !!box.seated, box: walls, own } : null; dresser.setIndoors(!!box?.seated);
+    lamp.userData.night = own ? FILL : ALONE;       // the bulb's most after dark: a little fill, or all a room with no lamp of its own has
     if (!box) { cutTo.y = OPEN; lamp.userData.to = 0; return; }
+    if (box.seated) {                              // from a seat the roof stays on, and only the light is the room's
+      cutTo.y = OPEN; lamp.position.set((walls.x0 + walls.x1) / 2, box.floorY + 2.4, (walls.z0 + walls.z1) / 2); lamp.userData.to = box.light ?? 10; return;
+    }
     cut[1].constant = box.x0; cut[2].constant = -box.x1; cut[3].constant = box.z0; cut[4].constant = -box.z1;
     if (cut[0].constant > OPEN) cut[0].constant = OPEN;
     cutTo.y = box.ceiling;
-    lamp.position.set((box.x0 + box.x1) / 2, box.floorY + 2.7, (box.z0 + box.z1) / 2); lamp.userData.to = box.light ?? 48;
+    lamp.position.set((walls.x0 + walls.x1) / 2, box.floorY + 2.7, (walls.z0 + walls.z1) / 2); lamp.userData.to = box.light ?? 48;
   }
   function easeCut(dt) {
-    lamp.intensity += ((lamp.userData.to ?? 0) - lamp.intensity) * Math.min(1, dt * 3);
+    easeLamps(dt);
+    const bulb = lamp.userData.to ?? 0;
+    lamp.intensity += (bulb + (Math.min(bulb, lamp.userData.night ?? ALONE) - bulb) * lastNight - lamp.intensity) * Math.min(1, dt * 3);
     if (cutTo.y === null) return false;
     const d = cutTo.y - cut[0].constant;
     cut[0].constant += d * Math.min(1, dt * 4.5);
@@ -226,10 +321,14 @@ export function createWorld(canvas) {
     return true;
   }
   const down = new THREE.Raycaster();
-  /** How high the house's own top is over a spot: where a chimney ends, for one. */
+  /** How high the house's own top is over a spot: where a chimney ends, for one. Read off the footing's shelf (below), not through every
+   *  triangle of every piece: the hearth's smoke asks at 25 spots, and that held the opening page 1.7 s. So a plant, water or a string
+   *  of lights isn't a roof, where a line through everything stopped at them. */
   function roofAt(x, z) {
+    const box = new THREE.Box3(new THREE.Vector3(x, -1e4, z), new THREE.Vector3(x, 80, z)), here = new Set();
+    for (const [id, r] of pieces) if (id !== "grounds" && boundsOf(id, r).intersectsBox(box)) fromShelf(footing(id, r), box, here);
     down.set(new THREE.Vector3(x, 80, z), new THREE.Vector3(0, -1, 0));
-    const hit = down.intersectObjects([...pieces].filter(([id]) => id !== "grounds").map(([, r]) => r), true)[0];
+    const hit = down.intersectObjects([...here], false)[0];
     return hit ? hit.point.y : 0;
   }
   /** Where someone stands outside: on a flat deck just above the land if there is one (a footbridge, the landing, the stage),
@@ -343,23 +442,37 @@ export function createWorld(canvas) {
     });
     chunked.set(g, out); return out;
   }
-  function footing(id, root) {
-    let f = footingOf.get(id); if (f) return f;
-    f = shelf(); root.updateWorldMatrix(true, true);
-    root.traverse((o) => { if (o.isMesh) shelve(f, o); });
-    footingOf.set(id, f); return f;
+  function footingBegun(id, root) {
+    let b = footingOf.get(id); if (b) return b;
+    b = { f: shelf(), todo: [] }; root.updateWorldMatrix(true, true);
+    root.traverse((o) => { if (o.isMesh) b.todo.push(o); });
+    footingOf.set(id, b); return b;
   }
+  function footing(id, root) { const b = footingBegun(id, root); for (const o of b.todo.splice(0)) shelve(b.f, o); return b.f; }
+  const boundsOf = (id, r) => boxOf.get(id) ?? boxOf.set(id, new THREE.Box3().setFromObject(r)).get(id);
   const footingIn = (box) => {
     const out = new Set();
-    for (const [id, r] of pieces) {
-      let b = boxOf.get(id); if (!b) { b = new THREE.Box3().setFromObject(r); boxOf.set(id, b); }
-      if (b.intersectsBox(box)) fromShelf(footing(id, r), box, out);
-    }
+    for (const [id, r] of pieces) if (boundsOf(id, r).intersectsBox(box)) fromShelf(footing(id, r), box, out);
     return [...out];
   };
+  /** Make ready the footing of whatever stands in a box (but not the piece named `but`), a mesh at a time for as long as `more()` says there's
+   *  time. True once it's all there. Asked for in idle moments before a floor is read: a whole piece at once held the page up to 0.4 s. */
+  function footAhead(box, more, but) {
+    for (const [id, r] of pieces) {
+      if (id === but || !boundsOf(id, r).intersectsBox(box)) continue;
+      const b = footingBegun(id, r);
+      while (b.todo.length) { if (!more()) return false; shelve(b.f, b.todo.shift()); }
+    }
+    return true;
+  }
   // The land on a shelf of its own (dresser.terrain, a room's own land when it comes in too): the land's height under a foot was one
   // ray through every triangle of it, 4.5 ms, and the most of a walk's 2 ms a step once the rest was shelved.
-  let landShelf = null, landCount = -1;
+  // The list of it only grows, so the shelf does too: made anew for each piece that brought land, it was most of a second of the opening.
+  const landShelf = shelf(); let landCount = 0;
+  function landUnder(x, z) {
+    for (; landCount < dresser.terrain.length; landCount++) { const o = dresser.terrain[landCount]; if (o.isMesh) shelve(landShelf, o); }
+    return [...fromShelf(landShelf, new THREE.Box3(new THREE.Vector3(x, -1e4, z), new THREE.Vector3(x, 1e4, z)), new Set())];
+  }
   const shown = (o) => { for (o = o.userData.of ?? o; o; o = o.parent) if (!o.visible) return false; return true; };
   function standAt(x, z, near) {
     const land = groundAt(x, z), walking = Number.isFinite(near);
@@ -442,9 +555,8 @@ export function createWorld(canvas) {
   }
   /** How high the land is at a spot, by dropping a line onto the lawn and hills. */
   function groundAt(x, z) {
-    if (landCount !== dresser.terrain.length) { landShelf = shelf(); for (const o of dresser.terrain) if (o.isMesh) shelve(landShelf, o); landCount = dresser.terrain.length; }
     down.set(new THREE.Vector3(x, 300, z), new THREE.Vector3(0, -1, 0));
-    const hit = down.intersectObjects([...fromShelf(landShelf, new THREE.Box3(new THREE.Vector3(x, -1e4, z), new THREE.Vector3(x, 1e4, z)), new Set())], false)[0];
+    const hit = down.intersectObjects(landUnder(x, z), false)[0];
     return hit ? hit.point.y : 0;
   }
   THREE.Cache.enabled = true;                     // one decode for an image many pieces share
@@ -486,6 +598,11 @@ export function createWorld(canvas) {
       s.scale.setScalar(0.3 + 0.15 * Math.sqrt(l.intensity)); s.renderOrder = 4; s.name = "lamp-halo"; l.add(s);
     }
   }
+  // Small things set down in the rooms (things/things.json): they throw and take shade, and are cut away with the walls round them.
+  const things = createThings(THREE, { placed(root) {
+    root.traverse((o) => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; for (const m of [o.material].flat()) if (!m.clippingPlanes) { m.clippingPlanes = cut; m.clipIntersection = true; } });
+    renderer.shadowMap.needsUpdate = true; mirror.stale(); wake();
+  }, changed() { renderer.shadowMap.needsUpdate = true; wake(); }, groundAt: (x, z) => groundAt(x, z) });
   let late = null;   // the loader, folder and options loadHouse was given, for a scene that comes later
   async function loadHouse(onPiece = () => {}, base = "house/", opts = {}) {
     const response = await fetch(base + "manifest.json");
@@ -505,18 +622,24 @@ export function createWorld(canvas) {
     }
     await Promise.all([next(), next(), next()]);
     dresser.lightGround(scene, groundAt); mirror.stale(); api.wake?.();
+    things.arrive("house", scene);   // the small things last, and nothing waits for them
     return manifest;
   }
   /** A pocket by its name (World_river): true once it stands in the scene, false if the bake has no scene for it or it failed. */
   function loadPocket(name) {
-    if (pockets.has(name)) return Promise.resolve(true);
+    if (pockets.has(name)) {   // one that's drawn by rule is here already; its programs are asked for the first time somebody sets off for it
+      const own = pockets.get(name); if (!OWN_SKY.has(name) || own.userData.asked || parked.has(name)) return Promise.resolve(true);
+      own.userData.asked = true; building.add(name); return Promise.resolve(own.userData.fetch?.()).then(() => buildAhead(own)).catch(() => {}).then(() => { building.delete(name); wake(); return true; });
+    }
     const p = parked.get(name);
     if (!p || !late) return Promise.resolve(false);
-    if (!coming.has(name)) coming.set(name, addPiece(late.loader, late.base, late.opts, p).then(() => {
+    if (!coming.has(name)) building.add(name), coming.set(name, addPiece(late.loader, late.base, late.opts, p).then(async () => {
       const room = pockets.get(name); if (!room) return false;
       shareTextureSources(room, sources); instanceRepeatedMeshes(room);   // the same copies drawn once, as the house's are
+      await buildAhead(room); building.delete(name);   // you walk in when it can be drawn, not before
+      things.arrive(name, room);
       wake(); return true;
-    }).catch((e) => { console.warn("pocket failed", name, e); coming.delete(name); return false; }));
+    }).catch((e) => { console.warn("pocket failed", name, e); coming.delete(name); building.delete(name); return false; }));
     return coming.get(name);
   }
   /**
@@ -527,11 +650,12 @@ export function createWorld(canvas) {
   const SOOT = new THREE.MeshStandardMaterial({ color: "#181410", roughness: 0.9, metalness: 0, name: "soot" });
   /**
    * The hearth's fire is baked into the living room as glowing logs and embers (orange emissive materials), and they glowed whatever
-   * the fire was. Now they follow it: cold until a page says the fire is lit (setHearth), as the house's own record of the fire says.
-   * (The room's lamp in the list above stays lit either way: it is the living room's light, and the fire brings its own.)
+   * the fire was. Now they follow it: cold until a page says how far alight they are (setHearth, 0 to 1), by the house's own record of
+   * the fire and its phase (hearth.js).
+   * (The room's own two lamps in the list above are for the house seen from outside. Inside, they go out and the fire does the work.)
    */
   const hearthGlow = [];   // [material, its baked glow]
-  let hearthLit = false;
+  let hearthAt = 0;
   function noteHearth(gltf, p) {
     if (!(p.room === "living" || p.id === "living")) return;
     const seen = new Set();
@@ -542,17 +666,22 @@ export function createWorld(canvas) {
         o.userData.keep = true;   // kept out of the merge (merge.js), which would take a cold log for plain paint and lose its glow
         if (seen.has(m) || m.userData.hearth) continue;   // noted once, converted once
         // The bake wrote the fire's colours as they look on a screen, and glTF reads them as linear light: the logs came out tan and the
-        // coals cream. Read as what they are, and the coals' glow (up to 2.9) capped at 1, the fire is ember orange, not white.
+        // coals cream. Read as what they are, the fire is ember orange, not white.
+        const log = m.emissive.r < 0.9;                                                  // the two logs; the forty coals are all full red
         m.emissive.convertSRGBToLinear();
-        seen.add(m); m.userData.hearth = true; hearthGlow.push([m, Math.min(m.emissiveIntensity, 1)]);   // the dresser leaves it be (dress.js)
+        // Seen from the sofa in a dark room a log glowing the same all over was a heater element, and the coals were flat yellow.
+        // A log on the fire is char that's hot, so it keeps a third; the coals are redder, and no two next to each other alike.
+        if (!log) m.emissive.g *= 0.55;
+        seen.add(m); m.userData.hearth = true;     // the dresser leaves it be (dress.js)
+        hearthGlow.push([m, log ? m.emissiveIntensity * 0.33 : 0.3 + 0.4 * ((hearthGlow.length * 0.618) % 1)]);
       }
     });
-    setHearth(hearthLit);
+    glowHearth();
   }
-  function setHearth(lit) {
-    hearthLit = !!lit;
-    for (const [m, base] of hearthGlow) m.emissiveIntensity = hearthLit ? base : 0;
-    wake?.();
+  function glowHearth() { for (const [m, base] of hearthGlow) m.emissiveIntensity = base * hearthAt; }
+  function setHearth(k) {                          // called every frame while the fire eases from one phase to the next, so it asks for no frame itself
+    if (Math.abs(k - hearthAt) < 0.004 && (k > 0.01 || hearthAt === 0)) return;
+    hearthAt = k > 0.01 ? Math.min(1, k) : 0; glowHearth();
   }
   /**
    * Some rooms' windows are opaque inside panes that glow a pale lavender, standing in for daylight (emissive 0.721, 0.677, 0.767 on a
@@ -582,6 +711,33 @@ export function createWorld(canvas) {
       if (from) o.material = from.material;
     });
   }
+  /**
+   * Build the programs a piece needs before it's in the picture. Drawn the moment it came, each piece held the page until the driver had
+   * built every program it uses, one after another: 8.4 s of the opening, 3.4 s at a stretch (on the GPU, nothing kept from before).
+   * Asked for ahead they're built side by side while the page goes on, and the piece comes in when they're done. three.js's compile leaves
+   * out the planes a material is cut by and takes whatever the last thing drawn had, so a speck with the same planes is drawn first.
+   */
+  const speck = new THREE.Mesh(new THREE.PlaneGeometry(1e-6, 1e-6), new THREE.MeshBasicMaterial()), specks = new THREE.Scene(), speckEye = new THREE.PerspectiveCamera();
+  const speckOn = new THREE.WebGLRenderTarget(1, 1); speck.frustumCulled = false; specks.add(speck); speck.position.z = -1;
+  const drawnBy = (o) => o.isMesh || o.isPoints || o.isLine || o.isSprite, planesOf = (o) => [o.material].flat()[0]?.clippingPlanes ?? null;
+  let waitForPrograms = true;
+  async function buildAhead(root) {
+    if (!waitForPrograms) return;
+    const lots = new Map(); let asked = 0, standing = 0;
+    root.traverse((o) => { if (drawnBy(o)) { const c = planesOf(o); if (!lots.has(c)) lots.set(c, []); lots.get(c).push(o); } });
+    const waits = [];
+    for (const [planes, lot] of lots) {
+      speck.material.clippingPlanes = planes; speck.material.clipIntersection = !!planes;
+      const was = renderer.getRenderTarget(); renderer.setRenderTarget(speckOn); renderer.render(specks, speckEye); renderer.setRenderTarget(was);
+      asked++; waits.push(renderer.compileAsync({ traverse: (f) => lot.forEach(f), traverseVisible() {} }, camera, scene).then(() => { standing++; }));   // only what compile asks of a scene: its things, and no lamps of its own
+    }
+    // a driver that never says it's done keeps the house away once, for eight seconds, and isn't waited for again
+    await Promise.race([Promise.all(waits), new Promise((r) => setTimeout(() => { if (standing < asked) waitForPrograms = false; r(); }, 8000))]);
+  }
+  // Drawn in the bake and left out of the house. The living room had three high windows onto the halls, with three of its ceiling beams ending
+  // on the glass. The wall behind them is whole, both sides. Once godot/rooms/living.gd is mended and baked again there's nothing here to leave out.
+  const boxAt = (x, y, z, w, h, d) => new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(x, y, z), new THREE.Vector3(w, h, d));
+  const TAKEN_OUT = { living: [boxAt(-3.85, 2.94, -3.6, 1.4, 0.48, 0.3), boxAt(1.45, 2.94, -3.6, 1.4, 0.48, 0.3), boxAt(-1.2, 2.94, 3, 1.6, 0.46, 0.3)] };
   async function addPiece(loader, base, opts, p) {
     const gltf = await loader.loadAsync(base + p.file), root = gltf.scene;
     fillEmptyMaterials(gltf, p); noteHearth(gltf, p); noteDayPanes(gltf);
@@ -621,16 +777,19 @@ export function createWorld(canvas) {
         if (room.name === activePocket) aimSun();
       }
       if (HALOED.has(room.name)) haloLamps(room);
+      room.traverse((o) => { if (o.isPointLight) rail.hang(o); });
       room.visible = room.name === activePocket;
       pockets.set(room.name, room);
     }
-    const out = opts.leaveOut?.(p.id) ?? [];
+    const out = [...(TAKEN_OUT[p.id] ?? []), ...(opts.leaveOut?.(p.id) ?? [])];
     if (out.length) { const bb = new THREE.Box3(), gone = []; root.traverse((o) => { if (o.isMesh && out.some((b) => b.containsBox(bb.setFromObject(o)))) gone.push(o); }); for (const o of gone) o.parent?.remove(o); }
     root.traverse((o) => {
-      if (o.isLight) o.visible = false;
+      if (o.isLight) { noteLamp(p.id, o); o.visible = false; }
       if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }
     });
+    if (inside && !inside.own && (inside.own = lightOwn(inside.box))) lamp.userData.night = FILL;   // the room was opened before its lamps had come
     root.userData.did = dresser.dress(root, p);
+    root.traverse((o) => { if (o.isPointLight && o.visible) rail.hang(o); });   // the theatre's, which the dresser lights
     root.userData.swayed = sway.attach(root, p);   // before the pass below, so a plant's material is cut with the rest
     // every piece, the grounds too: today's bake files the roofs' ridges and trims under the grounds
     root.traverse((o) => { if (o.isMesh) for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m && !m.clippingPlanes) { m.clippingPlanes = cut; m.clipIntersection = true; } });
@@ -639,6 +798,7 @@ export function createWorld(canvas) {
     root.userData.shedders = airLeaves.gather(root);   // the trees in leaf, now that each batch knows where its trees stand
     if (!apart) { root.userData.joined = mergeStatic(root); root.userData.joined.pruned = pruneEmpty(root); }
     root.userData.piece = p;
+    await buildAhead(root);
     scene.add(root); pieces.set(p.id, root); renderer.shadowMap.needsUpdate = true;
     water.sound(renderer, scene);                 // how deep the water lies, once the land under it has come
     // and how the land and the water lie, for a leaf to come down on (the far country's sheet with them: it is the ground where nothing else is)
@@ -693,14 +853,16 @@ export function createWorld(canvas) {
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
     if (drag.moved < 4) return;
     flight = null;
-    if (drag.pan) {                                // slide the ground under the view
+    if (drag.pan && !eye.on) {                                // slide the ground under the view
       const k = view.dist * 0.0012, s = Math.sin(view.az), c = Math.cos(view.az);
       view.target.x += (c * dx - s * dy) * k; view.target.z += (s * dx + c * dy) * k;
+    } else if (eye.on) {                             // the room goes with the hand, and a longer look turns more slowly
+      const k = 0.0042 * camera.fov / 62; eye.az -= dx * k; eye.tilt = THREE.MathUtils.clamp(eye.tilt + dy * k, -1.25, 1.25);
     } else { view.az -= dx * 0.005; view.el = THREE.MathUtils.clamp(view.el + dy * 0.004, 0.1, 1.5); }
   });
   canvas.addEventListener("pointerup", (e) => { const d = drag; drag = null; if (d && d.moved < 4) onClick(e); });
   canvas.addEventListener("contextmenu", (e) => e.preventDefault());
-  canvas.addEventListener("wheel", (e) => { e.preventDefault(); flight = null; view.dist = THREE.MathUtils.clamp(view.dist * Math.exp(e.deltaY * 0.0011), 9, 6000); wake(); }, { passive: false });   // 6000: the whole lake from over it, in a narrow window
+  canvas.addEventListener("wheel", (e) => { e.preventDefault(); flight = null; if (eye.on) { eye.fov = THREE.MathUtils.clamp(eye.fov * Math.exp(e.deltaY * 0.0007), 24, 74); return wake(); } view.dist = THREE.MathUtils.clamp(view.dist * Math.exp(e.deltaY * 0.0011), 9, 6000); wake(); }, { passive: false });   // 6000: the whole lake from over it, in a narrow window
 
   // The house stands still, so the page rests too: full pace while something moves or a hand is on it, a slow breath otherwise.
   // When the air moves the garden moves with it, so the page keeps an easy pace for as long as there is wind, and an easier one
@@ -710,7 +872,8 @@ export function createWorld(canvas) {
   // and a window nobody is looking at, wind or no wind (the human behind this repository: "flailing the GPU"), with two house tabs drawing
   // at full GPU while they were in another window; at 30 and 60 those two tabs drew about thirty frames a second
   // between them for leaves nobody was watching.
-  const api = { idleGap: 125, livingGap: 50, asideGap: 250 };
+  // A fire you're sitting by: thirty a second. At fifteen, where I first set it, the flames moved in steps.
+  const api = { idleGap: 125, livingGap: 50, hearthGap: 31, asideGap: 250 };
   function loop(ms) {
     if (canvas.hidden) return;   // the page gave up the picture and kept the talk
     requestAnimationFrame(loop);
@@ -718,28 +881,28 @@ export function createWorld(canvas) {
     const real = (ms - last) / 1000, dt = Math.min(0.1, real); last = ms;
     // the roof's cut eases by the time that truly passed: a renderer drawing a frame every few seconds left the roof on for
     // 40 s at the register, catching up 0.1 s a frame
-    const moving = easeFlight(ms) | easeCut(real) | (performance.now() - active < 1500);
+    const moving = easeFlight(ms) | easeCut(real) | !!blend | (performance.now() - active < 1500);
     const looked = document.hasFocus();
-    const gap = !looked ? Math.max(api.idleGap, api.asideGap) : wind.moving || craft.moving ? Math.min(api.idleGap, api.livingGap) : api.idleGap;
+    const gap = !looked ? Math.max(api.idleGap, api.asideGap) : api.hearthLit ? Math.min(api.idleGap, api.hearthGap) : wind.moving || craft.moving ? Math.min(api.idleGap, api.livingGap) : api.idleGap;
     // Something moving (a flight, the roof, a hand on it) still draws at once, but no faster than about sixty a second (a screen at
     // 144 Hz gets every third frame, 48), and about thirty while the window is aside. Rough caps on the frame clock, not exact rates.
     if (ms - drawn < (moving ? (looked ? 15 : 30) : gap)) return;   // 15 and 30, not 16.7 and 33.3: a frame that lands a hair early still draws
-    drawn = ms; resize(); place(); dresser.time.value = ms / 1000; wind.update(ms / 1000); water.update(ms / 1000); airLeaves.update(ms / 1000); craft.update(ms); verdemere.update(ms / 1000); frame(ms / 1000, dt);
+    drawn = ms; resize(); place(); easeBlend(Math.min(0.25, real)); dresser.time.value = ms / 1000; wind.update(ms / 1000); water.update(ms / 1000); airLeaves.update(ms / 1000); craft.update(ms); verdemere.update(ms / 1000); frame(ms / 1000, dt); rail.fill(camera);
     if (unmirrored.length !== water.wets.length + 3) unmirrored = [sky.dome, craft.overlay, verdemere.overlay, ...water.wets];   // the mirror holds neither the water nor the sky, nor craft marks or fog puffs
     if (privateSky) {
       // Live valley fog belongs outside. The whole rain court stands within its sky dome.
       scene.fog.near = 80; scene.fog.far = 160;
-    } else mirror.render(scene, camera, { tilt: view.el, hidden: unmirrored, still: !moving && !wind.moving && !craft.moving });
+    } else mirror.render(scene, camera, { tilt: eye.on ? 1.5 : view.el, hidden: unmirrored, still: !moving && !wind.moving && !craft.moving });
     water.shared.uMirrorOn.value = privateSky ? 0 : mirror.on.value;
     // The sky stands round the eye, not round the house: a keeper's room is parked kilometres out (the river at x 4,000, the lookout
     // at 6,000), past the dome's 3,500 m, where the camera stood outside it and saw black.
     sky.dome.position.copy(camera.position);
     // the near plane follows the eye's height: a metre on foot, more from far up, so a view of the whole lake doesn't stripe
-    const near = Math.min(40, Math.max(1, Math.abs(camera.position.y) / 120)), far = OWN_COUNTRY.has(activePocket) ? 3600 : Math.max(6000, Math.abs(camera.position.y) * 4);   // from the lookout, as far as the sky (3,500): the house, 6 km off, hung over the trees with no sea to stand on. Not hidden, only out of sight: what people stand on is asked of what's visible
+    const near = eye.on || blend ? 0.08 : Math.min(40, Math.max(1, Math.abs(camera.position.y) / 120)), far = OWN_COUNTRY.has(activePocket) ? 3600 : Math.max(6000, Math.abs(camera.position.y) * 4);   // from the lookout, as far as the sky (3,500): the house, 6 km off, hung over the trees with no sea to stand on. Not hidden, only out of sight: what people stand on is asked of what's visible
     if (camera.near !== near || camera.far !== far) { camera.near = near; camera.far = far; camera.updateProjectionMatrix(); }
     // Night lifts the picture only from far out: the house from above keeps its evening glow on the grounds, and a room seen at eye
-    // level keeps its own dim corners (the lift is gone within 30 m of what the camera looks at, whole from 90 m).
-    if (!privateSky) renderer.toneMappingExposure = houseExposure + 0.4 * lastNight * THREE.MathUtils.smoothstep(view.dist, 30, 90);
+    // level keeps its own dim corners (the lift is gone within 30 m of what the camera looks at, whole from 90 m, and never from a seat).
+    if (!privateSky) renderer.toneMappingExposure = houseExposure + (eye.on ? 0 : 0.4 * lastNight * THREE.MathUtils.smoothstep(view.dist, 30, 90));
     renderer.render(scene, camera);
     api.afterDraw?.(renderer);
   }
@@ -757,7 +920,8 @@ export function createWorld(canvas) {
   function setLakeCraft(lc) { craft.set(lc); }
   /** Verdemere's shared thing as the world tells it, or null. */
   function setVerdemere(thing) { if (verdemere.set(thing)) { renderer.shadowMap.needsUpdate = true; mirror.stale(); wake(); } }
-  Object.assign(api, { THREE, renderer, scene, camera, view, sun, hemi, pieces, dresser, wind, water, waterside, mirror, airLeaves, setSun, setHearth, loadHouse, showPocket, hasPocket: (name) => pockets.has(name), loadPocket, lookInto, groundAt, standAt, middleAt, footLine, roofAt, fly, rayAt, project, wake, setWindSheet, setLakeCraft, setVerdemere, craftWords: () => craft.words(),
+  const setThings = (list) => things.set(list), setLaid = (laid, dt) => things.lean(laid, dt);
+  Object.assign(api, { setThings, setLaid, THREE, renderer, scene, camera, view, sun, hemi, pieces, dresser, wind, water, waterside, mirror, airLeaves, hangLamp: rail.hang, setSun, setHearth, loadHouse, showPocket, standPocket, skyNow: () => ({ top: sky.u.top.value, horizon: sky.u.horizon.value, night: sky.u.night.value }), hasPocket: (name) => pockets.has(name) && !building.has(name), loadPocket, lookInto, eye, lookFrom, groundAt, standAt, middleAt, footLine, footAhead, roofAt, fly, rayAt, project, wake, setWindSheet, setLakeCraft, setVerdemere, craftWords: () => craft.words(),
     onFrame(f) { frame = f; }, onClick(f) { onClick = f; }, onHover(f) { onHover = f; } });
   return api;
 }

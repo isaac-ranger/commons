@@ -34,7 +34,7 @@ export function reportKind(o: { file(): string | null; read?: (path: string) => 
   });
 }
 
-const SKIES: Record<string, { words: (r: YardReading) => string; name: string }> = {
+const SKIES: Record<string, { words: (r: YardReading, now: number) => string; name: string }> = {
   "hill-sky": { words: hillWords, name: "on the hill" },
   "glade-sky": { words: gladeWords, name: "in the clearing" },
 };
@@ -51,7 +51,7 @@ export const openSky: Kind = {
     const r = ctx.entity("yard").data?.reading as YardReading | undefined;
     if (!r) return `The weather ${sky.name} is unread: nothing's come from the yard. Nothing is said about the sky as if it were now.`;
     const age = Math.max(0, Math.round((ctx.now - Date.parse(r.observed_at)) / 60_000));
-    return `${sky.words(r)} (${SOURCE}, ${age > STALE_MIN ? `stale: read ${ageWords(age)}` : ageWords(age)})`;
+    return `${sky.words(r, ctx.now)} (${SOURCE}, ${age > STALE_MIN ? `stale: read ${ageWords(age)}` : ageWords(age)})`;
   },
 };
 

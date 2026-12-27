@@ -9,6 +9,8 @@
  * How a household walk file (`<household>/walk/<room>.json`) lays over the base's:
  *   - a room with no base file is added whole (a household-only room such as the hammock), and shows up in `listWalks()`;
  *   - a room that also exists in the base merges field by field, place by place: say only what differs;
+ *   - `footfall` belongs to one place. A rewrite of its words drops inherited footfalls, an identical copy keeps them.
+ *     Set `footfall: null` to quiet a place explicitly.
  *   - `places.<id>.ways` merges by way label, with `null` hiding a base way;
  *   - `fixtures` (in `<room>.fixtures.json` and inline `<room>.json`) merges by fixture `id`, base export -> base walk ->
  *     household export -> household walk; a file may write them as a list of { id, … } or keyed by id, and any other shape
@@ -492,6 +494,8 @@ function mergeWalkDoc(
       continue;
     }
     const merged: Record<string, unknown> = { ...structuredClone(existing), ...structuredClone(op) };
+    // A household which rewrites a place's words chooses its own footsteps too.
+    if (typeof op.words === "string" && op.words !== existing.words && !Object.hasOwn(op, "footfall")) delete merged.footfall;
     if (isRecord(existing.ways) || isRecord(op.ways)) {
       const ways: Record<string, string> = {};
       if (isRecord(existing.ways)) {

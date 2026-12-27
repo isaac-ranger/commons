@@ -4,7 +4,9 @@ import * as THREE from "./vendor/three.module.min.js";
 import { lightOf, cap, safe, FLOOR, nameOf } from "../shared/common.js";
 import { tagName } from "../shared/names.js";
 import { makeBody, loadFigures, figureFor } from "./bodies.js";
-import { routeOf, isCut } from "./route.js";
+import { routeOf, isCut, bendsOf } from "./route.js";
+import { targetsIn, clearName, nameFromSeat } from "./room-pick.js";
+import { besideRug, clearOfHearth, onHearthrug, rockerMarks } from "./hearth-rest.js";
 const ROOF = 13.2;
 
 function softDot() {
@@ -121,7 +123,8 @@ export function createLife(world, house, tagsEl, spot) {
    *  A room is read only when someone is put on its floor, a row at a time in the page's idle moments (floorReady); until it has been, they
    *  stand or lie where the row puts them, clear of the walls, and once it has, the room is laid out again. Read whole at once, the first
    *  sleeper in a room held the page 160-400 ms; every room read ahead in idle time made 8 long tasks after the page opened, up to 213 ms (a
-   *  piece's footing is shelved the first time anything reads it, and that can't be cut smaller), against one of 53 ms before. */
+   *  piece's footing was shelved whole the first time anything read it), against one of 53 ms before. It's shelved a mesh at a time
+   *  in the same idle moments now, before the first row (world.footAhead). */
   const floors = new Map();   // a room's box and floor -> { x0, z0, C, nx, nz, y, rows read, over: 1 where something of the house stands over the floor }
   function floorGrid(r, y) {
     const id = `${r.x},${r.z},${r.w},${r.d},${y}`;
@@ -143,7 +146,9 @@ export function createLife(world, house, tagsEl, spot) {
     if (g.rows >= g.nz) return g;
     if (!g.queued) {
       g.queued = true;
+      const box = new THREE.Box3(new THREE.Vector3(r.x, y, r.z), new THREE.Vector3(r.x + r.w, y + 1.3, r.z + r.d));   // everything its rows will read
       const more = (d) => {
+        if (world.footAhead && !world.footAhead(box, () => d.timeRemaining() > 4)) return idle(more);
         while (g.rows < g.nz && d.timeRemaining() > 4) readRow(g);
         if (g.rows < g.nz) return idle(more);
         for (const [room, L] of laidOut) if (L.rough) laidOut.delete(room);   // laid by the row while their floor was unread
@@ -170,19 +175,22 @@ export function createLife(world, house, tagsEl, spot) {
   const footOf = (b) => (b.lying ? [-0.9, -0.6, -0.3, 0, 0.3, 0.6, 0.9].map((a) => [b.x + b.ux * a, b.z + b.uz * a]) : [[b.x, b.z]]);
   // Nobody within reach of another: two lying side by side a shoulder apart with their arms at their sides (0.8), else 0.6.
   const crowds = (c, taken) => { const P = footOf(c); return taken.some((t) => { const near = c.lying && t.lying ? 0.8 : 0.6; return footOf(t).some(([ax, az]) => P.some(([bx, bz]) => Math.hypot(ax - bx, az - bz) < near)); }); };
+  const fireplace = house.layout.furniture?.find((f) => f.room === "living" && f.label === "fireplace and mantel");
   /** Where the row put them if that is open; else the nearest open floor within 3 m, a ring at a time, inside the room's walls, lying either
    *  way along the room; else the nearest place inside the walls clear of everyone (over a rug or under a table's edge, never through
    *  another body); else where the row put them. A room whose floor is still unread is searched the same way for a place inside the walls
    *  clear of everyone, which needs no floor, marked rough, and is laid again once it is read: previously, the row alone, and in a
    *  page's first moments in a room one sleeper could lie across another's head. */
-  function clearOf(pref, s, lying, taken) {
+  function clearOf(pref, s, lying, taken, offStep) {
     // inside the walls by more than half a body (a body lying along a wall is in its thickness, where no line meets a face: 7 cm)
     const m = lying ? 0.4 : 0.35, r = s.room, inside = (x, z) => x > r.x + m && x < r.x + r.w - m && z > r.z + m && z < r.z + r.d - m;
-    const roomy = (c) => footOf(c).every(([x, z]) => inside(x, z)) && !crowds(c, taken);
+    const hearth = (lying || offStep) && r.id === "living" && fireplace;
+    const roomy = (c) => (!hearth || clearOfHearth(c, hearth)) && footOf(c).every(([x, z]) => inside(x, z)) && !crowds(c, taken);
     const first = { x: pref.x, z: pref.z, ux: pref.ux, uz: pref.uz, lying };
     const ways = lying ? [[pref.ux, pref.uz], [pref.uz, -pref.ux]] : [[pref.ux, pref.uz]];
     function* nearby() {   // where the row put them, then a ring at a time out to 3 m, lying either way along the room
       yield first;
+      if (pref.rug) yield* besideRug(first, r);
       for (let d = 0.3; d <= 3.01; d += 0.3) for (let i = 0; i < 16; i++) {
         const a = (i / 16) * Math.PI * 2;
         for (const [ux, uz] of ways) yield { x: pref.x + Math.cos(a) * d, z: pref.z + Math.sin(a) * d, ux, uz, lying };
@@ -223,19 +231,20 @@ export function createLife(world, house, tagsEl, spot) {
   function restOf(w, m, canSit, cant = 0) {
     if (w.asleep) return { posture: "lie" };
     const pl = places[keyOf(w.at)], p = pl?.posture ?? "stand";
-    if (p !== "sit") return { posture: p };
     const deg = THREE.MathUtils.degToRad;
-    if (!canSit) {                                   // one who can't sit stands at the place's standing spots, if it lists any
-      const st = (pl.stands ?? [])[m];
+    const stand = (i) => {
+      const st = pl?.stands?.[i];
       return st ? { posture: "stand", spot: { x: st.at[0], z: st.at[1], face: deg(st.face) } } : { posture: "stand" };
-    }
+    };
+    if (p === "stand") return stand(m);
+    if (p !== "sit") return { posture: p };
+    if (!canSit) return stand(m);
     const seat = (pl.seats ?? [])[m];
-    if (seat) return { posture: "sit", seat: { x: seat.at[0], z: seat.at[1], face: deg(seat.face), h: seat.h ?? 0.45, top: seat.top } };
+    if (seat) return { posture: "sit", seat: { x: seat.at[0], z: seat.at[1], face: deg(seat.face), h: seat.h ?? 0.45, top: seat.top, lean: seat.lean, exact: seat.exact } };
     // more sitters than seats: stand where the place stands people, never in the chair's middle, after
     // those who can't sit (`cant` of them), and past the last of those spots on open floor like anyone: counted from nothing beside
     // them, and held at the last spot, two stood on exactly the same point
-    const st = (pl.stands ?? [])[cant + m - (pl.seats ?? []).length];
-    return st ? { posture: "stand", spot: { x: st.at[0], z: st.at[1], face: deg(st.face) } } : { posture: "stand" };
+    return stand(cant + m - (pl.seats ?? []).length);
   }
   /** The way someone went, as points to walk. With the world's trail (engine trails.ts), the spots they
    *  stood on since the page last saw them, in order: by the count on the household's rows, or, on a visitor's rows (the trail cut
@@ -254,7 +263,25 @@ export function createLife(world, house, tagsEl, spot) {
     // The same place, only shuffled beside someone new: at the end of the way it is walking there, never instead of it (for example,
     // someone coming to the stair's top moved Jo's stop 1.2 m while he climbed, and one point in place of his way took him up from the
     // ground floor in a straight line, past the landing).
-    if (to === p.key) return { points: [now], after: !!p.body.bound };
+    if (to === p.key) {
+      if (!w.asleep && p.rest?.posture !== "lie") return { points: [now], after: !!p.body.bound };
+      const rug = onHearthrug(w.at, places), start = p.body.bound ?? p.body.root.position;
+      const points = [];
+      if (rug) {
+        // A change of sleeping spot isn't a walk. Nor is there a clear path
+        // from the granite to the spare boards through an occupied rug.
+        const bed = w.asleep ? now : start;
+        const acrossRug = (start.y > 0.1 || now.y > 0.1) && (bed.x !== rug.x || bed.z !== rug.z);
+        if (!p.body.bound && (acrossRug || (w.asleep && p.rest?.posture === "lie"))) return { points: [now], unseen: true };
+        // Use the same two bends over the fender as the usual walk to the circle.
+        const step = bendsOf(places, to, "living/circle").slice(0, 2).map(([x, z, y]) => new THREE.Vector3(x, y, z));
+        if (start.y > 0.1) points.push(...step);
+        // Take the last half-step along the rug. Turning while lying down swept a sleeve into the brass.
+        if (w.asleep && now.x === rug.x && now.z === rug.z) points.push(new THREE.Vector3(now.x - 0.54, now.y, now.z));
+        if (now.y > 0.1) points.push(...step.reverse());
+      }
+      return { points: [...points, now], after: !!p.body.bound };
+    }
     // Still on its way to the place it was last at: the way on is laid from where it is bound, that place's stop (or where a cut
     // brings it), and walked after the rest of this one. Laid from wherever the body had got to, it cut the rest of its way short: from
     // the top of the house stair straight down to the hall below, and the lines from such places, across floors and stairs, held
@@ -284,9 +311,14 @@ export function createLife(world, house, tagsEl, spot) {
     }
     return joined(p.key, to) && !isCut(places, p.key, to) ? { points: walkLine(p, [p.key, to], [now], from), after } : { points: [now], unseen: true };
   }
+  /** The next step inside a keeper's own room: on foot where the straight way is open, and an honest cut where it isn't. */
+  function wayWithin(p, now) {
+    const points = within.walk(p.body.bound ?? p.body.root.position, now);
+    return points ? { points, after: !!p.body.bound } : { points: [now], unseen: true };
+  }
   /** The light over someone's head: above the figure they wear, lower when they lie down. */
   function placeLights(p) {
-    const y = p.w.asleep ? 0.9 : p.body.height + 0.35;
+    const y = p.w.asleep && p.rest?.posture !== "sit" ? 0.9 : p.body.height + 0.35;
     p.core.position.set(0, y, 0); p.white.position.set(0, y, 0);
   }
   function makePerson(w) {
@@ -325,35 +357,65 @@ export function createLife(world, house, tagsEl, spot) {
       seen.add(w.name);
       let p = bodies.get(w.name), fresh = false;
       if (!p) { p = makePerson(w); bodies.set(w.name, p); fresh = true; }
-      const key = keyOf(w.at), canSit = p.body.canSit, tally = canSit ? sitters : standers;
-      const n = (count[w.at.room] = (count[w.at.room] ?? 0) + 1) - 1, m = (tally[key] = (tally[key] ?? 0) + 1) - 1;
+      const key = keyOf(w.at), pl = places[key], canSit = p.body.canSit;
+      // One queue at a standing place, even with a mix of figures that can and cannot sit.
+      const marked = pl?.posture === "stand" && pl.stands?.length;
+      const tally = !canSit || marked ? standers : sitters;
+      const n = (count[w.at.room] = (count[w.at.room] ?? 0) + 1) - 1, m = marked && w.asleep ? -1 : (tally[key] = (tally[key] ?? 0) + 1) - 1;
       const h = (here[key] = (here[key] ?? 0) + 1) - 1;   // who came before them to this same place, seated or not
-      const put = opts.placeOf?.(w);   // a page that knows better where someone stands (the visitor's: beside you, not in your eyes)
-      const rest = put ? { posture: w.asleep ? "lie" : "stand" } : restOf(w, m, canSit, cant[key]), at = rest.seat ?? rest.spot;
-      const sr = put || at ? s : roomFor(s);   // the halls: the corridor piece the place is in
-      let spread = put || at ? null : spreadAt(sr, h, many[key], rest.posture === "lie");
+      const put = opts.placeOf?.(w) ?? (within?.room === w.at.room ? within.standAt(w, ordered, me, (name) => bodies.get(name)?.body.canSit !== false) : null);   // a page that knows better where someone stands (the visitor's: beside you, not in your eyes)
+      const rest = !put ? restOf(w, m, canSit, cant[key])
+        : w.asleep && !Number.isFinite(put[3]?.h) ? { posture: "lie", spot: put[3] }   // a spot on the floor; a seat (it has a height) is somebody asleep in their chair
+        : put[3] ? { posture: "sit", seat: put[3] } : { posture: "stand" };
+      const at = rest.seat ?? rest.spot;
+      // A step up onto a small standing place only lifts those on it. Leave room for
+      // another visitor or a sleeper on the floor beside it, clear of the raised slab.
+      const offStep = !!(!at && marked && s.room);
+      const sr = put || at ? s : roomFor(offStep ? { ...s, y: pl.floor * FLOOR } : s);   // the halls: the corridor piece the place is in
+      const rug = !put && sr.room && rest.posture === "lie" && onHearthrug(w.at, places);
+      let spread = put || at ? null : rug || spreadAt(sr, h, many[key], rest.posture === "lie");
       if (spread && sr.room) {   // indoors, onto open floor (clearOf), worked out once for each way the room is filled, a floor at a time
         const lk = `${w.at.room}@${Math.round((sr.y / FLOOR) * 2) / 2}`;
         let L = laidOut.get(lk);
-        if (!L || L.sig !== sigs[w.at.room]) { L = { sig: sigs[w.at.room], at: new Map(), taken: [] }; laidOut.set(lk, L); }
+        if (!L || L.sig !== sigs[w.at.room]) {
+          const taken = w.at.room === "living" ? rockerMarks(places, many) : [];
+          // The third person at the south chair needs open floor. People on the fixed marks never enter clearOf,
+          // so reserve their positions first, even for a guest who comes earlier in the alphabet. As at the rocker,
+          // leave a sleeper's place at the table alone. The floor behind the bench stays open when nobody's there.
+          if (w.at.room === "kitchen") for (const [k, total] of Object.entries(many)) {
+            if (!k.startsWith("kitchen/")) continue;
+            const seats = places[k]?.seats ?? [], stands = places[k]?.stands ?? [];
+            const seated = Math.min(seats.length, total - (cant[k] ?? 0));
+            for (const { at: [x, z] } of [...seats.slice(0, seated), ...stands.slice(0, total - seated)]) taken.push({ x, z });
+          }
+          L = { sig: sigs[w.at.room], at: new Map(), taken }; laidOut.set(lk, L);
+        }
         let c = L.at.get(w.name);
-        if (!c) { c = clearOf(spread, sr, rest.posture === "lie", L.taken); L.at.set(w.name, c); L.taken.push(c); if (c.rough) L.rough = true; }
+        if (!c) { c = clearOf(spread, sr, rest.posture === "lie", L.taken, offStep); L.at.set(w.name, c); L.taken.push(c); if (c.rough) L.rough = true; }
         spread = { x: c.x, z: c.z, face: c.lying ? Math.atan2(c.ux, c.uz) : undefined };
       }
       const x = put ? put[0] : at ? at.x : spread.x, z = put ? put[1] : at ? at.z : spread.z;
       // A page may stand someone inside a room's own scene, away from the house (placeOf's third number, the floor there): no roof
       // over them to reach for, so the glow is theirs and the line to their name is short (e.g. the scaffold from above).
-      const inScene = put && Number.isFinite(put[2]), y = inScene ? put[2] : s.y;
+      const inScene = put && Number.isFinite(put[2]), y = inScene ? put[2] : sr.y;
       const now = new THREE.Vector3(x, y, z);
       // Into or out of a room's own scene is a cut, never a walk: the scene stands 5 km from the house.
-      if (fresh) { p.body.place(now); dressIn(p); }
-      else if (!!p.inScene !== !!inScene) p.body.place(now);
+      if (fresh || !!p.inScene !== !!inScene) {
+        p.body.place(now);
+        if (put && rest.spot) p.body.root.rotation.y = rest.spot.face;
+        if (fresh && rug) p.body.root.rotation.y = spread.face;   // first sight, already asleep along the rug
+        if (fresh) dressIn(p);
+      }
       // Already on its way here (a refresh while it walks, e.g. on the routed stair): keep the way it's walking,
       // never a straight line from mid-flight. Only a new place, or a new point at the same place, sets it walking afresh.
       else if (p.key === keyOf(w.at) && p.body.bound && p.body.bound.distanceTo(now) <= 0.05) { /* on its way */ }
       // Bound somewhere else counts as away, even standing on the new point: woken at the door, a sleeper is sent to its standing spot, and
       // asleep again before a step, its new point is where it still lay, and it walked on to the door and lay down there.
-      else if (p.body.root.position.distanceTo(now) > 0.05 || p.key !== keyOf(w.at) || (p.body.bound && p.body.bound.distanceTo(now) > 0.05)) { const way = wayOf(p, w, now); p.body.move(way.points, { unseen: way.unseen, after: way.after }); }
+      // Dozing off or waking up in place isn't a walk across the room.
+      else if (inScene && p.key === keyOf(w.at) && (rest.spot || p.rest?.spot) && (p.body.bound ?? p.body.root.position).distanceTo(now) > 0.05) {
+        p.body.move([now], { unseen: true, settleAtCut: true });
+      }
+      else if (p.body.root.position.distanceTo(now) > 0.05 || p.key !== keyOf(w.at) || (p.body.bound && p.body.bound.distanceTo(now) > 0.05)) { const way = within && inScene ? wayWithin(p, now) : wayOf(p, w, now); p.body.move(way.points, { unseen: way.unseen, after: way.after }); }
       Object.assign(p, { w, key: keyOf(w.at), steps: Number.isInteger(w.steps) ? w.steps : null, n, outside: s.outside, quiet: !!opts.quiet, inScene: !!inScene, lift: inScene ? 2.6 + n * 0.2 : (s.outside ? 8.25 : ROOF + n * 0.2 - s.y) });
       if (!fresh) {
         const serverAv = w.avatar ?? null;
@@ -361,7 +423,7 @@ export function createLife(world, house, tagsEl, spot) {
         const want = figureFor(w.name, figures, preferredOf(w));
         if ((want?.url ?? null) !== (p.body.figure ?? null)) dressIn(p);
       }
-      p.body.settle(rest.posture, at?.face ?? spread?.face, rest.seat?.h, rest.seat?.top); p.body.setWhere({ room: w.at.room, place: w.at.place, outside: !!s.outside || inScene, peg: s.outside || inScene ? null : pegBy(w.at.room, s, x, z) });
+      p.rest = rest; p.body.settle(rest.posture, at?.face ?? spread?.face, rest.seat?.h, rest.seat?.top, rest.seat?.lean, rest.seat?.exact); p.body.setWhere({ room: w.at.room, place: w.at.place, standingMark: !!at && !!marked, outside: !!s.outside || inScene, peg: s.outside || inScene ? null : pegBy(w.at.room, s, x, z) });
       const lit = s.room && !inScene;
       p.glow.scale.setScalar(lit ? Math.max(s.room.w, s.room.d) * 2.1 : 9); p.glow.material.opacity = w.asleep ? 0.16 : 0.42;
       p.glow.position.set(lit ? s.room.x + s.room.w / 2 : x, y + 1.85, lit ? s.room.z + s.room.d / 2 : z);
@@ -376,6 +438,15 @@ export function createLife(world, house, tagsEl, spot) {
     for (const [name, p] of bodies) if (!seen.has(name)) { p.body.dispose(); group.remove(p.obj); p.tag.remove(); bodies.delete(name); }
     people = [...bodies.values()];
     world.wake();
+  }
+  /** Your own body while you look out of its eyes: it keeps its seat, and nobody draws it in front of them. null, and it's seen again. */
+  let unseen = null;
+  function setUnseen(name) { unseen = name; world.wake(); }
+  /** Where somebody's eyes are, and the way their body faces: sat, stood, or on the way somewhere. */
+  function eyeOf(name) {
+    const p = bodies.get(name); if (!p) return null;
+    const r = p.body.root, walking = !!p.body.bound && p.body.bound.distanceTo(r.position) > 0.05, sat = !walking && p.rest?.posture === "sit";
+    return { x: r.position.x, y: r.position.y, z: r.position.z, up: sat ? (p.rest.seat?.h ?? 0.45) + 0.74 : !walking && p.rest?.posture === "lie" ? 0.45 : 1.6, face: r.rotation.y, walking };
   }
   /** Someone is speaking: those in the room with them turn toward them, and they toward the nearest of those listening (a cue the
    *  page takes from the talk it already hears). null, or a name not in the house, lets everyone go back. */
@@ -408,7 +479,14 @@ export function createLife(world, house, tagsEl, spot) {
   });
   let showNames = true;
   function setNames(on) { showNames = on; }
-  function setFocus(room) { focus = room; }
+  let targets = [];
+  function setFocus(room) {
+    focus = room;
+    targets = room ? targetsIn(within?.room === room ? within.places : places, room, FLOOR) : [];
+  }
+  /** The keeper's own room you're in (parked.js), or null: whoever is in it with you is stood there, and walks there. */
+  let within = null;
+  function setWithin(room) { within = room; if (focus) setFocus(focus); }
   /** The air the smoke rises in. With no wind known it goes straight up; with one, it leans downwind, further the harder it blows.
    *  The wind is the page's one wind (wind.js), so the smoke leans in the same gust that is bending the trees under it. */
   const KN = 0.514444, leanOf = (speed) => (speed > 0.26 ? Math.min(16, 1.2 + (speed / KN) * 0.9) : 0);   // metres a puff is carried downwind by the end of its rise
@@ -658,14 +736,20 @@ export function createLife(world, house, tagsEl, spot) {
   const puff = softPuff(), smokeColor = new THREE.Color();
   const smokes = []; let smokeWas = null;         // the page's clock at the last draw, so the smoke comes and goes by seconds, not by frames
   function addSmoke(id, x, z, strength = 1, atLeast = 0) {
-    let y = atLeast;                               // a flue is hollow, so take the highest thing close by: the rim of the stack
-    for (let dx = -0.8; dx <= 0.8; dx += 0.4) for (let dz = -0.8; dz <= 0.8; dz += 0.4) y = Math.max(y, world.roofAt(x + dx, z + dz));
     const puffs = [];
     for (let i = 0; i < 18; i++) {
       const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puff, color: SMOKE_DAY, transparent: true, opacity: 0, depthWrite: false, fog: false, rotation: i * 2.399 }));
       s.renderOrder = 3; group.add(s); puffs.push(s);
     }
-    smokes.push({ id, x, y, z, puffs, strength, wobble: Math.random() * 6, lit: false, on: 0 });
+    const sm = { id, x, y: null, z, puffs, strength, wobble: Math.random() * 6, lit: false, on: 0, show: 1 }; smokes.push(sm);
+    // How high the stack is gets read in idle moments, and the smoke waits for it: read as the page opened, it held the page half a second.
+    const box = new THREE.Box3(new THREE.Vector3(x - 0.8, -1e4, z - 0.8), new THREE.Vector3(x + 0.8, 80, z + 0.8));
+    idle(function look(d) {
+      if (world.footAhead && !world.footAhead(box, () => d.timeRemaining() > 4, "grounds")) return idle(look);
+      let y = atLeast;                             // a flue is hollow, so take the highest thing close by: the rim of the stack
+      for (let dx = -0.8; dx <= 0.8; dx += 0.4) for (let dz = -0.8; dz <= 0.8; dz += 0.4) y = Math.max(y, world.roofAt(x + dx, z + dz));
+      sm.y = y; world.wake();
+    });
   }
 
   /** What the stage lays over the picture: its header (the name, the sky line, the buttons).
@@ -694,33 +778,62 @@ export function createLife(world, house, tagsEl, spot) {
   let lifeWas = null;
   function update(t) {
     const W = tagsEl.clientWidth, H = tagsEl.clientHeight, taken = [], over = overBoxes(), small = document.body.classList.contains("talk-first");   // small: one name shows at a time, so none makes room for another
+    // The room is clickable even while somebody walks. A moving name could cross the armchair
+    // between pointing and pressing. Project the same marks as the picker, reserving their centres.
+    const occupied = [...over];
+    if (targets.length) {
+      for (const mark of targets) {
+        const q = world.project(mark.x, mark.y, mark.z);
+        if (q.front && q.x >= 0 && q.x <= W && q.y >= 0 && q.y <= H)
+          occupied.push({ l: q.x - 12, r: q.x + 12, t: q.y - 12, b: q.y + 12 });
+      }
+      // Read the names together before writing positions. A hidden name has no width yet.
+      for (const p of people) {
+        p.labelW = p.tag.offsetWidth || Math.max(90, p.tag.textContent.length * 11 + 28);
+        p.labelH = p.tag.offsetHeight || 25;
+      }
+    }
     const dt = Math.min(0.5, Math.max(0, t - (lifeWas ?? t))); lifeWas = t;   // a slow page still walks someone there in about the time it takes
+    const laid = new Map();   // the chairs that go back, and how far each one's sitter has gone with it
     for (const p of people) {
       p.body.setDusk(dusk); p.body.setEye(world.camera.position); if (p.body.idle(t, dt)) world.wake();
+      if (p.rest?.seat?.lean && !p.body.moving) laid.set(p.key, p.body.laid);
       const breath = p.w.asleep ? 0.5 + 0.1 * Math.sin(t * 0.5 + p.phase) : 1 + 0.12 * Math.sin(t * 1.3 + p.phase);
       const near = focus && p.w.at.room === focus;   // looking into their room, the name sits by the person; from outside it rides above the roof
+      // From your own chair a wall is a wall. The lights, lines and names are drawn over everything so the overview can find people
+      // from the garden; from the sofa they hung three white lamps in the living room, for three people elsewhere.
+      const walled = !!unseen && !near;
       p.glow.material.opacity = near ? 0 : (p.w.asleep ? 0.1 : 0.2 + 0.3 * dusk) * breath; p.core.scale.setScalar((p.quiet ? 0.45 : near ? 0.9 : p.w.asleep ? 1.2 : 1.9) * breath); p.white.scale.setScalar(p.quiet ? 0.2 : near ? 0.4 : p.w.asleep ? 0.5 : 0.95);
       // The line up to a name: on the small picture, where one name shows at a time, only that person's.
-      p.beam.visible = !near && !p.quiet && (!small || p.tag.hasAttribute("data-called"));
+      p.beam.visible = !near && !walled && !p.quiet && (!small || p.tag.hasAttribute("data-called"));
       // Lights within three metres of each other lie on one another from here, and add up to white: they share one light's brightness.
       const spotNow = p.body.root.position, beside = near || p.quiet ? 1 : people.reduce((n, o) => n + (o === p || o.body.root.position.distanceTo(spotNow) < 3 ? 1 : 0), 0);
       p.core.material.opacity = 1 / beside; p.white.material.opacity = 0.9 / beside;
       // Looking into their room, someone who has a figure on is seen as themselves: their light, a glow two metres wide up close,
       // steps aside (as when several sit at the kitchen table). From across the house the light still finds them.
-      p.core.visible = p.white.visible = !((near || p.inScene) && p.body.figure);   // in a room's own scene, the same
+      p.core.visible = p.white.visible = !walled && !((near || p.inScene) && p.body.figure);   // in a room's own scene, the same
       const at = p.body.root.position;
-      const q = world.project(at.x, near ? at.y + p.body.height + 1.0 : at.y + p.lift, at.z);
+      const q = near && unseen ? nameFromSeat(world.project, p.body, p.rest?.posture)
+        : world.project(at.x, at.y + (near ? p.body.height + 1 : p.lift), at.z);
+      let y = q.y - 6;
       const far = world.view.dist > 420 && !p.outside;   // from far off, everyone indoors is one count on the Home flag
-      let x = q.x, y = q.y - 6;
-      if (!small) {
-        for (const o of taken) if (Math.abs(o.x - x) < 90 && Math.abs(o.y - y) < 24) y = o.y - 25;
-        taken.push({ x, y });
-      }   // beside the talk one name shows at a time, so none makes room for another
-      const on = !far && q.front && x > -40 && x < W + 40 && y > -20 && y < H + 20;
-      p.beam.visible = p.beam.visible && !far;
-      p.tag.style.display = on ? "" : "none";
-      if (on) p.tag.style.transform = `translate(-50%, -100%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+      const me_ = p.w.name === unseen;
+      // Walking by someone, you'd have their face for the whole picture, and then the inside of it: nobody stands in your way closer than an
+      // arm bent. The next seat on the sofa is further off than that, and a sleeper at your feet is under your eyes, not in front of them.
+      const inMyFace = !!unseen && !me_ && p.rest?.posture !== "lie" && Math.hypot(p.body.root.position.x - world.eye.at.x, p.body.root.position.z - world.eye.at.z) < 0.55;
+      p.body.root.visible = !me_ && !inMyFace;
+      const on = !far && !walled && !me_ && q.front && q.x > -40 && q.x < W + 40 && y > -20 && y < H + 20;
+      if (on && targets.length && (!small || p.tag.hasAttribute("data-called"))) {
+        y = clearName(q.x, y, p.labelW, p.labelH, occupied, H);
+      } else if (!small) {
+        for (const o of taken) if (Math.abs(o.x - q.x) < 90 && Math.abs(o.y - y) < 24) y = o.y - 25;
+      }
+      if (!targets.length || (on && y !== null)) taken.push({ x: q.x, y });
+      p.beam.visible = p.beam.visible && !far && !me_; if (me_ || walled) p.glow.material.opacity = 0;
+      p.tag.style.display = on && y !== null ? "" : "none";
+      if (on && y !== null) p.tag.style.transform = `translate(-50%, -100%) translate(${q.x.toFixed(1)}px, ${y.toFixed(1)}px)`;
     }
+    world.setLaid?.(laid, dt);
     const nameable = showNames && !focus && world.view.dist < 230;
     for (const n of names) {
       let on = nameable; const q = on ? world.project(n.x, n.y, n.z) : null;
@@ -735,7 +848,11 @@ export function createLife(world, house, tagsEl, spot) {
     }
     const since = Math.min(0.25, Math.max(0, t - (smokeWas ?? t))), wn = world.wind.now, carried = leanOf(wn.speed); smokeWas = t;
     smokeColor.copy(SMOKE_DAY).lerp(SMOKE_EVENING, dusk);
-    for (const sm of smokes) { sm.on += ((sm.lit ? 1 : 0) - sm.on) * (1 - Math.exp(-since / 4)); sm.puffs.forEach((s, i) => {
+    // With the roof off a room, the stack beside it is cut away as well, and its smoke stood in the room as a white cone from nowhere
+    //. From a chair the roof is on, and the smoke is outside over it.
+    const open = focus && !unseen ? rooms.find((q) => q.id === focus) : null;
+    const roofless = (sm) => !!open && Math.hypot(Math.max(open.x - sm.x, 0, sm.x - open.x - open.w), Math.max(open.z - sm.z, 0, sm.z - open.z - open.d)) < 3;
+    for (const sm of smokes) { if (sm.y === null) continue; sm.show += ((roofless(sm) ? 0 : 1) - sm.show) * Math.min(1, since * 4.5); sm.on += ((sm.lit ? 1 : 0) - sm.on) * (1 - Math.exp(-since / 4)); sm.puffs.forEach((s, i) => {
       const k = (t / 13 + i / sm.puffs.length) % 1, sway = Math.sin(t * 0.35 + k * 7 + sm.wobble) * 0.9 * k;
       // each puff rides the air it rose into: one that left the stack in a gust is carried further than the one behind it
       const lean = carried && leanOf(world.wind.at(sm.x + k * k * wn.dx * carried, sm.z + k * k * wn.dz * carried).speed);
@@ -744,7 +861,7 @@ export function createLife(world, house, tagsEl, spot) {
       s.position.set(sm.x + k * k * wn.dx * lean + sway + idle, sm.y + 0.2 + k * (8.5 - Math.min(5, lean * 0.3)), sm.z + k * k * wn.dz * lean + Math.cos(t * 0.27 + k * 9 + i) * 0.45 * k + idle * 0.35);
       s.scale.setScalar((0.9 + k * 3.8) * (0.8 + 0.4 * sm.strength));
       s.material.color.copy(smokeColor); s.material.rotation = i * 2.399 + t * 0.12 * (i % 2 ? 1 : -1);
-      s.material.opacity = 0.72 * sm.on * sm.strength * Math.min(1, k * 14) * (1 - k) ** 1.5;
+      s.material.opacity = 0.72 * sm.on * sm.show * sm.strength * Math.min(1, k * 14) * (1 - k) ** 1.5;
       s.visible = s.material.opacity > 0.002;     // a puff nobody could see is not drawn: a cold chimney's 18 were drawn every frame, unseen
     }); }
     if (lampSprite) { const k = (t / 3) % 5, i = Math.floor(k); lampSprite.material.color.copy(PANES[i]).lerp(PANES[(i + 1) % 5], Math.max(0, (k - i) * 4 - 3)); lampSprite.scale.setScalar(40 + 14 * dusk + 6 * Math.sin(t * 2.1)); lampSprite.material.opacity = 0.55 + 0.4 * dusk; }
@@ -760,7 +877,7 @@ export function createLife(world, house, tagsEl, spot) {
       s.obj.rotation.y = -Math.atan2(Math.sin(b) - Math.sin(a), Math.cos(b) - Math.cos(a));
     }
     for (const g of gardenTags) {
-      const q = world.project(g.x, g.y, g.z), on = world.view.dist < 160 && q.front && q.x > 0 && q.x < W && q.y > 0 && q.y < H;
+      const q = world.project(g.x, g.y, g.z), on = !unseen && world.view.dist < 160 && q.front && q.x > 0 && q.x < W && q.y > 0 && q.y < H;
       g.tag.style.display = on ? "" : "none";
       if (on) g.tag.style.transform = `translate(-50%, -100%) translate(${q.x.toFixed(1)}px, ${q.y.toFixed(1)}px)`;
     }
@@ -769,11 +886,11 @@ export function createLife(world, house, tagsEl, spot) {
     for (const f of flags) {
       const d = world.view.dist, q = world.project(f.x, f.y, f.z), half = (f.tag.textContent.length * 7.2 + 24) / 2;
       const underHead = over.some((o) => q.x + half > o.l && q.x - half < o.r && q.y > o.t && q.y - 26 < o.b);
-      const on = q.front && q.x > 0 && q.x < W && q.y > 0 && q.y < H && !underHead && (f.far ? d > 420 : f.room === "grounds" ? d < 420 : true);
+      const on = !unseen && q.front && q.x > 0 && q.x < W && q.y > 0 && q.y < H && !underHead && (f.far ? d > 420 : f.room === "grounds" ? d < 420 : true);
       f.tag.style.display = on ? "" : "none";
       if (f.far) { const n = people.filter((p) => !p.outside).length, text = n ? `Home · ${n} in` : "Home"; if (f.tag.textContent !== text) f.tag.textContent = text; }
       if (on) f.tag.style.transform = `translate(-50%, -100%) translate(${q.x.toFixed(1)}px, ${q.y.toFixed(1)}px)`;
     }
   }
-  return { setPeople, setSpeaking, setAvatar, getFigures: () => figures, onFigures, bodyOf: (name) => bodies.get(name)?.body ?? null, setPlaces, setFocus, setFire, setTheatre, setAir, setGarden, gardenCenter, setBrook, brookView, addLamp, setNames, setDusk, addSmoke, update, spotOf };
+  return { setPeople, setSpeaking, setUnseen, setWithin, eyeOf, setAvatar, getFigures: () => figures, onFigures, bodyOf: (name) => bodies.get(name)?.body ?? null, setPlaces, setFocus, setFire, setTheatre, setAir, setGarden, gardenCenter, setBrook, brookView, addLamp, setNames, setDusk, addSmoke, update, spotOf };
 }

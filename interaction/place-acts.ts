@@ -17,7 +17,7 @@
  */
 import { inSeason, STEPS, type Step } from "./season.ts";
 
-export type PlaceAct = { name: string; kind: "do" | "press"; says: string[]; stays?: string };
+export type PlaceAct = { name: string; kind: "do" | "press"; says: string[]; stays?: string; catch_drop?: true };
 
 const lines = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && x.trim().length > 0) : []);
 
@@ -46,7 +46,8 @@ export function placeActs(place: { do?: unknown; press?: unknown } | null | unde
     for (const [name, entry] of Object.entries(table as Record<string, unknown>)) {
       const says = linesAt(entry, step);
       const stays = staysOf(entry);
-      if (says.length) out.push({ name, kind, says, ...(stays ? { stays } : {}) });
+      const drop = kind === "do" && (entry as { catch_drop?: unknown } | null)?.catch_drop === true;
+      if (says.length) out.push({ name, kind, says, ...(stays ? { stays } : {}), ...(drop ? { catch_drop: true } : {}) });
     }
   }
   return out;

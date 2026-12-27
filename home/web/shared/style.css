@@ -38,10 +38,38 @@ body.talk-first:has(#stage.without-picture) { grid-template-rows: auto auto minm
 #views button:hover { background: rgba(20, 17, 13, 0.85); }
 #views select { font: 13px var(--sans); padding: 5px 10px; border-radius: 999px; background: rgba(20, 17, 13, 0.62); color: #f3ead8; border: 1px solid rgba(255, 255, 255, 0.18); backdrop-filter: blur(4px); cursor: pointer; max-width: 14em; }
 #views select option, #views select optgroup { background: #241c15; color: #f3ead8; }
-#views #back { background: #f3ead8; color: #241c15; font-weight: 600; }
+/* From your own seat there's the room, and the two ways out of it. */
+body.seated #wind, body.seated #sun, body.seated #help, body.seated #views > :not(#back, #seatview) { display: none; }
+/* Who's in the room with you, along the top of the picture while you're in it (who-here.js). Under the picture on the talk page there's the list. */
+#stage #whohere { position: absolute; top: 16px; right: 16px; max-width: calc(100% - 250px); z-index: 3; border-radius: 12px; background: rgba(36, 28, 21, 0.86); }
+body:not(.house-open.seated) #whohere { display: none; }
+body.house-open.seated #roomwho.everyone { display: none; }   /* the same names, a hand's width away */
+body.house-open.seated #notice { top: 74px; }
+body.house-open.seated #sky { max-width: 205px; }   /* the names begin at 234 */
+#views #back, #views #seatview { background: #f3ead8; color: #241c15; font-weight: 600; }
 #loading, #hover, #help, #source { position: absolute; left: 22px; color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7); font-size: 13px; pointer-events: none; }
 #hover { bottom: 78px; font-size: 17px; font-style: italic; }
+/* In Built the wind strip sits where the seat name used to go. Keep that name off the controls,
+   including when it wraps. There is no weather strip in the view from a chair. */
+#wind ~ #hover:not(:empty) {
+  bottom: 118px; max-width: calc(100% - 44px); padding: 5px 12px;
+  border-radius: 10px; color: #fff8eb; background: rgba(28, 21, 14, .84); line-height: 1.3;
+}
+body.house-open.seated #wind ~ #hover:not(:empty) { bottom: 58px; }
 #loading { bottom: 104px; }
+/* The lamp path: what this clearing is like, under the picture of it. */
+#clearing { position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); width: max-content; max-width: min(66ch, calc(100% - 60px)); padding: 9px 16px; border-radius: 12px;
+  color: #fff8eb; background: rgba(20, 17, 14, .66); font-size: 16px; line-height: 1.42; pointer-events: none; z-index: 2; }
+@media (min-width: 760px) { #clearing.aside { left: 22px; bottom: 22px; transform: none; max-width: 31ch; } }
+body.talk-first #stage #clearing { display: none; }
+/* The den: a line of what's on, along the bottom of the room, and the picture for when you look up (built/app.js). */
+#telly-line { position: absolute; left: 50%; bottom: 74px; transform: translateX(-50%); width: max-content; max-width: min(58ch, calc(100% - 60px)); margin: 0; text-align: center; font-style: italic; font-size: 1.02rem; line-height: 1.45; color: #e9dcc6; text-shadow: 0 1px 3px #000, 0 0 14px rgba(0,0,0,.85); opacity: 0; transition: opacity 1.4s ease; pointer-events: none; }
+#telly-line.on { opacity: .92; }
+#telly-still { position: absolute; inset: 0; z-index: 30; margin: 0; display: grid; place-content: center; justify-items: center; gap: 12px; background: rgba(10,7,5,.78); cursor: pointer; outline: none; }
+#telly-still[hidden], #telly-line[hidden] { display: none; }
+#telly-still img { width: min(860px, calc(100vw - 40px), 118vh); max-width: 92%; border-radius: 26px / 20px; box-shadow: 0 0 0 10px #1a120d, 0 0 90px rgba(150,190,220,.28); }
+#telly-still figcaption { max-width: min(62ch, 90%); text-align: center; color: #d9cbb4; font-style: italic; line-height: 1.45; }
+@media (prefers-reduced-motion: reduce) { #telly-line { transition: none; } }
 #help { bottom: 14px; opacity: 0.72; font-family: var(--sans); font-size: 12px; }
 #source { top: 176px; font-size: 12px; opacity: 0.7; font-family: var(--sans); }   /* under the header's buttons, clear of the help line and the sun switch */
 
@@ -192,6 +220,14 @@ dialog.fridge::backdrop { background: rgba(20, 14, 8, 0.62); }
 /* Moving from the talk: any room from the pull-down, the next step from here, and the place's words only on asking */
 .talkhead .moves { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0 0; }
 .talkhead .moves #walk-exits { margin: 0; }
+.talkhead .moves #do-here { max-width: 100%; margin: 0; padding: 4px; font: 13px var(--sans); }
+#do-form { display: grid; gap: 8px; max-width: 460px; margin: 8px 0 0; font: 13px/1.4 var(--sans); }
+#do-form[hidden] { display: none; }
+#do-form label { display: grid; gap: 4px; }
+#do-form input { font: 13px var(--sans); padding: 5px 8px; color: inherit; background: rgba(255, 255, 255, 0.55); border: 1px solid rgba(60, 45, 30, 0.4); border-radius: 6px; }
+#do-form button { font: 13px var(--sans); padding: 4px 12px; color: inherit; background: none; border: 1px solid rgba(60, 45, 30, 0.4); border-radius: 6px; cursor: pointer; }
+#do-form button[type=submit] { background: #8a4334; border-color: #8a4334; color: #fffaf0; }
+#do-form p { margin: 0; }
 .talkhead .moves #goto { max-width: 100%; padding: 4px; font: 13px var(--sans); }
 #describe { font: 13px var(--sans); padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.22); background: none; color: inherit; cursor: pointer; opacity: 0.8; }
 #describe:hover, #describe[aria-pressed="true"] { opacity: 1; }
@@ -277,6 +313,8 @@ body.talk-first .talkhead { padding: 14px 24px 10px; }
 body.talk-first #say { padding-left: 24px; padding-right: 24px; }
 /* a small house keeps only what helps you see it; everything else is one button away */
 body.talk-first #stage :is(#wind, #sun, #help, #views, #ways, #source, #hover, #verdemere-card, #verdemere-toggle) { display: none; }
+/* but a seat under the pointer says so: clicking it takes you there */
+body.talk-first #stage #hover[data-spot] { display: block; left: 14px; bottom: 12px; font-size: 15px; }
 /* the small picture is the house, and nobody's name or sign lies over it; someone pointed at in the list under it is lit up on it */
 body.talk-first #tags :is(.tag.room, .tag.place, .tag.garden), body.talk-first .tag.person:not([data-called]) { visibility: hidden; }
 /* The weather has its own line above the small picture. The canvas

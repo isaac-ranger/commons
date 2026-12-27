@@ -164,7 +164,7 @@ body.talk-first #lines p { font-size: calc(18px * var(--text-scale, 1)); }
 
 /* Keep composer and room controls crisp and usable even at XL on narrow screens */
 #tabs button { font: clamp(11px, calc(13px * var(--text-scale, 1)), 15.5px) var(--text-font, var(--sans)); }
-#walk-exits, .talkhead .moves #goto, .talkhead .moves #walk-exits, #describe { font: clamp(11px, calc(13px * var(--text-scale, 1)), 15.5px) var(--text-font, var(--sans)); }
+#walk-exits, .talkhead .moves #goto, .talkhead .moves #walk-exits, .talkhead .moves #do-here, #do-form, #do-form :is(input, button), #describe { font: clamp(11px, calc(13px * var(--text-scale, 1)), 15.5px) var(--text-font, var(--sans)); }
 #views select { font: clamp(11px, calc(13px * var(--text-scale, 1)), 15.5px) var(--text-font, var(--sans)); }
 #say > #to { max-width: 14.5em; overflow: hidden; text-overflow: ellipsis; }
 

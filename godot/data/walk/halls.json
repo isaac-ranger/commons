@@ -68,6 +68,15 @@
 			}
 		},
 		"g-north-after-rain-kitchen": {
+			"footfall": {
+				"mark": "north-vault",
+				"from": {
+					"rain-mat": {
+						"leaving": true,
+						"with_wet_sole": "A little scuff goes up into the vault and comes down ahead of you."
+					}
+				}
+			},
 			"name": "Between the doors to After Rain and the kitchen",
 			"at": [
 				7.65,
@@ -305,7 +314,7 @@
 			"ways": {
 				"into the library": "library/north-door",
 				"west, to the Commons' gallery arch": "s-north-gallery",
-				"east, to the workshop's door": "s-north-workshop"
+				"east, to the den's door": "s-north-den"
 			}
 		},
 		"s-north-workshop": {
@@ -316,7 +325,7 @@
 				-4.65,
 				1
 			],
-			"words": "On the south side, the workshop's door. Tall windows run along the north side, and one on the south side just west, where there's no room behind the wall. The hall ends a few steps east.",
+			"words": "On the south side, the workshop's door. Tall windows run along the north side, and one on the south side just west, which is the den's. The hall ends a few steps east.",
 			"see": [
 				"workshop-door",
 				"vault",
@@ -325,8 +334,15 @@
 			],
 			"ways": {
 				"into the workshop": "workshop/door",
-				"west, to the library's door": "s-north-library"
+				"west, to the den's door": "s-north-den"
 			}
+		},
+		"s-north-den": {
+			"name": "At the den's door",
+			"at": [3.0, -4.65, 1],
+			"words": "On the south side, between the library and the workshop, a plain walnut door with a brass knob, and beside it a window that looks the wrong way: in, not out. For a long time there was nothing behind it. Across the hall the tall windows look down on the front garden.",
+			"see": ["vault", "lanterns", "windows"],
+			"ways": {"into the den": "den/door", "west, to the library's door": "s-north-library", "east, to the workshop's door": "s-north-workshop"}
 		},
 		"s-south-stair": {
 			"name": "At the Stair's door and the Commons' south arch, second floor",

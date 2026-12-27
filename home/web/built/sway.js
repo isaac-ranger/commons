@@ -185,7 +185,8 @@ const LOOKS = {
     diffuseColor.rgb = mix(vec3(0.14, 0.25, 0.11), ${pick(FERN_TIPS)}, smoothstep(0.1, 0.9, wFy)) * (0.85 + 0.15 * (1.0 - wFx));`,
 };
 
-export function createSway(wind, kit, land = []) {
+/** `land`: the meshes of land there are so far. `landUnder(x, z)`: only the parts of them that a line down at a spot could meet, from whoever keeps them filed. */
+export function createSway(wind, kit, land = [], landUnder = () => land) {
   const made = new Map(), bare = { reeds: new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.78, metalness: 0, side: THREE.DoubleSide }),
     streamfern: new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.72, metalness: 0, side: THREE.DoubleSide }) };
   const dressed = new Map([[kit.conifer, "tiers"], [kit.trunk, "stem"], [kit.coniferTinted, "tiers"], [kit.brush, "brush"], [kit.grass, "grass"], [kit.fern, "fern"]]);
@@ -223,7 +224,7 @@ export function createSway(wind, kit, land = []) {
     for (const tree of trees) {
       foot.fromArray(tree.geometry.userData.plantFoot).applyMatrix4(tree.matrixWorld);
       down.set(at.set(foot.x, foot.y + 0.3, foot.z), DOWN);
-      const lawn = down.intersectObjects(land, false)[0];
+      const lawn = down.intersectObjects(landUnder(foot.x, foot.z), false)[0];
       if (lawn && foot.y - lawn.point.y <= HANGS_M) continue;                        // on the land already, as nearly every tree is: no need to look further
       const hit = down.intersectObjects(ground, false)[0]; if (!hit) continue;       // nothing under it that the page has yet: left as it was baked
       const hangs = foot.y - hit.point.y; if (hangs <= HANGS_M || hangs > FAR_M) continue;   // standing on something that isn't the land (a bank, a stone), or too far up to be a slip

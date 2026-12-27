@@ -31,7 +31,7 @@ const CARRIES_LONGEST = /\b(amber|rose|red|orange|saffron|copper|gold)\b/i;
 const NUMBERS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 
 /** Every walk is one or the other, and a test holds that, so a new country past the garden can't read as home by being forgotten. */
-export const HOME_ROOMS = ["arcade", "commons", "field", "garage", "glade", "guest-room", "grounds", "halls", "hammock", "kitchen", "library", "living", "lookout", "nook", "observatory", "river", "after-rain", "scaffold", "stairs", "theatre", "trailhead", "workshop"];
+export const HOME_ROOMS = ["arcade", "commons", "den", "field", "garage", "glade", "guest-room", "grounds", "halls", "hammock", "kitchen", "library", "living", "lookout", "nook", "observatory", "river", "after-rain", "scaffold", "stairs", "theatre", "trailhead", "workshop"];
 export const OUT_ROOMS = ["dory", "farside", "lighthouse", "ridge", "upriver", "island"];
 
 const FAR_WATER = ["through-the-cut", "in-through-the-cut", "out-to-sea", "home-to-the-bar", "fog-edge", "into-the-cove", "out-of-the-cove", "headland"]; // salt sea legs & the headland with the tower in view

@@ -36,7 +36,9 @@
 				"back across the cedar footway": "crossing"
 			},
 			"see": [
-				"south-winch"
+				"south-winch",
+				"storks-chimney",
+				"storks-wheel"
 			],
 			"outdoors": true,
 			"position": [
@@ -386,6 +388,8 @@
 	"fixtures": [
 		{"id": "guard-kerb", "at": [3.62, 0.85, 30.18], "name": "The brass-capped kerb", "detail": "A narrow brass strip runs along the walnut between the cedar footway and the wheel tracks. A brass wheel and a half-arm gate stand at each approach. Both ways across use the same lifting span."},
 		{"id": "tower-flag", "at": [-49.98, 19.25, 44.52], "name": "The theatre flag", "detail": "The fly tower stands beyond the pool. Its flag is red cloth edged in gold. From this distance the colour shows in daylight; the booth itself sits too low to see."},
+		{"id": "storks-chimney", "name": "The storks' chimney", "at": [3.63, 7.0, 7.0], "detail": "Back over the river and through the tree, a pink stone chimney on the east side of the house that never reaches the ground. It comes out of the wall half way up, on stone brackets, and goes on above the eaves. Look below the branch: you can see just where the stones stop, which tells you the whole chimney's for the bird."},
+		{"id": "storks-wheel", "name": "The wheel on the chimney", "at": [3.63, 10.1, 7.0], "detail": "A cartwheel lying flat on top of the chimney, the way they're put up for storks. Nobody's in it."},
 		{"id": "south-winch", "name": "The south winch", "at": [3.65, 1.68, 34.93], "detail": "A brass wheel stands beside a half-arm gate. From this bank you can follow the line of the cedar footway back to the pivot at the north end."},
 		{
 			"id": "north-gate",

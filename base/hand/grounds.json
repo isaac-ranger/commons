@@ -66,6 +66,21 @@
         "dusk": "The staff cuts a fine line above the crowns. The gilt edge is the last of the flag you can pick out.",
         "night": "The water is louder than it looked from the bank. Beyond it the pines and the flag have gone into the same dark."
       }
+    },
+    "grounds/storks-chimney": {
+      "kind": "fixture",
+      "name": "The storks' chimney",
+      "at": [
+        3.63,
+        7.0
+      ],
+      "y": 7.0,
+      "says": {
+        "day": "Through the tree, on the house's east side, there's a chimney that starts half way up the wall. A cartwheel lies flat on the top of it.",
+        "dawn": "The sky goes pink behind the chimney, and the wheel on top of it is one dark line drawn across the pink.",
+        "dusk": "The tree's gone dark in front of it. Over the top branches you can still make out the rim of a wheel, lying flat.",
+        "night": "The garage's chimney has a light at the top. The one beside it hasn't. That one's to let. Lower down there's a lit window behind it, and the steps of the brackets are cut out against the glass."
+      }
     }
   },
   "wants": [

@@ -1,0 +1,46 @@
+{
+	"room": "lamp-path",
+	"version": 1,
+	"about": "The lamp past the chalked bays, walked by words. Four sides of one path. The words here are only what's so every time round: the lamp, the path, the wire, the boards. Where you've got to is engine/src/world/kinds/lamp-path.ts, and what it's like there is interaction/lamp-path.ts. It isn't under the house's sky: no hour and no weather are said here.",
+	"start": "near",
+	"out": "the end of the plank walk, past the chalk",
+	"beyond_the_lamps": true,
+	"own_light": true,
+	"fixtures": [
+		{"id": "lamp", "name": "The lamp", "detail": "A lamp on a pole, about twice your height. The glass is teal and so is what comes out of it. It's the same lamp every time you come round to it, down to the chip in the glass on the side toward the boards."},
+		{"id": "pole", "name": "The pole", "detail": "Copper, and gone green everywhere but one band at the height of your hand, where the wire's kept it bright."},
+		{"id": "wire", "name": "The copper wire", "detail": "One end's soldered to the pole. The other end's never there when you look for it. It winds on when you walk with the lamp on one side of you, and off when you walk with it on the other, and it never gets it wrong. Somebody has to keep where you started."},
+		{"id": "path", "name": "The path", "detail": "Gravel, ten paces across from edge to edge, with the lamp in the middle. It goes all the way round. It just doesn't come back."},
+		{"id": "boards", "name": "The end of the boards", "detail": "The last plank of my walk, sawn square, with a chalk line across it. It's at the near side every time, however far round you are, and it only goes to one place."}
+	],
+	"places": {
+		"near": {
+			"at": [-0.75, 12.2, 0],
+			"name": "At the lamp, on the near side",
+			"words": "A gravel path goes round a lamp, and you're on the near side of it, where the last board of the walk comes up to the gravel and stops.",
+			"see": ["lamp", "pole", "wire", "path", "boards"],
+			"ways": {"on round, with the lamp on your left": "right", "on round, with the lamp on your right": "left", "back onto the boards": "scaffold/chalk"}
+		},
+		"right": {
+			"at": [-1.75, 13.2, 0],
+			"name": "At the lamp, on the right-hand side",
+			"words": "On the path, with the lamp beside you.",
+			"see": ["lamp", "pole", "wire", "path", "boards"],
+			"ways": {"on round, with the lamp on your left": "far", "on round, with the lamp on your right": "near"}
+		},
+		"far": {
+			"at": [-0.75, 14.2, 0],
+			"name": "Behind the lamp",
+			"words": "On the path, with the pole between you and the boards.",
+			"see": ["lamp", "pole", "wire", "path"],
+			"ways": {"on round, with the lamp on your left": "left", "on round, with the lamp on your right": "right"}
+		},
+		"left": {
+			"at": [0.25, 13.2, 0],
+			"name": "At the lamp, on the left-hand side",
+			"words": "On the path, with the lamp beside you.",
+			"see": ["lamp", "pole", "wire", "path", "boards"],
+			"ways": {"on round, with the lamp on your left": "near", "on round, with the lamp on your right": "far"}
+		}
+	}
+}

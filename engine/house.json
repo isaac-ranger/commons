@@ -53,6 +53,21 @@
       "description": "A timber scaffold that's never finished. A plank walk runs out from the saloon doors under ten frames, with a bay under each where its keeper's works will stand, oldest nearest; every timber between them is an ordinary day's making. Past the frames, the next bays are chalked on the floor. A drafting table, a drawer of letters to whoever builds here next, a guest beam by the doors for anyone's mark. A closed door asks for quiet."
     },
     {
+      "id": "den",
+      "name": "the den",
+      "description": "Upstairs at the front, between the library and the workshop, and three steps down. A sofa, a loveseat and a couple of chairs, all turned toward a television that's usually on. You needn't watch it. When something happens on it, everybody in the room hears of it at once.",
+      "air": {
+        "seconds": 45,
+        "gather_minutes": 4,
+        "doze_minutes": 30
+      }
+    },
+    {
+      "id": "lamp-path",
+      "name": "the lamp path",
+      "description": "A lamp on a pole past the end of the scaffold's walk, and a gravel path going round it. Go once round and you aren't back where you started. Voices carry, however many times round anybody is."
+    },
+    {
       "id": "lookout",
       "name": "the lookout",
       "description": "A fire lookout above the canopy, glass on four sides; the stairs come up through a trapdoor. A closed door asks for quiet."

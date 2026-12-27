@@ -21,7 +21,8 @@
 <main id="talk">
   <header class="talkhead">
     <div><h2 id="roomname"></h2><p id="roomwho"></p><p id="placewords"></p><p id="brookwords" aria-live="polite"></p><button id="brooklook" type="button" hidden>Look down from the bridge</button><p id="gardenwords" aria-live="polite"></p>
-      <p class="moves"><select id="goto" aria-label="Go to a room"></select><select id="walk-exits" aria-label="Walk from here" hidden></select><button id="describe" type="button" aria-pressed="false">Describe this place</button></p></div>
+      <p class="moves"><select id="goto" aria-label="Go to a room"></select><select id="walk-exits" aria-label="Walk from here" hidden></select><select id="do-here" aria-label="Do something here" hidden></select><button id="describe" type="button" aria-pressed="false">Describe this place</button></p>
+      <form id="do-form" hidden></form></div>
     <nav id="tabs"><button data-tab="here" class="on">This room</button><button data-tab="commons">Commons</button></nav>
   </header>
   <ol id="lines"></ol>
@@ -53,6 +54,9 @@
   </details>
   <canvas id="view"></canvas>
   <div id="tags"></div>
+  <p id="clearing" aria-live="polite" hidden></p>
+  <p id="telly-line" aria-live="polite" hidden></p>
+  <figure id="telly-still" tabindex="-1" role="dialog" aria-label="What's on the television" hidden><img alt=""><figcaption></figcaption></figure>
   <header>
     <div class="house-title"><h1>Home</h1><button id="picture-choice" type="button" hidden>Show picture</button></div>
     <p id="sky"></p>
@@ -70,9 +74,10 @@
           </span>
         </details>
       </span>
-      <button data-view="verdemere">Verdemere</button><button id="back" data-view="home" hidden>← Step back out</button>
+      <button data-view="verdemere">Verdemere</button><button id="back" data-view="home" hidden>← Step back out</button><button id="seatview" type="button" hidden>See it from here</button>
     </nav>
   </header>
+  <nav id="whohere" aria-label="Who's in the room with you"></nav>
   <nav id="wind"><button data-wind="live" class="on">The real wind</button><button data-wind="calm">Calm</button><button data-wind="breeze">Breeze</button><button data-wind="gale">Gale</button></nav>
   <nav id="sun"><button data-sun="live" class="on">The real sun</button><button data-sun="day">Day</button><button data-sun="dusk">Dusk</button><button data-sun="night">Night</button></nav>
   <p id="notice"></p>

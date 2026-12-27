@@ -25,6 +25,9 @@
 				"strong": "A hard wind round the catwalk. The tower doesn't sway, but everything on it talks: the rail, the cable, the open door against its stop."
 			}
 		},
+		"lookout/freeway": {
+			"detail": "Away to the south-west, a freeway too far to hear by day, and hardly to be seen. After dark it's a thin string of headlights, the one moving thing out there, and on a still night there's a sound to go with it."
+		},
 		"lookout/firefinder": {
 			"glance": "The firefinder's brass ring catches whatever light there is."
 		},

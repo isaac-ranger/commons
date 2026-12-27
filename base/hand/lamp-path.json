@@ -1,0 +1,30 @@
+{
+  "place": "lamp-path",
+  "about": "The lamp path, written by hand. What each clearing is like is said by its kind, from interaction/lamp-path.ts. Here is only what's so in every one of them.",
+  "room": {
+    "for": "Going round.",
+    "glance": "A lamp on a green copper pole, and a gravel path round it.",
+    "detail": "Ten paces across, and it doesn't come back to where it started. Every time round is another clearing. Five each way have always been here; past those it's open ground, and there's room in it for everyone.",
+    "wall": {
+      "name": "The last board",
+      "asks": "There's no wall out here. There's the last board of the walk, sawn square and mostly blank, and it's the same board however many times round you are. Write on it, and whoever comes this way will find it, whichever clearing they're in.",
+      "hung": "You write it on the last board. It'll be there on every time round."
+    }
+  },
+  "things": {
+    "lamp-path/lamp": {
+      "kind": "fixture",
+      "name": "The lamp",
+      "spot": "on its pole, in the middle of the path",
+      "glance": "The lamp's teal, and there's a chip in the glass on the side toward the boards.",
+      "detail": "A lamp on a pole, about twice your height. The glass is teal and so is what comes out of it. It's the same lamp every time you come round to it, down to the chip in the glass on the side toward the boards."
+    },
+    "lamp-path/wire": {
+      "kind": "fixture",
+      "name": "The copper wire",
+      "spot": "on the pole, at the height of your hand",
+      "glance": "A bright copper wire goes round the pole, or doesn't, depending where you've been.",
+      "detail": "One end's soldered to the pole. The other end's never there when you look for it. It winds on when you walk with the lamp on one side of you, and off when you walk with it on the other, and it never gets it wrong. Somebody has to keep where you started."
+    }
+  }
+}

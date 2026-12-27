@@ -38,7 +38,7 @@ export const trailheadSky: Kind = {
     const sun = sunOverYard(ctx.now);
     const dark = sun.phase === "day" ? voice.shaded
       : sun.phase === "dusk" ? (sun.azimuth_deg < 180 ? "first light over the yard, still too faint to register" : "last light over the yard, already too faint to register")
-      : "night, a dim moon over the cairn";
+      : "night"; // the drawn room hangs a dim moon over the cairn every night; the real one has her own line now (moon.ts)
     const what = dayOf(lux) < 0.15 ? dark : "daylight";
     return voice.sky.replace("<lux>", () => String(Math.round(lux))).replace("<what>", () => what);
   },

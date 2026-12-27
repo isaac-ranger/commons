@@ -43,6 +43,30 @@
     "living/wooden-chair": {
       "glance": "The plain oak chair by the way in is the easiest seat to take."
     },
+    "living/recliner": {
+      "kind": "fixture",
+      "name": "The leather recliner",
+      "at": [
+        2.46,
+        -0.64
+      ],
+      "floor": 0,
+      "y": 0,
+      "glance": "Out by the garden windows a brown leather recliner stands on the diagonal, its feet toward the fire.",
+      "detail": "A brown leather recliner out by the garden windows, set on the diagonal: its back to the wall between them, its feet toward the fire. Brass nails down the arms, walnut feet, a wooden lever on the right-hand side. The arms are wide enough for a mug, and the leather on them has gone pale and soft."
+    },
+    "living/window-bench": {
+      "kind": "fixture",
+      "name": "The bench under the garden window",
+      "at": [
+        3.84,
+        1.0
+      ],
+      "floor": 0,
+      "y": 0,
+      "glance": "Under the garden window, a low oak bench.",
+      "detail": "A thick oak plank on two slab legs, its front edge still the edge of the tree. It's low, and there's nothing on it."
+    },
     "living/reading-lantern": {
       "glance": "A small lantern lights the reading chair's elbow and leaves the corner behind it dim."
     },

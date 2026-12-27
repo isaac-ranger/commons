@@ -18,7 +18,8 @@
  *
  * The row keeps when the last flame dies (`out`), how many logs have gone on (`laid`, which deals the layer's line), when the next
  * moment is due (`moment`), the deck (`dealt`), and when each of the newest logs went on and who laid it (`lays`, the book of who lit
- * it, kept to a day's basket). Its times are what a deliberate closer look shows: every log on the grate wears its clock (the fire as
+ * it, kept to a day's basket). The stone's heat at the newest lay stays with the row, even as older lays fall out.
+ * Its times are what a deliberate closer look shows: every log on the grate wears its clock (the fire as
  * object zero for the look: "the timestamps on every log it counted"), so a log laid on Saturday can't pass for
  * tonight's. Whose hand laid it stays in the row, the act's own record, and is never shared: the one who reads the hearth may have
  * come after the one who laid it had gone ("Keep the actor on the internal act record"), and someone
@@ -42,7 +43,7 @@ const PHASES: readonly (readonly [number, Phase])[] = [[60, "roaring"], [25, "bu
 
 /** The quiet lines, one a phase (fire.py QUIET): the fire as you find it whenever you look. */
 const QUIET: Record<Phase, string> = {
-  cold: "the hearth is cold; split oak in the basket beside it",
+  cold: "the grate is dark beside the basket of split oak",
   embers: "down to embers",
   low: "low flames on the last log",
   burning: "a steady fire, {logs} on the grate",
@@ -118,8 +119,11 @@ export const MOMENT_GAP: readonly [number, number] = [12, 18];
  * spawned fire that names its own `faces` in its data.
  */
 export const HEARTHS: readonly { id: string; room: string; faces: readonly string[] }[] = [
-  { id: "living-fire", room: "living", faces: ["circle", "rocking-chair", "sofa", "armchair", "reading-chair", "wooden-chair", "cushions", "hearthrug", "south-door"] },
+  { id: "living-fire", room: "living", faces: ["circle", "rocking-chair", "sofa", "armchair", "reading-chair", "recliner", "wooden-chair", "window-bench", "cushions", "hearthrug", "basket-side", "irons-side", "south-door"] },
 ];
+
+/** The seats people bring to it (kinds/hearthside.ts), told when a log goes on. */
+const HEARTHSIDE = "living-hearthside";
 
 const faces = (e: View): readonly string[] =>
   HEARTHS.find((h) => h.id === e.id)?.faces
@@ -145,6 +149,18 @@ export function phaseAt(out: number | null, now: number): Phase {
   const fuel = out - now;
   for (const [floor, phase] of PHASES) if (fuel > floor * MIN) return phase;
   return "embers"; // the flame is out and the coals still glow
+}
+
+/** Each hearth as the house outside its room can know it: its room, its phase now and since when, read off the world's own row and
+ *  clock. Nothing of who laid it: that stays in the row. The chimney already tells anyone in the grounds whether it is lit
+ *  (SEES_CHIMNEY), so this asks no one's name. The logs, the minutes left and how many were ever laid are for the living room's own voice. */
+export function hearthsAt(entity: (id: string) => View | null, now: number): { id: string; room: string; phase: Phase; since: number | null; logs: number; fuel: number; ember: number; laid: number }[] {
+  return HEARTHS.flatMap((h) => {
+    const e = entity(h.id);
+    if (!e || e.kind !== "fire") return [];
+    const s = phaseSince(e, now);
+    return [{ id: h.id, room: h.room, ...stateAt(e, now), since: s.since, laid: Number.isInteger(e.data.laid) ? (e.data.laid as number) : 0 }];
+  });
 }
 
 /** What the page is shown of it: the phase, the logs on the grate (fire.py's ceil of fuel over a log), the minutes of burn left, and
@@ -229,6 +245,48 @@ export const KEEP_LAYS = 12;
 const laysOf = (e: View): Lay[] =>
   Array.isArray(e.data.lays) ? e.data.lays.filter((l: any): l is Lay => !!l && typeof l.at === "number" && Number.isFinite(l.at) && typeof l.by === "string" && !!l.by) : [];
 
+/** The stone heats and cools at different rates. Between two lays the fuel only falls, so each
+ *  phase has a single span. Integrate that span once, even for a very long fire or a long cold spell. */
+export const STONE_UP = 50, STONE_DOWN = 150; // minutes
+const TOWARD: Record<Phase, number> = { cold: 0, embers: 0.35, low: 0.5, burning: 0.8, roaring: 1 };
+function stoneThrough(heat: number, from: number, out: number, now: number): number {
+  const span = (phase: Phase, end: number) => {
+    const until = Math.min(now, end);
+    if (until <= from) return;
+    const to = TOWARD[phase], minutes = to > heat ? STONE_UP : STONE_DOWN;
+    heat += (to - heat) * (1 - Math.exp(-(until - from) / MIN / minutes));
+    from = until;
+  };
+  for (const [floor, phase] of PHASES) span(phase, out - floor * MIN);
+  span("embers", out + EMBER_MIN * MIN);
+  span("cold", now);
+  return heat;
+}
+
+/** A pure read. One number carried at the last lay is enough. The thirteenth log mustn't
+ *  make four minutes of fire feel like a long evening just because the first time fell out. */
+export function stoneAt(e: View, now: number): number {
+  const out = outOf(e), lays = laysOf(e), last = lays.at(-1), saved = e.data.stone;
+  if (out === null || !last) return 0;
+  if (last.at <= now && Number.isFinite(saved) && saved >= 0 && saved <= 1)
+    return stoneThrough(saved, last.at, out, now);
+
+  // Old rows have only the book. Replay its known times. Extra fuel tells us the fire
+  // was alight at the start of the book, but cannot tell us the temperature then.
+  const kept = lays.filter((l) => l.at <= now).sort((a, b) => a.at - b.at);
+  if (!kept.length) return 0;
+  const burn = LOG_MIN * MIN;
+  let heat = 0, from = kept[0]!.at;
+  const end = kept.reduce((t, l) => Math.max(t, l.at) + burn, from);
+  let alight = out > end ? out - kept.length * burn : from;
+  for (const l of kept) {
+    heat = stoneThrough(heat, from, alight, l.at);
+    alight = Math.max(l.at, alight) + burn;
+    from = l.at;
+  }
+  return stoneThrough(heat, from, alight, now);
+}
+
 const and = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
 
 /**
@@ -291,9 +349,11 @@ const lay: Verb = {
     const out = Math.max(ctx.now, outOf(e) ?? ctx.now) + LOG_MIN * MIN;
     const laid = (Number.isInteger(e.data.laid) ? (e.data.laid as number) : 0) + 1;
     const lays = [...laysOf(e), { at: ctx.now, by: actor.id }].slice(-KEEP_LAYS);
-    const done = ctx.update(e.id, { out, laid, lays, moment: ctx.now + gap(ctx.now) }); // a loud line restarts the moments' clock
+    const stone = stoneAt(e, ctx.now); // before changing the fuel or dropping the oldest time
+    const done = ctx.update(e.id, { out, laid, lays, stone, moment: ctx.now + gap(ctx.now) }); // a loud line restarts the moments' clock
     if (!done.ok) return { ok: false, why: done.why ?? "the fire couldn't take it" };
     const n = (laid - 1) % CATCH.length;
+    ctx.tell(HEARTHSIDE, { kind: "fire", id: e.id, lit: true }); // the blankets take up its smoke (kinds/hearthside.ts); heard by nobody
     say(e, ctx, (was === "cold" ? LIGHT : CATCH[n]!).replace("{who}", name(actor.id)), actor.id);
     return { ok: true, id: e.id, phase: phaseAt(out, ctx.now), words: was === "cold" ? LIGHT_YOU : CATCH_YOU[n]! };
   },
@@ -334,5 +394,6 @@ const fire: Kind = {
     : viewer.page || SEES_CHIMNEY.includes(viewer.room) ? { state: { chimney: chimney(e, ctx.now) }, acts: [] }
     : undefined, // a walker in the library has no chimney in view; a page draws the house from outside
   verbs: { "fire.lay": lay },
+  say: { lay: "Lay a log on the fire" },
 };
 export default fire;

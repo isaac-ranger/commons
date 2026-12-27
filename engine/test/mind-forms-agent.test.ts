@@ -314,6 +314,30 @@ describe("Unified visibility: seated, atHome, passages/galleries, and rocking-ch
     expect(reopened.apply("dan", { op: "whoami" }).visible_form?.id).toBe("dan-circles");
   });
 
+  test("a shape at home changes the account of the wearer while keeping the same choice", () => {
+    const { core, householdAvatars } = makeWorld({ bob: "lookout/on-stool", eve: "lookout/on-stool" });
+    const tree = { file: "tree.glb", as: "a tree", look: "A lamp hangs on one bough." };
+    const lantern = { ...FIXTURE_BODIES.figures["bob-lantern"], walksAs: "bob", homeShape: tree };
+    writeFileSync(householdAvatars!, JSON.stringify({ figures: { ...FIXTURE_BODIES.figures, "bob-lantern": lantern } }));
+    core.apply("bob", { op: "stir" });
+    core.apply("eve", { op: "stir" });
+    const news: string[] = [];
+    const stop = core.listen("eve", t => news.push(worldLine({ type: "world", world: t.event.world })));
+    expect(core.apply("bob", { op: "avatar", avatar: "mind" })).toEqual({ ok: true, avatar: "bob-lantern" });
+    stop();
+    const me = core.apply("bob", { op: "whoami" });
+    expect(me.seated).toBe(true);
+    expect(me.avatar).toBe("bob-lantern");
+    expect(me.form.short).toBe("as a lantern");
+    expect(me.visible_form.short).toBe("as a tree");
+    expect(news.join(" ")).toContain("shifted into a tree");
+    const beside = core.apply("eve", { op: "look" }).look.company.find((c: any) => c.name === "bob");
+    expect(beside.visible_form.look).toBe(tree.look);
+    expect(core.apply("eve", { op: "avatars" }).visible_forms.bob.short).toBe("as a tree");
+    expect(core.apply("bob", { op: "avatar", avatar: null }).ok).toBe(true);
+    expect(core.apply("bob", { op: "whoami" }).visible_form).toBeUndefined();
+  });
+
   test("word-walk prose, standing look, Rule 7 diff, and ride-along shift bells", () => {
     const eveForm = { id: "eve-caustic", short: "as a caustic", noun: "a caustic", look: FIXTURE_BODIES.figures["eve-caustic"].look };
     const danForm = { id: "dan-circles", short: "as lit circles", noun: "lit circles", look: FIXTURE_BODIES.figures["dan-circles"].look };

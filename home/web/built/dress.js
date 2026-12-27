@@ -348,7 +348,9 @@ export function createDresser(waters = null, wind = null) {
   const lanternTune = (m, src) => (e) => { m.emissive.copy(src.emissive).lerp(LAMP_AMBER, e); m.color.copy(src.color).lerp(LAMP_AMBER, 0.8 * e); m.emissiveIntensity = src.emissiveIntensity * (1 - 0.4 * e); };
   // (Amber by day too: lit as the bake has them they burn out to white in the picture.)
   const bulbTune = (m, src) => (e) => { m.color.copy(LAMP_AMBER); m.emissive.copy(LAMP_AMBER); m.emissiveIntensity = src.emissiveIntensity * (0.3 + 0.45 * e); };
-  const windowTune = (m, src) => (e) => { m.emissive.copy(WINDOW_AMBER); m.emissiveIntensity = 0.85 * e; m.opacity = src.opacity + 0.5 * e; };
+  // (Lit windows are for someone looking at the house. From a chair in the room a window at night is dark glass.)
+  let indoors = false;
+  const windowTune = (m, src) => (e) => { const g = indoors ? 0 : e; m.emissive.copy(WINDOW_AMBER); m.emissiveIntensity = 0.85 * g; m.opacity = src.opacity + 0.5 * g; };
   /** Lamps and window panes learn the evening; a small lamp out of doors also gets a soft halo. */
   function eveningLamps(root, piece) {
     const outside = OUT_OF_DOORS.test(piece?.id ?? ""), here = [], bulbs = [], size = new THREE.Vector3(), at = new THREE.Vector3(), b = new THREE.Box3();
@@ -528,6 +530,7 @@ export function createDresser(waters = null, wind = null) {
     return did;
   }
   /** The page's night, 0 (day) to 1: whatever burns only after dusk follows it. */
+  function setIndoors(on) { if (indoors === on) return; indoors = on; setEvening(evening); }
   function setNight(n) { night = n; for (const f of lit) f(n); }
-  return { dress, time, kit, terrain, setNight, setEvening, lightGround, setShow, frost };   // frost: the bake's season, for the world's land (land.js)
+  return { dress, time, kit, terrain, setIndoors, setNight, setEvening, lightGround, setShow, frost };   // frost: the bake's season, for the world's land (land.js)
 }

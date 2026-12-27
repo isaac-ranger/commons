@@ -231,11 +231,12 @@ async function look(o: ArriveOptions): Promise<Arrival | NotThere> {
     if (!end || end.rev !== cur.rev || !same(end.at, at)) return { ok: false, why: "you moved while the world was answering, so this look is void; look again" };
   }
 
-  const light = lightWords(now, { beyondTheLamps: walk.beyond_the_lamps === true });
-  let live = [light];
+  // A place that isn't under the house's sky keeps its own light, and its own kind says what it is (`own_light` in its walk: the lamp path).
+  const light = walk.own_light === true ? [] : [lightWords(now, { beyondTheLamps: walk.beyond_the_lamps === true })];
+  let live = [...light];
   if (o.live) {
     const snapshot = readLiveSnapshot(o.live, at.room);
-    live = [...liveLineWords(snapshot, at.place, "walk", now), ...activityLines(snapshot, now), light];
+    live = [...liveLineWords(snapshot, at.place, "walk", now), ...activityLines(snapshot, now), ...light];
   }
 
   return {

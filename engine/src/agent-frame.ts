@@ -29,6 +29,7 @@ import {
 } from "../../interaction/kept-door.ts";
 import { wallDoorLine, type WallDoorLine, type WallPieceView, type WallSeen } from "../../interaction/wall-line.ts";
 import type { SharedThing } from "../../interaction/world-open.ts";
+import { actsSaid } from "../../interaction/acts-said.ts";
 import type { WorldFrame } from "./world-bell.ts";
 import { worldLine } from "./world-bell.ts";
 
@@ -196,6 +197,12 @@ export type BoardKeptPiece = {
   at: string;
 };
 
+/** The step happens before the view, even on the brief walk through a room. */
+export function stepOpening(name: string, view: string, footfall?: string): string {
+  const head = footfall ? name + ". " + footfall : name + ".";
+  return view ? head + (footfall ? "\n" : " ") + view : head;
+}
+
 export type FrameInput = {
   principal: string;
   role: "visitor" | "resident";
@@ -219,6 +226,8 @@ export type FrameInput = {
   previousRoomItems?: string[];
   /** "step" (from house.go): prose/delta + living/changed + company + ways on, no fixture list. "look" (standing still): living/actable/doors first, fixed architecture folded into one line. */
   mode?: "step" | "look";
+  /** A sensation on this step alone, never part of the place's signature or the news. */
+  footfall?: string;
   /** True when the reader already stood still and ran a full standing look at this spot. */
   lookedBefore?: boolean;
   /** Force full room prose & every fixture line expanded even on return. */
@@ -480,6 +489,7 @@ function splitLightLine(live: string[]): { light: string | null; rest: string[] 
 
 function cleanToward(toward: string): string {
   return toward
+    .replace(/^sit\s+(down\s+)?(on|in|at|by)\s+/i, "")   // "a voice · near the bench", never "near sit on the bench"
     .replace(/^(back\s+to|back\s+out\s+to|on,\s*into|in,\s*through|left,\s*to|right,\s*to|ahead,\s*to|along\s+to|through)\s+/i, "")
     .trim();
 }
@@ -959,6 +969,7 @@ export function renderArrivingFrame(input: FrameInput): RenderedFrame {
   const turnedLine = seasonTurned
     ? ` ${seasonTurnLine(wasSeason as string, arrival.season as string)}`
     : houseTurned ? ` ${seasonTurnLine(input.seasonAtLastLook as string, arrival.season as string, "in the house")}` : "";
+  const foot = mode === "step" ? input.footfall : undefined;
   const freshWords = wordsChanged ? ` ${arrival.words.trim()}` : "";
   if (firstStandingLook && input.visitedBefore) {
     // First standing look right after stepping in: prose already heard on step, but you haven't left yet. Unless
@@ -974,7 +985,8 @@ export function renderArrivingFrame(input: FrameInput): RenderedFrame {
     const lightTurned = Boolean(light) && returningChanged && lightKind(lightOf(input.previousSig)) !== lightKind(light);
     lines.push(`${arrival.name}. ${leftIt}, mostly.${turnedLine}${lightTurned ? ` ${light}` : ""}${freshWords}`);
   } else {
-    lines.push(`${arrival.name}.${turnedLine}${light ? ` ${light}` : ""} ${arrival.words}`.trim());
+    const view = `${turnedLine}${light ? ` ${light}` : ""} ${arrival.words}`.trim();
+    lines.push(stepOpening(arrival.name, view, foot));
   }
 
   // Lying in the hammock is how you are here, said at the end of the opening, after what the place is like
@@ -982,6 +994,7 @@ export function renderArrivingFrame(input: FrameInput): RenderedFrame {
   // is never said here: "The paragraph belongs to the act alone.".
   const posture = input.posture?.trim();
   if (posture) lines.push(`${lines.pop() ?? ""} ${posture}`.trim());
+  if (foot && (sameState || returningChanged)) lines.push(foot);
 
   if (role === "visitor" && (input.full || (!input.visitedBefore && input.previousLook?.any == null))) {
     lines.push("You're a visitor. Nobody asks anything of you here.");
@@ -1250,7 +1263,7 @@ export function renderArrivingFrame(input: FrameInput): RenderedFrame {
 
   const actHints = sharedThings
     .filter((t) => t.acts.length > 0)
-    .map((t) => `${sharedThingDisplayName(t, arrival.at.room, arrival.in_view)}: ${t.acts.join(", ")}`);
+    .map((t) => `${sharedThingDisplayName(t, arrival.at.room, arrival.in_view)}: ${actsSaid(t)}`);
   if (actHints.length > 0) {
     lines.push(`Here you can act on: ${actHints.join(" · ")}`);
   }
@@ -1849,7 +1862,7 @@ export function renderCloser(input: CloserInput): CloserResult {
       const catalog = lookupThingMeta(input.at.room, stMatch.id);
       const physBrief = formatPhysicalBrief(catalog?.physical);
       const liveText = stMatch.detail?.trim() || stMatch.words.trim();
-      const actLine = stMatch.acts.length ? `\nHere you can: ${stMatch.acts.join(", ")}.` : "";
+      const actLine = stMatch.acts.length ? `\nHere you can: ${actsSaid(stMatch)}.` : "";
       const text = `${dname}${physBrief ? ` (${physBrief})` : ""}. ${liveText}${actLine}`;
       return {
         ok: true,
@@ -1889,7 +1902,7 @@ export function renderCloser(input: CloserInput): CloserResult {
   const physBrief = formatPhysicalBrief(catalog?.physical);
   const liveDetail = liveMatch?.detail?.trim() || liveMatch?.words?.trim() || null;
   const detailText = liveDetail ? `${liveDetail} (${f.detail})` : f.detail;
-  const actLine = liveMatch?.acts.length ? `\nHere you can: ${liveMatch.acts.join(", ")}.` : "";
+  const actLine = liveMatch?.acts.length ? `\nHere you can: ${actsSaid(liveMatch)}.` : "";
   const distPrefix = bearing ? `${f.name}, ${formatBearing(bearing)}${physBrief ? ` (${physBrief})` : ""}. ` : `${f.name}${physBrief ? ` (${physBrief})` : ""}. `;
   return {
     ok: true,

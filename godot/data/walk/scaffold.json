@@ -24,12 +24,12 @@
 		},
 		"chalk": {
 			"name": "The chalked bays",
-			"words": "No frame overhead. On the boards, three bays drawn in chalk: post squares and a line across, and nothing standing in them yet.",
-			"seasons": {"winter": "No frame overhead, and frost on the boards. Under it the chalk has gone faint: three bays, post squares and a line across, that you have to stand right over to read. Nothing standing in them yet."},
+			"words": "No frame overhead. On the boards, three bays drawn in chalk: post squares and a line across, and nothing standing in them yet. Past the last line there's a step down to gravel, and a lamp on a pole with a path going round it.",
+			"seasons": {"winter": "No frame overhead, and frost on the boards. Under it the chalk has gone faint: three bays, post squares and a line across, that you have to stand right over to read. Nothing standing in them yet. Past the last line there's a step down to gravel, and a lamp on a pole with a path going round it."},
 			"do": {"clear a chalk line": {"only_in": ["winter"], "says": ["You draw the side of your hand along the nearest line. The frost comes away in a wet strip, and the chalk under it is sharp and white, exactly where it was drawn. By morning it will be under frost again.", "You clear one post square, corner to corner. Someone measured this: the corners are true. Nothing stands in it yet, and now you can see where something would.", "You clear the line across the middle bay. Your hand comes away cold. The line goes on being a line, whether anyone builds on it or not."]}, "go over the chalk": {"says": ["There's a stub of chalk on the boards by the nearest square. You go over the line with it. Yours lands almost on the old one, a hair to one side, the way every line under it did. The square is no less true for it.", "You go over the line across the middle bay. Halfway along the chalk skips and you start again; one of the older strokes breaks in nearly the same place.", "You go over one corner of the farthest bay, where fewer hands have been. Whoever comes next will find your line under theirs and won't know whose it was. The corner will still be square."], "seasons": {"winter": ["You clear a strip of frost with your sleeve and find the stub of chalk where it always lies, by the nearest square. You go over the line. Yours lands almost on the old one, a hair to one side, the way every line under it did.", "The boards are too cold for the chalk to take at first. You breathe on the end of it and try again, and the line comes up white beside the older ones: nearly on them, not quite.", "You clear one corner of the farthest bay, where fewer hands have been, and go over it. Whoever comes next will find your line under theirs and won't know whose it was."]}}},
 			"see": ["chalked-0", "chalked-1", "chalked-2", "walk", "yard", "open-sky"],
 			"unseen": ["autumn-card", "corner-post"],
-			"ways": {"back": "bay-0"}
+			"ways": {"off the end of the boards, to the lamp": "lamp-path/near", "back": "bay-0"}
 		}
 	}
 }

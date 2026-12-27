@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { WorldCore, type Kind } from "../src/world/core.ts";
 import kinds from "../src/world/kinds/index.ts";
-import { HEARTHS, POPS, SETTLE, WOODPILE } from "../src/world/kinds/fire.ts";
+import { HEARTHS, POPS, SETTLE, WOODPILE, hearthsAt } from "../src/world/kinds/fire.ts";
 import { intent } from "../src/world/intent.ts";
 import { windowRoute } from "../src/world/window-route.ts";
 
@@ -55,7 +55,7 @@ test("fire.py's floors are strict, on both sides: two logs read burning at exact
   expect(w.lay("reed").ok).toBe(true); // 90 minutes of fuel, laid at T0: the last flame dies at +90
   for (const [min, phase, words] of [[29, "roaring", /^A big fire, 2 logs on the grate: /], [30, "burning", /^A steady fire, 2 logs on the grate: /],
     [64, "burning", /^A steady fire, 1 log on the grate: /], [65, "low", /^Low flames on the last log: /], [84, "low", /^Low flames/],
-    [85, "embers", /^Down to embers: /], [90, "embers", /^Down to embers: /], [149, "embers", /^Down to embers: /], [150, "cold", /^The hearth is cold; split oak in the basket beside it\.$/]] as const) {
+    [85, "embers", /^Down to embers: /], [90, "embers", /^Down to embers: /], [149, "embers", /^Down to embers: /], [150, "cold", /^The grate is dark beside the basket of split oak\.$/]] as const) {
     w.at(min);
     expect([min, (await w.page("jo")).state.phase]).toEqual([min, phase]);
     expect([min, (await w.line("reed")).words]).toEqual([min, expect.stringMatching(words)]);
@@ -198,3 +198,17 @@ test("moments are dealt like a deck: none comes back before the rest of its stag
   for (let i = 1; i < dealt.length; i++) expect([i, dealt[i]]).not.toEqual([i, dealt[i - 1]]);
   for (const ash of WOODPILE.roaring!) expect(dealt).toContain(ash);
 }, 60_000);
+
+test("the hearths as the house outside the room can know them: the same phase and since as the page, and no hand", async () => {
+  const w = world();
+  const hearths = () => hearthsAt((id) => w.core.entity(id) as any, w.core.now());
+  expect(hearths()).toEqual(HEARTHS.map((h) => ({ id: h.id, room: h.room, phase: "cold", since: null, logs: 0, fuel: 0, ember: 0, laid: 0 })));
+  expect(w.lay("reed").ok).toBe(true);
+  w.at(30);
+  const page = (await w.page("jo")).state;
+  const living = hearths().find((h) => h.id === FIRE)!;
+  expect(living).toEqual({ id: FIRE, room: "living", phase: page.phase, since: page.since, logs: page.logs, fuel: page.fuel, ember: page.ember, laid: 1 });
+  expect(JSON.stringify(hearths())).not.toContain("reed");   // who laid it stays in the row
+  w.at(30 + 45 + 60);
+  expect(hearths().find((h) => h.id === FIRE)!.phase).toBe("cold");
+});

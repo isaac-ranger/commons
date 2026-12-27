@@ -2,7 +2,11 @@
 	"room": "living",
 	"anchor": {"beside": "hearth", "name": "the hearth"},
 	"version": 3,
-	"about": "The living room, walked by words: comfort, sitting together with no task attached. Resting here is a thing to be doing, and nothing in the room asks you for anything. Fixture words come from living.gd (living.fixtures.json). Directions are as you come in from the north hall, facing south; the fire faces south, into the room. At the circle and in every seat you could turn over the spare cup (do <act>); the room remembers nothing afterwards.",
+	"about": "The living room, walked by words: comfort, sitting together with no task attached. Resting here is a thing to be doing, and nothing in the room asks you for anything. Fixture words come from living.gd (living.fixtures.json). Directions are as you come in from the north hall, facing south; the fire faces south, into the room. At the circle and in every seat round it you could turn over the spare cup (do <act>); the room remembers nothing afterwards.",
+	"fixtures": [
+		{"id": "recliner", "name": "The leather recliner", "detail": "A brown leather recliner out by the garden windows, set on the diagonal: its back to the wall between them, its feet toward the fire. Brass nails down the arms, walnut feet, a wooden lever on the right-hand side. The arms are wide enough for a mug, and the leather on them has gone pale and soft."},
+		{"id": "window-bench", "name": "The bench under the garden window", "detail": "A thick oak plank on two slab legs, its front edge still the edge of the tree. It's low, and there's nothing on it."}
+	],
 	"start": "north-door",
 	"out": "the hall",
 	"places": {
@@ -11,7 +15,6 @@
 			"beside": "door:north",
 			"at": [-0.6, -3, 0],
 			"words": "In from the north hall under a walnut arch. Right in front of you stands the back of a river-stone chimney breast, its flue going up through the ceiling; the hearth is on its far side, facing into the room. The way round is on your left, where the doorway runs past the stone.",
-			"seasons": {"winter": "In from the north hall under a walnut arch. Right in front of you stands the back of a river-stone chimney breast, its flue going up through the ceiling; the hearth is on its far side, facing into the room. In winter this stone is the warmest wall in the house while the fire is in, and the coldest while it's out. The way round is on your left, where the doorway runs past the stone."},
 			"see": [
 				"hearth"
 			],
@@ -22,7 +25,7 @@
 		},
 		"circle": {
 			"name": "By the tea table, in the sitting circle",
-			"bends": {"hearthrug": [[-1.95, 1.35], [-1.95, 0.55]], "rocking-chair": [[-1.95, 1.35], [-1.95, 0.55]], "cushions": [[-0.55, 1.25]], "north-door": [[-0.65, 1.45], [0.05, 0.75], [0.45, 0.35], [0.75, -0.65], [0.65, -2.45]]},
+			"bends": {"hearthrug": [[-1.95, 1.35], [-1.95, 0.55]], "rocking-chair": [[-1.95, 1.35], [-1.95, 0.55]], "cushions": [[-0.55, 1.25]], "basket-side": [[-1.95, 1.35, 0], [-1.95, 0.55, 0], [-2.15, -0.45, 0], [-2.3, -0.58, 0], [-2.3, -0.80, 0.32]], "irons-side": [[-0.55, 1.25, 0], [-0.6, -0.35, 0], [-0.22, -0.58, 0], [-0.22, -0.80, 0.32]], "north-door": [[-0.65, 1.45], [0.05, 0.75], [0.45, 0.35], [0.75, -0.65], [0.65, -2.45]], "recliner": [[-0.65, 1.45], [0.05, 0.75], [0.45, 0.35], [1.35, -0.3]], "window-bench": [[-0.65, 1.45], [0.05, 0.75], [0.45, 0.4], [1.5, 0.4], [2.7, 0.7]]},
 			"beside": "tea-table",
 			"at": [-1.26, 1.8, 0],
 			"words": "The fire's side of the room. The hearth lies in front of its stone breast, and round a low walnut tea table the seats make an open ring, no two alike, open toward the fire and toward the south door so you can join without crossing anyone. Small lanterns sit on side tables; the corners stay dim.",
@@ -42,7 +45,9 @@
 				"sofa-lantern",
 				"reading-lantern",
 				"log-basket",
-				"fire-irons"
+				"fire-irons",
+				"recliner",
+				"window-bench"
 			],
 			"ways": {
 				"sit in the rocking chair": "rocking-chair",
@@ -50,8 +55,12 @@
 				"sit in the rust armchair": "armchair",
 				"sit in the deep reading chair": "reading-chair",
 				"sit on the plain wooden chair": "wooden-chair",
+				"sit in the leather recliner": "recliner",
+				"over to the bench under the garden window": "window-bench",
 				"sit on the floor cushions": "cushions",
 				"sit on the hearthrug, by the fire": "hearthrug",
+				"to the basket end of the hearth, against the stones": "basket-side",
+				"to the irons end, where the draught comes round": "irons-side",
 				"round the chimney, to the north doorway": "north-door",
 				"to the south doorway": "south-door"
 			},
@@ -178,6 +187,54 @@
 				]
 			}
 		},
+		"recliner": {
+			"name": "In the leather recliner",
+			"beside": "recliner",
+			"at": [2.46, -0.64, 0],
+			"posture": "sit",
+			"seats": [{"at": [2.554, -0.606], "face": -110, "h": 0.45, "top": 0.485, "lean": {"back": 46, "thighs": 0, "legs": 12}}],
+			"stands": [{"at": [1.62, -0.2], "face": -110}],
+			"words": "Out by the garden windows, on the diagonal, with the wall between them at your back. You sit, and it goes over with you: the back down, your feet up, and the fire past your toes. Everybody in the circle is a turn of the head away.",
+			"see": [
+				"recliner",
+				"fire",
+				"hearth",
+				"mantel",
+				"floor-cushions",
+				"reading-chair",
+				"rocking-chair",
+				"tea-table",
+				"fire-irons"
+			],
+			"ways": {
+				"put your feet down, and back to the tea table": "circle"
+			}
+		},
+		"window-bench": {
+			"name": "On the bench under the garden window",
+			"beside": "window-bench",
+			"at": [3.78, 0.71, 0],
+			"posture": "sit",
+			"seats": [{"at": [3.78, 1.0], "face": -104, "h": 0.35}, {"at": [3.78, 0.4], "face": -104, "h": 0.35}],
+			"stands": [{"at": [3.2, 1.0], "face": -104}, {"at": [3.2, 0.4], "face": -104}],
+			"words": "A low oak plank against the east wall, with the window over your head, out past the reading chair and the edge of the rug. From here you can see everybody's faces at once, and the fire off to your right. There's room for two.",
+			"see": [
+				"recliner",
+				"window-bench",
+				"fire",
+				"mantel",
+				"tea-table",
+				"reading-chair",
+				"wooden-chair",
+				"rocking-chair",
+				"floor-cushions",
+				"hearthrug",
+				"reading-lantern"
+			],
+			"ways": {
+				"get up, back to the tea table": "circle"
+			}
+		},
 		"wooden-chair": {
 			"name": "On the plain wooden chair",
 			"beside": "wooden-chair",
@@ -258,6 +315,27 @@
 					"You turn the spare cup over. Dark glaze, a thumb-dent in the side where the potter held it. It's yours while you're here; afterwards it waits upturned again for the next one in."
 				]
 			}
+		},
+		"basket-side": {
+			"name": "At the basket end of the hearth",
+			"beside": "log-basket",
+			"at": [-2.3, -1.055, 0.05],
+			"posture": "stand",
+			"stands": [{"at": [-2.3, -1.055], "face": 25}],
+			"words": "Up on the granite at the west end of the hearth, the river stones at your back and the split oak in its basket a lean away. You have the fire from the side here, and everyone else's face with the light on it. There's room on the slab for a stool, or something low.",
+			"see": ["log-basket", "fire", "hearth", "hearthrug", "mantel", "rocking-chair", "tea-table", "floor-cushions", "sofa"],
+			"ways": {"get up, back to the tea table": "circle"}
+		},
+		"irons-side": {
+			"name": "At the irons end of the hearth",
+			"beside": "fire-irons",
+			"at": [-0.22, -1.055, 0.05],
+			"posture": "stand",
+			"stands": [{"at": [-0.22, -1.055], "face": -25}],
+			"bends": {"north-door": [[0.38, -1.055, 0.18], [0.4, -2.22, 0.18], [0.4, -2.62, 0]]},
+			"words": "Up on the granite at the east end of the hearth, by the stand of iron tools. Whoever comes in from the north hall comes round the chimney just here, so you have the fire on one side of you and the way in on the other, and you're the first to see who it is.",
+			"see": ["fire-irons", "fire", "hearth", "hearthrug", "mantel", "floor-cushions", "tea-table", "reading-chair"],
+			"ways": {"get up, back to the tea table": "circle", "round the chimney, to the north doorway": "north-door"}
 		},
 		"south-door": {
 			"name": "Just inside the south doorway",

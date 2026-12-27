@@ -4,6 +4,20 @@
  *  keeps it on there, in the picture and in the words alike (interaction/mind-forms.ts asks this too). */
 export const passingThrough = (room, place) => room === "halls" || room === "stairs" || (room === "commons" && typeof place === "string" && /^gallery/.test(place));
 
+/** One choice, a different shape when settled at home. The page and the walk
+ *  read the same optional record. It has no identity, owner or walker of its own. */
+export function homeShapeOf(f) {
+  const home = f?.homeShape;
+  if (!home || !f.of || f.kind !== "shape" || f.when !== "seated" || f.walksAs !== f.of ||
+      !Array.isArray(f.atHome) || !f.atHome.some((id) => typeof id === "string" && id.trim()) ||
+      typeof home.file !== "string" || !/^[a-zA-Z0-9_-][a-zA-Z0-9_.-]*[.]glb$/.test(home.file) ||
+      typeof home.as !== "string" || !home.as.trim()) return null;
+  return {
+    file: home.file, as: home.as.trim(), look: typeof home.look === "string" ? home.look.trim() || null : null,
+    lift: Number.isFinite(home.lift) ? home.lift : 0, facing: Number.isFinite(home.facing) ? home.facing : 0,
+  };
+}
+
 /** The figures a page can dress people in: the base's, then the household's over them by name. Neither file is required. */
 export async function loadFigures(base = new URL("../built/avatars/", import.meta.url), fetchFn = fetch) {
   const read = (u) => fetchFn(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -11,8 +25,10 @@ export async function loadFigures(base = new URL("../built/avatars/", import.met
   const figures = {};
   const put = (list, dir) => {
     for (const [id, f] of Object.entries(list?.figures ?? {})) {
+      const home = homeShapeOf(f);
       figures[id] = {
         ...f,
+        ...(f.homeShape !== undefined ? { homeShape: home && { ...home, url: new URL(home.file, dir).href } } : {}),
         id,
         url: f.file ? new URL(f.file, dir).href : `figure:${id}`,   // some are drawn by the page and have no file
         ...(f.motion ? { motionUrl: new URL(f.motion, dir).href } : {}),

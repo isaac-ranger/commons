@@ -5,8 +5,11 @@ import { request as fetch } from "../shared/service.js";
 // and asks, who is in a room they aren't standing in, and anything behind a shut door.
 import { createWorld, THREE } from "../built/world.js";
 import { createLife } from "../built/life.js";
+import { parkedFrom } from "../built/parked.js";
+import { createHearth } from "../built/hearth.js";
 import { loadFigures } from "../shared/figure-pick.js";
-import { $, cap, safe, FLOOR, ROOM_LIGHT, ask, createHome, setLightFallback, setNameOf, lightOf } from "../shared/common.js";
+import { $, cap, safe, FLOOR, ROOM_LIGHT, SEAT_LIGHT, ask, createHome, setLightFallback, setNameOf, lightOf } from "../shared/common.js";
+import { actInput } from "../shared/act-input.js";
 import { initAvatarPicker, loadStoredAvatar } from "../shared/avatar-picker.js";
 import { renderVerdemerePanel } from "./verdemere-map.js";
 import { nearForPage } from "../shared/near.js";
@@ -122,7 +125,7 @@ const boxOf = (r) => { const fs = r.floors ?? [r.floor]; return new THREE.Box3(n
 function cut(v) { if (aboveOn()) return lookFromAbove(0.9); frame(v); }
 /** The house's own camera frames (home/web/built/approach-frames.json, keyed room/place). A frame someone has looked
  *  at on the GPU wins over one marked looked: false; either wins over the page's own eye-height guess. The view from above is Plan's. */
-let FRAMES = { ...COMPOSED };
+let FRAMES = { ...COMPOSED }, parked = null, seating = null;
 async function loadFrames() {
   try {
     const f = await (await fetch("../built/approach-frames.json", { cache: "no-cache" })).json(), seen = {}, draft = {};
@@ -131,6 +134,7 @@ async function loadFrames() {
       for (const [key, v] of Object.entries(list)) if (Array.isArray(v?.target) && Number.isFinite(v.az)) (v.looked === false ? draft : seen)[key] = v;
     }
     FRAMES = { ...draft, ...COMPOSED, ...seen };
+    parked = parkedFrom(world, { frames: FRAMES });
   } catch { /* the page's own six stand */ }
 }
 /** Where a place has no frame: your own eyes, 1.65 m up where you stand, looking toward the middle of the room (or on along your
@@ -168,6 +172,7 @@ function hallAround(at, s) {
 /** The floor of a room's own scene, where it is known: people beside you at eye level stand on it, not at the house's height
  *  for that room. Not a list of anything else. */
 const SCENE_FLOOR = { scaffold: 0.04 };
+const wallsOf = (b) => ({ x0: b.min.x - 0.35, x1: b.max.x + 0.35, z0: b.min.z - 0.35, z1: b.max.z + 0.35 });
 function lookFromAbove(seconds = 0) {
   const at = home.mine()?.at; if (!at || !world.scene) return;
   const leavingPocket = world.showPocket(null);
@@ -182,7 +187,8 @@ function lookFromAbove(seconds = 0) {
     // to the same height and don't stand in front of yours ("I see the outside of a wall ... I can't see the rug")
     const ex = Math.sin(ABOVE.az), ez = -Math.cos(ABOVE.az), open = ABOVE.nearSide;
     world.lookInto({ x0: b.min.x - 0.35 - (ex < 0 ? open : 0), x1: b.max.x + 0.35 + (ex > 0 ? open : 0),
-      z0: b.min.z - 0.35 - (ez < 0 ? open : 0), z1: b.max.z + 0.35 + (ez > 0 ? open : 0), ceiling: (s?.y ?? b.min.y) + FLOOR - 0.75, floorY: s?.y ?? b.min.y, light: ROOM_LIGHT[at.room] });
+      z0: b.min.z - 0.35 - (ez < 0 ? open : 0), z1: b.max.z + 0.35 + (ez > 0 ? open : 0), ceiling: (s?.y ?? b.min.y) + FLOOR - 0.75, floorY: s?.y ?? b.min.y,
+      walls: wallsOf(b), room: at.room, light: ROOM_LIGHT[at.room] });
     target = new THREE.Vector3(r.x + r.w / 2, (s?.y ?? b.min.y) + 1, r.z + r.d / 2); dist = Math.max(r.w, r.d) * 3.2 + 14;
   } else {
     world.lookInto(null);
@@ -193,7 +199,9 @@ function lookFromAbove(seconds = 0) {
 }
 const frameFor = (at) => FRAMES[`${at.room}/${at.place}`] ?? eyeFrame(at) ?? FRAMES.approach;
 function viewFor(at) {
-  world.lookInto(null);   // no roof is lifted in Picture: a room is seen from where you stand in it
+  // no roof is lifted in Picture: a room is seen from where you stand in it. The living room is seen by its own fire, as from its sofa.
+  const r = at.room === "living" ? home.roomOf?.(at.room) : null, b = r && boxOf(r);
+  world.lookInto(b ? { ...wallsOf(b), ceiling: b.min.y + FLOOR - 0.75, floorY: b.min.y, room: at.room, seated: true, light: SEAT_LIGHT[at.room] } : null);
   return frameFor(at);
 }
 /** Rooms Godot draws as scenes of their own (World_<id>, parked 1 km apart). The page's house
@@ -220,7 +228,7 @@ function lookWhere(at, cutting = false) {
   const v = at && FRAMES[`${at.room}/${at.place}`];
   if (v?.pocket && !world.hasPocket(v.pocket) && world.loadPocket) world.loadPocket(v.pocket).then((ok) => {
     const now = home.mine()?.at;
-    if (ok && now && now.room === at.room && now.place === at.place && !aboveOn() && !planOn()) frame(viewFor(now));
+    if (ok && now && now.room === at.room && now.place === at.place && !aboveOn() && !planOn()) { frame(viewFor(now)); drawPeople(); }
   });
   if (aboveOn() || inSceneElsewhere(at)) return lookFromAbove(cutting ? 0.9 : 0);
   if (cutting) cut(viewFor(at)); else frame(viewFor(at));
@@ -239,7 +247,21 @@ function besideMe() {
     return [cx + fx * ahead - fz * out, cz + fz * ahead + fx * out, ...(floor === undefined ? [] : [floor])];
   };
 }
-const drawPeople = () => (aboveOn() ? life?.setPeople(peopleHere(), state.me, { quiet: false }) : life?.setPeople(others(), state.me, { quiet: true, placeOf: besideMe() }));
+function drawPeople() {
+  if (!life) return;
+  const above = aboveOn(), at = home.mine()?.at, key = at && `${at.room}/${at.place}`;
+  // Beside a seated eye the first cushion is already taken. "Ahead" at a
+  // window would put a companion outside the glass. Use the room's own floor.
+  const seated = !above && at && parked?.frames.get(key)?.seats.length && parked.rooms.has(at.room);
+  if (!seated) seating = null;
+  else if (seating?.room !== at.room) seating = parked.open(at.room, state.house.places);
+  life.setWithin(seating);
+  if (above) return life.setPeople(peopleHere(), state.me, { quiet: false });
+  const company = others();
+  if (seated && !seating) return life.setPeople(company, state.me, { quiet: true }); // still on the plan while the scene loads
+  const placeOf = seating ? seating.besideVisitor(at, state.me, company, name => life.bodyOf(name)?.canSit !== false) : besideMe();
+  life.setPeople(company, state.me, { quiet: true, placeOf });
+}
 /** Who is with you: the people the world says share your room (a visitor is never told the whole house), you first. */
 let company = [];
 const peopleHere = () => {
@@ -275,11 +297,11 @@ home.view = {
     world?.setSun(sky.elevation_deg, sky.azimuth_deg); life?.setDusk(Math.max(0, Math.min(1, (8 - sky.elevation_deg) / 16))); world?.wake();
     state.el = sky.elevation_deg; paintClock();
   },
-  setFire(lit) { life?.setFire(lit); drawFire(lit); },
+  setFire(lit, phase) { life?.setFire(lit); firePhase = phase ?? (lit ? "smoke" : "cold"); world?.wake(); },
   setAir(air) { vis = air.vis; world?.wind.set(air.wind); life?.setAir(air); },
   setGarden(garden) { life?.setGarden(garden); },
   setBrook(brook) { life?.setBrook(brook); },
-  setThings(t, atKey) { thingsAt = atKey; things = t; life?.setTheatre(t); paintBoard(); inkTheBoard(); paintVerdemere(); paintNear(); if (t.live) { const at = home.mine()?.at; library.refresh(shelvesHere(), !at || at.room === "library"); } lookSoon(); },   // the bell rang, or a minute passed: who is with you may have changed
+  setThings(t, atKey) { thingsAt = atKey; things = t; world?.setThings?.(t?.blip ? undefined : t?.things); life?.setTheatre(t); paintBoard(); inkTheBoard(); paintVerdemere(); paintNear(); if (t.live) { const at = home.mine()?.at; library.refresh(shelvesHere(), !at || at.room === "library"); } lookSoon(); },   // the bell rang, or a minute passed: who is with you may have changed
 };
 
 /** The picture is your own eyes: everyone with you is drawn, you are not. */
@@ -497,7 +519,7 @@ let placedList = [];
 thingsFile().then((l) => { placedList = l; if (look) paintNear(); });
 function recordOf(t) { return placedList.find((r) => r.lives_as === t.id || r.id === t.id || (t.room && r.id === `${t.room}/${t.id}`)) ?? null; }
 // A keeping place says the name its thing goes by ("The dory"), not its entity id ("dory-boat").
-function thingName(t) { if ((t.state?.fixture || t.state?.keeping) && t.state.name) return t.state.name; return recordOf(t)?.name ?? t.name ?? cap(String(t.id).replaceAll("-", " ")); }
+function thingName(t) { if ((t.state?.fixture || t.state?.keeping || t.kind === "pot") && t.state.name) return t.state.name; return recordOf(t)?.name ?? t.name ?? cap(String(t.id).replaceAll("-", " ")); }
 /** An act's own words: its keeper's, else its kind's. Taking with nothing of yours to change (take without replace, at a wall or an open
  *  keeping place) is a household hand on someone else's thing, so its words never say you left it. */
 function actWords(t, act) {
@@ -523,62 +545,6 @@ function actsHere() {
       who: t.perceived_by?.[act] ? `Who will know: ${t.perceived_by[act]}` : `${name}: ${act}` };
   }));
 }
-/** What an act takes from the person doing it, when it takes anything (the page sent
- *  every act with nothing in it, so a hand at the cue desk could take a part and never set a cue, and the cold pane only ever took
- *  the default crescent). The cue desk shows the hand at its own station the controls of this beat and the round (theatre.ts); the
- *  pane's trace takes the shape, a few words on one line (window-glass.ts). Every other act takes nothing and is done at once. */
-function actInput(t, act) {
-  const st = t.state ?? {};
-  if (t.kind === "register" && act === "sign") return { kind: "fields", submit: "Sign the register",
-    lead: "The register keeps your name and today’s date. You can sign once a day.",
-    fields: [{ field: "note", prompt: "A line for the next climber (optional)", max: st.maxNote, optional: true }] };
-  if (t.kind === "paper" && act === "draw") return { kind: "fields", submit: "Draw this place",
-    lead: "You can draw one place each day. It stays on the paper for others to find, without your name.",
-    fields: [{ field: "way", prompt: "How do you get there from here?", max: st.maxWay },
-      { field: "name", prompt: "What is the place called?", max: st.maxName },
-      { field: "words", prompt: "What do you find there?", max: st.maxWords }] };
-  if (t.kind === "paper" && act === "go") return { kind: "choice", submit: "Walk there",
-    controls: [{ field: "way", prompt: "Which line?", choices: st.ways.map(w => ({ value: w.way, label: w.way + " — " + w.name })) }] };
-  if (t.kind === "theatre" && act === "cue" && Array.isArray(st.controls) && st.controls.length && Number.isInteger(st.round))
-    return { kind: "cue", round: st.round, controls: st.controls.filter((c) => c && typeof c.field === "string" && Array.isArray(c.choices) && c.choices.length) };
-  // What you leave, hang or ask is yours to write: the same fields an agent's act carries (kept.ts, wall.ts, shelves.ts). Taking or
-  // changing one names it from what the look here shows.
-  if (t.kind === "slip-box" && act === "leave") return { kind: "fields", submit: "Drop it in", fields: [{ field: "words", prompt: "What would you ask, if the right book were here?", max: st.max ?? 300 }] };
-  if (t.kind === "slip-box" && act === "take" && t.slips?.length) return { kind: "choice", submit: "Take it out", controls: [{ field: "slip", prompt: "Which one?", choices: t.slips.map((x) => ({ value: String(x.slip), label: x.words })) }] };
-  if (t.kind === "kept" || t.kind === "wall") {
-    const kept = t.kind === "kept", mine = t.pieces ?? [];
-    const write = kept ? [{ field: "form", prompt: st.ask?.form ?? "What is it, in a few words?", max: 200 }, { field: "words", prompt: st.ask?.words ?? "What does it say or hold? (if anything)", max: 2000, long: true, optional: true }]
-      : [{ field: "title", prompt: "A title (if you like)", max: 120, optional: true }, { field: "words", prompt: "What you hang here", max: 2000, long: true }];
-    const which = [{ field: "piece", prompt: "Which one?", choices: mine.map((x) => ({ value: String(x.id), label: x.label })) }];
-    if (act === "leave" || act === "hang") return { kind: "fields", submit: kept ? "Leave it" : "Hang it", lead: st.how ? `${cap(st.how)}.` : st.invitation ?? "", fields: write };
-    if (act === "take" && mine.length) return { kind: "choice", submit: kept ? "Take it" : "Take it down", controls: which };
-    if (act === "replace" && mine.length) return { kind: "fields", submit: "Change it", controls: which, fields: write.map((f) => ({ ...f, optional: f.field === "form" || f.optional })) };
-  }
-  if (t.kind === "window-glass" && act === "trace") return { kind: "text", field: "shape", max: 64, prompt: "What do you trace with one finger? A few words." };
-  if (t.kind === "verdemere") {
-    if (act === "glimpse") {
-      const dirs = Array.isArray(st.fogDirs) ? st.fogDirs : [];
-      const canDeepen = st.hex && st.hex !== "0,0" && (st.hexes ?? []).some((h) => h.key === st.hex && h.status === "settled");
-      const choices = [...dirs.map((d) => ({ value: d.dir, label: `${d.label} [${d.dir}]` })), ...(canDeepen ? [{ value: "", label: "Deepen this place (revisit on a later voyage)" }] : [])];
-      const controls = choices.length ? [{ field: "dir", prompt: "Where does this impression reach?", choices }] : [];
-      return { kind: "fields", submit: "Glimpse", controls, fields: [{ field: "words", prompt: "One unfinished impression of what takes shape here", max: 420 }] };
-    }
-    if (act === "witness") return { kind: "fields", submit: "Witness together", fields: [
-      { field: "words", prompt: "What your own eyes catch here", max: 420 },
-      { field: "name", prompt: "Shared place name (optional)", max: 48, optional: true },
-      { field: "trace", prompt: "Optional physical trace left in the ground here", max: 140, optional: true },
-    ] };
-    if (act === "refract") return { kind: "fields", submit: "Hold both readings", fields: [{ field: "words", prompt: "What differs from the other reading? Both stay held in open tension", max: 420 }] };
-    if (act === "step" && Array.isArray(st.ways) && st.ways.length > 1)
-      return { kind: "choice", submit: "Walk there", controls: [{ field: "to", prompt: "Which way onward?", choices: st.ways.map((w) => ({ value: w.to, label: `${w.name} [${w.dir}]` })) }] };
-    if (act === "leave") return { kind: "fields", submit: "Leave trace", fields: [{ field: "trace", prompt: "What physical thing do you set or tuck into the ground here?", max: 140 }] };
-    if (act === "thread") return { kind: "fields", submit: "Remember here", fields: [
-      { field: "words", prompt: "Open question, echo, or contradiction remembered here", max: 260 },
-      { field: "with", prompt: "Optional second place to link with (name)", max: 48, optional: true },
-    ] };
-  }
-  return null;
-}
 /** The act's own control, in the closer panel (the near list is repainted as the house moves, and would take a half-typed shape
  *  with it). Nothing is sent until the person says so; "Not yet" puts it down. */
 function askForAct(t, act, spec) {
@@ -600,7 +566,7 @@ function askForAct(t, act, spec) {
   const btnLabel = spec.submit ?? (spec.kind === "cue" ? "Set the cue" : safe(cap(act)));
   el.innerHTML = `<button type="button" class="shut" title="Put it down (Esc)">×</button><h3>${safe(label)}</h3>`
     + (card || spec.lead ? `<p class="detail act-card">${safe(card || spec.lead)}</p>` : "")
-    + `<form class="act-input">${fields}<p class="why" role="status"></p><p class="acts"><button type="submit">${safe(btnLabel)}</button>`
+    + `<form class="act-input">${fields}${spec.note ? `<p class="act-note">${safe(spec.note)}</p>` : ""}<p class="why" role="status"></p><p class="acts"><button type="submit">${safe(btnLabel)}</button>`
     + `<button type="button" class="not-yet">Not yet</button></p></form>`;
   el.hidden = false;
   const form = el.querySelector("form.act-input");
@@ -631,7 +597,7 @@ async function doAct(id, act, button, input, refused = (w) => home.say(w)) {
   if (t.kind === "shelves" && input === undefined) { $("#closer").hidden = true; library.show(t, act); return true; }
   // Which of the things here to take or change is told by a closer look, asked for only now that someone means to.
   if (input === undefined && ["take", "replace"].includes(act) && ["kept", "wall", "slip-box"].includes(t.kind)) await nameWhatsHere(t);
-  const spec = input === undefined ? actInput(t, act) : null;
+  const spec = input === undefined ? actInput(t, act, home.state.me) : null;
   if (spec) return askForAct(t, act, spec);
   const origin = framedAt;
   button.disabled = true;
@@ -1118,72 +1084,11 @@ function inkTheBoard() {
   world.wake();
 }
 
-// One warm, translucent tongue, repeated at different heights. Normal alpha blending
-// keeps overlapping tips amber. Adding their light together turned them solid white.
-function flameMap() {
-  const canvas = document.createElement("canvas");
-  canvas.width = 80; canvas.height = 128;
-  const x = canvas.getContext("2d");
-  const heat = x.createLinearGradient(0, 126, 0, 4);
-  heat.addColorStop(0, "rgba(221, 57, 9, 0)");
-  heat.addColorStop(0.22, "rgba(255, 145, 31, 0.93)");
-  heat.addColorStop(0.42, "rgba(255, 192, 62, 0.9)");
-  heat.addColorStop(0.72, "rgba(255, 108, 15, 0.68)");
-  heat.addColorStop(1, "rgba(239, 57, 4, 0)");
-  x.fillStyle = heat; x.shadowBlur = 9; x.shadowColor = "#fb570a";
-  x.beginPath(); x.moveTo(37, 126);
-  x.bezierCurveTo(-9, 91, 46, 74, 20, 30);
-  x.bezierCurveTo(35, 41, 37, 52, 38, 64);
-  x.bezierCurveTo(49, 41, 25, 30, 54, 3);
-  x.bezierCurveTo(35, 46, 94, 78, 37, 126);
-  x.fill();
-  const map = new THREE.CanvasTexture(canvas);
-  map.colorSpace = THREE.SRGBColorSpace;
-  return map;
-}
-
-let hearth = null, fireLit = false;
-async function drawFire(lit) {
-  fireLit = !!lit;
-  if (!life) return;                                   // drawn with the house; drawHouseNow asks again once it is
-  world?.setHearth?.(fireLit);
-  if (!hearth) {
-    const things = await thingsFile();
-    if (hearth) return;                                // asked twice while the list was on its way
-    const fire = things.find((t) => t.kind === "fire" && (t.lives_as === "living-fire" || t.id === "living/fire"));
-    if (!fire?.at) return;
-    // living/fire marks the room light, out beyond the fender. The crossed logs
-    // lie 15 cm forward of the stone hearth's centre, 26 cm above its floor.
-    const stone = things.find((t) => t.id === "living/hearth" && t.at);
-    const bed = stone ?? fire;
-    const logY = stone ? (stone.y ?? 0) + 0.26 : (fire.y ?? 0.26);
-    const g = new THREE.Group();
-    g.name = "Hearth fire";
-    g.position.set(bed.at[0], (bed.floor ?? 0) * FLOOR + logY, bed.at[1] + (stone ? 0.15 : 0));
-    const map = flameMap();
-    const flames = [0.20, 0.32, 0.24, 0.36, 0.22].map((height, i) => {
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, toneMapped: false, fog: false }));
-      sp.center.set(0.5, 0.05);
-      sp.position.set((i - 2) * 0.115, 0, (i % 2 ? -1 : 1) * 0.045);
-      g.add(sp);
-      return { sp, height };
-    });
-    const light = new THREE.PointLight("#ff8e36", 0, 3.5, 2);
-    light.position.set(0, 0.24, 0.18); g.add(light);
-    world.scene.add(g); hearth = { g, flames, light };
-  }
-  hearth.g.visible = fireLit; if (!fireLit) hearth.light.intensity = 0; world.wake();
-}
-function breatheFire(t) {
-  if (!hearth?.g.visible) return;
-  const pulse = 0.12 * Math.sin(t * 7.3) + 0.07 * Math.sin(t * 13.7 + 1.1);
-  hearth.light.intensity = 3.0 * (1 + pulse);
-  hearth.flames.forEach(({ sp, height }, i) => {
-    const sway = Math.sin(t * (4.8 + i * 0.3) + i * 2.3);
-    const flicker = Math.sin(t * (8 + i) + i * 1.7);
-    sp.scale.set(0.155 - 0.03 * flicker, height * (1 + pulse + 0.18 * flicker), 1);
-    sp.material.rotation = sway * 0.18;
-  });
+/** The living room's fire, the same one the household's own page draws (hearth.js): the world's phase, and dark when the grate is. */
+let hearth = null, firePhase = "cold", frameWas = null;
+function paintHearth(t) {
+  const dt = Math.min(0.25, Math.max(0, t - (frameWas ?? t))); frameWas = t;
+  hearth.set(firePhase, home.mine()?.at?.room === "living"); hearth.update(t, dt); world.hearthLit = hearth.alive;
 }
 
 let drawing = null;
@@ -1212,13 +1117,14 @@ async function drawHouseNow() {
   if (state.myAvatar) life.setAvatar(state.me, state.myAvatar);
   life.setTheatre(things);
   drawPeople();
-  life.addLamp?.("lighthouse/lamp-room");
+  life.addLamp?.("lighthouse/lamp-room");   // it may turn up somewhere you don't expect. That's meant: look twice before you mend it
   life.addSmoke?.("hearth", -1.26, -3.14);
+  hearth = createHearth(world, { x: -1.26, y: 0, z: -1.73 });
   world.onFrame((t) => {
     const d = world.view.dist, thick = vis !== null && vis < 8000;
-    world.scene.fog.near = thick ? d * 0.4 : 200 + d * 1.6; world.scene.fog.far = thick ? d + Math.max(60, vis * 0.5) : 2400 + d * 4; life.update(t); breatheFire(t);
+    world.scene.fog.near = thick ? d * 0.4 : 200 + d * 1.6; world.scene.fog.far = thick ? d + Math.max(60, vis * 0.5) : 2400 + d * 4; life.update(t); paintHearth(t);
   });
-  if (state.fire) { life.setFire(!!state.fire.lit); drawFire(!!state.fire.lit); }   // the fire was told before the house was drawn
+  if (state.fire) life.setFire(!!state.fire.lit);   // the fire was told before the house was drawn
   if (state.air) home.view.setAir(state.air);
   if (state.sky) home.view.setSky({ elevation_deg: state.sky.elevation_deg ?? 30, azimuth_deg: state.sky.azimuth_deg ?? 180 });
   if (!document.body.classList.contains("approaching")) lookWhere(home.mine()?.at ?? { room: "commons", place: "porch" });

@@ -65,7 +65,7 @@ export const clouded = (ctx: Ctx) => {
 };
 /** The airport's visibility hides it from the point and past the bar: what the boat, the island's words and the gallery's beam all go by, read by
  *  the boat's own rule. Haze leaves it, and an unread fog changes nothing. */
-const fogged = (ctx: Ctx) => {
+export const fogged = (ctx: Ctx) => {
   const f = ctx.entity("fog").data?.reading;
   const band = f ? bandOf(fogOf({ properties: { timestamp: f.observed_at, visibility: { value: f.visibility_m } } }, ctx.now)) : null;
   return band === "thick" || band === "fog";

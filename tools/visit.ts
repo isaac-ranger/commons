@@ -69,7 +69,7 @@ import { listWalks, readWalk, readWalkFixtures, walkProblems } from "../interact
 
 type Fixture = { id: string; name: string; detail: string };
 type Place = { name: string; words: string; see?: string[]; ways?: Record<string, string>; press?: Record<string, string[]>; do?: Record<string, string[]> };
-type Walk = { room: string; owner: string; version: number; start: string; out?: string; beyond_the_lamps?: boolean; places: Record<string, Place>; fixtures?: Fixture[] };
+type Walk = { room: string; owner: string; version: number; start: string; out?: string; beyond_the_lamps?: boolean; own_light?: boolean; places: Record<string, Place>; fixtures?: Fixture[] };
 
 const DIR = baseHouse().walks;
 const LIVE = process.env.VISIT_LIVE ?? join(import.meta.dir, "..", "world", "live");
@@ -199,7 +199,7 @@ function hereLine(p: Place, things: Map<string, Fixture>): string {
 function view(walk: Walk, things: Map<string, Fixture>, at: string): string {
   const p = walk.places[at];
   const ways = Object.entries(p.ways ?? {}).map(([way, to]) => `${way} → ${to === OUT ? walk.out ?? "out" : to.startsWith(OUT + ":") ? to.slice(OUT.length + 1) : ELSEWHERE.test(to) ? elsewhere(to) : walk.places[to].name}`);
-  return [`${p.name}. ${seasonWords(p, STEP())}`, lightWords(NOW(), { beyondTheLamps: walk.beyond_the_lamps === true }), hereLine(p, things),
+  return [`${p.name}. ${seasonWords(p, STEP())}`, ...(walk.own_light === true ? [] : [lightWords(NOW(), { beyondTheLamps: walk.beyond_the_lamps === true })]), hereLine(p, things),
     ...(placeActs(p, STEP()).some((a) => a.kind === "press") ? [`Buttons: ${placeActs(p, STEP()).filter((a) => a.kind === "press").map((a) => a.name).join(", ")} (press <button>).`] : []),
     ...(placeActs(p, STEP()).some((a) => a.kind === "do") ? [`You could: ${placeActs(p, STEP()).filter((a) => a.kind === "do").map((a) => a.name).join("; ")} (do <act>).`] : []), ways.length ? `Ways: ${ways.join(" · ")}.` : "No way on from here."].join("\n");
 }

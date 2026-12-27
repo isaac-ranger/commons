@@ -186,20 +186,73 @@ export async function skeletalRig(fig) {
   // A foot bone is a joint inside the shoe, so each one carries its sole: the outermost points, 26 ways round, of the skin that follows
   // it, where they lie from the bone. By the joints alone, all four figures had a shoe 15 to 27 mm under the floor on the kitchen's bench.
   const soles = solesOf(feet, skins);
+  let onStep = false;
+  // A chair that goes back takes its sitter with it, boots and all. The
+  // clip sits them; then the spine, the thighs and the shins are each turned about the body's own right-hand side, from wherever the
+  // clip has them to where the chair does, by how far back it's gone. Mixamo's names, as the hips and the feet are.
+  const bone = (re) => { let b = null; gltf.scene.traverse((o) => { if (!b && o.isBone && re.test(o.name)) b = o; }); return b; };
+  const spine = bone(/(^|[:_. ]|mixamorig\d*)spine$/i), limbs = ["Left", "Right"].map((s) => [bone(new RegExp(`${s}UpLeg$`, "i")), bone(new RegExp(`${s}Leg$`, "i")), bone(new RegExp(`${s}Foot$`, "i"))]);
+  const canLean = !!(spine && hips && limbs.every((l) => l.every(Boolean))), pa = new THREE.Vector3(), pb = new THREE.Vector3(), side = new THREE.Vector3(), rq = new THREE.Quaternion(), tq = new THREE.Quaternion(), RAD = Math.PI / 180;
+  /** Turn a bone so the way to `to` stands at `deg` over level, forward of the body (90 is straight up), `k` of the way from the clip. */
+  const pitch = (b, to, deg, k) => {
+    const inv = rq.copy(obj.parent.getWorldQuaternion(tq)).invert(); b.updateWorldMatrix(true, true);
+    pa.setFromMatrixPosition(b.matrixWorld); pb.setFromMatrixPosition(to.matrixWorld).sub(pa).applyQuaternion(inv);
+    let by = deg * RAD - Math.atan2(pb.y, pb.z); by = Math.atan2(Math.sin(by), Math.cos(by)) * k;
+    side.set(-1, 0, 0).applyQuaternion(tq); b.getWorldQuaternion(rq).premultiply(tq.setFromAxisAngle(side, by));
+    b.parent.getWorldQuaternion(tq); b.quaternion.copy(tq.invert().multiply(rq)); b.updateWorldMatrix(false, true);
+  };
+  const canStep = limbs.every((l) => l.every(Boolean)), hip = new THREE.Vector3(), knee = new THREE.Vector3(), ankle = new THREE.Vector3(), aimed = new THREE.Vector3(), n = new THREE.Vector3(), fq = new THREE.Quaternion(), gq = new THREE.Quaternion();
+  const turnBy = (b, axis, angle) => { b.getWorldQuaternion(fq).premultiply(gq.setFromAxisAngle(axis, angle)); b.parent.getWorldQuaternion(gq); b.quaternion.copy(gq.invert().multiply(fq)); b.updateWorldMatrix(false, true); };
+  // At a table: the clips sit people down in the open, with their hands out in front, and at the kitchen's they were in the wood.
+  // So at a seat that's exact the forearms come down toward the lap, by this many degrees. From the elbow: from the shoulder the elbows went through the chair's back.
+  const HANDS_DOWN = 28, arms = ["Left", "Right"].map((s) => bone(new RegExp(`${s}ForeArm$`, "i"))).filter(Boolean), armRest = arms.map((b) => b.quaternion.clone()); let down = 0;
+  /** Move an ankle straight up by `by` metres: the knee bends for it in the plane it was already bent in, and the foot keeps its own
+   *  tilt. Both legs get the same, so a crossed leg stays crossed the way the clip has it. */
+  const step = ([thigh, shin, foot], by) => {
+    if (Math.abs(by) < 5e-4) return;
+    foot.updateWorldMatrix(true, false); const flat = foot.getWorldQuaternion(new THREE.Quaternion());
+    hip.setFromMatrixPosition(thigh.matrixWorld); knee.setFromMatrixPosition(shin.matrixWorld); ankle.setFromMatrixPosition(foot.matrixWorld); aimed.copy(ankle); aimed.y += by;
+    const a = hip.distanceTo(knee), b = knee.distanceTo(ankle), d = Math.min(0.999 * (a + b), Math.max(Math.abs(a - b) + 0.01, hip.distanceTo(aimed)));
+    n.copy(knee).sub(hip).cross(pa.copy(ankle).sub(knee)); if (n.lengthSq() < 1e-8) n.set(1, 0, 0).applyQuaternion(obj.parent.getWorldQuaternion(gq)); n.normalize();
+    const bend = (x) => Math.acos(THREE.MathUtils.clamp((a * a + b * b - x * x) / (2 * a * b), -1, 1));   // the angle inside the knee
+    turnBy(shin, n, bend(hip.distanceTo(ankle)) - bend(d));
+    foot.updateWorldMatrix(true, false); ankle.setFromMatrixPosition(foot.matrixWorld).sub(hip).normalize(); aimed.sub(hip).normalize();
+    n.copy(ankle).cross(aimed); const far = Math.atan2(n.length(), ankle.dot(aimed)); if (far > 1e-6) turnBy(thigh, n.normalize(), far);
+    foot.parent.getWorldQuaternion(gq); foot.quaternion.copy(gq.invert().multiply(flat)); foot.updateWorldMatrix(false, true);
+  };
+  const lowSole = () => {
+    let low = Infinity;
+    for (const { bone, points } of soles) {
+      bone.updateWorldMatrix(true, false);
+      for (const p of points) low = Math.min(low, obj.parent.worldToLocal(footAt.copy(p).applyMatrix4(bone.matrixWorld)).y);
+    }
+    return low;
+  };
+  /** Between one pose and the next nobody's feet are where either pose has them, and a shoe went 5 to 9 cm through the floor for a third of
+   *  a second, sitting down and getting up. So the legs take it up: `share` of it, nought to one. */
+  let rising = false;
+  const mindFeet = (share, down = false) => { if (!canStep) return; obj.updateMatrixWorld(true); const by = (0.004 - lowSole()) * share; if ((by > 0 || down) && Number.isFinite(by)) for (const l of limbs) step(l, by); };
+  // How far the hip joint really is above what the body rests on: read off the posed skin, the lowest of it under and behind the hips
+  // (the thighs in front may slope away, and aren't what a body sits on).
+  const under = () => { obj.updateMatrixWorld(true); const c = obj.worldToLocal(hips.getWorldPosition(new THREE.Vector3())), ahead = new THREE.Vector3(0, 0, 1).applyAxisAngle(THREE.Object3D.DEFAULT_UP, -obj.rotation.y); let low = Infinity;
+    for (const m of skins) { m.skeleton.update(); for (let i = 0; i < m.geometry.attributes.position.count; i += 2) { m.getVertexPosition(i, sv); obj.worldToLocal(sv.applyMatrix4(m.matrixWorld)); const y = sv.y; if (y < low && Math.hypot(sv.x -= c.x, sv.z -= c.z) < 0.165 && sv.setY(0).dot(ahead) < 0.03) low = y; } }
+    return Number.isFinite(low) ? c.y - low : 0.05 * height; };
   // A record may list several sits: each was made for a seat of its own height (where it rests the hips, less a twentieth of the
   // figure's height), and a body sits in the one made nearest the seat it's on (e.g. Sit_Cross_Legged for the kitchen's 0.45 m
   // bench, Sitting_Answering_Questions for a 0.55 m chair).
   const lamp = lightFor(fig, gltf.scene, obj), veil = veilFor(fig, gltf.scene, obj), headRest = head ? head.quaternion.clone() : null;   // all before any clip poses a bone
   const sits = [];
-  if (Array.isArray(fig.clips?.sit) && hips) {
-    for (const n of fig.clips.sit) {
-      const c = gltf.animations.find((a) => a.name === n); if (!c) continue;
-      const a = mixer.clipAction(c); mixer.stopAllAction(); a.reset().play(); mixer.setTime(c.duration / 2); obj.updateMatrixWorld(true);
-      sits.push({ action: a, seat: obj.worldToLocal(hips.getWorldPosition(new THREE.Vector3())).y - 0.05 * height });
+  if (hips && clips.sit) {
+    for (const c of Array.isArray(fig.clips?.sit) ? fig.clips.sit.map((n) => gltf.animations.find((a) => a.name === n)) : [clips.sit.getClip()]) {
+      if (!c) continue;
+      const a = mixer.clipAction(c); mixer.stopAllAction(); a.reset().play(); let over = 0;
+      for (const at of [0.1, 0.3, 0.5, 0.7, 0.9]) { mixer.setTime(c.duration * at); over += under() / 5; }   // a sitter breathes and shifts
+      mixer.setTime(c.duration / 2); obj.updateMatrixWorld(true);
+      sits.push({ action: a, over, seat: obj.worldToLocal(hips.getWorldPosition(new THREE.Vector3())).y - 0.05 * height });
     }
     mixer.stopAllAction(); mixer.setTime(0);
   }
-  let now = null, look = null, posture = "stand", speed = 0, seatH = null, dusk = 0, eye = null;
+  let onIt = false, now = null, look = null, posture = "stand", speed = 0, seatH = null, lean = null, laid = 0, sat = 0, dusk = 0, eye = null;
   const play = (verb) => {
     const next = clips[verb] ?? clips.idle ?? null; if (next === now) return;
     next?.reset().fadeIn(0.3).play(); now?.fadeOut(0.3); now = next;
@@ -210,13 +263,24 @@ export async function skeletalRig(fig) {
   const NECK = Math.PI / 3, turn = new THREE.Quaternion(), aim = new THREE.Quaternion(), dir = new THREE.Vector3();
   const at = new THREE.Vector3(), wq = new THREE.Quaternion(), pq = new THREE.Quaternion(), ID = new THREE.Quaternion(), eul = new THREE.Euler();
   return {
-    obj, height, kind: "skeletal", clips: Object.keys(clips),
+    obj, height, kind: "skeletal", pace: fig.pace, clips: Object.keys(clips), get laid() { return laid; }, get busy() { return canLean && ((laid > 0 && laid < 1) || (sat > 0 && sat < 1.4)); },
     idle(t, dt) {
       if (now === clips.walk && now) now.timeScale = speed / (fig.stride ?? PACE);
       // The head back to its own pose before the clip runs: a clip that never moves the head may have no channel for it (an exporter
       // can drop a channel that never changes), and then last frame's turn would be turned again, and again.
       if (head) head.quaternion.copy(headRest);
+      if (down > 0) arms.forEach((b, i) => b.quaternion.copy(armRest[i]));   // and the forearms, for the same reason
       mixer.update(dt);
+      const lap = onIt && posture === "sit" && !speed ? 1 : 0; down = Math.abs(lap - down) < 0.01 ? lap : down + (lap - down) * Math.min(1, dt * 7);   // down as they sit, and back as they get up, never in one frame
+      if (down > 0 && obj.parent) { obj.updateMatrixWorld(true); side.set(1, 0, 0).applyQuaternion(obj.parent.getWorldQuaternion(tq)); for (const b of arms) turnBy(b, side, HANDS_DOWN * RAD * down); }
+      // They sit a moment first, and then it goes back; getting up, it has come up under them by the time they've turned to go.
+      sat = posture === "sit" && !speed && lean ? sat + dt : 0;
+      laid = Math.min(1, Math.max(0, laid + (sat > 1.2 ? dt / 1.6 : sat ? 0 : -dt / 0.5)));
+      if (laid > 0 && canLean && obj.parent && lean) {
+        const k = laid * laid * (3 - 2 * laid);
+        pitch(spine, head ?? spine.children[0], 90 + lean.back, k);
+        for (const [thigh, shin, foot] of limbs) { pitch(thigh, shin, lean.thighs ?? 4, k); pitch(shin, foot, -lean.legs, k); }
+      }
       if (hips && obj.parent) {                      // seated: slide the figure so its hips are over the seat, and rest on it
         const k = Math.min(1, dt * 4);
         if (posture === "sit" && !speed) {
@@ -225,10 +289,24 @@ export async function skeletalRig(fig) {
           // ...but never set down so far that a foot goes through the floor: a tall figure on a low bench (at 1.86 m on the
           // kitchen's 0.45) keeps its feet on the ground and sits a little high, where the cloak or the bench's edge covers it.
           if (seatH !== null) {
-            let low = Infinity;
-            for (const { bone, points } of soles) { bone.updateWorldMatrix(true, false); for (const p of points) low = Math.min(low, obj.parent.worldToLocal(footAt.copy(p).applyMatrix4(bone.matrixWorld)).y); }
-            obj.position.y -= Math.min(hipAt.y - (seatH + 0.05 * height), Number.isFinite(low) ? low - 0.004 : Infinity) * k;   // 4 mm: skin shared between two bones bends a little past the points
+            const low = lowSole(), feet = Number.isFinite(low) ? low - 0.004 : Infinity;   // 4 mm: skin shared between two bones bends a little past the points
+            // On a bench so low that the feet would hold the whole body up in the air over it (5 and 7 cm over the one under the garden
+            // window), the body goes on down till it's sitting, and the knees come up, as anybody's do.
+            const air = hipAt.y - feet - (seatH + (sits.find((q) => q.action === now)?.over ?? Infinity));
+            // A seat that says it's exact is sat right on, up or down, in the first way of sitting the figure has; both feet go with it.
+            // So is a chair with a footrest, by the body's own measure: by the twentieth, its hips were 15 cm down in the leather. The feet
+            // reach for the floor till the footrest has them.
+            const rests = !!lean && lean.legs < 45;
+            obj.position.y -= onIt || rests ? (feet + air * now.getEffectiveWeight()) * k : Math.min(hipAt.y - (seatH + 0.05 * height), feet + (canStep && air > 0 ? air * now.getEffectiveWeight() : 0)) * k;   // no faster than the pose comes
+            if (rests) mindFeet(1 - laid, true); else mindFeet(1, onIt); rising = true;
           }
+        } else if (onStep && posture === "stand" && !speed && soles.length) {
+          // At an authored standing mark the floor is the top of the step. The idle clip
+          // can put the soles through it (green knit, 27 mm). Allow 5 mm for the skin shared with other bones.
+          obj.position.x -= obj.position.x * k; obj.position.z -= obj.position.z * k;
+          const low = lowSole();
+          if (Number.isFinite(low)) obj.position.y += (0.005 - low) * k;
+          lowT = 0; lowAt = Infinity;
         } else if (posture === "lie" && !speed && skins.length) {
           // lying: the clip lays the figure into what it lies on (skinned samples under the boards measured 7.7 cm into the
           // stone, deepest at the shoes). Rest it on its own lowest point, read off the posed mesh a few times a second: a hip
@@ -236,7 +314,11 @@ export async function skeletalRig(fig) {
           obj.position.x -= obj.position.x * k; obj.position.z -= obj.position.z * k;
           if ((lowT -= dt) <= 0) { obj.updateMatrixWorld(true); for (const m of skins) m.skeleton.update(); lowAt = lowestSkin(); lowT = 0.3; }
           if (Number.isFinite(lowAt)) { const lift = (0.012 - lowAt) * k; obj.position.y += lift; lowAt += lift; }   // 12 mm: the sample can miss a shoe's lowest few mm (wayfarer 4.8 mm under at 5 mm)
-        } else { obj.position.x -= obj.position.x * k; obj.position.y -= obj.position.y * k; obj.position.z -= obj.position.z * k; lowT = 0; lowAt = Infinity; }
+        } else {
+          obj.position.x -= obj.position.x * k; obj.position.y -= obj.position.y * k; obj.position.z -= obj.position.z * k; lowT = 0; lowAt = Infinity;
+          // getting up, till the pose has come and the body's back at its own height; after that the clip's feet are its own affair
+          if (rising) { const still = Math.max(Math.min(1, 8 * (1 - (now?.getEffectiveWeight() ?? 1))), Math.min(1, Math.max(0, -obj.position.y - 0.002) / 0.03)); if (still > 0) mindFeet(still); else rising = false; }
+        }
       }
       if (!head) { lamp?.place(dusk); veil?.place(eye); return; }
       aim.copy(ID);
@@ -251,12 +333,13 @@ export async function skeletalRig(fig) {
       head.parent.getWorldQuaternion(pq); head.quaternion.copy(pq.invert().multiply(wq));
       lamp?.place(dusk); veil?.place(eye);
     },
+    setWhere(w) { onStep = !!w?.standingMark; },
     setDusk(d) { dusk = d; },
     setEye(e) { eye = e; },
     move(s) { speed = s; play(s > 0 ? "walk" : posture === "stand" ? "idle" : posture); },
-    settle(p, seat = null) {
-      posture = p; seatH = Number.isFinite(seat) ? seat : null;
-      if (p === "sit" && sits.length > 1) { const want = seatH ?? 0.45; clips.sit = sits.reduce((a, b) => (Math.abs(b.seat - want) < Math.abs(a.seat - want) ? b : a)).action; }
+    settle(p, seat = null, top = null, tips = null, exact = false) {
+      posture = p; lean = tips; onIt = exact && canStep && seat !== null; seatH = Number.isFinite(seat) ? seat : null;
+      if (p === "sit" && sits.length > 1) { if (onIt) clips.sit = sits[0].action; else { const want = seatH ?? 0.45; clips.sit = sits.reduce((a, b) => (Math.abs(b.seat - want) < Math.abs(a.seat - want) ? b : a)).action; } }
       if (!speed) play(p === "stand" ? "idle" : p);
     },
     /** Which clip it sits in, and the seat height each of its sits was made for (to read, never to set). */
@@ -537,11 +620,12 @@ export async function proceduralRig(fig) {
 /** What gives its own light keeps its own colour, whatever the room's light is doing: lit by a warm evening as well, indigo,
  *  amber and green all came out nearly white. A part gives light if its file says it glows about as bright as it is
  *  (a lamp, a drawn line), or if it's glass. Bark, brass, paper and stone are lit by the room, and lose most of the little
- *  glow the file gave them to be seen by: with both, river-grey stones came out white at dusk. */
+ *  glow the file gave them to be seen by: with both, river-grey stones came out white at dusk. A part whose glow comes as a
+ *  picture has it already where it falls, and is left alone: a whole pine was taken for a lamp. */
 function ownLight(scene) {
   const done = new Map();
   scene.traverse((o) => {
-    const m = o.material; if (!o.isMesh || !m?.emissive) return;
+    const m = o.material; if (!o.isMesh || !m?.emissive || m.emissiveMap) return;
     if (!done.has(m)) {
       const glow = (m.emissive.r + m.emissive.g + m.emissive.b) * m.emissiveIntensity, own = m.color.r + m.color.g + m.color.b;
       const lit = glow >= 0.8 * own || m.transparent; if (!lit) { m.emissiveIntensity *= 0.25; m.color.multiplyScalar(0.5); }
@@ -575,35 +659,64 @@ export async function shapeRig(fig) {
  *  `when: "seated"` in the record keeps `still` for a seat, and they stand, or sleep, as the one that walks; `atHome` names the
  *  rooms where they are `still` whenever they've stopped (e.g. a lantern in the lookout). Nobody changes where people pass
  *  through (halls, stairs), nor in the first second of standing still: a walk said a step at a time pauses at every step. */
-function byTurns(still, going, { when, atHome = [] } = {}) {
-  const obj = new THREE.Group(); obj.add(still.obj, going.obj);
+export function byTurns(away, going, { when, atHome = [] } = {}, home = null) {
+  const obj = new THREE.Group(); obj.add(away.obj, going.obj);
+  if (home) { home.obj.visible = false; obj.add(home.obj); }
+  let still = away;
   const only = when === "seated";
   let walking = false, posture = "stand", room = null, passing = false, k = only ? 1 : 0, stood = 9;   // k: 0 still, 1 going; stood: seconds since the last step
   const up = () => walking || passing || (only && posture !== "sit" && !atHome.includes(room));
-  const show = () => { const a = Math.max(0, 1 - 2 * k), b = Math.max(0, 2 * k - 1); still.obj.visible = a > 0; going.obj.visible = b > 0; still.obj.scale.setScalar(Math.max(0.001, a)); going.obj.scale.setScalar(Math.max(0.001, b)); };
+  const show = (leaving = false) => {
+    // The destination is known before the first foot moves. Keep the departing
+    // shape during its fade so the home one never appears at someone else's table.
+    if (home && !walking && !passing && !leaving) {
+      still.obj.visible = false;
+      still = atHome.includes(room) ? home : away;
+    }
+    const a = Math.max(0, 1 - 2 * k), b = Math.max(0, 2 * k - 1);
+    still.obj.visible = a > 0; going.obj.visible = b > 0;
+    still.obj.scale.setScalar(Math.max(0.001, a)); going.obj.scale.setScalar(Math.max(0.001, b));
+  };
   show();
   return {
     obj, kind: "byTurns", canSit: still.canSit, pace: going.pace, get height() { return k > 0.5 ? going.height : still.height; }, get busy() { return (k > 0 && k < 1) || (k > 0 && !up()); },
-    idle(t, dt, root) { stood = walking ? 0 : stood + dt; k = Math.min(1, Math.max(0, k + (up() ? dt : stood < 1 ? 0 : -dt) / 0.5)); show(); if (still.obj.visible) still.idle(t, dt, root); if (going.obj.visible) going.idle(t, dt, root); },
+    idle(t, dt, root, leaving) {
+      stood = walking ? 0 : stood + dt;
+      k = Math.min(1, Math.max(0, k + (up() ? dt : stood < 1 ? 0 : -dt) / 0.5));
+      show(leaving);
+      if (still.obj.visible) still.idle(t, dt, root);
+      if (going.obj.visible) going.idle(t, dt, root);
+    },
     way(...a) { going.way?.(...a); },
     move(speed, len) { walking = speed > 0; going.move(speed, len); },
-    settle(p, ...on) { posture = p; still.settle(p, ...on); going.settle(p, ...on); },   // they sit down, and then they change
+    settle(p, ...on) { posture = p; away.settle(p, ...on); home?.settle(p, ...on); going.settle(p, ...on); },   // they sit down, and then they change
     lookAt(p) { still.lookAt(p); going.lookAt(p); },
     setDusk(d) { still.setDusk?.(d); going.setDusk?.(d); }, setEye(e) { still.setEye?.(e); going.setEye?.(e); }, setWhere(w) { still.setWhere?.(w); going.setWhere?.(w); room = w?.room ?? null; passing = passingThrough(room, w?.place); },
-    dispose() { still.dispose(); going.dispose(); },
+    dispose() { away.dispose(); home?.dispose(); going.dispose(); },
   };
 }
 
 const RIGS = {
   skeletal: skeletalRig, procedural: proceduralRig,
   circles: async (fig) => circlesRig(fig, fig.file ? (await loadGltf(fig.url)).scene : undefined, softDot()),
-  shape: async (fig) => { const still = await shapeRig(fig), w = fig.walker; return w && RIGS[w.kind] ? byTurns(still, await RIGS[w.kind](w), fig) : still; },
+  shape: async (fig) => {
+    const still = await shapeRig(fig), w = fig.walker;
+    if (!w || !RIGS[w.kind]) return still;
+    const going = await RIGS[w.kind](w);
+    let home = null;
+    if (fig.homeShape?.url) {
+      try { home = await shapeRig(fig.homeShape); }
+      catch (e) { console.warn(`Home shape ${fig.homeShape.url} unavailable, keeping ${fig.id}: ${e.message}`); }
+    }
+    return byTurns(still, going, fig, home);
+  },
 };
 
 /** A body: where someone is on the page, and the rig that shows it. It is made once per name and kept across every refresh. */
 export function makeBody(name, color, opts = {}) {
   const root = new THREE.Group(); root.name = `body:${name}`;
-  let rig = pegRig(color, opts.peg), path = [], speed = PACE, posture = "stand", out = 0, looking = null, gone = null, restFace = null, seatH = null, seatTop = null, dusk = 0, where = null;
+  let onIt = false, rig = pegRig(color, opts.peg), path = [], speed = PACE, posture = "stand", out = 0, looking = null, gone = null, settleAtCut = null, restFace = null, seatH = null, seatTop = null, lean = null, dusk = 0, where = null;
+  const support = () => posture === "sit" ? (seatTop ?? seatH ?? 0.45) + 0.05 * rig.height : 0;
   root.add(rig.obj);
   const body = {
     name, root, figure: null, get rig() { return rig; }, get moving() { return path.length > 0 || gone !== null; },
@@ -612,14 +725,22 @@ export function makeBody(name, color, opts = {}) {
     get bound() { return path.length ? path[path.length - 1] : gone; },
     get height() { return rig.height; },
     /** Whether it can take a seat: a peg can, a skeleton with a sit can; a stack of stones stands at the table instead. */
+    /** How far its chair has laid it back, 0 to 1: the chair goes with it (things.js). */
+    get laid() { return rig.laid ?? (lean && posture === "sit" && !this.moving ? 1 : 0); },
     get canSit() { return rig.canSit ?? (rig.kind === "peg" || (rig.kind === "skeletal" && rig.clips.includes("sit"))); },
-    /** Put the body somewhere without walking it (a first sight). */
-    place(p) { root.position.copy(p); path = []; },
+    /** Put the body somewhere without walking it (a first sight, or in or out of a room parked away from the house). A fade it was in the
+     *  middle of is over: left running, it took the body back where the fade was going. */
+    place(p) { root.position.copy(p); if (gone || path.length) rig.move(0); path = []; gone = null; settleAtCut = null; out = 0; root.scale.setScalar(1); },
     /** Walk the way given: each point in turn, from where the body is now. A long way is walked briskly, never in a blink.
      *  `after`: the way goes on from the end of the one it is going, which it goes to the end first. Leaving and arriving, the way
      *  waits and is walked from where it arrives (two legs during one fade: the second took the first's place). */
     move(points, o = {}) {
-      if (o.unseen) { gone = points[points.length - 1].clone(); out = 0; path = []; return; }   // it went a way the page didn't see: leave and arrive, never through a wall
+      if (o.unseen) {   // Fade to the new place. A walk cut short here must actually stop.
+        if (path.length) rig.move(0);
+        gone = points[points.length - 1].clone();
+        settleAtCut = o.settleAtCut ? { y: root.position.y, lift: support() } : null;
+        out = 0; path = []; return;
+      }
       path = [...(o.after ? path : []), ...points.map((p) => p.clone())];
       let len = 0, from = gone ?? root.position; for (const p of path) { len += from.distanceTo(p); from = p; }
       speed = Math.max(o.pace ?? rig.pace ?? PACE, len / LONGEST);   // a figure may walk at its own pace (a stack of stones is slower)
@@ -628,8 +749,9 @@ export function makeBody(name, color, opts = {}) {
     },
     /** At rest: a posture, and the way to face if the rest has one (a seat faces its table, in radians). `seat` is the height a person's
      *  hips take, and `top` the height of the cushion itself where it isn't the same: what a shape is set down on (measured:
-     *  the red armchair's cushion stands 5 cm over its hips, and the rocking chair's rushes sag 6 under). */
-    settle(p, face, seat, top) { posture = POSTURES.has(p) ? p : "stand"; restFace = Number.isFinite(face) ? face : null; seatH = Number.isFinite(seat) ? seat : null; seatTop = Number.isFinite(top) ? top : seatH; if (!path.length) rig.settle(posture, seatH, seatTop); },
+     *  the red armchair's cushion stands 5 cm over its hips, and the rocking chair's rushes sag 6 under). `lean`: how a chair
+     *  that goes back lays its sitter, in degrees: { back: from upright, legs: under level }. */
+    settle(p, face, seat, top, tips, exact) { lean = tips ?? null; onIt = exact === true; posture = POSTURES.has(p) ? p : "stand"; restFace = Number.isFinite(face) ? face : null; seatH = Number.isFinite(seat) ? seat : null; seatTop = Number.isFinite(top) ? top : seatH; if (!path.length && (!settleAtCut || out >= 1)) rig.settle(posture, seatH, seatTop, lean, onIt); },
     lookAt(p) { looking = p; rig.lookAt(p); },
     /** How far into the evening it is (0 day, 1 night): a figure's own light comes up with it. */
     setDusk(d) { dusk = d; rig.setDusk?.(d); },
@@ -640,17 +762,30 @@ export function makeBody(name, color, opts = {}) {
     /** Every frame. True while anything about it is still changing, so the page knows not to rest. */
     idle(t, dt) {
       if (gone) {                                    // shrink away, move, grow back
+        const before = out < 1;
         out += dt / 0.35; const k = out < 1 ? 1 - out : out < 2 ? out - 1 : 1;
         if (out >= 1 && !root.position.equals(gone)) root.position.copy(gone);
-        root.scale.setScalar(Math.max(0.001, k)); if (out >= 2) {
-          gone = null; root.scale.setScalar(1); rig.settle(posture, seatH, seatTop);
+        // Changing from the bench to a sleeping spot: never lie down at the old
+        // mark, or spin the length of a sleeper through the furniture at the new one.
+        if (settleAtCut) {
+          if (before && out >= 1 && !path.length) {
+            if (restFace !== null) root.rotation.y = restFace;
+            rig.settle(posture, seatH, seatTop, lean, onIt);
+          }
+          // Shrink toward seated hips, a twentieth of the figure above the cushion.
+          root.position.y = out < 1 ? settleAtCut.y + settleAtCut.lift * (1 - k) : gone.y + support() * (1 - k);
+        }
+        root.scale.setScalar(Math.max(0.001, k));
+        if (settleAtCut) root.updateMatrixWorld(true);
+        if (out >= 2) {
+          gone = null; settleAtCut = null; root.scale.setScalar(1); rig.settle(posture, seatH, seatTop, lean, onIt);
           if (path.length && rig.way) { let len = 0, from = root.position; for (const q of path) { len += from.distanceTo(q); from = q; } rig.way(root.position, path); rig.move(speed, len); }   // the way that waited
         }
       } else if (path.length) {
         const to = path[0], d = to.distanceTo(root.position), step = speed * dt;
         const dx = to.x - root.position.x, dz = to.z - root.position.z;
         if (dx * dx + dz * dz > 1e-4) root.rotation.y = turnToward(root.rotation.y, Math.atan2(dx, dz), dt * 8);   // facing the way it goes
-        if (d <= step) { root.position.copy(to); path.shift(); if (!path.length) { rig.move(0); rig.settle(posture, seatH, seatTop); } }
+        if (d <= step) { root.position.copy(to); path.shift(); if (!path.length) { rig.move(0); rig.settle(posture, seatH, seatTop, lean, onIt); } }
         else root.position.addScaledVector(to.clone().sub(root.position), step / d);
       } else if (restFace !== null) {
         root.rotation.y = turnToward(root.rotation.y, restFace, dt * 4);   // sitting down the way the seat faces
@@ -658,7 +793,7 @@ export function makeBody(name, color, opts = {}) {
         const dx = looking.x - root.position.x, dz = looking.z - root.position.z;   // standing, the whole body turns a little toward it too
         if (dx * dx + dz * dz > 0.04) root.rotation.y = turnToward(root.rotation.y, Math.atan2(dx, dz), dt * 1.5);
       }
-      rig.idle(t, dt, root);
+      rig.idle(t, dt, root, !!gone && out < 1);   // before the midpoint of a fade the body is still in the old room
       // A walk or a fade wakes the page to full pace. A dressed figure's breathing, lean or settle keeps changing too,
       // but it plays at the page's resting pace (life.js asks for 80 ms while one stands in view): waking on it every
       // frame held the page at the screen's full rate for as long as one figure was dressed (the human behind this repository:
@@ -674,7 +809,7 @@ export function makeBody(name, color, opts = {}) {
         const next = await make(fig);
         if (body.figure !== fig.url) { next.dispose(); return false; }   // dressed in something else meanwhile
         root.remove(rig.obj); rig.dispose(); rig = next; root.add(rig.obj);
-        rig.settle(posture, seatH, seatTop); rig.setDusk?.(dusk); if (where) rig.setWhere?.(where); if (path.length) { let len = 0, from = root.position; for (const p of path) { len += from.distanceTo(p); from = p; } rig.way?.(root.position, path); rig.move(speed, len); } if (looking) rig.lookAt(looking);
+        rig.settle(posture, seatH, seatTop, lean, onIt); rig.setDusk?.(dusk); if (where) rig.setWhere?.(where); if (path.length) { let len = 0, from = root.position; for (const p of path) { len += from.distanceTo(p); from = p; } rig.way?.(root.position, path); rig.move(speed, len); } if (looking) rig.lookAt(looking);
         return true;
       } catch (e) { body.figure = null; console.warn(`body ${name}: ${fig.url} didn't load, so a peg: ${e.message}`); return false; }
     },

@@ -1,0 +1,113 @@
+{
+	"room": "den",
+	"version": 1,
+	"about": "The den, walked by words: a small sunken room with a television out in the middle of it. What's on the set, and what the room's doing by the light of it, is engine/src/world/kinds/television.ts. The words here are what's so with it off.",
+	"start": "door",
+	"out": "the second-floor north hall",
+	"fixtures": [
+		{"id": "sofa", "name": "The sofa", "detail": "Long enough for three and too deep for anybody. The three cushions have each gone their own way. The good end is the one by the set, and it's never empty for long."},
+		{"id": "loveseat", "name": "The loveseat", "detail": "It came from another house and never matched. There's room for two, and a dip in the middle that settles any argument about whose side is whose."},
+		{"id": "wooden-chair", "name": "The chair with the wooden arms", "detail": "The only upright one. Its arms are flat and wide, with a pale ring on each where a cup goes."},
+		{"id": "round-chair", "name": "The round chair", "detail": "Small and low, in olive wool, on legs that don't mind being dragged. It was covered over once by somebody in a hurry. On the side by the stairs the seam's gone, and three big stitches are holding it, with the old gold cloth looking through."},
+		{"id": "table", "name": "The low table", "detail": "Somebody made it, and it's been used as a table, a footrest and a place to do homework. There's a shallow bowl of walnuts on it, a scatter of shell, and one mug that nobody's owned up to."},
+		{"id": "squirrel", "name": "The iron squirrel", "detail": "A nutcracker, cast iron, as long as your hand and heavier than it has any need to be. You lift its tail, put a walnut in its mouth and press the tail down. It's black all over but for the tip of the tail, which is worn silver where everybody's thumb goes. You can find it without taking your eyes off the set."},
+		{"id": "blanket", "name": "The camp blanket", "detail": "Grey wool with one red stripe, over the back of the sofa. It came in from the trailhead one cold night just for the evening, and never went back. Near one corner there's a small round hole where a spark landed, years before it ever saw a television. Whoever comes in late gets it, because the good end's taken by then."},
+		{"id": "lamp", "name": "The lamp in the corner", "detail": "Turned wood, with a pleated shade gone the colour of tea. It's always on and never bright. It's there so you can find the walnuts."},
+		{"id": "carpet", "name": "The brown carpet", "detail": "It starts at the door and doesn't stop: over the edge, down the steps, and all the way across. It's paler down the middle of the steps, and flat in the places where people always sit."},
+		{"id": "hall-window", "name": "The window into the hall", "detail": "An old pane with a ripple in it. It was in the wall for years before there was a room behind it. From in here it's the hall's lanterns, bent a bit. From out there it's how you know somebody's in."}
+	],
+	"places": {
+		"door": {
+			"at": [3.0, -3.05, 1],
+			"name": "In the den, at the top of the steps",
+			"words": "The door shuts behind you with a soft thump. Brown carpet goes out from under your feet and down three shallow steps, into a small square room where everything's turned toward a television in the middle of the floor. The ceiling's low. It smells of warm dust and walnuts.",
+			"see": ["carpet", "hall-window", "sofa", "loveseat", "blanket", "lamp"],
+			"ways": {"down the steps": "floor", "sit on the steps": "steps", "out to the hall": "halls/s-north-den"}
+		},
+		"steps": {
+			"at": [3.6, -2.2, 1],
+			"name": "On the steps",
+			"posture": "sit",
+			"seats": [{"at": [3.95, -2.42], "face": 0, "h": 0.0}, {"at": [2.85, -2.42], "face": 0, "h": 0.0}, {"at": [4.85, -2.42], "face": 0, "h": 0.0}],
+			"words": "Halfway down, with your back against the step above. Somebody always ends up here who only meant to stay a minute, and the carpet's flat from it. You can see over everybody's heads, and you're nearest the door.",
+			"see": ["carpet", "sofa", "loveseat", "blanket", "squirrel", "table"],
+			"ways": {"down into the room": "floor", "up to the door": "door"},
+			"do": {
+				"take the blanket": [
+					"Somebody passes it up to you off the back of the sofa. It's heavier than it looks and smells of woodsmoke. Your finger finds the hole near the corner before you do.",
+					"You pull the camp blanket round you, red stripe up. Your finger's gone through the hole near the corner again."
+				]
+			}
+		},
+		"floor": {
+			"at": [3.6, -1.15, 1],
+			"name": "At the foot of the steps",
+			"words": "You're down in it now. The sofa's along one side and the loveseat's along the other, with the low table between them, and there's a chair at each elbow. Straight ahead, out from the far wall so you can walk round it, is the set.",
+			"see": ["sofa", "loveseat", "wooden-chair", "round-chair", "table", "squirrel", "blanket", "lamp", "carpet"],
+			"ways": {"sit on the sofa": "sofa", "sit on the loveseat": "loveseat", "sit in the chair with the wooden arms": "wooden-chair", "sit in the round chair": "round-chair", "kneel down by the set": "set", "sit on the steps": "steps", "up to the door": "door"}
+		},
+		"sofa": {
+			"at": [2.4, 0.05, 1],
+			"name": "On the sofa",
+			"posture": "sit",
+			"seats": [{"at": [2.48, 0.63], "face": 78, "h": 0.33}, {"at": [2.51, 0.1], "face": 78, "h": 0.39}, {"at": [2.56, -0.43], "face": 76, "h": 0.42}],
+			"words": "You sit down, and keep going. By the time it's finished with you you're looking at the set over your own knees. The loveseat's just across the low table, near enough to pass things.",
+			"see": ["sofa", "blanket", "loveseat", "table", "squirrel", "lamp", "hall-window"],
+			"ways": {"get up, if you can": "floor"},
+			"do": {
+				"feel down the side of the sofa": [
+					"Crumbs. A pencil. Then the edge of a newspaper, and you pull it up: it's the listings, folded back to one evening so many times that it stays there by itself. Something's ringed in pencil, and it's been down there too long to say what. Nobody's ever got round to buying the next one. You put it back where it lives.",
+					"The pencil, and then the listings, folded to the same evening, with something ringed. You weren't looking for them. You never are."
+				],
+				"crack a walnut": [
+					"You find the squirrel by the worn place on its tail and never take your eyes off the set. It goes off like a knuckle, and everybody looks round, and then back.",
+					"Tail up, walnut in, tail down. You get one whole half and a lap full of shell."
+				],
+				"take the blanket": [
+					"It's already behind you. You pull it down round your shoulders, grey wool and one red stripe, and it smells of woodsmoke. Your finger finds the hole near the corner before you do.",
+					"You pull the camp blanket down round you. There's the hole, near the corner. Your finger's through it."
+				]
+			}
+		},
+		"loveseat": {
+			"at": [4.8, 0.15, 1],
+			"name": "On the loveseat",
+			"posture": "sit",
+			"seats": [{"at": [4.78, 0.45], "face": -78, "h": 0.42}, {"at": [4.73, -0.12], "face": -76, "h": 0.41}],
+			"words": "There's room for two and a dip in the middle, so whoever's beside you, you end up leaning together. It's the place to say something without anybody else looking round.",
+			"see": ["loveseat", "sofa", "blanket", "table", "squirrel", "lamp"],
+			"ways": {"get up": "floor"},
+			"do": {
+				"crack a walnut": [
+					"You lean over for the squirrel, put a walnut in its mouth and press the tail down. It gives with a crack, and there's a piece for each of you.",
+					"Tail up, walnut in, tail down. It splits clean, and there are two halves and two of you."
+				]
+			}
+		},
+		"wooden-chair": {
+			"at": [4.77, -1.23, 1],
+			"name": "In the chair with the wooden arms",
+			"posture": "sit",
+			"seats": [{"at": [4.77, -1.23], "face": -23, "h": 0.42}],
+			"words": "The upright one. Its arms are wide enough for a cup on each, and there's a ring on both to show where. You see the set a bit from the side, and the faces of everybody who's watching it.",
+			"see": ["wooden-chair", "sofa", "blanket", "loveseat", "round-chair", "table", "squirrel"],
+			"ways": {"get up": "floor"}
+		},
+		"round-chair": {
+			"at": [2.45, -1.38, 1],
+			"name": "In the round chair",
+			"posture": "sit",
+			"seats": [{"at": [2.45, -1.38], "face": 24, "h": 0.38}],
+			"words": "It's small and low and goes where you pull it. Just now it's been pulled to the foot of the steps, so anybody coming down late has to get past your feet.",
+			"see": ["round-chair", "loveseat", "sofa", "wooden-chair", "table", "squirrel", "hall-window"],
+			"ways": {"get up": "floor"}
+		},
+		"set": {
+			"at": [3.6, 0.72, 1],
+			"name": "On the carpet, by the set",
+			"words": "You're on your knees and much too close, the way everybody's been told not to be. The big knob's by your right hand, with twelve places on it and a good clunk between them.",
+			"see": ["carpet", "table", "squirrel", "lamp"],
+			"ways": {"back from it": "floor"}
+		}
+	}
+}

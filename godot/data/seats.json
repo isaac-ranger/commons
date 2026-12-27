@@ -6,6 +6,8 @@
     {"id": "seat-living-armchair", "seat": "the armchair", "at": "living/armchair", "chosen_by": null},
     {"id": "seat-living-reading-chair", "seat": "the reading chair", "at": "living/reading-chair", "chosen_by": null},
     {"id": "seat-living-wooden-chair", "seat": "the wooden chair", "at": "living/wooden-chair", "chosen_by": null},
+    {"id": "seat-living-recliner", "seat": "the recliner", "at": "living/recliner", "chosen_by": null},
+    {"id": "seat-living-window-bench", "seat": "the bench under the garden window", "at": "living/window-bench", "chosen_by": null},
     {"id": "seat-living-cushions", "seat": "the cushions", "at": "living/cushions", "chosen_by": null},
     {"id": "seat-living-hearthrug", "seat": "the hearthrug", "at": "living/hearthrug", "chosen_by": null},
     {"id": "seat-library-table", "seat": "the three chairs at the table", "at": "library/table", "chosen_by": null},

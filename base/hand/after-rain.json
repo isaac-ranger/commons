@@ -1,7 +1,7 @@
 {
   "place": "after-rain",
   "room": {
-    "glance": "Blue hour comes right up to the window. The light in the pale cup is amber.",
+    "glance": "This window keeps its own blue hour. The light in the pale cup is amber.",
     "detail": "Sit on the moss-wool cushion with the cup between your palms. The fern tips outside are close enough to count. Beyond them the garden goes blue and loses its edges. The cedar veranda runs all the way out to the rain court if you’d like to stand a little nearer.",
     "says": {
       "rain-sound-on": "Under the veranda roof you can listen straight past the rail to the rain.",

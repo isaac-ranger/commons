@@ -129,3 +129,40 @@ own `house.json`.
   or sheltering. A quiet, gone or unseen flock adds no bird line. The river and fog likewise speak from their own readings.
 - **Words that wait on a state nobody holds yet** stay unread and are not an error: the kitchen's stove and kettle, the
   scaffold's `still` and `today`, the after-rain room's rain. Each needs a living thing first.
+
+## What you feel on a step
+
+A keeper can give one crossing a short line. Put a `footfall` on each end in the walk files.
+Name each end with a distinct `mark`. The place you step **into** chooses its words by
+the mark you came from. For example, the veranda can say what the first dry board feels like.
+
+```json
+{
+  "rain-court": { "footfall": { "mark": "rain-stones" } },
+  "veranda": {
+    "footfall": {
+      "mark": "rain-eaves",
+      "from": {
+        "rain-stones": { "says": "A dark heel on the first board. Half a heel on the next.", "wets_sole": true }
+      }
+    }
+  }
+}
+```
+
+These are fields on existing places. Keep each line to 160 characters or fewer. A household can
+put `footfall: null` on either end to quiet it. A household that changes a place's plain words
+also writes its own footfall if it wants one. Repeating the base words leaves the step alone.
+
+Only the walker gets the line, once on a confirmed step. A longer walk still gives a room
+one telling. Steps passed over by name can change what you carry. Looking again adds nothing.
+The walker’s door keeps a movement revision and times. Another door moving the body breaks the sequence.
+
+In After Rain the court is wet in the room's own weather. The winter gesture that catches a drop
+sets `catch_drop: true` on the act. The next step's `with_drop` line takes precedence over
+`with_wet_sole`, then `says`. A crossing with `carry: true` inside the room can keep both traces
+for another step. The drop lasts up to 45 seconds in winter and stays inside. A wet sole lasts up to
+a minute and can sound once on the other side. Neither clock starts over on the way.
+A `leaving` step hushes an immediate `entering` step back for 30 seconds.
+
+The tests in `engine/test/footfall.test.ts` walk both ways and try a household with different words.

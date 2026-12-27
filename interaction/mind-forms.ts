@@ -14,7 +14,7 @@
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { passingThrough } from "../home/web/shared/figure-pick.js";
+import { homeShapeOf, passingThrough } from "../home/web/shared/figure-pick.js";
 import { householdFileBeside } from "./household-files.ts";
 import { readWalk, type WalkOpts } from "./walks.ts";
 
@@ -26,6 +26,7 @@ export type MindForm = {
   readonly kind: string;
   readonly when: MindFormWhen;
   readonly atHome: readonly string[];
+  readonly homeShape?: { short: string; noun: string; look: string | null };
   /** Tag phrase with leading "as ", e.g. "as a caustic" -> "Ellis (as a caustic)". */
   readonly short: string;
   /** Noun phrase without leading "as ", e.g. "a caustic" -> "Ellis shifted into a caustic." */
@@ -48,6 +49,8 @@ export type AvatarCatalog = {
   readonly nonSitters: ReadonlySet<string>;
   readonly mindForms: Readonly<Record<string, MindForm>>;
   readonly byOwner: Readonly<Record<string, MindForm>>;
+  /** The small sound a body makes, by figure id, in its owner's words (`sound` in bodies.json): what you hear of someone you can't see (interaction/sounds.ts). */
+  readonly sounds: Readonly<Record<string, string>>;
 };
 
 const BASE_BODIES = join(import.meta.dir, "..", "home", "web", "built", "avatars", "bodies.json");
@@ -135,8 +138,10 @@ export function loadAvatarCatalog(opts?: { baseFile?: string; householdFile?: st
   const byOwner: Record<string, MindForm> = {};
   const personalFigures = new Set<string>();
   const nonSitters = new Set<string>();
+  const sounds: Record<string, string> = {};
 
   for (const [id, rec] of Object.entries(figures)) {
+    if (typeof rec.sound === "string" && rec.sound.trim()) sounds[id] = rec.sound.trim();
     const owner = typeof rec.of === "string" && rec.of.trim() ? rec.of.trim() : null;
     if (owner) {
       const kind = typeof rec.kind === "string" && rec.kind.trim() ? rec.kind.trim() : "shape";
@@ -151,7 +156,10 @@ export function loadAvatarCatalog(opts?: { baseFile?: string; householdFile?: st
       const noun = rawAs.startsWith("as ") ? rawAs.slice(3).trim() : rawAs;
       const short = rawAs.startsWith("as ") ? rawAs : `as ${rawAs}`;
       const look = typeof rec.look === "string" && rec.look.trim() ? rec.look.trim() : null;
-      const form: MindForm = { id, owner, kind, when, atHome, short, noun, look };
+      const home = homeShapeOf(rec);
+      const homeNoun = home?.as.replace(/^as /, "");
+      const form: MindForm = { id, owner, kind, when, atHome, short, noun, look,
+        ...(home && homeNoun ? { homeShape: { short: `as ${homeNoun}`, noun: homeNoun, look: home.look } } : {}) };
       mindForms[id] = form;
       if (!Object.hasOwn(byOwner, owner)) byOwner[owner] = form;
     } else if (!genericSet.has(id)) {
@@ -165,7 +173,7 @@ export function loadAvatarCatalog(opts?: { baseFile?: string; householdFile?: st
     }
   }
 
-  const value: AvatarCatalog = { generic, personalFigures, nonSitters, mindForms, byOwner };
+  const value: AvatarCatalog = { generic, personalFigures, nonSitters, mindForms, byOwner, sounds };
   catalogCache.set(key, { stamp, value });
   return value;
 }
@@ -273,8 +281,9 @@ export function visibleMindForm(
   if (form.when === "always") return form;
   if (ctx.inTransit) return null;
   if (form.when === "seated") {
+    if (isPassageSpot(ctx.room, ctx.place)) return null;
+    if (ctx.room && form.atHome.includes(ctx.room)) return form.homeShape ? { ...form, ...form.homeShape } : form;
     if (ctx.seated === true && !ctx.asleep) return form;
-    if (ctx.room && form.atHome.includes(ctx.room) && !isPassageSpot(ctx.room, ctx.place)) return form;
     return null;
   }
   // when === "stopped"
@@ -314,7 +323,7 @@ export function avatarShiftLine(whoDisplay: string, w: Record<string, unknown>):
   if (typeof avatar === "string" && noun) {
     if (showingNow === false) {
       if (when === "seated") {
-        const homeHint = atHome.length ? ` or in ${atHome.map(placeLabel).join("/")}` : "";
+        const homeHint = atHome.length ? ` or ${typeof w.form_home_short === "string" ? w.form_home_short + " " : ""}in ${atHome.map(placeLabel).join("/")}` : "";
         return `${whoDisplay} chose to appear ${short ?? `as ${noun}`} when seated${homeHint}.`;
       }
       return `${whoDisplay} chose to appear ${short ?? `as ${noun}`} when settled.`;
@@ -350,18 +359,19 @@ export function selfAvatarSummary(
   const own = opts?.ownForm !== undefined ? opts.ownForm : mindFormOfOwner(actor, cat);
   if (form) {
     const showing = opts?.visible !== undefined
-      ? Boolean(opts.visible)
-      : Boolean(visibleMindForm(form.id, {
+      ? opts.visible
+      : visibleMindForm(form.id, {
           room: opts?.room,
           place: opts?.place,
           seated: opts?.seated,
           asleep: opts?.asleep,
           inTransit: opts?.inTransit,
-        }, cat));
+        }, cat);
     if (showing) {
-      return `You are wearing your mind-form: ${cap(actor)} (${form.short}).`;
+      return `You are wearing your mind-form: ${cap(actor)} (${showing.short}).`;
     }
     if (form.when === "seated") {
+      if (form.homeShape) return `You're in your walking body here. You'll appear ${form.short} when seated and ${form.homeShape.short} at rest in ${form.atHome.map(placeLabel).join("/")}.`;
       const homeHint = form.atHome.length ? ` or in ${form.atHome.map(placeLabel).join("/")}` : "";
       return `Your room form is ${form.id} (${form.short}); you're in your walking body here and will shift when seated${homeHint}.`;
     }

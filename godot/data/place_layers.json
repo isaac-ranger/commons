@@ -430,13 +430,13 @@
       "channel": "living",
       "arrival": {
         "orientation": "The living room gathers around a river-stone and granite hearth whose chimney rises through the library to the north roof. Different chairs and a sofa form an open sitting circle around a low tea table, with floor cushions and Cinder's braided rug nearer the fire.",
-        "structure": "Exposed smoked-walnut ceiling beams, dado rails, and leaded amber hall transoms frame the room. The hall's ribs meet a walnut arched threshold with pegged supports and thin brass sill lines.",
+        "structure": "Exposed smoked-walnut ceiling beams and dado rails frame the room. The hall's ribs meet a walnut arched threshold with pegged supports and thin brass sill lines.",
         "invitation": "Six household cups and one upturned spare wait on the walnut tray. There is space to join the circle or rest by the embers without beginning a conversation."
       },
       "craft": [
         {
           "id": "shared-threshold",
-          "text": "At the north and south thresholds, leaded amber clerestory transoms share warm light with the vaulted halls while twin flush brass sill lines leave the walking surface level."
+          "text": "At the north and south thresholds, twin flush brass sill lines leave the walking surface level into the vaulted halls."
         },
         {
           "id": "sitting-circle",
@@ -534,9 +534,9 @@
             "anchor_range_m": 1.4,
             "bearing_deg": 208.0,
             "compass": "SSW",
-            "detail": "A round table with a steaming teapot, six household cups and one upturned spare. These are fixed scene props.",
+            "detail": "A round table with a brown glazed teapot on its tray, six household cups and one upturned spare. Whether there's tea in it is up to whoever made some.",
             "id": "tea-table",
-            "line": "tea-table [Walnut tea table · fixture] | 1.4m SSW@stand brg208 (1.4m SSW@living) | textured, tinted #9a7656 | A round table with a steaming teapot, six household cups and one upturned spare. These are fixed scene props.",
+            "line": "tea-table [Walnut tea table · fixture] | 1.4m SSW@stand brg208 (1.4m SSW@living) | textured, tinted #9a7656 | A round table with a brown glazed teapot on its tray, six household cups and one upturned spare. Whether there's tea in it is up to whoever made some.",
             "name": "Walnut tea table",
             "position": [
               -1.26,

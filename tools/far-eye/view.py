@@ -452,10 +452,13 @@ def render_sun(as_of, n, sector=None, veil=None, within=None):
         if wm:
             bt, bz = wm["raw"][0].get("bt"), wm["raw"][0].get("bz_gsm")
         # the door is weather, not jitter: 5-min mean with a ±2nT dead band;
-        # rtsw rows arrive newest-first
+        # rtsw rows arrive newest-first, two or three spacecraft to the minute, and they can disagree in sign:
+        # only the one NOAA marks active is read
         door = "Bz ?"
-        if m1:
-            recent = [r["bz_gsm"] for r in m1["raw"][:5] if r.get("bz_gsm") is not None]
+        active = [r for r in m1["raw"] if r.get("active") and r.get("time_tag")] if m1 else []
+        if active:
+            since_t = parse_iso(active[0]["time_tag"]) - datetime.timedelta(minutes=5)
+            recent = [r["bz_gsm"] for r in active if parse_iso(r["time_tag"]) > since_t and r.get("bz_gsm") is not None]
             if recent:
                 mean = sum(recent) / len(recent)
                 state = ("flat at the noise floor, the aurora door as it was" if abs(mean) < 2

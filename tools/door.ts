@@ -28,6 +28,7 @@ import { join, normalize, resolve, sep } from "node:path";
 import { chatRoute, chatEventsRoute, reactRoute, loadRooms, talkRoomOf, type ChatOpts } from "../interaction/chat.ts";
 import { serveStaticFile } from "../interaction/static-file.ts";
 import { AgentDoorClient } from "../engine/src/agent-door.ts";
+import { startDenVoice } from "./den-voice.ts";
 import { cardsRoute } from "../interaction/cards.ts";
 import { windowUpstream } from "../interaction/window-upstream.ts";
 import { allThings } from "../interaction/things.ts";
@@ -356,3 +357,4 @@ const server = Bun.serve({
   },
 });
 console.log(`The door: http://127.0.0.1:${server.port}/  (${residents.length} residents, ${visitors.length} visitors' places; the world ${ENGINE}, the talk ${TALK})`);
+if (process.env.COMMONS_DEN_TOKEN_FILE) startDenVoice({ world: ENGINE, talk: TALK, token: readFileSync(process.env.COMMONS_DEN_TOKEN_FILE, "utf8").trim() });

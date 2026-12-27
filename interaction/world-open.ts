@@ -36,7 +36,7 @@ export type Body = {
   things?(): { ok: true; things: SharedThing[] } | { ok: false; why: string; unknown?: true };
 };
 /** One shared thing as it reaches you (the engine's Thing): its acts are what `things.act` will take from you there. */
-export type SharedThing = { detail?: string; keeps?: string; id: string; kind: string; words: string; acts: string[]; state: Record<string, unknown> };
+export type SharedThing = { detail?: string; keeps?: string; id: string; kind: string; words: string; acts: string[]; hint?: Record<string, string>; state: Record<string, unknown> };
 export type Opened = { kind: "standin" | "keeper" | "engine"; as(name: string): Body };
 
 /** Where the world is since step 6, when nothing says otherwise. A scratch world has to say so (COMMONS_WORLD_STANDIN=1, and every test does,

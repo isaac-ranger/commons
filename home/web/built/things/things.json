@@ -1,0 +1,101 @@
+{
+  "about": [
+    "Small things somebody has set down in the house. One row each; the file goes beside this one.",
+    "in    'house' for a room of the house, or a keeper's real room by its scene: World_lookout, World_river, World_trailhead, World_scaffold, World_observatory, World_after-rain.",
+    "at    metres: x, then the height of whatever it stands on, then z. Out on the land, \"ground\" for the height puts it on the ground there. In a keeper's room they are that room's own metres.",
+    "tall  how tall it should be, in metres, if the model doesn't come at its real size. turn: degrees, the way a clock doesn't go.",
+    "It is stood on its own lowest point, so a model whose middle is at nought won't sink. Under 1 MB and 25,000 triangles, please.",
+    "follows  the id of a living thing the world tells of. parts: what the ones that go are called in the model, as its count drops. only: show it only while the thing's state says so, as {\"at\": \"sill\"}; till the house has told of it, it isn't there.",
+    "This is only the picture. Tell the room in words too, or nobody who walks in by words will know: the same id as a fixture in godot/data/walk/<room>.json, and in the `see` of each place it shows from. If a living kind tells it instead, say which in `told_by`.",
+    "sink  how far its foot goes into the ground, in metres: a post, a root. waits: don't send for the model till its `only` holds, for a big one that most readers never see.",
+    "leans    a chair that goes back: `at` is the place whose sitter tips it, `parts` which of the model's parts move, [part, x to turn or y to slide, upright, laid back].",
+    "by    who chose it or made it. from: whose model it is, where it was, and its licence. Every row says both."
+  ],
+  "things": [
+    {
+      "id": "recliner",
+      "file": "recliner.glb",
+      "in": "house",
+      "room": "living",
+      "at": [
+        2.46,
+        0,
+        -0.64
+      ],
+      "turn": -110,
+      "leans": {
+        "at": "living/recliner",
+        "parts": [
+          [
+            "back",
+            "x",
+            -13,
+            -38
+          ],
+          [
+            "foot",
+            "x",
+            0,
+            -82
+          ],
+          [
+            "foot-slide",
+            "y",
+            0,
+            -0.17
+          ]
+        ]
+      },
+      "name": "The leather recliner",
+      "detail": "A brown leather recliner on the diagonal by the garden windows, its back to the wall between them and its feet toward the fire. Brass nails down the arms, walnut feet, a wooden lever on the right-hand side. The leather's gone pale and soft on the arms.",
+      "by": "the household behind this repository",
+      "from": "modelled for the house; the leather is 'Fabric Leather 02' by Rob Tuytel, https://polyhaven.com/a/fabric_leather_02, CC0"
+    },
+    {
+      "id": "window-bench",
+      "file": "window-bench.glb",
+      "in": "house",
+      "room": "living",
+      "at": [
+        3.84,
+        0,
+        1.0
+      ],
+      "turn": -90,
+      "name": "The bench under the garden window",
+      "detail": "A thick oak plank on two slab legs, its front edge still the edge of the tree. It's low, and there's nothing on it.",
+      "by": "the household behind this repository",
+      "from": "modelled for the house; the wood is 'Oak Veneer 01' from Poly Haven, https://polyhaven.com/a/oak_veneer_01, CC0"
+    },
+    {
+      "id": "storks-chimney",
+      "file": "storks-chimney.glb",
+      "in": "house",
+      "room": "grounds",
+      "at": [
+        3.63,
+        4.05,
+        7.0
+      ],
+      "name": "The storks' chimney",
+      "detail": "A stout pink stone chimney on the house's east wall that never reaches the ground. It starts half way up, on six round-nosed brackets, because there's no fire under it to go down to.",
+      "by": "the household behind this repository",
+      "from": "modelled for the house, no download"
+    },
+    {
+      "id": "storks-wheel",
+      "file": "storks-wheel.glb",
+      "in": "house",
+      "room": "grounds",
+      "at": [
+        3.63,
+        9.99,
+        7.0
+      ],
+      "name": "The wheel on the chimney",
+      "detail": "A cartwheel laid flat on the chimney's top, a shallow bowl to begin in. Twelve spokes, eleven of them old.",
+      "by": "the household behind this repository",
+      "from": "modelled for the house, no download"
+    }
+  ]
+}

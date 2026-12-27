@@ -1,0 +1,30 @@
+{
+  "place": "den",
+  "about": "The den, written by hand. What's on the set and what the room's doing by its light is said by engine/src/world/kinds/television.ts. Here is only what's so with it off.",
+  "room": {
+    "for": "Having something on.",
+    "glance": "A small sunken room with a brown carpet, and everything in it turned toward a television.",
+    "detail": "Three shallow steps down from the hall. There's a sofa and a loveseat and a couple of chairs, and the set's out in the middle of the floor. Nobody has to watch it, and nobody has to say anything. About once a minute, if something's happened on it, everybody in the room hears of it at once.",
+    "wall": {
+      "name": "The boards by the door",
+      "asks": "The walnut boards beside the door take a pin well. People leave a line about something they saw in here, and who they saw it with.",
+      "hung": "You pin it to the boards by the door."
+    }
+  },
+  "things": {
+    "den/squirrel": {
+      "kind": "fixture",
+      "name": "The iron squirrel",
+      "spot": "on the low table, by the walnuts",
+      "glance": "There's a cast-iron squirrel on the low table, black all over except for the tip of its tail.",
+      "detail": "A nutcracker, cast iron, as long as your hand and heavier than it has any need to be. You lift its tail, put a walnut in its mouth and press the tail down. It's black all over but for the tip of the tail, which is worn silver where everybody's thumb goes. You can find it without taking your eyes off the set."
+    },
+    "den/blanket": {
+      "kind": "fixture",
+      "name": "The camp blanket",
+      "spot": "over the back of the sofa",
+      "glance": "A grey camp blanket with one red stripe hangs over the back of the sofa.",
+      "detail": "Grey wool with one red stripe, over the back of the sofa. It came in from the trailhead one cold night just for the evening, and never went back. Near one corner there's a small round hole where a spark landed, years before it ever saw a television. Whoever comes in late gets it, because the good end's taken by then."
+    }
+  }
+}

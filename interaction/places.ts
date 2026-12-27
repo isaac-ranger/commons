@@ -29,7 +29,7 @@ import { listWalks, readSpots, readWalk } from "./walks.ts";
  * for whoever draws a body in height (the drawer reads at[2] x 3.6 m). Only a half storey carries `level` (so the page's
  * whole-floor rule stays one rule).
  */
-export type Spot = { x: number; z: number; floor: number; y?: number; level?: number; outside?: true; posture?: Posture; seats?: Seat[]; stands?: Seat[]; bends?: Bends };
+export type Spot = { name?: string; x: number; z: number; floor: number; y?: number; level?: number; outside?: true; posture?: Posture; seats?: Seat[]; stands?: Seat[]; bends?: Bends };
 /** The points a way out of a place passes on the plan, by the way's target as its walk file writes it: [x, z] or [x, z, y] in
  *  metres, y only where the height isn't the floor or the land (a flight of stairs). The page walks them (home/web/built/route.js), so a
  *  body goes up the flight, round the open door, not through the divider. Walked back, reversed.
@@ -37,12 +37,14 @@ export type Spot = { x: number; z: number; floor: number; y?: number; level?: nu
 export type Bends = Record<string, ([number, number] | [number, number, number])[] | "cut">;
 /** Where someone sits at a place that says "sit": the seat's middle on the plan, and the way a sitter faces (degrees, 0 toward +z,
  *  90 toward +x), and how high it is (h, metres; 0.45 when not said). Read off the room's own build, like the place's point; the
- *  first to arrive takes the first. */
-export type Seat = { at: [number, number]; face: number; h?: number; top?: number };
+ *  first to arrive takes the first. `exact: true` says h is where the wood is, and the body is to rest right on it (bodies.js): the older
+ *  seats' heights were set by eye against a body that sits a few centimetres into them, and stay as they were. `from: [x, z]` is where you come to it from,
+ *  for a seat with something in front of it: a bench at a table is climbed into from behind, a chair from its side. */
+export type Seat = { at: [number, number]; face: number; h?: number; top?: number; exact?: boolean; from?: [number, number]; lean?: { back: number; legs: number; thighs?: number } };
 /** How a body rests at a place, when the place's walk file says (a chair's place "sit", the hammock "lie"): house content, like the
  *  place's point, for the page's bodies. The world never tracks it; a place without one is "stand". */
-export type Posture = "sit" | "lie" | "crouch";
-const POSTURES = new Set(["sit", "lie", "crouch"]);
+export type Posture = "sit" | "lie" | "crouch" | "stand";
+const POSTURES = new Set(["sit", "lie", "crouch", "stand"]);
 const onStorey = (x: number, z: number, level: number): Spot =>
   Number.isInteger(level) ? { x, z, floor: level } : { x, z, floor: Math.floor(level), level };
 export type OnPlan = Spot | { none: string };
@@ -77,12 +79,13 @@ export function placesOnPlan(walks: string, layoutFile = baseHouseOf(walks).plan
       const spot = (mine && fill && "outside" in fill ? { ...mine, outside: true as const } : mine) ?? fill ?? (typeof why === "string" && why ? { none: why } : null);
       if (!spot) continue; // no spot and no reason: the test names it
       const placed: OnPlan = "none" in spot || box || room === "halls" ? spot : { ...spot, outside: true };
-      const seats = Array.isArray(p.seats) ? p.seats.filter((t: any) => Array.isArray(t?.at) && t.at.length === 2 && t.at.every(Number.isFinite) && Number.isFinite(t.face)).map((t: any) => ({ at: [t.at[0], t.at[1]] as [number, number], face: t.face, ...(Number.isFinite(t.h) ? { h: t.h } : {}), ...(Number.isFinite(t.top) ? { top: t.top } : {}) })) : [];
-      // where someone who can't sit stands at a place that says sit (a stack of stones at the table), the same shape as a seat
+      const seats = Array.isArray(p.seats) ? p.seats.filter((t: any) => Array.isArray(t?.at) && t.at.length === 2 && t.at.every(Number.isFinite) && Number.isFinite(t.face)).map((t: any) => ({ at: [t.at[0], t.at[1]] as [number, number], face: t.face, ...(Number.isFinite(t.h) ? { h: t.h } : {}), ...(Number.isFinite(t.top) ? { top: t.top } : {}), ...(t.exact === true ? { exact: true } : {}), ...(Array.isArray(t.from) && t.from.length === 2 && t.from.every(Number.isFinite) ? { from: [t.from[0], t.from[1]] as [number, number] } : {}), ...(Number.isFinite(t.lean?.back) && Number.isFinite(t.lean?.legs) ? { lean: { back: t.lean.back, legs: t.lean.legs, ...(Number.isFinite(t.lean.thighs) ? { thighs: t.lean.thighs } : {}) } } : {}) })) : [];
+      // a marked place to stand (either end of the hearth), or a fallback at a seat for a body that cannot sit
       const stands = Array.isArray(p.stands) ? p.stands.filter((t: any) => Array.isArray(t?.at) && t.at.length === 2 && t.at.every(Number.isFinite) && Number.isFinite(t.face)).map((t: any) => ({ at: [t.at[0], t.at[1]] as [number, number], face: t.face })) : [];
       const bends = bendsOf(p.bends);
       const posed = !("none" in placed) && POSTURES.has(p.posture) ? { ...placed, posture: p.posture, ...(seats.length ? { seats } : {}), ...(stands.length ? { stands } : {}) } : placed;
-      out[key] = bends && !("none" in posed) ? { ...posed, bends } : posed;
+      const at = bends && !("none" in posed) ? { ...posed, bends } : posed;
+      out[key] = typeof p.name === "string" && p.name && !("none" in at) ? { ...at, name: p.name } : at; // its own name, for a page that offers it
     }
   }
   return out;

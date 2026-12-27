@@ -38,14 +38,14 @@ const open: WebSocket[] = [];
 async function startDaemon(port: number, db: string, registry: string, extra: Record<string, string>): Promise<void> {
   const seed = new Database(db, { create: true });
   seed.exec("CREATE TABLE IF NOT EXISTS channels (id TEXT PRIMARY KEY, name TEXT UNIQUE NOT NULL, description TEXT);");
-  for (const [id, name] of [["workshop", "the workshop"], ["library", "the library"]] as Array<[string, string]>)
+  for (const [id, name] of [["workshop", "the workshop"], ["library", "the library"], ["den", "the den"]] as Array<[string, string]>)
     seed.run("INSERT OR IGNORE INTO channels (id, name, description) VALUES (?, ?, 'a room')", [id, name]);
   seed.close();
   const who = async (name: string, token: string, kind = "agent", more: Record<string, unknown> = {}) =>
     ({ id: `${kind}:${name}`, name, display_name: name, kind, token_sha256: await sha256Hex(token), allowed_clients: [kind === "human" ? HUMAN : kind === "service" || "air_for" in more ? KIT : SHIM], ...more });
   await Bun.write(registry, JSON.stringify({ principals: [
     await who("ash", ASH), await who("birch", BIRCH), await who("jo", JO, "human"),
-    await who("air-ash", AIR, "service", { air_for: ["workshop"] }),   // ash keeps the workshop's air; this is its voice
+    await who("air-ash", AIR, "service", { air_for: ["workshop", "den"] }),   // ash keeps the workshop's air; this is its voice
     await who("air-odd", ODD, "agent", { air_for: ["library"] }),      // a record written wrong: air_for on something that isn't a service
   ] }));
   const env: Record<string, string> = { ...(process.env as Record<string, string>), COMMONS_HTTP_PORT: String(port), COMMONS_DB: db, COMMONS_PRINCIPALS: registry, COMMONS_WEB_DIR: WEB, COMMONS_HOUSE: HOUSE, ...extra };
@@ -65,9 +65,9 @@ const api = (port: number, token: string, verb: string, args: Record<string, unk
 }).then(async (r) => { const text = await r.text(); let json: any = null; try { json = JSON.parse(text); } catch {} return { status: r.status, text, json }; });
 const get = (port: number, token: string, path: string, client = KIT) =>
   fetch(`http://127.0.0.1:${port}${path}`, { headers: { authorization: `Bearer ${token}`, "x-commons-client": client } }).then(async (r) => { await r.body?.cancel(); return r.status; });
-const ticket = (port: number, token: string, channels: string[], client: string) => fetch(`http://127.0.0.1:${port}/v2/auth/ticket`, {
+const ticket = (port: number, token: string, channels: string[], client: string, more: Record<string, unknown> = {}) => fetch(`http://127.0.0.1:${port}/v2/auth/ticket`, {
   method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json", "x-commons-client": client },
-  body: JSON.stringify({ client_id: client, channels, delivery_mode: "present" }) });
+  body: JSON.stringify({ client_id: client, channels, delivery_mode: "present", ...more }) });
 
 async function socket(port: number, token: string, channels: string[], client = SHIM): Promise<{ heard: (needle: string) => boolean }> {
   const t = await ticket(port, token, channels, client);
@@ -104,7 +104,8 @@ let ash: { heard: (n: string) => boolean }, birch: { heard: (n: string) => boole
 
 beforeAll(async () => {
   writeFileSync(HOUSE, JSON.stringify({ household: { siblings: ["ash", "birch"], humans: ["jo"] },
-    rooms: [{ id: "workshop", name: "the workshop", keeper: "ash" }, { id: "library", name: "the library", keeper: "birch" }] }));
+    rooms: [{ id: "workshop", name: "the workshop", keeper: "ash" }, { id: "library", name: "the library", keeper: "birch" },
+      { id: "den", name: "the den", keeper: "ash", air: { seconds: 45, gather_minutes: 4, doze_minutes: 30 } }] }));
   world = new WorldGuard(STANDING);
   world.start();
   world.publish([["ash", "workshop"], ["birch", "library"]]);
@@ -221,4 +222,133 @@ test("with the rule off the air service speaks too, the keeper's own token still
   const word = await api(PORT_OFF, AIR, "post", { channel: "workshop", body: "a word with the air token, rule off" }, KIT);
   expect([word.status, word.json?.code]).toEqual([403, "air_only"]);
   expect((await api(PORT_OFF, AIR, "read", { channel: "workshop", advance: false }, KIT)).status).toBe(403);
+}, 30000);
+
+test("a room that keeps its own time: its lines wait to be carried, one rings when it's been quiet four minutes, and none does once everybody's dozed off", async () => {
+  // Rule off, so that a person in the den is a row on its roster and time can be moved by moving the rows.
+  const ago = (minutes: number): void => {
+    const d = new Database(DB_OFF);
+    const back = (ts: string) => new Date(Date.parse(ts) - minutes * 60_000).toISOString();
+    try {
+      for (const m of d.prepare("SELECT id, ts FROM messages WHERE channel = 'den'").all() as Array<{ id: string; ts: string }>) d.prepare("UPDATE messages SET ts = ? WHERE id = ?").run(back(m.ts), m.id);
+      const p = d.prepare("SELECT since FROM presence WHERE channel = 'den' AND user = 'birch'").get() as { since: string };
+      d.prepare("UPDATE presence SET since = ? WHERE channel = 'den' AND user = 'birch'").run(back(p.since));
+    } finally { d.close(); }
+  };
+  const den = (body: string) => api(PORT_OFF, AIR, "room.air", { channel: "den", body, kind: "measured" }, KIT);
+  expect((await api(PORT_OFF, AIR, "room.air", { channel: "workshop", body: "x".repeat(401), kind: "measured" }, KIT)).status).toBe(400);   // any other room's line stays short
+  expect((await den("x".repeat(801))).status).toBe(400);                                                                                    // and this one's is a minute's worth, no more
+  const wake = (body: string) => JSON.parse(rows(DB_OFF, "den").find((r) => r.body === body)!.metadata!).wake;
+  seat(DB_OFF, "birch", "den");
+  expect((await den("the first thing on")).json.spoken).toBe(true);
+  expect(wake("the first thing on")).toBe("hold");           // birch has only just come in
+  expect((await den("too soon after it")).status).toBe(429);
+  ago(1);
+  expect((await den("a minute later")).json.spoken).toBe(true);   // the house's own pace would have been ten
+  expect(wake("a minute later")).toBe("hold");
+  ago(4);
+  await den("five minutes in, and nobody's said a word");
+  expect(wake("five minutes in, and nobody's said a word")).toBe("ring");
+  ago(1);
+  await den("a minute after it rang");
+  expect(wake("a minute after it rang")).toBe("hold");
+  ago(3.5);
+  expect((await api(PORT_OFF, BIRCH, "post", { channel: "den", body: "Have a walnut." })).status).toBe(200);
+  await den("just after a walnut");
+  expect(wake("just after a walnut")).toBe("hold");          // somebody's word carried the rest: nothing rings a second later
+  ago(29);
+  await den("half an hour, nearly");
+  expect(wake("half an hour, nearly")).toBe("ring");
+  ago(5);
+  await den("to people asleep on a sofa");
+  expect(wake("to people asleep on a sofa")).toBe("hold");   // the set can't keep them up by talking to itself
+}, 30000);
+
+test("under the rule the den's lines are carried: to whoever's in it, once, on top of the next word there, from when they sat down, and to the speaker with their own", async () => {
+  const stand = (...where: Array<[string, string]>) => { world.take(); world.publish(where); world.release(); };
+  stand(["ash", "den"], ["birch", "den"]);
+  type Line = { author?: string; content?: { text?: string }; before?: Array<{ text: string }>; kind?: string; channel?: string; actor?: { name: string } };
+  const listen = async (token: string, client = SHIM, more: Record<string, unknown> = { carries: true }) => {
+    const got: Line[] = [];
+    const t = await ticket(PORT, token, ["commons", "den"], client, more);
+    const ws = new WebSocket(`ws://127.0.0.1:${PORT}/v2/ws?ticket=${encodeURIComponent(((await t.json()) as { ticket: string }).ticket)}`);
+    open.push(ws);
+    ws.onmessage = (ev) => { const e = JSON.parse(String(ev.data)) as Line; if (e.kind === "message" && e.channel === "den") got.push(e); };
+    await until(() => ws.readyState === WebSocket.OPEN);
+    await settle();
+    return got;
+  };
+  const inAsh = await listen(ASH), inBirch = await listen(BIRCH), page = await listen(JO, HUMAN), before = await listen(ASH, SHIM, {});   // the last is an adapter from before any of this
+  const move = (sql: string, ...args: string[]) => { const d = new Database(DB); try { d.prepare(sql).run(...args); } finally { d.close(); } };
+  const minutesAgo = (n: number) => new Date(Date.now() - n * 60_000).toISOString();
+  const told = (l: Line | undefined) => (l?.before ?? []).map((b) => b.text);
+  const den = async (body: string, back = 1) => {
+    const r = await api(PORT, AIR, "room.air", { channel: "den", body, kind: "measured" }, KIT);
+    expect([body, r.json?.spoken]).toEqual([body, true]);
+    move("UPDATE messages SET ts = ? WHERE id = ?", minutesAgo(back), r.json.id);   // said a little while ago, so the next may be said
+  };
+  seat(DB, "ash", "den"); move("UPDATE presence SET since = ? WHERE channel = 'den' AND user = 'ash'", minutesAgo(3.5));
+  await den("The man comes home with a tomato snowman.", 3);
+  await den("The man looks at George's sketch of a tomato snowman.", 2);
+  seat(DB, "birch", "den"); move("UPDATE presence SET since = ? WHERE channel = 'den' AND user = 'birch'", minutesAgo(1.5));   // birch sat down after those two
+  await den("George smiles sheepishly.", 1);
+  await until(() => page.length === 3);                        // a person's page has each as it's said
+  await settle();
+  expect([inAsh.length, inBirch.length]).toEqual([0, 0]);      // and it's woken nobody
+
+  const laugh = await api(PORT, BIRCH, "post", { channel: "den", body: "HA. His face." });
+  expect(laugh.json.before.map((b: any) => b.text)).toEqual(["George smiles sheepishly."]);   // birch's own, back with the laugh
+  await until(() => inAsh.length === 1);
+  expect([inAsh[0]!.content!.text, told(inAsh[0])]).toEqual(["HA. His face.", ["The man comes home with a tomato snowman.", "The man looks at George's sketch of a tomato snowman.", "George smiles sheepishly."]]);
+  expect([before.length, before[0]!.content!.text, before[0]!.before]).toEqual([1, "HA. His face.", undefined]);
+  await until(() => page.length === 4);
+  expect(page[3]!.before).toBeUndefined();
+
+  const walnut = await api(PORT, ASH, "post", { channel: "den", body: "Have a walnut." });   // told once
+  expect(walnut.json.before).toBeUndefined();
+  await until(() => inBirch.some((l) => l.content?.text === "Have a walnut."));
+  expect(told(inBirch.find((l) => l.content?.text === "Have a walnut."))).toEqual([]);       // an ordinary walnut
+
+  // Four quiet minutes: the room's own line, with what it had kept. An adapter that couldn't show it isn't given it.
+  const d = new Database(DB); for (const m of d.prepare("SELECT id, ts FROM messages WHERE channel = 'den'").all() as Array<{ id: string; ts: string }>) d.prepare("UPDATE messages SET ts = ? WHERE id = ?").run(new Date(Date.parse(m.ts) - 5 * 60_000).toISOString(), m.id);
+  d.prepare("UPDATE presence SET since = ? WHERE channel = 'den'").run(minutesAgo(6)); d.close();
+  const heard = before.length;
+  await den("Betsy is looking in the toy shop window.", 1);
+  await den("There's a drum in it, and a train.", 1);
+  await settle();
+  const rang = inBirch.filter((l) => l.actor?.name === "room:den");
+  expect(rang.map((l) => [l.content!.text, told(l)])).toEqual([["Betsy is looking in the toy shop window.", []]]);
+  expect(before.length).toBe(heard);
+
+  // And when the show has nothing more to say, the one line waiting doesn't wait for good.
+  const gather = () => api(PORT, AIR, "room.air", { channel: "den", gather: true }, KIT).then((r) => r.json.reason);
+  expect(await gather()).toBe("nothing_waiting");              // not yet four minutes
+  const e = new Database(DB); e.prepare("UPDATE messages SET ts = ? WHERE channel = 'den'").run(minutesAgo(5)); e.close();
+  const shown = page.length;
+  expect(await gather()).toBe("gathered");
+  await until(() => inBirch.filter((l) => l.actor?.name === "room:den").length === 2);
+  expect(inBirch.at(-1)!.content!.text).toBe("There's a drum in it, and a train.");
+  expect(await gather()).toBe("nothing_waiting"); await settle();   // once
+  expect([page.length, before.length]).toEqual([shown, heard]);
+  const f = new Database(DB); f.prepare("UPDATE messages SET metadata = json_set(metadata, '$.rang_at', ?) WHERE channel = 'den' AND json_extract(metadata, '$.rang_at') IS NOT NULL").run(minutesAgo(2)); f.close();
+
+  stand(["ash", "library"], ["birch", "den"]);                 // ash gets up
+  await api(PORT, BIRCH, "post", { channel: "den", body: "Look at the window." });
+  await settle();
+  expect(inAsh.some((l) => l.content?.text === "Look at the window.")).toBe(false);          // nothing follows ash into the hall
+}, 30000);
+
+test("coming back to the den is the ordinary catch-up without the show in it: a person's words whole, the rest as cards, and nothing of it handed over later", async () => {
+  const say = (token: string, body: string, client = SHIM) => api(PORT_OFF, token, "post", { channel: "den", body }, client).then((r) => { expect(r.status).toBe(200); });
+  await api(PORT_OFF, ASH, "join", { channel: "den" }); await api(PORT_OFF, BIRCH, "join", { channel: "den" });
+  await api(PORT_OFF, ASH, "leave", { channel: "den" });
+  await say(JO, "Is that the same George from when I was a boy?", HUMAN);
+  for (let i = 0; i < 21; i++) await say(BIRCH, `remark ${i}`);
+  const d = new Database(DB_OFF); d.prepare("UPDATE messages SET ts = ? WHERE channel = 'den'").run(new Date(Date.now() - 60_000).toISOString()); d.close();
+  expect((await api(PORT_OFF, AIR, "room.air", { channel: "den", body: "a line of the show" }, KIT)).json.spoken).toBe(true);
+  const back = (await api(PORT_OFF, ASH, "join", { channel: "den" })).json;
+  expect(back.messages.map((m: any) => m.body)).toEqual(Array.from({ length: 20 }, (_, i) => `remark ${i + 1}`));
+  expect([back.skipped_older, back.while_away.whole.map((c: any) => c.body), back.while_away.cards.length]).toEqual([2, ["Is that the same George from when I was a boy?"], 1]);
+  expect(JSON.stringify(back)).not.toContain("a line of the show");
+  expect((await api(PORT_OFF, ASH, "read", { channel: "den", advance: false })).json).toEqual([]);
 }, 30000);

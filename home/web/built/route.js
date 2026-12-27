@@ -7,7 +7,7 @@
 //     (`"bends": { "<the way's target as written>": [[x, z], [x, z, y]] }`, metres on the plan; y only where the height
 //     isn't the floor you're on or the land, as on a flight of stairs). Walked the other way, they're taken in reverse;
 //   - a seat is come to from its front and left by it: SEAT_FRONT in front of where the sitter faces, never through the chair
-//     (the last step, into the seat, is sitting down, and says so: `sit: true`);
+//     (the last step, into the seat, is sitting down, and says so: `sit: true`), unless its row says where `from`: at a table, the front is the table;
 //   - out of doors, on the land, the feet stay on it: the line is walked in steps of LAND_STEP, each at the land's height
 //     there (a deck over the land counts as the land, as standAt reads it, and the deck you're on wins over the water under
 //     it), so nobody walks through a bank, floats over a hollow, or drops off a bridge into the stream.
@@ -28,6 +28,7 @@ export const TOE = 0.004, SAMPLE_TOE = 0.015, RISE = 0.35, BACK = 0.01, PAST = 0
 /** A seat's front, where a sitter stands before sitting: seat.at [x, z], seat.face in degrees (0 toward +z, 90 toward +x). */
 export function frontOf(seat) {
   const f = (seat.face * Math.PI) / 180;
+  if (seat.from) return { x: seat.from[0], z: seat.from[1] };   // there's a table in front of it: its row says which side you come in
   return { x: seat.at[0] + Math.sin(f) * SEAT_FRONT, z: seat.at[1] + Math.cos(f) * SEAT_FRONT };
 }
 

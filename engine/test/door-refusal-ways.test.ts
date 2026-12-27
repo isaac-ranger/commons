@@ -40,3 +40,11 @@ test("a way the door has just named is still taken by its own words, whole", asy
   const taken = await door.go({ to: first });
   expect(taken.ok).toBe(true);
 });
+
+test("a way with a comma in it is taken by the words before the comma, and a word that only starts one isn't", async () => {
+  const { door } = doorHouse({ home: "lookout/stool", at: NOON });
+  await door.look();
+  expect((await door.go({ to: "sit on the stool" })).ok).toBe(true); // its one way off is "get up, back beside the stool"
+  expect((await door.go({ to: "get" })).ok).toBe(false);
+  expect((await door.go({ to: "get up" })).ok).toBe(true);
+});

@@ -27,7 +27,9 @@ export function pictureUnavailable() {
 
 /** How bright the lamp is that comes on over a room you look into, where it isn't the house's usual 48. The human behind this repository: "Let's
  *  dial that kitchen light back a little [an agent], by maybe 50%. It's like an interrogation room" (its pendant went 38 to 19 too). */
-export const ROOM_LIGHT = { kitchen: 24 };
+export const ROOM_LIGHT = { kitchen: 24, living: 9 };
+/** And from a seat in the room: low in the living room, where the fire does the work. */
+export const SEAT_LIGHT = { living: 3.5 };
 /** Each resident's light: the household's colours, as /api/house gives them to one who lives here; empty until the house is read,
  *  and for anyone it doesn't name, the page's own fallback. The base names nobody. */
 export const LIGHT = {};
@@ -43,9 +45,9 @@ export const setNameOf = (f) => { nameFor = f; };
 export const nameOf = (n) => nameFor(n);
 /** A page for another household gives its own people their lights (the visitor's page: a light from the name, never ours). */
 export const setLightFallback = (f) => { lightFallback = f; };
-export const OUTSIDE = { grounds: "The garden", field: "The east meadow", hammock: "The hammock", lighthouse: "The lighthouse", ridge: "The lookout trail", farside: "The far side", dory: "The dory", upriver: "Upriver", island: "The Verdemere" };
+export const OUTSIDE = { grounds: "The garden", field: "The east meadow", hammock: "The hammock", lighthouse: "The lighthouse", ridge: "The lookout trail", farside: "The far side", dory: "The dory", upriver: "Upriver", island: "The Verdemere", "lamp-path": "The lamp path", den: "The den" };
 /** Where you first stand when you go outside by name: the spots Built's flags already use, and the first landing of the rest. */
-export const ARRIVE = { grounds: "north-gate", field: "wall", hammock: "camp", lighthouse: "foot", ridge: "cab-door", farside: "far-cab", dory: "jetty", upriver: "creek-mouth", island: "shingle" };
+export const ARRIVE = { grounds: "north-gate", field: "wall", hammock: "camp", lighthouse: "foot", ridge: "cab-door", farside: "far-cab", dory: "jetty", upriver: "creek-mouth", island: "shingle", "lamp-path": "near", den: "door" };
 export const HOURS = { day: { elevation_deg: 42, azimuth_deg: 165 }, dusk: { elevation_deg: 2, azimuth_deg: 250 }, night: { elevation_deg: -14, azimuth_deg: 300 } };
 /** Which of the three lights an elevation is: the same thresholds everywhere, so Built and Thin agree about when it is dusk. */
 export const hourOf = (el) => (el > 8 ? "day" : el > -6 ? "dusk" : "night");
@@ -97,6 +99,7 @@ export function createHome(opts = {}) {
   const roomOf = (id) => state.house.layout.rooms.find((r) => r.id === id);
   const deck = "verdemere-deck";
   const roomLabel = (id) => id === deck ? "Verdemere deck" : opts.labelOf?.(id) ?? OUTSIDE[id] ?? placeName(state.house, id);   // opts.labelOf: a page's own names (the rail's); then the land's words; then the house's name book
+  const byline = (who) => String(who).startsWith("room:") ? cap(roomLabel(String(who).slice(5))) : nameOf(who);   // a room with a voice of its own (the den) goes by its name
   const mine = () => state.walkers.find((w) => w.name === state.me);
   const placed = (list) => (list ?? []).filter((w) => w?.name && w.at?.room);   // someone the world gives no place is not drawn anywhere
 
@@ -104,8 +107,9 @@ export function createHome(opts = {}) {
   function spotOf(at, groundAt = () => 0) {
     const P = state.house.places, s = P[`${at.room}/${at.place}`], r = roomOf(at.room);
     // A place between storeys keeps its whole floor for the plan and its height in `level` (interaction/places.ts: the Stair's
-    // half-landings, 0.5 and 1.5): people stand at the level, not a half-storey under it.
-    if (s && "x" in s) return { x: s.x, z: s.z, y: s.y ?? (s.outside ? groundAt(s.x, s.z, `${at.room}/${at.place}`) : (s.level ?? s.floor ?? 0) * FLOOR), outside: !!s.outside, room: r };
+    // half-landings, 0.5 and 1.5): people stand at the level, not a half-storey under it. A place off the plan that says which storey
+    // it's on is on it (the den, upstairs); one that says none is on the land.
+    if (s && "x" in s) return { x: s.x, z: s.z, y: s.y ?? (s.outside && !s.floor ? groundAt(s.x, s.z, `${at.room}/${at.place}`) : (s.level ?? s.floor ?? 0) * FLOOR), outside: !!s.outside, room: r };
     if (r) return { x: r.x + r.w / 2, z: r.z + r.d / 2, y: r.floor * FLOOR, outside: false, room: r };
     const any = Object.keys(P).find((k) => k.startsWith(at.room + "/") && "x" in P[k]);
     return any ? { x: P[any].x, z: P[any].z, y: groundAt(P[any].x, P[any].z, any), outside: true, room: null } : null;
@@ -140,6 +144,7 @@ export function createHome(opts = {}) {
     return !ours.length || ours.includes(w.name) || w.name === state.me || !w.asleep; };
   let picked = null;   // whose Visit and Whisper are open in the list
   function paintPeople() {
+    document.dispatchEvent(new CustomEvent("house:people"));   // the row of who's in the room with you follows (who-here.js)
     if (opts.paintPeople) return opts.paintPeople(state, { whisperable, whisperUnread });
     // Each place once, with whoever is there: your own first, the rest in the order they come. The list is
     // redrawn only when it changed, so a refresh never takes the pointer or the keyboard off a name.
@@ -196,14 +201,15 @@ export function createHome(opts = {}) {
     lastTalk = key;
     $("#roomname").textContent = whispering ? `Whispers with ${nameOf(state.whisperTo)}` : state.tab === "here" ? roomLabel(room) : "The commons";
     const there = state.walkers.filter((w) => w.at?.room === room && listedHere(w)).map((w) => nameOf(w.name));   // as the list names them
+    $("#roomwho").classList.toggle("everyone", !whispering && state.tab === "here" && room !== deck && there.length > 0);   // only the names, which a page may be showing already
     $("#roomwho").textContent = whispering ? `Only ${nameOf(state.whisperTo)} hears this, wherever you both are` : state.tab === "here" && room === deck ? "The ship keeps this chat for later crews." : state.tab === "here" ? (there.length ? `${there.join(", ")} ${there.length === 1 ? "is" : "are"} here` : "Nobody is here just now") : "The whole house hears this";
     // reactions sit under their line: each one a chip with its count (who, on hover); behind a window a click adds yours, and + offers a few
     const rx = (m) => { const r = m.reactions ?? []; return whispering ? "" : r.length || state.live ? `<span class="rx">${r.map((x) => `<button data-emoji="${safe(x.emoji)}" title="${safe((x.reactors ?? []).map(cap).join(", "))}"${(x.reactors ?? []).includes(state.me) ? ' class="mine"' : ""}>${safe(x.emoji)}${x.count > 1 ? ` ${x.count}` : ""}</button>`).join("")}${state.live ? `<button class="more" title="Add a reaction">+</button>` : ""}</span>` : ""; };
     // a line says what it answers, and every line can be answered (the human behind this repository: "make sure the reply is easy for me to do")
     const byId = new Map((side?.messages ?? []).map((m) => [m.id, m]));
-    const answers = (m) => { const t = m.reply_to && byId.get(m.reply_to); return m.reply_to ? `<span class="re-to">↳ to ${t ? `${safe(nameOf(t.author))}: “${safe(firstWords(t.body))}”` : "an earlier line"}</span>` : ""; };
+    const answers = (m) => { const t = m.reply_to && byId.get(m.reply_to); return m.reply_to ? `<span class="re-to">↳ to ${t ? `${safe(byline(t.author))}: “${safe(firstWords(t.body))}”` : "an earlier line"}</span>` : ""; };
     const rows = (side?.messages ?? []).map((m) => {
-      const html = `<li data-id="${safe(m.id)}" style="--who:${lightOf(m.author)}"${m.id === state.replyTo ? ' class="replying"' : ""}>${answers(m)}<span class="by">${safe(nameOf(m.author))}</span><span class="at">${fmt(m.ts)}</span>${state.live && !whispering ? `<button class="re" title="Reply to this (or press ↑ in an empty box)">↩</button>` : ""}<p>${words(m.body)}</p>${rx(m)}</li>`;
+      const html = `<li data-id="${safe(m.id)}" style="--who:${lightOf(m.author)}"${m.id === state.replyTo ? ' class="replying"' : ""}>${answers(m)}<span class="by">${safe(byline(m.author))}</span><span class="at">${fmt(m.ts)}</span>${state.live && !whispering ? `<button class="re" title="Reply to this (or press ↑ in an empty box)">↩</button>` : ""}<p>${words(m.body)}</p>${rx(m)}</li>`;
       const prior = same && old.get(String(m.id));
       if (prior && markup.get(prior) === html) return prior;
       const t = document.createElement("template");
@@ -552,20 +558,28 @@ export function createHome(opts = {}) {
     exits.disabled = !!walking;
     if (exits.dataset.from === key) return;
     exits.dataset.from = key ?? "";
-    exits.replaceChildren(new Option("Walk from here…", ""));
-    for (const to of ways ?? []) {
-      const place = cap(to.place.replaceAll("-", " "));
-      exits.add(new Option(to.room === at.room ? place : place + " · " + roomLabel(to.room), keyOf(to)));
-    }
+    exits.replaceChildren(new Option("Sit or go somewhere…", ""));
+    if (!at) return;   // whoever this page is has gone from the house since it last looked
+    // Every spot in the room you're in, in one pick, the seats
+    // first; then the ways on from where you stand, as before.
+    const P = state.house.places, inRoom = Object.keys(P).filter((k) => k !== key && k.startsWith(`${at.room}/`) && wayTo(at, at.room, k.slice(at.room.length + 1)))
+      .map((k) => ({ key: k, name: P[k].name ?? cap(k.slice(at.room.length + 1).replaceAll("-", " ")), sit: P[k].posture === "sit" })).sort((a, b) => b.sit - a.sit);
+    const group = (label, list) => { if (!list.length) return; const g = document.createElement("optgroup"); g.label = label; for (const o of list) g.append(new Option(o.name, o.key)); exits.append(g); };
+    group("In this room", inRoom);
+    // two ways on into the same room say which is which, by the end of the place's own name ("The halls, west of the entry bay")
+    const on = (ways ?? []).filter((to) => to.room !== at.room), twice = (to) => on.filter((o) => o.room === to.room).length > 1;
+    group("On from here", on.map((to) => ({ key: keyOf(to), name: roomLabel(to.room) + (twice(to) ? `, ${(P[keyOf(to)]?.name ?? to.place.replaceAll("-", " ")).split(", ").at(-1).replace(/^The /, "the ")}` : "") })));
   }
 
   // A visitor chooses one of the authored ways from their actual position.
   exits?.addEventListener("change", async () => {
     const at = mine()?.at;
-    const next = at && state.house.graph[keyOf(at)]?.find((to) => keyOf(to) === exits.value);
+    const picked = exits.value, near = at && state.house.graph[keyOf(at)]?.find((to) => keyOf(to) === picked);
+    const next = near ?? (at && picked.startsWith(`${at.room}/`) ? { room: at.room, place: picked.slice(at.room.length + 1) } : null);
     exits.value = "";
     exits.blur();
     if (!next || walking) return;
+    if (!near && state.live) return void walkTo(next.room, next.place);   // across the room, by its own ways
     if (!state.live) return go(next.room, next.place, true);
     if (await walkTo(next.room, next.place, true)) home.view.lookAt(next.room, next, at);
   });
@@ -643,6 +657,10 @@ export function createHome(opts = {}) {
   }
   const paintSky = () => { $("#sky").textContent = [state.skyWords, airWords()].filter(Boolean).join(" "); };
   home.setHour = (hour, sky) => { state.hour = hour; if (sky) HOURS.custom = sky; document.querySelectorAll("#sun button").forEach((x) => x.classList.toggle("on", x.dataset.sun === hour)); applySky(); };
+
+  /** The sky as the page opens on it: the hour asked for in its address, or the real one. A view that draws may ask for it before its house
+   *  comes, so the house comes in under the light it will keep; start() asks for everyone. */
+  home.openSky = () => (q.has("sun") ? home.setHour("custom", { elevation_deg: Number(q.get("sun")), azimuth_deg: q.has("sunaz") ? Number(q.get("sunaz")) : undefined }) : applySky());
 
   /** The shortest way through the house's own named ways, from where you stand to a room (or one place in it). */
   function wayTo(from, room, place) {
@@ -772,11 +790,12 @@ export function createHome(opts = {}) {
     es.onmessage = (e) => {
       let m; try { m = JSON.parse(e.data); } catch { return; }
       if (streams[side]?.es !== es) return;   // a closed stream never lands here
+      let fresh = false;   // said once a line, though the commons stream may land it in two tabs
       for (const t of fed()) {
         const s = sideOf(t);
         if (t === "whisper" && s?.channel !== channel) continue;   // nor an earlier thread's
         if (!s || !m?.id || s.messages.some((x) => x.id === m.id)) continue;
-        s.messages.push(m);
+        s.messages.push(m); fresh = true;
         if (t === "whisper" && s.with) {   // the thread's newest line is now this one: the mark follows it at once, not at the next read
           const ns = state.chat.whisper_newest ??= [], at = ns.findIndex((x) => x.with === s.with), n = { with: s.with, newest: { id: m.id, author: m.author, ts: m.ts } };
           if (at < 0) ns.push(n); else if (ns[at].unknown || !ns[at].newest || m.id > ns[at].newest.id) ns[at] = n;
@@ -784,6 +803,7 @@ export function createHome(opts = {}) {
         if (state.tab === t) paintTalk(); else document.querySelector(`#tabs button[data-tab="${t}"]`)?.classList.add("new");
         if (t === "whisper") paintPeople();
       }
+      if (fresh) document.dispatchEvent(new CustomEvent("house:said", { detail: { author: m.author, channel, length: m.body?.length ?? 0 } }));   // who-here.js lights the name
     };
     es.addEventListener("reaction", (e) => {
       let r; try { r = JSON.parse(e.data); } catch { return; }
@@ -829,7 +849,8 @@ export function createHome(opts = {}) {
     }
     // Boarding changes chat even when both feet stay at the same map coordinates.
     const aboard = me.live ? me.where?.talk === deck : state.onDeck;
-    if (aboard === state.onDeck && JSON.stringify(walkers) === JSON.stringify(state.walkers)) return;
+    const told = over.live && !state.everyone; if (told) state.everyone = true;
+    if (!told && aboard === state.onDeck && JSON.stringify(walkers) === JSON.stringify(state.walkers)) return;
     state.walkers = walkers;
     switchDeck(aboard);
     show();
@@ -858,8 +879,12 @@ export function createHome(opts = {}) {
   async function refreshThings() {
     const turn = ++thingsTurn, asked = myPlace();
     let t = await ask("/api/things", fx("things.fixture.json"), AbortSignal.timeout(10000)).catch(() => ({ things: [], live: false }));
-    // the house didn't answer: the air goes to not known at once; the smoke holds through a blip and goes out at the third miss
-    if (state.live && !t.live) { t = { things: [], live: false }; if (++missed === 3 && state.fire?.lit) { state.fire = null; home.view.setFire(false); } } else missed = 0;
+    // only the newest answer, and only for the place it was asked from: a late word of the chimney's
+    // smoke must not put out flames seen from the sofa, nor an old miss put the wren off her sill
+    if (turn !== thingsTurn || myPlace() !== asked) return;
+    // the house didn't answer: the air goes to not known at once; the smoke, and whoever's on a sill (things.js), hold through a blip
+    // and go at the third miss
+    if (state.live && !t.live) { t = { things: [], live: false, blip: ++missed < 3 }; if (missed === 3 && state.fire?.lit) { state.fire = null; home.view.setFire(false); } } else missed = 0;
     const fire = (t.things ?? []).find((x) => x.kind === "fire");
     // the lake's craft, where the lake tells the world they are (engine/src/world/kinds/lake-craft.ts): for a view that draws them
     // the world-held lake first (kinds/lake.ts), the lake's own file (lake-craft) while it still runs on its own
@@ -880,9 +905,8 @@ export function createHome(opts = {}) {
       // whether this house has a wind and a fog at all: a house that answered without one has none; one that didn't answer may
       hasWind: !t.live || !!windThing, hasFog: !t.live || !!fogThing, over };
     if (JSON.stringify(air) !== JSON.stringify(state.air)) { state.air = air; home.view.setAir?.(air); paintSky(); }
-    if (fire) { const s = fire.state ?? {}; state.fire = { lit: s.chimney ? s.chimney === "smoke" : s.phase !== undefined && s.phase !== "cold", words: fire.words, live: t.live }; home.view.setFire(state.fire.lit); }
-    // the brook: only the newest answer, only for the place it was asked from, only a live world's known reading
-    if (turn !== thingsTurn || myPlace() !== asked) return;
+    if (fire) { const s = fire.state ?? {}; state.fire = { lit: s.chimney ? s.chimney === "smoke" : s.phase !== undefined && s.phase !== "cold", words: fire.words, live: t.live }; home.view.setFire(state.fire.lit, s.phase); }
+    // the brook: only a live world's known reading
     if (state.live && t.live && Array.isArray(t.things)) {
       const aboard = t.things.some(x => x.id === "verdemere" && x.state?.aboard === true);
       switchDeck(aboard);
@@ -1047,6 +1071,7 @@ export function createHome(opts = {}) {
       shelfOn ? ask("/api/while-out", "while-out.fixture.json") : null]);
     Object.assign(state, { house, walkers: placed(over.walkers), chat, me: me?.name ?? opts.me ?? null, myAvatar: typeof me?.avatar === "string" && me.avatar ? me.avatar : null, live: !!me?.live, sky, you: me });
     setHouseholdLights(house?.household);   // the lights of the people who live here, from the house itself
+    state.everyone = !!over.live || !state.live;   // whether this page has been told where everyone is, so an empty room is only called empty when it is
     state.onDeck = me?.where?.talk === deck;
     meRev = state.live && Number.isFinite(me?.where?.rev) ? me.where.rev : null;
     if (state.live) {                              // a window is behind this page: who you are and where you stand are the world's word
@@ -1094,7 +1119,7 @@ export function createHome(opts = {}) {
     startTalk();
     fillGoTo();
     showExits();
-    if (q.has("sun")) home.setHour("custom", { elevation_deg: Number(q.get("sun")), azimuth_deg: q.has("sunaz") ? Number(q.get("sunaz")) : undefined }); else applySky();
+    home.openSky();
     refreshThings();
     refreshGarden();
     if (q.has("room")) go(q.get("room"));

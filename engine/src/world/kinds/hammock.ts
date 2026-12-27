@@ -7,6 +7,7 @@
  * Nothing new goes out and there's no new feed: `yard` is already read. It says what's on the report and nothing else, with its age as you stand
  * there, and with nothing read it says so, never a guessed sky.
  */
+import { sunOverYard } from "../../../../interaction/sun.ts";
 import { SOURCE, STALE_MIN, type YardReading } from "../../../../tools/yard-report.ts";
 import type { Kind, View } from "../core.ts";
 import { ageWords } from "./feed.ts";
@@ -65,6 +66,21 @@ const STARS: Words = {
   river: "It's dark, with stars over the river where the pines let go of the sky, and the house lit up on the far side.",
 };
 
+/** The two twilights, when there's nothing falling: no sun to shade from, and not dark yet. */
+const DUSK: Words = {
+  path: "The light's going, and in under the pines it's gone already.",
+  camp: "The light's going. The tent has its lamp on, low, and you can still see the fly without it.",
+  hammock: "The light's going: there's a strip of it left past the high edge of the tarp.",
+  river: "The light's going, and the river's kept more of it than the banks have.",
+};
+const DAWN: Words = {
+  path: "The light's coming, and it hasn't got in under the pines yet.",
+  camp: "The light's coming. You can tell the fly from the pines, and the lamp in the tent's only a lamp again.",
+  hammock: "The light's coming: there's a strip of it past the high edge of the tarp, and nothing else yet.",
+  river: "The light's coming, and the river has it before the banks do.",
+};
+const DRY = /^(sunny|clear-night|windy|partlycloudy|windy-variant|cloudy)$/;
+
 /** The report's condition word, by day and by night. */
 const SKY: Record<string, [Words, Words]> = {
   "sunny": [SHADE, STARS],
@@ -90,11 +106,10 @@ const air = (mph: number, at: Place) =>
   : mph < 25 ? (at === "hammock" ? "The wind's loud in the pines, and the ridge line's working." : "The wind's loud in the pines.")
   : (at === "hammock" ? "The wind's roaring in the pines, and the tarp's pulling at every line it has." : "The wind's roaring in the pines.");
 
-/** What the sky's doing at one place, from one report. */
-export function hammockWords(r: YardReading, at: Place): string {
-  const light = r.elevation !== null ? r.elevation > 0 : !/night/.test(r.condition);
-  const pair = SKY[r.condition];
-  const sky = pair ? pair[light ? 0 : 1][at] : `The sky over the pines is ${r.condition}.`;
+/** What the sky's doing at one place: the weather from one report, the light from where the sun is now. */
+export function hammockWords(r: YardReading, at: Place, now: number): string {
+  const sun = sunOverYard(now), pair = SKY[r.condition];
+  const sky = sun.phase === "dusk" && DRY.test(r.condition) ? (sun.azimuth_deg < 180 ? DAWN : DUSK)[at] : pair ? pair[sun.phase === "night" ? 1 : 0][at] : `The sky over the pines is ${r.condition}.`;
   return `${sky} ${air(r.wind_mph, at)} It's ${r.temp_f.toFixed(0)}°.`;
 }
 
@@ -107,7 +122,7 @@ export const tarp: Kind = {
     const r = ctx.entity("yard").data?.reading as YardReading | undefined;
     if (!r) return "The sky over the pines is unread: nothing's come from the yard. Nothing is said about it as if it were now.";
     const age = Math.max(0, Math.round((ctx.now - Date.parse(r.observed_at)) / 60_000));
-    return `${hammockWords(r, at)} (${SOURCE}, ${age > STALE_MIN ? `stale: read ${ageWords(age)}` : ageWords(age)})`;
+    return `${hammockWords(r, at, ctx.now)} (${SOURCE}, ${age > STALE_MIN ? `stale: read ${ageWords(age)}` : ageWords(age)})`;
   },
 };
 

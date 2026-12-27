@@ -21,6 +21,9 @@ import { ulid } from "./ulid";
 import type { Server, ServerWebSocket } from "bun";
 import { openWorldFromEnv, type DaemonWorld } from "./world/daemon-world.ts";
 import { GuardBusy } from "./world/standing.ts";
+import { hearthsAt } from "./world/kinds/fire.ts";
+import { ID as TELEVISION, televisionAt } from "./world/kinds/television.ts";
+import type { View } from "./world/core.ts";
 import { authenticateToken, loadPrincipalRegistry, TicketStore } from "./auth";
 
 // ---------------------------------------------------------------------------
@@ -103,6 +106,18 @@ function onWsMessage(ws: ServerWebSocket<WsData>, msg: string | Buffer): void {
 
 const startTime = Date.now();
 
+/** Whether each hearth is lit, for the talk's cat: a GET with no token, the chimney's own fact (kinds/fire.ts hearthsAt). */
+function handleHearths(): Response {
+  const now = world.core.now();
+  return Response.json({ ok: true, at: now, hearths: hearthsAt((id) => world.core.entity(id) as View | null, now) });
+}
+
+/** What's on the den's television, for the den's own voice in the talk: a GET with no token, like the chimney's. */
+function handleTelevision(): Response {
+  const now = world.core.now();
+  return Response.json({ ok: true, at: now, ...televisionAt(world.core.entity(TELEVISION) as View | null, now) });
+}
+
 function handleHealth(): Response {
   return Response.json({
     ok: true,
@@ -180,9 +195,11 @@ function startServer(): void {
       }
 
       if (req.method === "GET" && (pathname === "/health" || pathname === "/v2/health")) return handleHealth();
+      if (req.method === "GET" && pathname === "/v3/world/hearths") return handleHearths();
+      if (req.method === "GET" && pathname === "/v3/world/television") return handleTelevision();
       if (req.method === "POST" && pathname === "/v2/auth/ticket") return handleTicket(req);
       if (isTalkPath(pathname)) return talkElsewhere();
-      return Response.json({ ok: false, why: `the world has no ${pathname}: it serves /v3/world/intent, /v3/window, /v2/auth/ticket, /v2/ws?world=1 and /health` }, { status: 404 });
+      return Response.json({ ok: false, why: `the world has no ${pathname}: it serves /v3/world/intent, /v3/window, /v3/world/hearths, /v3/world/television, /v2/auth/ticket, /v2/ws?world=1 and /health` }, { status: 404 });
     },
 
     websocket: {

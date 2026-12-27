@@ -40,11 +40,21 @@ const HILL: Record<string, [string, string]> = { // the report's condition word,
 const hillWind = (mph: number) => mph < 1 ? "the air is still" : mph < 8 ? "a light breeze comes and goes"
   : mph < 15 ? "a breeze comes and goes up the slope" : mph < 25 ? "the wind is up on the slope" : "a strong wind is roaring over the hill";
 
-/** The hill's words. With no sun in the report, a condition with "night" in it is night. */
-export function hillWords(r: YardReading): string {
-  const light = r.elevation !== null ? r.elevation > 0 : !/night/.test(r.condition);
-  const [day, night] = HILL[r.condition] ?? [`The sky over the hill is ${r.condition}`, `The night on the hill is ${r.condition}`];
-  return `${light ? day : night}, ${r.temp_f.toFixed(0)}°, and ${hillWind(r.wind_mph)}.`;
+/** The report's words by the light there is now. Its weather is an hour old and says so; its light isn't the report's to say, because the house
+ *  knows where the sun is.
+ *  In twilight there's no sun to be out and it isn't night yet, so a clear sky is only clear. */
+const byLight = (table: Record<string, [string, string]>, condition: string, over: string, now: number): string => {
+  const sun = sunOverYard(now), [day, night] = table[condition] ?? [`The sky over the ${over} is ${condition}`, `The night over the ${over} is ${condition}`];
+  if (sun.phase !== "dusk") return sun.phase === "day" ? day : night;
+  if (condition === "sunny" || condition === "clear-night") return `The sky over the ${over} is clear`;
+  return condition === "partlycloudy" ? `Clouds drift over the ${over}, with the ${twilightAt(now) === "dawn" ? "first" : "last"} of the light between them` : day;
+};
+// Which twilight: the sun stands east of south until noon (the walk's light line says it the same way).
+const twilightAt = (now: number) => sunOverYard(now).azimuth_deg < 180 ? "dawn" : "dusk";
+
+/** The hill's words, as you stand there. */
+export function hillWords(r: YardReading, now: number): string {
+  return `${byLight(HILL, r.condition, "hill", now)}, ${r.temp_f.toFixed(0)}°, and ${hillWind(r.wind_mph)}.`;
 }
 
 const GLADE: Record<string, [string, string]> = {
@@ -65,14 +75,13 @@ const GLADE: Record<string, [string, string]> = {
 };
 const gladeWind = (mph: number) => mph < 1 ? "the air is still" : mph < 8 ? "a light breeze moves the leaves"
   : mph < 15 ? "a breeze moves through the crowns" : mph < 25 ? "it's windy, and the lantern strings swing" : "a strong wind is roaring in the trees";
-// Which twilight: the sun stands east of south until noon, so a report read then was read at dawn (the walk's light line says it the same way).
-const twilightAt = (observed_at: string) => sunOverYard(Date.parse(observed_at)).azimuth_deg < 180 ? "dawn" : "dusk";
-const gladeSun = (e: number | null, observed_at: string) => e === null ? "" : e >= 45 ? "The sun is high." : e >= 15 ? "The sun is well up."
-  : e > 0 ? "The sun is low, and the shadows of the trees reach across the clearing." : e > -6 ? `It's ${twilightAt(observed_at)} at the edge of the trees.` : "";
+const gladeSun = (now: number) => {
+  const { elevation_deg: e, phase } = sunOverYard(now);
+  return e >= 45 ? "The sun is high." : e >= 15 ? "The sun is well up." : e > 0 ? "The sun is low, and the shadows of the trees reach across the clearing."
+    : phase === "dusk" ? `It's ${twilightAt(now)} at the edge of the trees.` : "";
+};
 
-/** The clearing's words. */
-export function gladeWords(r: YardReading): string {
-  const light = r.elevation !== null && r.elevation > 0;
-  const [day, night] = GLADE[r.condition] ?? [`The sky over the clearing is ${r.condition}`, `The night over the clearing is ${r.condition}`];
-  return `${light ? day : night}, ${r.temp_f.toFixed(0)}°, and ${gladeWind(r.wind_mph)}. ${gladeSun(r.elevation, r.observed_at)}`.trim();
+/** The clearing's words, as you stand there. */
+export function gladeWords(r: YardReading, now: number): string {
+  return `${byLight(GLADE, r.condition, "clearing", now)}, ${r.temp_f.toFixed(0)}°, and ${gladeWind(r.wind_mph)}. ${gladeSun(now)}`.trim();
 }
